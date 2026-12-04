@@ -21,8 +21,11 @@ export interface Especial {
 /** Id de un luchador: el de un Vocaloid del servidor (bot) o el de un invitado (config/peleas.json). */
 export type FighterId = string;
 
-/** De dónde viene: un Vocaloid del servidor, un personaje de los videos del canal o un invitado especial. */
-export const GRUPOS = ["vocaloid", "invitado", "especial"] as const;
+/**
+ * De dónde viene: un Vocaloid del servidor, un personaje de los videos del canal, un invitado especial o un jefe propio
+ * de la raid ("jefe", 30 nov. 2026: solo sale como jefe de raid; no pelea en el 1vs1 ni va en el equipo).
+ */
+export const GRUPOS = ["vocaloid", "invitado", "especial", "jefe"] as const;
 export type Grupo = (typeof GRUPOS)[number];
 
 export interface Luchador {
@@ -41,6 +44,8 @@ export interface Luchador {
   /** Estilo: pesos propios de cada accion (los que falten, los de pelea.acciones). Miku esquiva mas, Teto bloquea mas. */
   acciones?: Partial<Record<Accion, number>>;
   movimientos: { ataque: string[]; bloqueo: string[]; esquiva: string[]; especial: Especial };
+  /** Habilidad cuando es jefe de raid (src/peleas/raid.ts). */
+  habilidad?: import("./raid").HabilidadRaid;
 }
 
 export interface PeleaSettings {
@@ -57,6 +62,8 @@ export interface PeleaSettings {
    * turnos. Sin esto, todas las automáticas son 1vs1 (con /pelea modo:2vs2 se lanzan igual, con el doble de turnos).
    */
   equipos?: { probabilidad: number; maxTurnos: number };
+  /** Raid de jefe (28 nov. 2026; src/peleas/raid.ts). Sin esto, no hay raids. */
+  raid?: import("./raid").RaidSettings;
   luchadores: Record<FighterId, Luchador>;
 }
 
@@ -145,7 +152,7 @@ interface Intercambio {
 }
 
 /** Un intercambio: cada uno elige su acción y se resuelven a la vez. Marca el especial como usado en `usado`. */
-function exchange(s: PeleaSettings, L: [Luchador, Luchador], vida: [number, number], usado: [boolean, boolean], rnd: () => number): Intercambio {
+export function exchange(s: PeleaSettings, L: [Luchador, Luchador], vida: [number, number], usado: [boolean, boolean], rnd: () => number): Intercambio {
   const [a, b] = L;
   const jitter = () => Math.floor(rnd() * 3) - 1;
   let acc: [Accion, Accion] = [chooseAction(s, a, vida[0], usado[0], rnd), chooseAction(s, b, vida[1], usado[1], rnd)];

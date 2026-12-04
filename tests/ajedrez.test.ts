@@ -119,6 +119,44 @@ describe("partidas entre Papus (D1 del worker)", () => {
   });
 });
 
+describe("espectadores de las partidas entre Papus (2 dic. 2026)", () => {
+  it("cualquiera mira una partida en juego o terminada, pero no la mueve, y los retos no se ven", async () => {
+    const { DatabaseSync } = await import("node:sqlite");
+    const { readFileSync } = await import("node:fs");
+    const { sqliteSql } = await import("../src/cloud/sql");
+    const { Partidas } = await import("../src/ajedrez/partidas");
+    const db = new DatabaseSync(":memory:");
+    db.exec(readFileSync("worker/schema.sql", "utf8"));
+    const P = new Partidas(sqliteSql(db), JSON.parse(readFileSync("config/ajedrez.json", "utf8")), { now: () => 1_800_000_000_000, rnd: () => 0.1 });
+    const ana = { id: "ana", nombre: "Ana" }, beto = { id: "beto", nombre: "Beto" };
+    const r = await P.retar(ana, beto, 0);
+    await expect(P.ver(r.id, "cata")).rejects.toThrow(/no se puede ver/);
+    expect(await P.enVivo("cata")).toHaveLength(0);
+    const v = await P.responder(r.id, "beto", "aceptar");
+    const vivo = await P.enVivo("cata");
+    expect(vivo.map((x) => x.id)).toEqual([r.id]);
+    expect(vivo[0]!.tuColor).toBeNull();
+    expect(await P.enVivo("ana")).toHaveLength(0);
+    await P.jugar(r.id, v.blanco!, "e2e4");
+    expect((await P.ver(r.id, "cata")).jugadas).toEqual(["e2e4"]);
+    // Contador de espectadores: cata y dani miran; los jugadores no cuentan.
+    expect((await P.ver(r.id, "dani")).mirando).toBe(2);
+    expect((await P.ver(r.id, "ana")).mirando).toBe(2);
+    expect((await P.enVivo("eli"))[0]!.mirando).toBe(2);
+    // Botón «👀 Ver partida»: la marca se lee una vez y vence a los 2 min.
+    db.prepare("INSERT INTO ajedrez_ir (papu_id, partida, at) VALUES (?, ?, ?)").run("eli", r.id, 1_800_000_000_000);
+    expect(await P.irA("eli")).toBe(r.id);
+    expect(await P.irA("eli")).toBeNull();
+    db.prepare("INSERT INTO ajedrez_ir (papu_id, partida, at) VALUES (?, ?, ?)").run("eli", r.id, 1_800_000_000_000 - 200_000);
+    expect(await P.irA("eli")).toBeNull();
+    await expect(P.jugar(r.id, "cata", "e7e5")).rejects.toThrow(/No juegas/);
+    await expect(P.rendirse(r.id, "cata")).rejects.toThrow(/No hay partida tuya/);
+    await P.rendirse(r.id, "ana");
+    expect(await P.enVivo("cata")).toHaveLength(0);
+    expect((await P.ver(r.id, "cata")).estado).toBe("terminada");
+  });
+});
+
 describe("Neru cobra, paga y avisa (VM)", () => {
   async function setup() {
     const { DatabaseSync } = await import("node:sqlite");
@@ -137,7 +175,7 @@ describe("Neru cobra, paga y avisa (VM)", () => {
     const coins = new CoinService({ db, settings: loadCoinSettings(), catalog: loadCatalog(), timeZone: "America/Santiago" });
     const P = new Partidas(sqliteSql(d1), s, { rnd: () => 0.1 });
     const neru = new AjedrezPuente({ db, query, coins, settings: s });
-    return { P, neru, coins, s, d1 };
+    return { P, neru, coins, s, d1, db };
   }
   const ana = { id: "ana", nombre: "Ana" }, beto = { id: "beto", nombre: "Beto" };
 
@@ -148,7 +186,9 @@ describe("Neru cobra, paga y avisa (VM)", () => {
     const r = await P.retar(ana, beto, 200);
     const a1 = await neru.tick();
     expect(a1).toHaveLength(1);
-    expect(a1[0]!).toMatchObject({ tipo: "reto", menciones: ["beto"] });
+    expect(a1[0]!).toMatchObject({ tipo: "reto", menciones: ["beto"], partida: r.id });
+    await neru.marcarVer("cata", r.id);
+    expect(await P.irA("cata")).toBe(r.id);
     expect(await neru.tick()).toEqual([]);
     await P.responder(r.id, "beto", "aceptar");
     await neru.tick();
@@ -162,6 +202,17 @@ describe("Neru cobra, paga y avisa (VM)", () => {
     expect(coins.wallet("beto").monedas).toBe(300);
     await neru.tick();
     expect(coins.wallet("ana").monedas).toBe(300 + Math.floor(400 * (1 - s.comision)));
+  });
+
+  it("anota quién le ganó a quién, también sin apuesta y una sola vez (Ira de los 7 pecados)", async () => {
+    const { P, neru, db } = await setup();
+    const r = await P.retar(ana, beto, 0);
+    await P.responder(r.id, "beto", "aceptar");
+    await neru.tick();
+    await P.rendirse(r.id, "ana");
+    await neru.tick();
+    await neru.tick();
+    expect(db.prepare("SELECT ganador, perdedor FROM ajedrez_resultados").all()).toEqual([{ ganador: "beto", perdedor: "ana" }]);
   });
 
   it("si a uno no le alcanza, se cancela y nadie pierde", async () => {

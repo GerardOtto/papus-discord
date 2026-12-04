@@ -17,10 +17,10 @@ const L = loadLevelSettings();
 const H = 3_600_000;
 
 describe("configuracion de las bodas", () => {
-  it("juegan los 15 Vocaloids (los chicos desde el 25 oct. 2026), todos con frases, adivinanzas y emoji", () => {
+  it("juegan los 19 Vocaloids (los chicos desde el 25 oct. 2026; Defoko, Momo, Kanon y Anon desde el 23 nov.), todos con frases, adivinanzas y emoji", () => {
     // Y Mango9374 desde el 12 nov. 2026 (no es un Vocaloid: su color va en la config).
     expect(Object.keys(S.chicas).sort()).toEqual([...WEDDING_BOTS, "mango"].sort());
-    expect(WEDDING_BOTS).toHaveLength(15);
+    expect(WEDDING_BOTS).toHaveLength(19);
     expect(S.chicas.mango).toMatchObject({ nombre: "Mango9374", chico: true });
     expect(S.chicas.mango?.color).toMatch(/^#[0-9A-F]{6}$/i);
     for (const boy of ["kaito", "gakupo", "len"]) expect(S.chicas[boy as "kaito"]?.chico, boy).toBe(true);
@@ -340,7 +340,9 @@ describe("divorcio", () => {
     w.divorce("a");
     expect(w.afterDivorce(["teto", "miku"])).toBe("teto");
     open(w, "teto", "divorcio");
-    expect(w.guess("a", "algo", false)).toEqual({ kind: "repite" });
+    // La revancha de su ex no la juega (pensión del 1 dic. 2026); los demás sí.
+    expect(w.guess("a", "algo", false)).toEqual({ kind: "ex" });
+    expect(w.guess("b", "algo", false)).toMatchObject({ kind: "fallo" });
     w.expire(T0 + 10 * H);
     open(w, "miku", "normal");
     expect(w.guess("a", "algo", false)).toMatchObject({ kind: "fallo" });

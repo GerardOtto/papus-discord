@@ -10,6 +10,12 @@ export interface DatosCelular {
   personajes: Personaje[];
   /** Silueta: por personaje, varias imágenes; cada una con un archivo por nivel (pixelado → clara). */
   silueta: { id: string; imagenes: string[][] }[];
+  /** 🃏 Memorize: la cara de cada Vocaloid (archivo en /celular/m/). */
+  memorize?: { id: string; nombre: string; archivo: string }[];
+  /** 🔤 Ahorcado (28 nov. 2026): palabras de más (invitados de las peleas y personajes de los 7 pecados) con su pista. */
+  ahorcado?: { palabra: string; pista: string }[];
+  /** 🧩 Rompecabezas de arrastrar (28 nov. 2026): imágenes a 480 px en /celular/rc/. */
+  rompecabezas?: string[];
 }
 
 export type Tema = "neru" | "canal" | "miku" | "luka" | "kaito" | "gumi" | "tienda";

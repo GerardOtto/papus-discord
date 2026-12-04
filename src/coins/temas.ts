@@ -30,6 +30,11 @@ export const PERSONAJES: Record<string, [string, string]> = {
   meiko: ["Meiko", "❤️‍🔥"],
   adachirei: ["Adachi Rei", "🧡"],
   ruko: ["Ruko", "🖤"],
+  defoko: ["Defoko", "💜"],
+  momo: ["Momo", "🍑"],
+  kanon: ["Kanon", "🖤"],
+  anon: ["Anon", "🤍"],
+  tei: ["Tei", "💗"],
 };
 
 export const TEMAS_FIJOS: Record<string, [string, string]> = {

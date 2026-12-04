@@ -2,6 +2,8 @@
 //   npm run worker:deploy                (sin el mundo 3D: /mundo/ apagado y sus archivos fuera)
 //   npm run worker:deploy -- --con-mundo (cuando GyroP abra la beta del mundo)
 //   npm run worker:deploy -- --sin-catalogo (deja /catalogo/ fuera; por defecto siempre se publica)
+//   npm run worker:deploy -- --parche     (parche en caliente: no rearma la trivia multijugador ni las imágenes de los
+//                                          juegos del celular, solo su página; las partidas en curso no notan el cambio)
 // Necesita en .env: CLOUDFLARE_DEPLOY_TOKEN (permisos: Workers Scripts Edit, D1 Edit, Workers subdominio) y
 // CLOUDFLARE_ACCOUNT_ID. Los tokens de Discord van como secretos del worker (nunca en el repo ni en registros).
 import { spawnSync } from "node:child_process";
@@ -24,6 +26,9 @@ const CON_MUNDO = process.argv.includes("--con-mundo");
 // Catálogo público de objetos (npm run catalogo, worker/public/catalogo/): se sube SIEMPRE, para que su enlace no quede en
 // 404 tras un despliegue (pedido de GyroP, 13 nov. 2026). --sin-catalogo lo deja fuera (p. ej. con una propuesta sin aprobar).
 const CON_CATALOGO = !process.argv.includes("--sin-catalogo");
+// Parche en caliente (2 dic. 2026): se sube lo ya armado de la trivia multijugador y del celular (pool, imágenes con
+// nombres al azar y datos de los juegos) y solo se rearma la página del celular.
+const PARCHE = process.argv.includes("--parche");
 const ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
 if (!TOKEN || !ACCOUNT) throw new Error("Faltan CLOUDFLARE_DEPLOY_TOKEN o CLOUDFLARE_ACCOUNT_ID en .env");
 const OWNER = config.ownerId;
@@ -80,12 +85,15 @@ wrangler(["d1", "execute", "papus", "--remote", "--file=schema.sql", "--yes"]);
 console.log("✔ esquema de la base aplicado");
 
 // 4) Trivia multijugador (Actividad de Discord de Teto): pool de preguntas, sus archivos y la pagina (worker/public/).
-const act = spawnSync("npm", ["run", "-s", "actividad"], { cwd: ROOT, shell: true, encoding: "utf8" });
-if (act.status !== 0) throw new Error(`npm run actividad falló:
+if (PARCHE) console.log("· parche: trivia multijugador sin rearmar (se sube la de antes)");
+else {
+  const act = spawnSync("npm", ["run", "-s", "actividad"], { cwd: ROOT, shell: true, encoding: "utf8" });
+  if (act.status !== 0) throw new Error(`npm run actividad falló:
 ${`${act.stdout ?? ""}${act.stderr ?? ""}`.slice(-1500)}`);
-console.log(act.stdout.trim());
+  console.log(act.stdout.trim());
+}
 // Celular de Neru (PLAN §3.15): datos de Vocaloidle y Silueta, imagenes pixeladas y la pagina (worker/public/celular/).
-const cel = spawnSync("npm", ["run", "-s", "celular"], { cwd: ROOT, shell: true, encoding: "utf8" });
+const cel = spawnSync("npm", ["run", "-s", "celular", ...(PARCHE ? ["--", "--solo-pagina"] : [])], { cwd: ROOT, shell: true, encoding: "utf8" });
 if (cel.status !== 0) throw new Error(`npm run celular falló:
 ${`${cel.stdout ?? ""}${cel.stderr ?? ""}`.slice(-1500)}`);
 console.log(cel.stdout.trim());

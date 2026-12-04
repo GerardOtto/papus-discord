@@ -38,9 +38,9 @@ function setup(settings: CarreraSettings = conf(), semilla = 7) {
 }
 
 describe("config de las carreras", () => {
-  it("corren los 29 luchadores del 1vs1 (sin los Papus luchadores), cada uno con su emoji y sus jugadas", () => {
+  it("corren los 29 luchadores del 1vs1 (sin los Papus luchadores ni los jefes de raid), cada uno con su emoji y sus jugadas", () => {
     const peleas = loadPeleaSettings();
-    const luchadores = Object.entries(peleas.luchadores).filter(([, l]) => !l.papu).map(([id]) => id);
+    const luchadores = Object.entries(peleas.luchadores).filter(([, l]) => !l.papu && l.grupo !== "jefe").map(([id]) => id);
     expect(IDS.sort()).toEqual(luchadores.sort());
     expect(IDS).toHaveLength(29);
     for (const id of IDS) {

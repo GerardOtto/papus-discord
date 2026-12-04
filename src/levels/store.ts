@@ -61,10 +61,18 @@ export class LevelStore {
     this.db.prepare("INSERT INTO niveles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING").run(userId);
   }
 
-  /** Suma XP (y la anota en el dia, para poder quitarla con un strike). Devuelve la XP antes y despues. */
-  add(userId: string, amount: number, day: string): { before: number; after: number } {
+  /**
+   * Suma XP (y la anota en el dia, para poder quitarla con un strike). `bruta` = lo que suma a la XP bruta del dia
+   * (rendimiento decreciente). Devuelve la XP antes y despues.
+   */
+  add(userId: string, amount: number, day: string, bruta = 0): { before: number; after: number } {
     return transaction(this.db, () => {
       const before = this.get(userId).xp;
+      if (bruta > 0) {
+        this.db
+          .prepare("INSERT INTO xp_dia (user_id, day, xp_bruta) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET xp_bruta = xp_bruta + excluded.xp_bruta")
+          .run(userId, day, bruta);
+      }
       if (amount <= 0) return { before, after: before };
       this.ensure(userId);
       this.db.prepare("UPDATE niveles SET xp = xp + ? WHERE user_id = ?").run(amount, userId);
@@ -72,6 +80,40 @@ export class LevelStore {
         .prepare("INSERT INTO xp_dia (user_id, day, xp) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO UPDATE SET xp = xp + excluded.xp")
         .run(userId, day, amount);
       return { before, after: before + amount };
+    });
+  }
+
+  /** XP bruta del dia (antes del rendimiento decreciente y de la membresia). */
+  bruta(userId: string, day: string): number {
+    return (this.db.prepare("SELECT xp_bruta FROM xp_dia WHERE user_id = ? AND day = ?").get(userId, day) as { xp_bruta: number } | undefined)?.xp_bruta ?? 0;
+  }
+
+  /** Dias con XP entre `desde` y `hasta` (incluidos). */
+  daysBetween(desde: string, hasta: string): string[] {
+    return (this.db.prepare("SELECT DISTINCT day FROM xp_dia WHERE day >= ? AND day <= ? ORDER BY day").all(desde, hasta) as { day: string }[]).map((r) => r.day);
+  }
+
+  /** Papus con XP ese dia (para recalcular el rendimiento). */
+  dayRows(day: string): { userId: string; xp: number; bruta: number; trivia: number }[] {
+    return this.db.prepare("SELECT user_id AS userId, xp, xp_bruta AS bruta, trivia FROM xp_dia WHERE day = ? AND xp > 0").all(day) as {
+      userId: string;
+      xp: number;
+      bruta: number;
+      trivia: number;
+    }[];
+  }
+
+  /**
+   * Recalculo del rendimiento de un dia ya ganado: baja la XP del Papu en `quitar` (sin bajar de 0) y deja el dia con
+   * `xp` (la trivia en proporcion) y `bruta`.
+   */
+  rebajarDia(userId: string, day: string, quitar: number, xp: number, bruta: number, trivia: number): { before: number; after: number } {
+    return transaction(this.db, () => {
+      const before = this.get(userId).xp;
+      const after = Math.max(0, before - Math.max(0, quitar));
+      this.db.prepare("UPDATE niveles SET xp = ? WHERE user_id = ?").run(after, userId);
+      this.db.prepare("UPDATE xp_dia SET xp = ?, xp_bruta = ?, trivia = ? WHERE user_id = ? AND day = ?").run(xp, bruta, trivia, userId, day);
+      return { before, after };
     });
   }
 
@@ -168,6 +210,16 @@ export class LevelStore {
     this.ensure(userId);
     this.db.prepare("UPDATE niveles SET xp = ? WHERE user_id = ?").run(xp, userId);
     return { before, after: xp };
+  }
+
+  /** Los que tienen prestigio (para la conversión a la curva continua). */
+  prestigiados(): { userId: string; xp: number; prestige: number }[] {
+    return this.db.prepare("SELECT user_id AS userId, xp, prestigio AS prestige FROM niveles WHERE prestigio > 0").all() as { userId: string; xp: number; prestige: number }[];
+  }
+
+  /** Fija la XP (solo la conversión de la curva continua). */
+  setXp(userId: string, xp: number): void {
+    this.db.prepare("UPDATE niveles SET xp = ? WHERE user_id = ?").run(xp, userId);
   }
 
   /** Del maximo al nivel 1 con una estrella mas. Devuelve las estrellas. */

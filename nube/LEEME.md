@@ -78,6 +78,7 @@ los bots en el PC.
 | `estado` | Si están encendidos, memoria y últimas líneas del registro |
 | `registro 100` | Últimas 100 líneas del registro |
 | `subir` | Tras cambiar código o `.env`: sube solo lo cambiado y reinicia (se despiden y vuelven) |
+| `subir --sin-reiniciar` | Sube sin reiniciar (sigue el código de antes hasta `reiniciar`): para reiniciar cuando no haya partidas en curso |
 | `reiniciar` / `detener` | Reinicia o detiene los bots del servidor |
 | `npm niveles` / `npm pedidos` … | Corre un script que lee la base de datos, en el servidor (`npm conversaciones` sigue funcionando en el PC) |
 | `traer revision` | Copia `data/revision` del servidor a `data/nube/revision` |

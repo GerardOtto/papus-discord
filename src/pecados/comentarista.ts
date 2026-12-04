@@ -85,7 +85,7 @@ export class Comentarista {
   }
 
   /** Revisa y gasta el tope del Papu (una vez cada esperaMin, hasta maxDiaPorPapu al día). */
-  private usarTope(userId: string): boolean {
+  usarTope(userId: string): boolean {
     const t = this.now();
     const key = this.topeKey(userId, dayKey(new Date(t), this.d.timeZone));
     const raw = kvGet(this.d.db, key);

@@ -111,7 +111,7 @@ export class TarjetaWeb {
       if (p.tipo === "vista") {
         const { equipo, descartados } = elegidos(this.d.coins, p.papu, p.eleccion);
         const imagen = await this.dibujar(p.papu, await toCardEquip(equipo, this.d.founder(p.papu)), lado);
-        const animado = [...equipo.values()].some((o) => o.animado || o.rareza === "mitica");
+        const animado = [...equipo.values()].some((o) => o.animado || o.rareza === "mitica" || o.rareza === "milenario");
         await this.api("resultado", {
           method: "POST",
           body: JSON.stringify({ id: p.id, ok: true, imagen, mensaje: `Así se vería${animado ? " (en Discord se mueve)" : ""}. Si te gusta, toca Guardar.${nota(descartados)}` }),

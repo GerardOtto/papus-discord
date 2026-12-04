@@ -7,6 +7,7 @@ import { reinicioDe } from "../mercado/reinicios";
 import type { Quota } from "../quota/quota";
 import { addDays } from "../coins/rules";
 import { dayKey } from "../time";
+import type { BodaPort } from "../bodas/beneficios";
 import { missions, pickPrize, prizeXp, spinsLeft, type DayStats, type MissionId, type MissionStatus, type Prize, type RouletteSettings } from "./rules";
 
 export interface RouletteStatus {
@@ -23,6 +24,10 @@ export interface RouletteStatus {
   guardadas: number;
   /** Hoy uso el Micrófono de Meiko (la mision de voz pide menos). */
   vozReducida: boolean;
+  /** Tiradas de más por la boda con Teto (ya sumadas en `regaladas`). */
+  bodaTiradas: number;
+  /** Casado con Len: las misiones piden el 75 %. */
+  bodaLen: boolean;
 }
 
 /**
@@ -76,6 +81,8 @@ export interface RouletteServiceDeps {
   atun?: AtunPort;
   /** ¿Tiene el Disquete de Adachi Rei? (mercado negro: las tiradas no usadas se guardan). */
   disquete?: (userId: string) => boolean;
+  /** Beneficios de boda (1 dic. 2026): Teto da tiradas de más y Len baja las misiones al 75 %. */
+  boda?: BodaPort;
   timeZone: string;
   now?: () => number;
   rnd?: () => number;
@@ -171,11 +178,22 @@ export class RouletteService {
     return true;
   }
 
-  /** La config de la ruleta para ese Papu ese dia (con el Micrófono de Meiko, si lo activo). */
+  /**
+   * La config de la ruleta para ese Papu ese dia (con el Micrófono de Meiko, si lo activo). Casado con Len (hoy), las
+   * misiones piden el 75 % (beneficio de boda, 1 dic. 2026).
+   */
   private settingsFor(userId: string, day: string): RouletteSettings {
     const voz = this.vozMinutos(userId, day);
-    const s = this.d.settings;
-    return voz !== null && voz < s.misiones.vozMinutos ? { ...s, misiones: { ...s.misiones, vozMinutos: voz } } : s;
+    let s = this.d.settings;
+    if (voz !== null && voz < s.misiones.vozMinutos) s = { ...s, misiones: { ...s.misiones, vozMinutos: voz } };
+    const len = day === this.day() ? this.d.boda?.valor(userId, "len", "factor") : null;
+    if (len) s = { ...s, misiones: { ...s.misiones, vozMinutos: Math.ceil(s.misiones.vozMinutos * len), mensajes: Math.ceil(s.misiones.mensajes * len) } };
+    return s;
+  }
+
+  /** Tiradas de más por la boda con Teto (solo hoy y mientras dure). */
+  private bodaSpins(userId: string, day: string): number {
+    return day === this.day() ? (this.d.boda?.valor(userId, "teto", "tiradas") ?? 0) : 0;
   }
 
   /** Misiones de ese Papu ese dia (para las monedas por mision y el sobre de las misiones). */
@@ -205,7 +223,7 @@ export class RouletteService {
     const stats = { ...day0, castigo: day0.castigo || !this.d.levels.canEarn(userId, t) };
     const used = this.used(userId, day);
     const s = this.settingsFor(userId, day);
-    const regaladas = this.gifted(userId, day);
+    const regaladas = this.gifted(userId, day) + this.bodaSpins(userId, day);
     const guardadas = this.saved(userId, day);
     return {
       missions: missions(s, stats),
@@ -215,7 +233,9 @@ export class RouletteService {
       pending: this.pending(userId),
       regaladas,
       guardadas,
-      vozReducida: s !== this.d.settings,
+      vozReducida: (this.vozMinutos(userId, day) ?? Infinity) < this.d.settings.misiones.vozMinutos,
+      bodaTiradas: this.bodaSpins(userId, day),
+      bodaLen: day === this.day() && !!this.d.boda?.valor(userId, "len", "factor"),
     };
   }
 
@@ -301,7 +321,7 @@ export class RouletteService {
     let overflow = 0;
     let sobres = 0;
     if (prize.tipo === "xp") {
-      xp = prizeXp(s, this.d.levels.settings, prize, this.d.levels.store.get(userId).xp, this.d.levels.multiplier(now));
+      xp = prizeXp(s, this.d.levels.settings, prize, this.d.levels.store.get(userId).xp, this.d.levels.multiplier(now), this.d.levels.store.get(userId).prestige);
     } else if (prize.tipo === "cuota") {
       ({ added: messages, overflow } = this.d.quota.grant(userId, prize.valor!, now));
     } else if (prize.tipo === "cuota_llena") {
@@ -316,7 +336,9 @@ export class RouletteService {
     }
     // Mensajes que no cupieron (cuota llena): XP en su lugar (decision de GyroP, 31 oct. 2026).
     xp += this.d.levels.overflowXp(userId, overflow);
-    const change: LevelChange | null = this.d.levels.bonus(userId, xp, t);
+    let change: LevelChange | null;
+    // La ruleta no pasa por el rendimiento decreciente del día (GyroP, 25 nov. 2026).
+    ({ xp, change } = this.d.levels.grant(userId, xp, t, true));
     const detalle = JSON.stringify({ tipo: prize.tipo, etiqueta: prize.etiqueta, xp, mensajes: messages, sobrante: overflow, sobres, ...(giros ? { atun: giros } : {}) });
     this.d.db.prepare("INSERT INTO ruleta (user_id, day, premio, detalle, at) VALUES (?, ?, ?, ?, ?)").run(userId, day, index, detalle, t);
     return { index, prize, xp, messages, overflow, sobres, change, levelBefore, levelAfter: this.d.levels.snapshot(userId).level, left: this.status(userId, t).left };

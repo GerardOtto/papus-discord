@@ -2,9 +2,11 @@
 // personaliza en la web (/tarjeta; antes frase, color y fondo por comando). La insignia es mas llamativa cuanto mas alto el rango:
 // gris, color, degradados, plata, oro, destellos, tornasol y arcoiris (PLAN §niveles). Los objetos de las
 // Shaulitas (PLAN §3.6) se dibujan encima; si alguno se mueve, la tarjeta sale como GIF.
-import { createCanvas, loadImage, type CanvasGradient, type Image, type SKRSContext2D } from "@napi-rs/canvas";
+import path from "node:path";
+import { createCanvas, GlobalFonts, loadImage, type CanvasGradient, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import * as gifencModule from "gifenc";
 import { placaMembresia, type MarcoMembresia } from "../membresias/marco";
+import { MILENARIO } from "../coins/rules";
 import { prestigeMark } from "./rules";
 
 // gifenc es CommonJS: Node lo entrega entero en `default`; vitest usa su version ESM, con las funciones sueltas.
@@ -33,6 +35,8 @@ export interface CardData {
   background: Buffer | null;
   /** Multiplicador de XP vigente (1 = sin evento). */
   multiplier: number;
+  /** Factor del rendimiento del día en que va (config/niveles.json rendimientoDiario); 1 o sin valor = no se muestra. */
+  rendimiento?: number;
   /**
    * "derecha": avatar a la derecha y datos a la izquierda (el texto sigue alineado a la izquierda), para que no tapen el
    * arte del fondo. Sin valor, como siempre.
@@ -57,7 +61,7 @@ export interface CardEquip {
   };
   /** Hasta 3 (4 con membresía Baguette o más), junto al nombre: un emoji o una imagen. */
   insignias?: (string | Image)[];
-  /** Reemplaza la frase. color "rainbow" = arcoiris que se mueve. */
+  /** Reemplaza la frase. color "rainbow" = arcoiris que se mueve; "milenario" = brillo carmesí y oro que se mueve. */
   titulo?: { texto: string; color: string };
   /** El fondo puesto pide un lado para el avatar (fondos reencuadrados): manda sobre el lado que eligió el Papu. */
   lado?: "izquierda" | "derecha";
@@ -70,8 +74,13 @@ const CARD_DELAY_MS = 60;
 
 // Primero las de Windows (PC de GyroP); despues sus equivalentes libres del servidor Linux (fonts-noto-*, que instala
 // nube/servidor/preparar.sh): sin ellas el servidor no dibuja ningun texto.
+// Letras «de adorno» de los nombres (𝐤𝐚𝐭𝐡𝐲, 𝓜𝓲𝓴𝓾…: el bloque Mathematical Alphanumeric de Unicode): ni las fuentes
+// de la VM ni Segoe UI las tienen y salían como cuadritos (GyroP, 28 nov. 2026). Noto Sans Math (OFL) va en el repo y se
+// registra al cargar este módulo, que importan todas las imágenes de los bots.
+GlobalFonts.registerFromPath(path.resolve(import.meta.dirname, "../../assets/fuentes/NotoSansMath-Regular.ttf"), "Noto Sans Math");
+
 export const FONT =
-  '"Segoe UI", "Noto Sans", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Noto Sans Symbols", "Yu Gothic", "Noto Sans CJK JP", Arial, "DejaVu Sans", sans-serif';
+  '"Segoe UI", "Noto Sans", "Segoe UI Emoji", "Noto Color Emoji", "Segoe UI Symbol", "Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Sans Math", "Yu Gothic", "Noto Sans CJK JP", Arial, "DejaVu Sans", sans-serif';
 export const RAINBOW = ["#ff3b5c", "#ff9f1c", "#ffe14d", "#3ddc84", "#36c5f0", "#8c5cff"];
 const fmt = (n: number) => new Intl.NumberFormat("es-CL").format(Math.round(n));
 
@@ -361,7 +370,8 @@ function drawFrame(ctx: SKRSContext2D, d: CardData, img: CardImages, e: CardEqui
     ctx.font = `italic bold 24px ${FONT}`;
     const text = fitText(ctx, `« ${e.titulo.texto} »`, right - x);
     const tw = ctx.measureText(text).width;
-    ctx.fillStyle = e.titulo.color === "rainbow" ? rainbowAt(ctx, at(tw), tw, t) : e.titulo.color;
+    ctx.fillStyle =
+      e.titulo.color === "rainbow" ? rainbowAt(ctx, at(tw), tw, t) : e.titulo.color === "milenario" ? rainbowAt(ctx, at(tw), tw, t, MILENARIO) : e.titulo.color;
     ctx.fillText(text, at(tw), 204);
   } else if (d.frase) {
     ctx.font = `italic 24px ${FONT}`;
@@ -399,7 +409,11 @@ function drawFrame(ctx: SKRSContext2D, d: CardData, img: CardImages, e: CardEqui
   const xpText = d.level >= d.max ? "¡Nivel máximo! Ya puedes prestigiar ★" : `${fmt(d.into)} / ${fmt(d.needed)} XP para el nivel ${d.level + 1}`;
   ctx.fillText(xpText, at(ctx.measureText(xpText).width), by - 10);
 
-  const foot = [d.quota ? quotaText(d.quota) : "", d.multiplier > 1 ? `Evento ×${String(d.multiplier).replace(".", ",")} activo` : ""]
+  const foot = [
+    d.quota ? quotaText(d.quota) : "",
+    d.multiplier > 1 ? `Evento ×${String(d.multiplier).replace(".", ",")} activo` : "",
+    d.rendimiento !== undefined && d.rendimiento < 1 ? `XP de hoy ×${String(d.rendimiento).replace(".", ",")}` : "",
+  ]
     .filter(Boolean)
     .join("   ·   ");
   if (foot) {

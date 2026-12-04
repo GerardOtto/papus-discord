@@ -8,7 +8,9 @@
   "racha": { "bono": 0.05, "tope": 20 },
   "$limites": "Límites del día (hora de Chile; se recargan a medianoche, como la cuota y la ruleta). Decisión de GyroP, 26 oct. 2026, tras la prueba (idea de wiwi): solo las primeras 'partidasConXp' partidas del día dan XP; después se puede seguir jugando por la racha, sin XP. Además, la trivia da como máximo 'topeDiaNivel' de lo que pide su nivel actual por día (al menos 'topeDiaMinimo' XP).",
   "$castigo": "Desde el 2 nov. 2026 (decisión de GyroP: un Papu superó todas las preguntas a pura fuerza bruta en un solo día): las primeras 'desdePartida' - 1 partidas del día (15) son gratis; desde la 16, empezar cada partida le QUITA XP: lo mayor entre 'minimo' y 'porcentajeNivel' de lo que pide su nivel actual, por 'factor' elevado a cuántas van después de la 16 (con 0,05 y 2: la 16 cuesta el 5 % de su nivel, la 17 el 10 %, la 18 el 20 %, la 19 el 40 %…). Puede bajarlo de nivel (nunca de 0 en su prestigio). Teto avisa el costo y pide confirmación antes de cobrar; se recarga a medianoche.",
-  "limites": { "partidasConXp": 10, "topeDiaNivel": 0.5, "topeDiaMinimo": 100, "castigo": null },
+  "limites": { "sinLimite": true,
+    "$sinLimite": "Pedido de GyroP (23 nov. 2026): los juegos no tienen límite de XP; partidasConXp y el tope del día quedan guardados por si vuelven.",
+    "partidasConXp": 10, "topeDiaNivel": 0.5, "topeDiaMinimo": 100, "castigo": null },
   "$siluetas": "Preguntas con la figura de cada Vocaloid (assets/bots/<id>_figura.png): silueta negra, pixelada y un acercamiento. Las opciones son nombres de otros Vocaloids.",
   "siluetas": ["silueta", "pixel", "zoom"],
   "$dificultades": "Secciones de /trivia (decisión de GyroP, 31 oct. 2026): cada partida es de una dificultad (la de cada pregunta está en content/trivia.json y content/trivia-audio.json; las siluetas según 'siluetasDificultad'). Cada pregunta acertada cuenta una vez como 'superada' (contador por dificultad). Quien supera todas las de una dificultad recibe su sobre gratis de la tienda de Shaulitas (premio = comun, raro o legendario, config/monedas.json sobre.tipos) y Teto lo anuncia con 'mensaje'. Las partidas con XP y el tope del día son los mismos para las tres.",
@@ -43,8 +45,35 @@
       "flower": "🎸 Eso fue más rápido que un solo de guitarra. Puro rock, {papu}.",
       "haku": "🌧️ Yo no logro ni que me salga una nota… y {papu} se sabe todas. Esto me da ánimo.",
       "adachirei": "🤖 PROCESANDO… {papu} = 100 % DE PREGUNTAS. ERROR: NO ENCUENTRO A NADIE IGUAL.",
-      "ruko": "🌓 Ruko se acerca… para darle la mano a {papu}."
+      "ruko": "🌓 Ruko se acerca… para darle la mano a {papu}.",
+      "defoko": "💜 Configuración por defecto: aplaudir a {papu}. No la pienso cambiar.",
+      "momo": "🍑 ¡Le preparé un té de durazno de felicitación, {papu}!",
+      "kanon": "🖤 N-no es que me impresione… bueno, sí. Bien hecho, {papu}.",
+      "anon": "🤍 ¡Kanon, mira! ¡{papu} se sabe todas! Esto merece pan."
     },
     "mensaje": "🐾✨ **¡{papu} superó las {n} preguntas de la trivia!** ✨🐾\n\nFácil, media y difícil: todas. Ojos de lince para los fragmentos, las siluetas y hasta los emojis. 👀\n\nPor eso existe esto, escondido desde el primer día: el rol **{rol}**, y de regalo **dos sobres legendarios** en /tienda → Sobres. 🎁🎁\n\n¡Yo me comí tres baguettes de los nervios! ¡Teto-teetoo! 🥖🥖🥖"
   }
+,
+  "$videosPublicados": "Trivia de Evillious (content/trivia-evillious.json, 23 nov. 2026): solo salen las preguntas de estos videos, y ninguna opción nombra un video que no esté aquí (sin spoilers). Al publicar uno de los 7 pecados o el anuncio de La hija del blanco, agrega su título exacto (está en $videos del archivo) y reinicia.",
+  "videosPublicados": [
+      "La hija del mal, capítulo 1: La princesa de Lucifenia",
+      "La hija del mal, capítulo 2: Celos",
+      "La hija del mal, capítulo 3: El sirviente",
+      "La hija del mal, capítulo 4: La revolución",
+      "La hija del mal, capítulo 5: El intercambio",
+      "La hija del mal, capítulo 6: La hora de la merienda",
+      "La hija del mal, epílogo: Regret Message",
+      "La hija del mal y el sirviente del mal: la historia completa",
+      "Heartbeat Clocktower, el corazón del reloj",
+      "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+      "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+      "La hija del mal",
+      "La hija del blanco",
+      "Judgment of Corruption, el juez de la avaricia",
+      "Conchita, la duquesa que se comió el mundo",
+      "La locura del duque Venomania",
+      "La sastre de Enbizaka, unas tijeras y tres mujeres",
+      "Número Ocho, el cañón de Nemesis",
+      "Gift, la princesa que traía el sueño"
+  ]
 }

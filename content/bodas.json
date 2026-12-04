@@ -12218,5 +12218,2856 @@
         "oblea"
       ]
     }
+  ],
+  "defoko": [
+    {
+      "adivinanza": "Soy la voz que viene por defecto en un programa de cuatro letras. ¿Cuál es?",
+      "respuestas": [
+        "utau"
+      ]
+    },
+    {
+      "adivinanza": "Mis ojos tienen el color de las uvas moradas y las berenjenas. ¿Cuál es?",
+      "respuestas": [
+        "morado",
+        "violeta",
+        "púrpura",
+        "purpura"
+      ]
+    },
+    {
+      "adivinanza": "Llevo en la cabeza una prenda con las letras UTAU. ¿Qué es?",
+      "respuestas": [
+        "gorra"
+      ]
+    },
+    {
+      "adivinanza": "Me cubren las orejas y sirven para escuchar música sin molestar. ¿Qué son?",
+      "respuestas": [
+        "audífonos",
+        "audifonos",
+        "auriculares",
+        "cascos"
+      ]
+    },
+    {
+      "adivinanza": "Fui la primera UTAU pública. ¿Qué lugar ocupé en la fila?",
+      "respuestas": [
+        "primera",
+        "primero"
+      ]
+    },
+    {
+      "adivinanza": "Teto, Momo y yo somos las primeras UTAU. ¿Cuántas somos?",
+      "respuestas": [
+        "tres"
+      ]
+    },
+    {
+      "adivinanza": "Mi voz suena un poco como la de una máquina con forma humana. ¿Cuál?",
+      "respuestas": [
+        "robot",
+        "robots"
+      ]
+    },
+    {
+      "adivinanza": "Mi pelo no es largo, es todo lo contrario. ¿Cómo es?",
+      "respuestas": [
+        "corto"
+      ]
+    },
+    {
+      "adivinanza": "Uta, de mi nombre, significa esto en español. ¿Qué es?",
+      "respuestas": [
+        "canción",
+        "cancion"
+      ]
+    },
+    {
+      "adivinanza": "Soy lo que viene incluido sin que lo pidas. ¿Cómo se dice «por defecto» en inglés?",
+      "respuestas": [
+        "default"
+      ]
+    },
+    {
+      "adivinanza": "El «-ko» al final de mi apodo se usa para nombrar a esto. ¿A qué?",
+      "respuestas": [
+        "chica",
+        "niña",
+        "nina"
+      ]
+    },
+    {
+      "adivinanza": "Mi voz no la hace una persona sino una computadora. ¿Qué tipo de voz es?",
+      "respuestas": [
+        "sintética",
+        "sintetica",
+        "artificial"
+      ]
+    },
+    {
+      "adivinanza": "Somos un grupo de tres. ¿Cómo se llama?",
+      "respuestas": [
+        "trío",
+        "trio"
+      ]
+    },
+    {
+      "adivinanza": "Fui la primera pública. ¿Qué es lo contrario de privada?",
+      "respuestas": [
+        "pública",
+        "publica"
+      ]
+    },
+    {
+      "adivinanza": "Mi voz viene de AquesTalk y suena de este modo, que no es natural. ¿Cuál?",
+      "respuestas": [
+        "robótica",
+        "robotica"
+      ]
+    },
+    {
+      "adivinanza": "Tiene agujas, no cose, y siempre marca la hora. ¿Qué es?",
+      "respuestas": [
+        "reloj"
+      ]
+    },
+    {
+      "adivinanza": "Dice lo que ves, pero al revés. ¿Qué es?",
+      "respuestas": [
+        "espejo"
+      ]
+    },
+    {
+      "adivinanza": "Va contigo a todos lados, pero desaparece con la oscuridad. ¿Qué es?",
+      "respuestas": [
+        "sombra"
+      ]
+    },
+    {
+      "adivinanza": "Repite lo último que dices cuando gritas en la montaña. ¿Qué es?",
+      "respuestas": [
+        "eco"
+      ]
+    },
+    {
+      "adivinanza": "Tiene teclas blancas y negras y no es una computadora. ¿Qué es?",
+      "respuestas": [
+        "piano"
+      ]
+    },
+    {
+      "adivinanza": "Tiene seis cuerdas y se toca con púa o con los dedos. ¿Qué es?",
+      "respuestas": [
+        "guitarra"
+      ]
+    },
+    {
+      "adivinanza": "Si cantas frente a mí, tu voz sale más fuerte. ¿Qué soy?",
+      "respuestas": [
+        "micrófono",
+        "microfono"
+      ]
+    },
+    {
+      "adivinanza": "Me golpeas con palos y hago «bum, bum». ¿Qué soy?",
+      "respuestas": [
+        "tambor"
+      ]
+    },
+    {
+      "adivinanza": "Me soplas por un lado y suenan mis agujeros. ¿Qué soy?",
+      "respuestas": [
+        "flauta"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cuatro cuerdas y un arco, y suena muy agudo. ¿Qué soy?",
+      "respuestas": [
+        "violín",
+        "violin"
+      ]
+    },
+    {
+      "adivinanza": "Me giras para buscar estaciones y hablo sin boca. ¿Qué soy?",
+      "respuestas": [
+        "radio"
+      ]
+    },
+    {
+      "adivinanza": "Suenas, me contestas y hablo con alguien lejos. ¿Qué soy?",
+      "respuestas": [
+        "teléfono",
+        "telefono",
+        "celular"
+      ]
+    },
+    {
+      "adivinanza": "Tengo pantalla, teclado y ratón, y no soy un televisor. ¿Qué soy?",
+      "respuestas": [
+        "computadora",
+        "computador",
+        "ordenador"
+      ]
+    },
+    {
+      "adivinanza": "Tengo muchas letras en fila y no soy un libro. ¿Qué soy?",
+      "respuestas": [
+        "teclado"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cola y no soy animal; me mueves para señalar en la pantalla. ¿Qué soy?",
+      "respuestas": [
+        "ratón",
+        "raton",
+        "mouse"
+      ]
+    },
+    {
+      "adivinanza": "Conecta a millones de personas y no tiene cuerpo. ¿Qué es?",
+      "respuestas": [
+        "internet",
+        "red"
+      ]
+    },
+    {
+      "adivinanza": "Lleva la electricidad de un lado a otro, y se enreda siempre. ¿Qué es?",
+      "respuestas": [
+        "cable"
+      ]
+    },
+    {
+      "adivinanza": "Soy pequeña, cilíndrica, y le doy energía al control remoto. ¿Qué soy?",
+      "respuestas": [
+        "pila",
+        "batería",
+        "bateria"
+      ]
+    },
+    {
+      "adivinanza": "Alumbro cuando me prendes y duermo cuando me apagas. ¿Qué soy?",
+      "respuestas": [
+        "lámpara",
+        "lampara",
+        "foco",
+        "bombilla"
+      ]
+    },
+    {
+      "adivinanza": "Tiene dos patas pero no camina; mete corriente a los aparatos. ¿Qué es?",
+      "respuestas": [
+        "enchufe"
+      ]
+    },
+    {
+      "adivinanza": "Atrapa momentos con un clic. ¿Qué es?",
+      "respuestas": [
+        "cámara",
+        "camara"
+      ]
+    },
+    {
+      "adivinanza": "Escribe lo que le mandas en papel, con tinta. ¿Qué es?",
+      "respuestas": [
+        "impresora"
+      ]
+    },
+    {
+      "adivinanza": "Gira en círculos y guarda canciones. ¿Qué es?",
+      "respuestas": [
+        "disco"
+      ]
+    },
+    {
+      "adivinanza": "Hace sonar la música más fuerte para toda la sala. ¿Qué es?",
+      "respuestas": [
+        "altavoz",
+        "bocina",
+        "parlante"
+      ]
+    },
+    {
+      "adivinanza": "Tiene las notas escritas en pentagrama. ¿Qué es?",
+      "respuestas": [
+        "partitura"
+      ]
+    },
+    {
+      "adivinanza": "Muchas voces cantan juntas en un mismo grupo. ¿Cómo se llama?",
+      "respuestas": [
+        "coro"
+      ]
+    },
+    {
+      "adivinanza": "Ahí suben los cantantes con las luces encendidas. ¿Qué es?",
+      "respuestas": [
+        "escenario"
+      ]
+    },
+    {
+      "adivinanza": "Tiene boletos, luces y mucha gente cantando. ¿Qué es?",
+      "respuestas": [
+        "concierto"
+      ]
+    },
+    {
+      "adivinanza": "Cuando nadie habla ni suena nada, ¿qué hay?",
+      "respuestas": [
+        "silencio"
+      ]
+    },
+    {
+      "adivinanza": "Cuando termina la canción, el público hace este ruido con las manos. ¿Cuál?",
+      "respuestas": [
+        "aplauso",
+        "aplausos"
+      ]
+    },
+    {
+      "adivinanza": "Aparece después de la lluvia con siete colores. ¿Qué es?",
+      "respuestas": [
+        "arcoíris",
+        "arcoiris"
+      ]
+    },
+    {
+      "adivinanza": "Es el color del cielo despejado y del mar profundo. ¿Cuál es?",
+      "respuestas": [
+        "azul"
+      ]
+    },
+    {
+      "adivinanza": "Es el color de la nieve y de la leche. ¿Cuál es?",
+      "respuestas": [
+        "blanco"
+      ]
+    },
+    {
+      "adivinanza": "Es el color de las hojas de los árboles. ¿Cuál es?",
+      "respuestas": [
+        "verde"
+      ]
+    },
+    {
+      "adivinanza": "Es el color del semáforo que te pide detenerte. ¿Cuál es?",
+      "respuestas": [
+        "rojo"
+      ]
+    },
+    {
+      "adivinanza": "Abre la puerta pero no es mano. ¿Qué es?",
+      "respuestas": [
+        "llave"
+      ]
+    },
+    {
+      "adivinanza": "Se abre y se cierra, y a veces la tocan antes de entrar. ¿Qué es?",
+      "respuestas": [
+        "puerta"
+      ]
+    },
+    {
+      "adivinanza": "Por mí entra la luz y puedes ver afuera. ¿Qué soy?",
+      "respuestas": [
+        "ventana"
+      ]
+    },
+    {
+      "adivinanza": "Estoy en tu cuarto y en mí duermes. ¿Qué soy?",
+      "respuestas": [
+        "cama"
+      ]
+    },
+    {
+      "adivinanza": "Soy suave, voy bajo tu cabeza y te ayudo a dormir. ¿Qué soy?",
+      "respuestas": [
+        "almohada"
+      ]
+    },
+    {
+      "adivinanza": "Te cubro del frío en la noche y soy de tela gruesa. ¿Qué soy?",
+      "respuestas": [
+        "cobija",
+        "manta",
+        "frazada"
+      ]
+    },
+    {
+      "adivinanza": "Me abres cuando llueve y me cierras cuando sale el sol. ¿Qué soy?",
+      "respuestas": [
+        "paraguas"
+      ]
+    },
+    {
+      "adivinanza": "Voy en tus pies y tengo agujetas. ¿Qué soy?",
+      "respuestas": [
+        "zapato",
+        "zapatos"
+      ]
+    },
+    {
+      "adivinanza": "Siempre vamos de a dos, en los pies, debajo del zapato. ¿Qué somos?",
+      "respuestas": [
+        "calcetines",
+        "calcetín",
+        "calcetin",
+        "medias"
+      ]
+    },
+    {
+      "adivinanza": "Llevas tus útiles a la escuela dentro de mí. ¿Qué soy?",
+      "respuestas": [
+        "mochila"
+      ]
+    },
+    {
+      "adivinanza": "Escribo con grafito y me afilas con sacapuntas. ¿Qué soy?",
+      "respuestas": [
+        "lápiz",
+        "lapiz"
+      ]
+    },
+    {
+      "adivinanza": "Borro lo que escribes con lápiz. ¿Qué soy?",
+      "respuestas": [
+        "borrador",
+        "goma"
+      ]
+    },
+    {
+      "adivinanza": "Tengo muchas hojas y puedes leerme. ¿Qué soy?",
+      "respuestas": [
+        "libro"
+      ]
+    },
+    {
+      "adivinanza": "Tengo dos hojas que cortan y se abren y cierran. ¿Qué soy?",
+      "respuestas": [
+        "tijeras",
+        "tijera"
+      ]
+    },
+    {
+      "adivinanza": "Sirvo para tomar la sopa. ¿Qué soy?",
+      "respuestas": [
+        "cuchara"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cuatro puntas y sirvo para pinchar la comida. ¿Qué soy?",
+      "respuestas": [
+        "tenedor"
+      ]
+    },
+    {
+      "adivinanza": "Corto el pan y la carne, y debes tener cuidado conmigo. ¿Qué soy?",
+      "respuestas": [
+        "cuchillo"
+      ]
+    },
+    {
+      "adivinanza": "En mí sirves el agua para tomar. ¿Qué soy?",
+      "respuestas": [
+        "vaso"
+      ]
+    },
+    {
+      "adivinanza": "Tengo una asa, y en mí cabe el café o el té. ¿Qué soy?",
+      "respuestas": [
+        "taza"
+      ]
+    },
+    {
+      "adivinanza": "Guardo tu comida fría en tu cocina. ¿Qué soy?",
+      "respuestas": [
+        "refrigerador",
+        "refri",
+        "nevera",
+        "heladera"
+      ]
+    },
+    {
+      "adivinanza": "Tengo hornillas y en mí se cocina la cena. ¿Qué soy?",
+      "respuestas": [
+        "estufa"
+      ]
+    },
+    {
+      "adivinanza": "Soy redonda, de metal, y en mí se fríen los huevos. ¿Qué soy?",
+      "respuestas": [
+        "sartén",
+        "sarten"
+      ]
+    },
+    {
+      "adivinanza": "Con agua hago espuma y dejo todo limpio. ¿Qué soy?",
+      "respuestas": [
+        "jabón",
+        "jabon"
+      ]
+    },
+    {
+      "adivinanza": "Con mis cerdas limpias tus dientes todos los días. ¿Qué soy?",
+      "respuestas": [
+        "cepillo"
+      ]
+    },
+    {
+      "adivinanza": "Tengo dientes pero no muerdo; te ayudo a acomodar el cabello. ¿Qué soy?",
+      "respuestas": [
+        "peine"
+      ]
+    },
+    {
+      "adivinanza": "Te seco después del baño. ¿Qué soy?",
+      "respuestas": [
+        "toalla"
+      ]
+    },
+    {
+      "adivinanza": "Tengo dos ruedas y pedales, y no uso gasolina. ¿Qué soy?",
+      "respuestas": [
+        "bicicleta",
+        "bici"
+      ]
+    },
+    {
+      "adivinanza": "Soy redonda, de metal, y con muchas de mí compras cosas. ¿Qué soy?",
+      "respuestas": [
+        "moneda"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cáscara blanca, por dentro soy amarillo y transparente. ¿Qué soy?",
+      "respuestas": [
+        "huevo"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca, la vaca me da y voy bien con el cereal. ¿Qué soy?",
+      "respuestas": [
+        "leche"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarillo, tengo agujeros y a los ratones les encanto. ¿Qué soy?",
+      "respuestas": [
+        "queso"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca, pequeña, y le doy sabor a la comida. ¿Qué soy?",
+      "respuestas": [
+        "sal"
+      ]
+    },
+    {
+      "adivinanza": "Soy agua dura y fría, y enfrío tu refresco. ¿Qué soy?",
+      "respuestas": [
+        "hielo"
+      ]
+    },
+    {
+      "adivinanza": "Flota en el cielo, soy blanca y a veces gris. ¿Qué soy?",
+      "respuestas": [
+        "nube"
+      ]
+    },
+    {
+      "adivinanza": "Caigo del cielo en gotas y mojo todo. ¿Qué soy?",
+      "respuestas": [
+        "lluvia"
+      ]
+    },
+    {
+      "adivinanza": "No me ves, pero muevo las hojas de los árboles. ¿Qué soy?",
+      "respuestas": [
+        "viento"
+      ]
+    },
+    {
+      "adivinanza": "Cambio de forma cada noche en el cielo. ¿Qué soy?",
+      "respuestas": [
+        "luna"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarillo y caliente, y salgo todos los días. ¿Qué soy?",
+      "respuestas": [
+        "sol"
+      ]
+    },
+    {
+      "adivinanza": "Brillo en la noche como un puntito de luz. ¿Qué soy?",
+      "respuestas": [
+        "estrella"
+      ]
+    },
+    {
+      "adivinanza": "Primero ves el rayo y después me escuchas con un estruendo. ¿Qué soy?",
+      "respuestas": [
+        "trueno"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca, fría, y caigo en invierno. ¿Qué soy?",
+      "respuestas": [
+        "nieve"
+      ]
+    },
+    {
+      "adivinanza": "Paso aunque no quieras, y no se compra ni se vende. ¿Qué es?",
+      "respuestas": [
+        "tiempo"
+      ]
+    },
+    {
+      "adivinanza": "En mí marcas los días y los meses del año. ¿Qué soy?",
+      "respuestas": [
+        "calendario"
+      ]
+    },
+    {
+      "adivinanza": "Te indico cómo llegar a donde quieres ir. ¿Qué soy?",
+      "respuestas": [
+        "mapa"
+      ]
+    },
+    {
+      "adivinanza": "Tengo peldaños y sirvo para subir. ¿Qué soy?",
+      "respuestas": [
+        "escalera"
+      ]
+    },
+    {
+      "adivinanza": "Te ayudo a cruzar el río sin mojarte. ¿Qué soy?",
+      "respuestas": [
+        "puente"
+      ]
+    },
+    {
+      "adivinanza": "Tengo vagones y voy por rieles. ¿Qué soy?",
+      "respuestas": [
+        "tren"
+      ]
+    },
+    {
+      "adivinanza": "Tengo alas pero no soy un ave; llevo gente por el cielo. ¿Qué soy?",
+      "respuestas": [
+        "avión",
+        "avion"
+      ]
+    },
+    {
+      "adivinanza": "Floto en el agua y llevo gente por el mar. ¿Qué soy?",
+      "respuestas": [
+        "barco"
+      ]
+    },
+    {
+      "adivinanza": "Tengo tres luces: roja, amarilla y verde. ¿Qué soy?",
+      "respuestas": [
+        "semáforo",
+        "semaforo"
+      ]
+    },
+    {
+      "adivinanza": "Estoy lleno de aire, me atas con un hilo y vuelo si me sueltas. ¿Qué soy?",
+      "respuestas": [
+        "globo"
+      ]
+    },
+    {
+      "adivinanza": "Tengo una mecha, doy luz y me derrito. ¿Qué soy?",
+      "respuestas": [
+        "vela"
+      ]
+    },
+    {
+      "adivinanza": "Brillo en la mano de quien se casa. ¿Qué soy?",
+      "respuestas": [
+        "anillo"
+      ]
+    },
+    {
+      "adivinanza": "Soy una fruta amarilla y alargada que los monos adoran. ¿Qué soy?",
+      "respuestas": [
+        "plátano",
+        "platano",
+        "banana"
+      ]
+    },
+    {
+      "adivinanza": "Soy un insecto con alas de colores que sale de una oruga. ¿Qué soy?",
+      "respuestas": [
+        "mariposa"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cuatro patas, ladro y soy el mejor amigo del hombre. ¿Qué soy?",
+      "respuestas": [
+        "perro"
+      ]
+    },
+    {
+      "adivinanza": "Ronroneo, tengo bigotes y me gusta dormir al sol. ¿Qué soy?",
+      "respuestas": [
+        "gato"
+      ]
+    },
+    {
+      "adivinanza": "Tengo pico, plumas y canto por la mañana. ¿Qué soy?",
+      "respuestas": [
+        "gallo"
+      ]
+    },
+    {
+      "adivinanza": "Soy un fruto rojo, redondo, y me dicen que uno al día aleja al médico. ¿Qué soy?",
+      "respuestas": [
+        "manzana"
+      ]
+    }
+  ],
+  "momo": [
+    {
+      "adivinanza": "En japonés mi nombre significa una fruta rosada y aterciopelada. ¿Cuál es?",
+      "respuestas": [
+        "durazno",
+        "melocotón",
+        "melocoton"
+      ]
+    },
+    {
+      "adivinanza": "Mi color es un tono suave del color de las flores del duraznero y del algodón de azúcar. ¿Cuál?",
+      "respuestas": [
+        "rosa",
+        "rosado"
+      ]
+    },
+    {
+      "adivinanza": "Soy un tipo de voz cuyo nombre es el verbo japonés para «cantar». ¿Cuál es?",
+      "respuestas": [
+        "utau"
+      ]
+    },
+    {
+      "adivinanza": "Teto, Defoko y yo somos las primeras UTAU. ¿Cuántas somos?",
+      "respuestas": [
+        "tres",
+        "3"
+      ]
+    },
+    {
+      "adivinanza": "Defoko, Teto y yo somos las tres chicas ___ de UTAU, las primeras de todas.",
+      "respuestas": [
+        "originales",
+        "primeras"
+      ]
+    },
+    {
+      "adivinanza": "Mi voz es suave y de tono alto. ¿Cómo se llama ese tono?",
+      "respuestas": [
+        "aguda",
+        "agudo"
+      ]
+    },
+    {
+      "adivinanza": "Mi temática es de servicio: limpio, atiendo y sirvo el té. ¿Qué soy?",
+      "respuestas": [
+        "maid",
+        "sirvienta",
+        "mucama",
+        "criada"
+      ]
+    },
+    {
+      "adivinanza": "Llevo en la cabeza una prenda redonda, plana y verde. ¿Qué es?",
+      "respuestas": [
+        "boina"
+      ]
+    },
+    {
+      "adivinanza": "Adorno rojo con dos lazos que llevo puesto. ¿Qué es?",
+      "respuestas": [
+        "moño",
+        "mono",
+        "lazo",
+        "listón",
+        "liston"
+      ]
+    },
+    {
+      "adivinanza": "Mi nombre es el de una fruta que tiene en el centro una semilla grande y dura. ¿Cómo se llama esa parte?",
+      "respuestas": [
+        "hueso"
+      ]
+    },
+    {
+      "adivinanza": "Prenda blanca que se ata a la cintura para no mancharse al limpiar. ¿Qué es?",
+      "respuestas": [
+        "delantal",
+        "mandil"
+      ]
+    },
+    {
+      "adivinanza": "Superficie plana con asas donde llevo la taza y el pastel. ¿Qué es?",
+      "respuestas": [
+        "bandeja",
+        "charola"
+      ]
+    },
+    {
+      "adivinanza": "Completa: «¿En qué le ___, Papu?»",
+      "respuestas": [
+        "sirvo"
+      ]
+    },
+    {
+      "adivinanza": "Soy la otra UTAU de las tres originales: Teto, yo y ella. ¿Quién es?",
+      "respuestas": [
+        "defoko"
+      ]
+    },
+    {
+      "adivinanza": "Soy una de las tres primeras UTAU y me llaman Kasane. ¿Quién soy?",
+      "respuestas": [
+        "teto",
+        "kasane teto"
+      ]
+    },
+    {
+      "adivinanza": "Mi boina es de este color, el de las hojas del duraznero y el pasto.",
+      "respuestas": [
+        "verde"
+      ]
+    },
+    {
+      "adivinanza": "Mi moño es de este color, el de las cerezas y las fresas.",
+      "respuestas": [
+        "rojo"
+      ]
+    },
+    {
+      "adivinanza": "La piel de mi fruta está cubierta de esta suavidad fina y pequeñita.",
+      "respuestas": [
+        "pelusa"
+      ]
+    },
+    {
+      "adivinanza": "Roja o verde, caigo del árbol y a un famoso científico le di una idea. ¿Qué soy?",
+      "respuestas": [
+        "manzana"
+      ]
+    },
+    {
+      "adivinanza": "Tengo mis semillas por fuera, soy roja y dulce, y con crema soy postre. ¿Qué soy?",
+      "respuestas": [
+        "fresa"
+      ]
+    },
+    {
+      "adivinanza": "Amarilla por fuera, blanca por dentro; para comerme hay que desvestirme.",
+      "respuestas": [
+        "plátano",
+        "platano",
+        "banana",
+        "banano"
+      ]
+    },
+    {
+      "adivinanza": "Verde por fuera, roja por dentro, semillas negras y mucha agua. ¿Qué soy?",
+      "respuestas": [
+        "sandía",
+        "sandia"
+      ]
+    },
+    {
+      "adivinanza": "Crezco en racimos y de mí se hace el vino. ¿Qué soy?",
+      "respuestas": [
+        "uva",
+        "uvas"
+      ]
+    },
+    {
+      "adivinanza": "Llevo corona pero no soy rey, y tengo espinas pero no soy rosa.",
+      "respuestas": [
+        "piña",
+        "pina"
+      ]
+    },
+    {
+      "adivinanza": "Soy verde, muy ácida, y con agua y azúcar me vuelvo limonada.",
+      "respuestas": [
+        "limón",
+        "limon"
+      ]
+    },
+    {
+      "adivinanza": "Redonda y de gajos, mi jugo es el favorito del desayuno y le doy nombre a un color.",
+      "respuestas": [
+        "naranja"
+      ]
+    },
+    {
+      "adivinanza": "Pequeña y roja con rabito, siempre adorno el pastel.",
+      "respuestas": [
+        "cereza",
+        "guinda"
+      ]
+    },
+    {
+      "adivinanza": "Peluda por fuera; dentro llevo agua y pulpa blanca.",
+      "respuestas": [
+        "coco"
+      ]
+    },
+    {
+      "adivinanza": "Fruta tropical amarilla y anaranjada que en México se come con chile y limón.",
+      "respuestas": [
+        "mango"
+      ]
+    },
+    {
+      "adivinanza": "Verde de piel gruesa, con un hueso redondo; de mí sale el guacamole.",
+      "respuestas": [
+        "aguacate"
+      ]
+    },
+    {
+      "adivinanza": "Tengo forma de campana y dicen que no se me pueden pedir olmos.",
+      "respuestas": [
+        "pera"
+      ]
+    },
+    {
+      "adivinanza": "Por fuera café y peluda, por dentro verde con semillitas negras.",
+      "respuestas": [
+        "kiwi"
+      ]
+    },
+    {
+      "adivinanza": "Bola de piel rugosa con pulpa dulce, anaranjada o verde clara.",
+      "respuestas": [
+        "melón",
+        "melon",
+        "cantalupo"
+      ]
+    },
+    {
+      "adivinanza": "Se le ponen velas, se canta y se reparte en rebanadas. ¿Qué es?",
+      "respuestas": [
+        "pastel",
+        "tarta"
+      ]
+    },
+    {
+      "adivinanza": "Frío y cremoso, en cono o vasito; si no me apuro, me derrito.",
+      "respuestas": [
+        "helado",
+        "nieve"
+      ]
+    },
+    {
+      "adivinanza": "Crujiente y redonda, siempre me ahogo en la leche.",
+      "respuestas": [
+        "galleta"
+      ]
+    },
+    {
+      "adivinanza": "Tiembla sin miedo y me baño en caramelo.",
+      "respuestas": [
+        "flan"
+      ]
+    },
+    {
+      "adivinanza": "Tiemblo en el plato, soy de colores y de muchos sabores.",
+      "respuestas": [
+        "gelatina"
+      ]
+    },
+    {
+      "adivinanza": "Soy marrón y dulce, a veces amargo, y nazco del cacao.",
+      "respuestas": [
+        "chocolate"
+      ]
+    },
+    {
+      "adivinanza": "Tengo un agujero y siempre vengo glaseada.",
+      "respuestas": [
+        "dona",
+        "donut",
+        "rosquilla"
+      ]
+    },
+    {
+      "adivinanza": "Dorada y dulce, la hacen las abejas.",
+      "respuestas": [
+        "miel"
+      ]
+    },
+    {
+      "adivinanza": "Duro y dulce, envuelto en papel brillante, me disuelvo en la boca.",
+      "respuestas": [
+        "caramelo",
+        "dulce"
+      ]
+    },
+    {
+      "adivinanza": "Se mastica pero no se traga, y se pega en los zapatos.",
+      "respuestas": [
+        "chicle"
+      ]
+    },
+    {
+      "adivinanza": "Fruta cocida con azúcar que se unta en el pan.",
+      "respuestas": [
+        "mermelada",
+        "jalea"
+      ]
+    },
+    {
+      "adivinanza": "Delgada como papel, rellena de dulce y doblada en cuatro.",
+      "respuestas": [
+        "crepa",
+        "crepas"
+      ]
+    },
+    {
+      "adivinanza": "Entro crudo al horno y salgo dorado; con mantequilla me untan.",
+      "respuestas": [
+        "pan"
+      ]
+    },
+    {
+      "adivinanza": "Hojas en agua caliente: me sirvo en tacita por la tarde.",
+      "respuestas": [
+        "té",
+        "te"
+      ]
+    },
+    {
+      "adivinanza": "Tengo asa y boca pero no hablo; llevo lo caliente.",
+      "respuestas": [
+        "taza"
+      ]
+    },
+    {
+      "adivinanza": "Tengo pico y tapa, silbo al hervir y de mí sale el té.",
+      "respuestas": [
+        "tetera"
+      ]
+    },
+    {
+      "adivinanza": "Pequeña, revuelvo el té y no hago ruido.",
+      "respuestas": [
+        "cucharita",
+        "cuchara"
+      ]
+    },
+    {
+      "adivinanza": "Blanca y granulada, endulzo el té y causo caries.",
+      "respuestas": [
+        "azúcar",
+        "azucar"
+      ]
+    },
+    {
+      "adivinanza": "Blanca, de la vaca, me tomas con cereal.",
+      "respuestas": [
+        "leche"
+      ]
+    },
+    {
+      "adivinanza": "Negro y caliente, despierto al dormilón.",
+      "respuestas": [
+        "café",
+        "cafe"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cerdas pero no soy cerdo; barro sin cansarme.",
+      "respuestas": [
+        "escoba"
+      ]
+    },
+    {
+      "adivinanza": "Con agua y jabón dejo el suelo brillante; tengo una mecha larga.",
+      "respuestas": [
+        "trapeador",
+        "trapero",
+        "mopa"
+      ]
+    },
+    {
+      "adivinanza": "Sacudo el polvo con plumas, pero no soy ave.",
+      "respuestas": [
+        "plumero"
+      ]
+    },
+    {
+      "adivinanza": "Absorbo agua, limpio los platos y soy amarilla en la cocina.",
+      "respuestas": [
+        "esponja"
+      ]
+    },
+    {
+      "adivinanza": "Resbalo en la ducha, hago espuma y limpio tus manos.",
+      "respuestas": [
+        "jabón",
+        "jabon"
+      ]
+    },
+    {
+      "adivinanza": "Con asa y agua, cargo para trapear.",
+      "respuestas": [
+        "cubeta",
+        "balde",
+        "cubo"
+      ]
+    },
+    {
+      "adivinanza": "Tela vieja que seca y limpia la mesa.",
+      "respuestas": [
+        "trapo",
+        "paño",
+        "pano"
+      ]
+    },
+    {
+      "adivinanza": "Rujo como bestia, me trago el polvo y no tengo estómago.",
+      "respuestas": [
+        "aspiradora"
+      ]
+    },
+    {
+      "adivinanza": "Soy de jabón, redonda y brillante; vuelo y hago «pop».",
+      "respuestas": [
+        "burbuja",
+        "burbujas",
+        "pompa"
+      ]
+    },
+    {
+      "adivinanza": "De cristal y marco, me limpias para ver afuera; abierta, entra el aire.",
+      "respuestas": [
+        "ventana"
+      ]
+    },
+    {
+      "adivinanza": "Gris y fino, me poso en los muebles; el plumero me quita.",
+      "respuestas": [
+        "polvo"
+      ]
+    },
+    {
+      "adivinanza": "Doy vueltas, hago espuma y tu ropa sale limpia.",
+      "respuestas": [
+        "lavadora"
+      ]
+    },
+    {
+      "adivinanza": "Caliento y alizo las arrugas de tu camisa.",
+      "respuestas": [
+        "plancha"
+      ]
+    },
+    {
+      "adivinanza": "Seis cuerdas y una caja con un hueco por donde sale la música.",
+      "respuestas": [
+        "guitarra"
+      ]
+    },
+    {
+      "adivinanza": "Teclas blancas y negras: toco sin ser computadora.",
+      "respuestas": [
+        "piano"
+      ]
+    },
+    {
+      "adivinanza": "Me golpean con palillos y suena; tengo piel tensa.",
+      "respuestas": [
+        "tambor",
+        "tambora"
+      ]
+    },
+    {
+      "adivinanza": "Tubo de aire en el que soplo y sale música dulce.",
+      "respuestas": [
+        "flauta"
+      ]
+    },
+    {
+      "adivinanza": "Me hablas de cerca y te hago sonar más fuerte.",
+      "respuestas": [
+        "micrófono",
+        "microfono"
+      ]
+    },
+    {
+      "adivinanza": "Cuerdas, arco y caja de madera; toco notas agudas.",
+      "respuestas": [
+        "violín",
+        "violin"
+      ]
+    },
+    {
+      "adivinanza": "Repito lo que dices aunque no me hablaste; vivo en cuevas y montañas.",
+      "respuestas": [
+        "eco"
+      ]
+    },
+    {
+      "adivinanza": "Notas en líneas, para que el músico lea.",
+      "respuestas": [
+        "partitura",
+        "pentagrama"
+      ]
+    },
+    {
+      "adivinanza": "Letra y melodía: se canta y se baila.",
+      "respuestas": [
+        "canción",
+        "cancion"
+      ]
+    },
+    {
+      "adivinanza": "Saco el sonido de la música a todo volumen; soy una caja con membrana.",
+      "respuestas": [
+        "bocina",
+        "altavoz",
+        "parlante"
+      ]
+    },
+    {
+      "adivinanza": "Dos en las orejas, la música solo para ti.",
+      "respuestas": [
+        "audífonos",
+        "audifonos",
+        "auriculares"
+      ]
+    },
+    {
+      "adivinanza": "Si dices mi nombre, desaparezco.",
+      "respuestas": [
+        "silencio"
+      ]
+    },
+    {
+      "adivinanza": "Muchas voces que cantan juntas.",
+      "respuestas": [
+        "coro"
+      ]
+    },
+    {
+      "adivinanza": "De metal, soplas y suena fuerte; tengo tres pistones.",
+      "respuestas": [
+        "trompeta"
+      ]
+    },
+    {
+      "adivinanza": "Me sigues siempre bajo el sol y desaparezco de noche.",
+      "respuestas": [
+        "sombra"
+      ]
+    },
+    {
+      "adivinanza": "Tengo manecillas pero no manos, y te digo la hora.",
+      "respuestas": [
+        "reloj"
+      ]
+    },
+    {
+      "adivinanza": "Brillo de día, caliento y no me puedes mirar fijo.",
+      "respuestas": [
+        "sol"
+      ]
+    },
+    {
+      "adivinanza": "Cambio de forma cada noche, pero siempre estoy ahí.",
+      "respuestas": [
+        "luna"
+      ]
+    },
+    {
+      "adivinanza": "Pequeña puntita de luz que brilla en el cielo de noche.",
+      "respuestas": [
+        "estrella"
+      ]
+    },
+    {
+      "adivinanza": "Caigo del cielo en gotas y hago crecer las plantas.",
+      "respuestas": [
+        "lluvia"
+      ]
+    },
+    {
+      "adivinanza": "Floto, soy blanca y esponjosa, y de mí cae el agua.",
+      "respuestas": [
+        "nube"
+      ]
+    },
+    {
+      "adivinanza": "Aparezco después de llover, con siete colores.",
+      "respuestas": [
+        "arcoíris",
+        "arcoiris"
+      ]
+    },
+    {
+      "adivinanza": "No me ves, pero me sientes: muevo las hojas y despeino.",
+      "respuestas": [
+        "viento"
+      ]
+    },
+    {
+      "adivinanza": "Redondo y de cáscara frágil; me rompen para freírme.",
+      "respuestas": [
+        "huevo"
+      ]
+    },
+    {
+      "adivinanza": "Me encienden para dar luz y me consumo poco a poco.",
+      "respuestas": [
+        "vela"
+      ]
+    },
+    {
+      "adivinanza": "Pequeña y de metal, abro las puertas.",
+      "respuestas": [
+        "llave"
+      ]
+    },
+    {
+      "adivinanza": "Me usas cada noche para dormir y tengo almohada.",
+      "respuestas": [
+        "cama"
+      ]
+    },
+    {
+      "adivinanza": "Me abres en los días de lluvia y no me mojo.",
+      "respuestas": [
+        "paraguas",
+        "sombrilla"
+      ]
+    },
+    {
+      "adivinanza": "Frío y transparente, me derrito si me sacas del congelador.",
+      "respuestas": [
+        "hielo"
+      ]
+    },
+    {
+      "adivinanza": "Dos hojas que cortan y una sola unión.",
+      "respuestas": [
+        "tijeras",
+        "tijera"
+      ]
+    },
+    {
+      "adivinanza": "Tengo hojas pero no soy planta; me lees y no hablo.",
+      "respuestas": [
+        "libro"
+      ]
+    },
+    {
+      "adivinanza": "Te indico por dónde ir, pero no tengo pies.",
+      "respuestas": [
+        "mapa"
+      ]
+    },
+    {
+      "adivinanza": "Me abres para entrar y me cierras para salir.",
+      "respuestas": [
+        "puerta"
+      ]
+    },
+    {
+      "adivinanza": "Vienes a mí cuando cierras los ojos y suelo ser bonito.",
+      "respuestas": [
+        "sueño",
+        "sueno"
+      ]
+    },
+    {
+      "adivinanza": "Blanca y fría, cubro techos y calles en invierno.",
+      "respuestas": [
+        "nieve"
+      ]
+    },
+    {
+      "adivinanza": "Me ves en el espejo y en el agua, y aun así no soy tú.",
+      "respuestas": [
+        "reflejo"
+      ]
+    },
+    {
+      "adivinanza": "Hago miel y zumbo de flor en flor.",
+      "respuestas": [
+        "abeja"
+      ]
+    },
+    {
+      "adivinanza": "Fui oruga y ahora vuelo con alas de colores.",
+      "respuestas": [
+        "mariposa"
+      ]
+    },
+    {
+      "adivinanza": "Naranja y larga, crezco bajo tierra y a los conejos les encanto.",
+      "respuestas": [
+        "zanahoria"
+      ]
+    },
+    {
+      "adivinanza": "Tiene ocho patas y teje su casa con hilos.",
+      "respuestas": [
+        "araña",
+        "arana"
+      ]
+    },
+    {
+      "adivinanza": "Me ponen en los pies y me atan con agujetas.",
+      "respuestas": [
+        "zapato",
+        "zapatos",
+        "tenis"
+      ]
+    },
+    {
+      "adivinanza": "Redonda y de goma, rebota y me patean.",
+      "respuestas": [
+        "pelota",
+        "balón",
+        "balon"
+      ]
+    },
+    {
+      "adivinanza": "Cuadrada, de cocina, con asas, y siempre se pone en el fuego.",
+      "respuestas": [
+        "sartén",
+        "sarten"
+      ]
+    },
+    {
+      "adivinanza": "Me ponen al cuello cuando hace mucho frío; soy larga y de lana.",
+      "respuestas": [
+        "bufanda"
+      ]
+    }
+  ],
+  "kanon": [
+    {
+      "adivinanza": "Somos dos hermanas del mismo parto y yo nací primero. ¿Cómo se llama mi hermana menor, mi otra mitad del dúo?",
+      "respuestas": [
+        "anon"
+      ]
+    },
+    {
+      "adivinanza": "Mi hermana y yo nacimos juntas y somos idénticas. ¿Qué somos?",
+      "respuestas": [
+        "gemelas",
+        "gemelos"
+      ]
+    },
+    {
+      "adivinanza": "Entre mi hermana y yo, yo nací primero: no soy la menor, soy la…",
+      "respuestas": [
+        "mayor"
+      ]
+    },
+    {
+      "adivinanza": "Nuestras voces nacieron en 2014 gracias a esta empresa japonesa, que también hace instrumentos musicales y motos. ¿Cuál?",
+      "respuestas": [
+        "yamaha"
+      ]
+    },
+    {
+      "adivinanza": "Fuimos lanzadas para VOCALOID con este número después del nombre del programa, el de mi versión. ¿Qué número?",
+      "respuestas": [
+        "3",
+        "tres"
+      ]
+    },
+    {
+      "adivinanza": "Mi lanzamiento fue el 3 de este mes, el tercero del año. ¿Qué mes?",
+      "respuestas": [
+        "marzo"
+      ]
+    },
+    {
+      "adivinanza": "La voz real de nuestras voces nunca se reveló: es algo que nadie sabe. ¿Qué es?",
+      "respuestas": [
+        "secreto",
+        "misterio"
+      ]
+    },
+    {
+      "adivinanza": "Soy seria, de carácter fuerte y regaño con cariño: la «tsun» del dúo. ¿Qué tipo de personaje mezcla «tsun» con «dere»?",
+      "respuestas": [
+        "tsundere"
+      ]
+    },
+    {
+      "adivinanza": "Lo que más me preocupa es lo que le espera a mi hermana más adelante. ¿Cómo se llama el tiempo que aún no llega?",
+      "respuestas": [
+        "futuro",
+        "porvenir"
+      ]
+    },
+    {
+      "adivinanza": "Mi hermana es espontánea, dulce y un poco así: siempre olvida dónde dejó sus cosas. ¿Cómo es?",
+      "respuestas": [
+        "despistada",
+        "distraída",
+        "distraida"
+      ]
+    },
+    {
+      "adivinanza": "Soy la que lleva el orden del salón y representa al grupo ante los maestros. ¿Qué cargo es?",
+      "respuestas": [
+        "delegada",
+        "delegado",
+        "jefa de clase",
+        "jefa de grupo"
+      ]
+    },
+    {
+      "adivinanza": "Tengo 18 años y estudio en la escuela que va antes de la universidad. ¿Cuál es?",
+      "respuestas": [
+        "preparatoria",
+        "prepa",
+        "bachillerato"
+      ]
+    },
+    {
+      "adivinanza": "Cubren mis orejas, se conectan a la música y casi nunca me los quito. ¿Qué son?",
+      "respuestas": [
+        "audífonos",
+        "audifonos",
+        "auriculares",
+        "cascos"
+      ]
+    },
+    {
+      "adivinanza": "Mi pelo largo se recoge así, como la cola de un caballo. ¿Cómo se llama ese peinado?",
+      "respuestas": [
+        "coleta",
+        "cola de caballo"
+      ]
+    },
+    {
+      "adivinanza": "Mi ropa es de este color, el de la noche sin luna. ¿Cuál?",
+      "respuestas": [
+        "negro"
+      ]
+    },
+    {
+      "adivinanza": "Me encanta: es de harina, se hornea y se parte en rebanadas. ¿Qué es?",
+      "respuestas": [
+        "pan"
+      ]
+    },
+    {
+      "adivinanza": "Me muevo al ritmo de la música con pasos y giros, y me encanta. ¿Qué hago?",
+      "respuestas": [
+        "bailar",
+        "baile"
+      ]
+    },
+    {
+      "adivinanza": "Somos dos voces, dos hermanas: ¿cómo se llama un grupo de dos que cantan?",
+      "respuestas": [
+        "dúo",
+        "duo"
+      ]
+    },
+    {
+      "adivinanza": "Anon y yo somos voces de este programa de canto sintético. ¿Cuál?",
+      "respuestas": [
+        "vocaloid"
+      ]
+    },
+    {
+      "adivinanza": "Tiene agujas y no cose; da vueltas sin moverse y me ayuda a llegar a tiempo a clase. ¿Qué es?",
+      "respuestas": [
+        "reloj"
+      ]
+    },
+    {
+      "adivinanza": "Blanco por dentro, amarillo en el centro, con una cáscara que se rompe. ¿Qué es?",
+      "respuestas": [
+        "huevo"
+      ]
+    },
+    {
+      "adivinanza": "Tiene hojas pero no es árbol y tiene lomo pero no es animal. ¿Qué es?",
+      "respuestas": [
+        "libro"
+      ]
+    },
+    {
+      "adivinanza": "Escribo con punta, me gasto si me usas y al otro lado tengo un borrador. ¿Qué soy?",
+      "respuestas": [
+        "lápiz",
+        "lapiz"
+      ]
+    },
+    {
+      "adivinanza": "Quito los errores del lápiz y me vuelvo más chiquito cada vez. ¿Qué soy?",
+      "respuestas": [
+        "borrador",
+        "goma"
+      ]
+    },
+    {
+      "adivinanza": "Siempre recta, con números en el borde, sirve para medir y trazar líneas. ¿Qué es?",
+      "respuestas": [
+        "regla"
+      ]
+    },
+    {
+      "adivinanza": "Cuando suena, toda la escuela corre: unos a clase y otros a casa. ¿Qué es?",
+      "respuestas": [
+        "timbre",
+        "campana"
+      ]
+    },
+    {
+      "adivinanza": "Todos lo llevamos puesto a la escuela y es igual para todos. ¿Qué es?",
+      "respuestas": [
+        "uniforme"
+      ]
+    },
+    {
+      "adivinanza": "Se hace en casa y si no la entregas, la maestra se enoja. ¿Qué es?",
+      "respuestas": [
+        "tarea"
+      ]
+    },
+    {
+      "adivinanza": "Te hace preguntas que debes saber, y por eso estudias la noche anterior. ¿Qué es?",
+      "respuestas": [
+        "examen"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cuatro patas y no camino; me siento contigo en clase. ¿Qué soy?",
+      "respuestas": [
+        "silla"
+      ]
+    },
+    {
+      "adivinanza": "Tiene muchas páginas con rayas donde escribes tus apuntes. ¿Qué es?",
+      "respuestas": [
+        "cuaderno",
+        "libreta"
+      ]
+    },
+    {
+      "adivinanza": "Con él cargas los libros a la espalda; tiene cierres y tirantes. ¿Qué es?",
+      "respuestas": [
+        "mochila"
+      ]
+    },
+    {
+      "adivinanza": "Es verde o negro y la maestra escribe en él con gis. ¿Qué es?",
+      "respuestas": [
+        "pizarrón",
+        "pizarron",
+        "pizarra"
+      ]
+    },
+    {
+      "adivinanza": "Tiene una hoja por cada día o mes y marca las fechas. ¿Qué es?",
+      "respuestas": [
+        "calendario"
+      ]
+    },
+    {
+      "adivinanza": "Suma, resta, multiplica y divide sin cansarse, pero no es persona. ¿Qué es?",
+      "respuestas": [
+        "calculadora"
+      ]
+    },
+    {
+      "adivinanza": "Lo abres y ves el mundo dibujado; sin él te pierdes. ¿Qué es?",
+      "respuestas": [
+        "mapa"
+      ]
+    },
+    {
+      "adivinanza": "Su aguja siempre apunta al norte. ¿Qué es?",
+      "respuestas": [
+        "brújula",
+        "brujula"
+      ]
+    },
+    {
+      "adivinanza": "Cuanto más seca, más se moja. ¿Qué es?",
+      "respuestas": [
+        "toalla"
+      ]
+    },
+    {
+      "adivinanza": "Tengo dientes pero no muerdo; sirvo para dejar el pelo en orden. ¿Qué soy?",
+      "respuestas": [
+        "peine"
+      ]
+    },
+    {
+      "adivinanza": "Me sigues a todas partes y desaparezco en la oscuridad. ¿Qué soy?",
+      "respuestas": [
+        "sombra"
+      ]
+    },
+    {
+      "adivinanza": "Hablo sin boca y te contesto sin oídos; me oyes en la montaña. ¿Qué soy?",
+      "respuestas": [
+        "eco"
+      ]
+    },
+    {
+      "adivinanza": "Vivo de pie, lloro cera y me apago con el viento. ¿Qué soy?",
+      "respuestas": [
+        "vela"
+      ]
+    },
+    {
+      "adivinanza": "Soy de vidrio y repito todo lo que haces, pero al revés. ¿Qué soy?",
+      "respuestas": [
+        "espejo"
+      ]
+    },
+    {
+      "adivinanza": "Cambio de forma cada noche y alumbro sin ser sol. ¿Qué soy?",
+      "respuestas": [
+        "luna"
+      ]
+    },
+    {
+      "adivinanza": "Sale por el este, calienta y no puedes mirarlo fijo. ¿Qué es?",
+      "respuestas": [
+        "sol"
+      ]
+    },
+    {
+      "adivinanza": "Miles brillan de noche y se esconden de día. ¿Qué son?",
+      "respuestas": [
+        "estrellas",
+        "estrella"
+      ]
+    },
+    {
+      "adivinanza": "Blanca y de algodón flota en el cielo, y cuando se oscurece llora. ¿Qué es?",
+      "respuestas": [
+        "nube"
+      ]
+    },
+    {
+      "adivinanza": "Cae del cielo sin lastimarse, y el paraguas me detiene. ¿Qué soy?",
+      "respuestas": [
+        "lluvia"
+      ]
+    },
+    {
+      "adivinanza": "Siete colores aparecen tras la lluvia, sin ser pintura. ¿Qué es?",
+      "respuestas": [
+        "arcoíris",
+        "arcoiris"
+      ]
+    },
+    {
+      "adivinanza": "No lo ves, pero mueve las hojas y silba. ¿Qué es?",
+      "respuestas": [
+        "viento"
+      ]
+    },
+    {
+      "adivinanza": "Es agua que se puso dura de frío. ¿Qué es?",
+      "respuestas": [
+        "hielo"
+      ]
+    },
+    {
+      "adivinanza": "Cae blanca del cielo y con ella se hacen muñecos. ¿Qué es?",
+      "respuestas": [
+        "nieve"
+      ]
+    },
+    {
+      "adivinanza": "Primero llega su luz y después el ruido, en plena tormenta. ¿Cómo se llama esa luz?",
+      "respuestas": [
+        "rayo"
+      ]
+    },
+    {
+      "adivinanza": "Se abre con la lluvia y se cierra con el sol. ¿Qué es?",
+      "respuestas": [
+        "paraguas"
+      ]
+    },
+    {
+      "adivinanza": "Abro puertas sin tener manos. ¿Qué soy?",
+      "respuestas": [
+        "llave"
+      ]
+    },
+    {
+      "adivinanza": "Dos hojas unidas por un tornillo que cortan papel. ¿Qué son?",
+      "respuestas": [
+        "tijeras",
+        "tijera"
+      ]
+    },
+    {
+      "adivinanza": "Es un círculo de metal que se lleva en el dedo, y en las bodas se intercambia. ¿Qué es?",
+      "respuestas": [
+        "anillo"
+      ]
+    },
+    {
+      "adivinanza": "Seis cuerdas, un cuerpo hueco y se toca con los dedos. ¿Qué es?",
+      "respuestas": [
+        "guitarra"
+      ]
+    },
+    {
+      "adivinanza": "Tiene teclas blancas y negras y un sonido muy elegante. ¿Qué es?",
+      "respuestas": [
+        "piano"
+      ]
+    },
+    {
+      "adivinanza": "Le pegan y suena, y nunca se queja. ¿Qué es?",
+      "respuestas": [
+        "tambor"
+      ]
+    },
+    {
+      "adivinanza": "Me acercan a la boca para que se escuche más fuerte la voz. ¿Qué soy?",
+      "respuestas": [
+        "micrófono",
+        "microfono"
+      ]
+    },
+    {
+      "adivinanza": "Suena y te hablan desde lejos aunque no veas a nadie. ¿Qué es?",
+      "respuestas": [
+        "teléfono",
+        "telefono",
+        "celular"
+      ]
+    },
+    {
+      "adivinanza": "Es redonda, rebota y todos la patean o la lanzan. ¿Qué es?",
+      "respuestas": [
+        "pelota",
+        "balón",
+        "balon"
+      ]
+    },
+    {
+      "adivinanza": "Tiene seis caras con puntitos y decide quién avanza en el juego. ¿Qué es?",
+      "respuestas": [
+        "dado"
+      ]
+    },
+    {
+      "adivinanza": "Tiene 64 casillas, reyes y reinas, y se juega de a dos. ¿Qué es?",
+      "respuestas": [
+        "ajedrez"
+      ]
+    },
+    {
+      "adivinanza": "Redonda y plana, de maíz, acompaña a los tacos. ¿Qué es?",
+      "respuestas": [
+        "tortilla"
+      ]
+    },
+    {
+      "adivinanza": "Es amarillo, con agujeros, y a los ratones les encanta. ¿Qué es?",
+      "respuestas": [
+        "queso"
+      ]
+    },
+    {
+      "adivinanza": "Roja y redonda, la de Blancanieves tenía veneno. ¿Qué es?",
+      "respuestas": [
+        "manzana"
+      ]
+    },
+    {
+      "adivinanza": "Amarillo y curvo, se pela antes de comer. ¿Qué es?",
+      "respuestas": [
+        "plátano",
+        "platano"
+      ]
+    },
+    {
+      "adivinanza": "Racimo de bolitas verdes o moradas, de ellas sale el vino. ¿Qué son?",
+      "respuestas": [
+        "uvas",
+        "uva"
+      ]
+    },
+    {
+      "adivinanza": "Te hace llorar sin pegarte y tiene muchas capas. ¿Qué es?",
+      "respuestas": [
+        "cebolla"
+      ]
+    },
+    {
+      "adivinanza": "Blanca y granulada, viene del mar y le da sabor a la comida. ¿Qué es?",
+      "respuestas": [
+        "sal"
+      ]
+    },
+    {
+      "adivinanza": "Blanca y dulce, se mezcla en el café. ¿Qué es?",
+      "respuestas": [
+        "azúcar",
+        "azucar"
+      ]
+    },
+    {
+      "adivinanza": "Blanco líquido que se bebe en el desayuno y se obtiene de la vaca. ¿Qué es?",
+      "respuestas": [
+        "leche"
+      ]
+    },
+    {
+      "adivinanza": "Dulce y dorada, la hacen las abejas. ¿Qué es?",
+      "respuestas": [
+        "miel"
+      ]
+    },
+    {
+      "adivinanza": "Viene del cacao, es café y dulce, y se derrite en la mano. ¿Qué es?",
+      "respuestas": [
+        "chocolate"
+      ]
+    },
+    {
+      "adivinanza": "Frío y dulce, en cono, se derrite con el sol. ¿Qué es?",
+      "respuestas": [
+        "helado"
+      ]
+    },
+    {
+      "adivinanza": "Se le soplan las velas el día de tu cumpleaños. ¿Qué es?",
+      "respuestas": [
+        "pastel",
+        "tarta"
+      ]
+    },
+    {
+      "adivinanza": "Crujiente y redonda, a veces con chispas, se moja en leche. ¿Qué es?",
+      "respuestas": [
+        "galleta"
+      ]
+    },
+    {
+      "adivinanza": "Verde por fuera, roja por dentro, con semillas negras y mucha agua. ¿Qué es?",
+      "respuestas": [
+        "sandía",
+        "sandia"
+      ]
+    },
+    {
+      "adivinanza": "Es una fruta cítrica que se llama igual que su color. ¿Qué es?",
+      "respuestas": [
+        "naranja"
+      ]
+    },
+    {
+      "adivinanza": "Zumba, hace miel y pica si la molestas. ¿Qué es?",
+      "respuestas": [
+        "abeja"
+      ]
+    },
+    {
+      "adivinanza": "Tiene ocho patas y teje su casa con hilo. ¿Qué es?",
+      "respuestas": [
+        "araña",
+        "arana"
+      ]
+    },
+    {
+      "adivinanza": "Fue oruga y ahora vuela con alas de colores. ¿Qué es?",
+      "respuestas": [
+        "mariposa"
+      ]
+    },
+    {
+      "adivinanza": "Pone huevos y cacarea por la mañana. ¿Qué es?",
+      "respuestas": [
+        "gallina"
+      ]
+    },
+    {
+      "adivinanza": "Tiene manchas, dice «muuu» y nos da leche. ¿Qué es?",
+      "respuestas": [
+        "vaca"
+      ]
+    },
+    {
+      "adivinanza": "Maúlla, caza ratones y se limpia con la lengua. ¿Qué es?",
+      "respuestas": [
+        "gato"
+      ]
+    },
+    {
+      "adivinanza": "Ladra, mueve la cola y es el mejor amigo del hombre. ¿Qué es?",
+      "respuestas": [
+        "perro"
+      ]
+    },
+    {
+      "adivinanza": "Vive en el agua, nada con aletas y respira con branquias. ¿Qué es?",
+      "respuestas": [
+        "pez"
+      ]
+    },
+    {
+      "adivinanza": "Camina despacio con su casa de caparazón y le ganó la carrera a la liebre. ¿Qué es?",
+      "respuestas": [
+        "tortuga"
+      ]
+    },
+    {
+      "adivinanza": "Es grande, gris, con trompa larga y orejas enormes. ¿Qué es?",
+      "respuestas": [
+        "elefante"
+      ]
+    },
+    {
+      "adivinanza": "Tiene el cuello larguísimo y come hojas de lo más alto. ¿Qué es?",
+      "respuestas": [
+        "jirafa"
+      ]
+    },
+    {
+      "adivinanza": "Es un ave que no vuela, viste como de frac y vive en el hielo. ¿Qué es?",
+      "respuestas": [
+        "pingüino",
+        "pinguino"
+      ]
+    },
+    {
+      "adivinanza": "Duerme de cabeza y vuela de noche sin ser pájaro. ¿Qué es?",
+      "respuestas": [
+        "murciélago",
+        "murcielago"
+      ]
+    },
+    {
+      "adivinanza": "Tiene ojos enormes y ulula en la noche. ¿Qué es?",
+      "respuestas": [
+        "búho",
+        "buho",
+        "lechuza"
+      ]
+    },
+    {
+      "adivinanza": "Va sobre rieles, hace «chu chu» y tiene muchos vagones. ¿Qué es?",
+      "respuestas": [
+        "tren"
+      ]
+    },
+    {
+      "adivinanza": "Tiene dos ruedas y pedales, pero ningún motor. ¿Qué es?",
+      "respuestas": [
+        "bicicleta",
+        "bici"
+      ]
+    },
+    {
+      "adivinanza": "Tiene alas pero no plumas, y cruza el cielo con pasajeros. ¿Qué es?",
+      "respuestas": [
+        "avión",
+        "avion"
+      ]
+    },
+    {
+      "adivinanza": "Flota y cruza el mar con velas o con motor. ¿Qué es?",
+      "respuestas": [
+        "barco"
+      ]
+    },
+    {
+      "adivinanza": "Siempre van de dos en dos, y los pies viven adentro. ¿Qué son?",
+      "respuestas": [
+        "zapatos",
+        "zapato"
+      ]
+    },
+    {
+      "adivinanza": "Se lleva en el pie y siempre se pierde uno en la lavadora. ¿Qué es?",
+      "respuestas": [
+        "calcetín",
+        "calcetin",
+        "calcetines",
+        "calcetas"
+      ]
+    },
+    {
+      "adivinanza": "Atrapa recuerdos con un clic y los guarda en una foto. ¿Qué es?",
+      "respuestas": [
+        "cámara",
+        "camara"
+      ]
+    },
+    {
+      "adivinanza": "Piensa con chips, tiene pantalla y guardas tus archivos en ella. ¿Qué es?",
+      "respuestas": [
+        "computadora",
+        "computador",
+        "ordenador"
+      ]
+    },
+    {
+      "adivinanza": "Calienta y quema, y si le quitas el aire, muere. ¿Qué es?",
+      "respuestas": [
+        "fuego"
+      ]
+    },
+    {
+      "adivinanza": "No tiene color, sabor ni olor, pero la vida la necesita. ¿Qué es?",
+      "respuestas": [
+        "agua"
+      ]
+    },
+    {
+      "adivinanza": "Tiene raíces, tronco y ramas, y da sombra. ¿Qué es?",
+      "respuestas": [
+        "árbol",
+        "arbol"
+      ]
+    },
+    {
+      "adivinanza": "Tiene pétalos de colores y huele bonito. ¿Qué es?",
+      "respuestas": [
+        "flor"
+      ]
+    },
+    {
+      "adivinanza": "Corre sin piernas y desemboca en el mar. ¿Qué es?",
+      "respuestas": [
+        "río",
+        "rio"
+      ]
+    },
+    {
+      "adivinanza": "Es muy alta, con la cima cubierta de nieve y se escala con esfuerzo. ¿Qué es?",
+      "respuestas": [
+        "montaña",
+        "montana"
+      ]
+    }
+  ],
+  "anon": [
+    {
+      "adivinanza": "Soy la hermana mayor, lista y seria, de Anon. ¿Cómo me llamo?",
+      "respuestas": [
+        "kanon"
+      ]
+    },
+    {
+      "adivinanza": "Me encanta comer esto: es suave, se hornea y huele riquísimo. ¿Qué es?",
+      "respuestas": [
+        "pan",
+        "pancito"
+      ]
+    },
+    {
+      "adivinanza": "Yamaha nos lanzó con este proyecto, «AnoKano ___». ¿Cuál es la palabra que falta?",
+      "respuestas": [
+        "project",
+        "proyecto"
+      ]
+    },
+    {
+      "adivinanza": "Es la empresa que creó las voces de Anon y Kanon con VOCALOID3. ¿Cuál es?",
+      "respuestas": [
+        "yamaha"
+      ]
+    },
+    {
+      "adivinanza": "¿En qué año lanzó Yamaha a Anon y Kanon? (Pista: es el 2014)",
+      "respuestas": [
+        "2014",
+        "dos mil catorce"
+      ]
+    },
+    {
+      "adivinanza": "Nacimos como voces en este mes, el 3 del mes tres. ¿Cuál es?",
+      "respuestas": [
+        "marzo"
+      ]
+    },
+    {
+      "adivinanza": "Anon y Kanon somos voces de VOCALOID con este número. ¿Cuál?",
+      "respuestas": [
+        "tres",
+        "3"
+      ]
+    },
+    {
+      "adivinanza": "Mi ropa es de este color, y mi hermana también lo usa: el de las nubes bonitas.",
+      "respuestas": [
+        "blanco"
+      ]
+    },
+    {
+      "adivinanza": "Me los pongo en las orejas para escuchar mi música favorita. ¿Qué son?",
+      "respuestas": [
+        "audífonos",
+        "audifonos",
+        "auriculares"
+      ]
+    },
+    {
+      "adivinanza": "Me encanta mover los pies al ritmo de la música. ¿Qué hago?",
+      "respuestas": [
+        "bailar",
+        "baile"
+      ]
+    },
+    {
+      "adivinanza": "Soy estudiante de este nivel escolar, después de la secundaria. ¿Cuál es?",
+      "respuestas": [
+        "preparatoria",
+        "prepa",
+        "bachillerato"
+      ]
+    },
+    {
+      "adivinanza": "Las voces reales de Anon y Kanon nunca se revelaron. Eso es un...",
+      "respuestas": [
+        "misterio",
+        "secreto"
+      ]
+    },
+    {
+      "adivinanza": "En nuestro dúo, mi voz es dulce y melodiosa, la de la «___». ¿Qué palabra falta?",
+      "respuestas": [
+        "dere"
+      ]
+    },
+    {
+      "adivinanza": "En mi perfil oficial tengo esta edad. ¿Cuántos años?",
+      "respuestas": [
+        "dieciocho",
+        "18"
+      ]
+    },
+    {
+      "adivinanza": "Kanon es mi ___ mayor, y siempre se preocupa por mí.",
+      "respuestas": [
+        "hermana"
+      ]
+    },
+    {
+      "adivinanza": "Somos dos hermanas que nacieron juntas, casi iguales. ¿Cómo nos llaman?",
+      "respuestas": [
+        "gemelas",
+        "mellizas"
+      ]
+    },
+    {
+      "adivinanza": "Soy espontánea y se me olvida lo que iba a decir. ¿Cómo soy?",
+      "respuestas": [
+        "despistada",
+        "distraída",
+        "distraida"
+      ]
+    },
+    {
+      "adivinanza": "Mi hermana y yo somos dos personas cantando juntas. ¿Cómo se llama un grupo de dos?",
+      "respuestas": [
+        "dúo",
+        "duo"
+      ]
+    },
+    {
+      "adivinanza": "Soy un programa que canta con voz de persona, y Anon es una de mis voces. ¿Qué soy?",
+      "respuestas": [
+        "vocaloid"
+      ]
+    },
+    {
+      "adivinanza": "Sigo a la persona que me crea y siempre está pegada a sus pies. ¿Qué soy?",
+      "respuestas": [
+        "sombra"
+      ]
+    },
+    {
+      "adivinanza": "Tengo manecillas pero no me abrazo, tengo números pero no sé contar. ¿Qué soy?",
+      "respuestas": [
+        "reloj"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cáscara pero no soy fruta; me rompen para hacer el desayuno. ¿Qué soy?",
+      "respuestas": [
+        "huevo"
+      ]
+    },
+    {
+      "adivinanza": "Cuanto más me quitas capas, más lloras. ¿Qué soy?",
+      "respuestas": [
+        "cebolla"
+      ]
+    },
+    {
+      "adivinanza": "Salgo de día, caliento todo y no me puedes mirar de frente. ¿Qué soy?",
+      "respuestas": [
+        "sol"
+      ]
+    },
+    {
+      "adivinanza": "Salgo de noche, cambio de forma y todos me ven en el cielo. ¿Qué soy?",
+      "respuestas": [
+        "luna"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarilla, tengo agujeros y absorbo el agua. Me usan para lavar. ¿Qué soy?",
+      "respuestas": [
+        "esponja"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca, salada, y le doy sabor a las comidas. ¿Qué soy?",
+      "respuestas": [
+        "sal"
+      ]
+    },
+    {
+      "adivinanza": "Mientras más vivo, más me acabo, y doy luz si me enciendes. ¿Qué soy?",
+      "respuestas": [
+        "vela",
+        "veladora"
+      ]
+    },
+    {
+      "adivinanza": "Me miras y me ves igual a ti, pero no soy tú. ¿Qué soy?",
+      "respuestas": [
+        "espejo"
+      ]
+    },
+    {
+      "adivinanza": "Abro puertas y las cierro, pero no soy persona. ¿Qué soy?",
+      "respuestas": [
+        "llave"
+      ]
+    },
+    {
+      "adivinanza": "Me abren cuando llueve y me cierran cuando sale el sol. ¿Qué soy?",
+      "respuestas": [
+        "paraguas",
+        "sombrilla"
+      ]
+    },
+    {
+      "adivinanza": "Me usas todos los días para dormir, ¡y a veces no quiero salir de mí!",
+      "respuestas": [
+        "cama"
+      ]
+    },
+    {
+      "adivinanza": "Soy pequeño, blanco, con dientes, y espanto a los vampiros. ¿Qué soy?",
+      "respuestas": [
+        "ajo"
+      ]
+    },
+    {
+      "adivinanza": "Tengo teclas blancas y negras y no soy una computadora. ¿Qué soy?",
+      "respuestas": [
+        "piano"
+      ]
+    },
+    {
+      "adivinanza": "Tengo seis cuerdas y me tocan con los dedos. ¿Qué soy?",
+      "respuestas": [
+        "guitarra"
+      ]
+    },
+    {
+      "adivinanza": "Me golpean para que suene, pero no me quejo. ¿Qué soy?",
+      "respuestas": [
+        "tambor"
+      ]
+    },
+    {
+      "adivinanza": "Me pones frente a la boca para que tu voz suene más fuerte. ¿Qué soy?",
+      "respuestas": [
+        "micrófono",
+        "microfono"
+      ]
+    },
+    {
+      "adivinanza": "Repito lo que dices pero no soy un loro. ¿Qué soy?",
+      "respuestas": [
+        "eco"
+      ]
+    },
+    {
+      "adivinanza": "Tengo letra y melodía, y a veces me tarareas en la ducha. ¿Qué soy?",
+      "respuestas": [
+        "canción",
+        "cancion"
+      ]
+    },
+    {
+      "adivinanza": "Si hablas de mí, desaparezco. ¿Qué soy?",
+      "respuestas": [
+        "silencio"
+      ]
+    },
+    {
+      "adivinanza": "Tengo líneas, pentagramas y notas, y los músicos me leen. ¿Qué soy?",
+      "respuestas": [
+        "partitura"
+      ]
+    },
+    {
+      "adivinanza": "Tengo cuatro cuerdas, un arco y sonido agudo. ¿Qué soy?",
+      "respuestas": [
+        "violín",
+        "violin"
+      ]
+    },
+    {
+      "adivinanza": "Soy larga, hueca, y suena si soplas en mí. ¿Qué soy?",
+      "respuestas": [
+        "flauta"
+      ]
+    },
+    {
+      "adivinanza": "Cuelgo en lo alto, me mueven y hago tin-tan. ¿Qué soy?",
+      "respuestas": [
+        "campana"
+      ]
+    },
+    {
+      "adivinanza": "Me prendes y sale música sin que haya nadie adentro. ¿Qué soy?",
+      "respuestas": [
+        "radio"
+      ]
+    },
+    {
+      "adivinanza": "Soy redondo y plano, giro y suena la música al ponerme una aguja. ¿Qué soy?",
+      "respuestas": [
+        "disco",
+        "vinilo"
+      ]
+    },
+    {
+      "adivinanza": "Las manos chocan y se oye un ruido que significa «¡bravo!». ¿Qué es?",
+      "respuestas": [
+        "aplauso",
+        "aplausos"
+      ]
+    },
+    {
+      "adivinanza": "Aquí suben los artistas a cantar, con luces y público. ¿Qué es?",
+      "respuestas": [
+        "escenario"
+      ]
+    },
+    {
+      "adivinanza": "Mucha gente, un artista y música en vivo. ¿Qué es?",
+      "respuestas": [
+        "concierto"
+      ]
+    },
+    {
+      "adivinanza": "Es amarilla, suave, y la unto sobre el pan. ¿Qué es?",
+      "respuestas": [
+        "mantequilla"
+      ]
+    },
+    {
+      "adivinanza": "Caliento todo y hago que el pan salga crujiente. ¿Qué soy?",
+      "respuestas": [
+        "horno"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca y polvorienta; con agua me vuelvo masa para el pan. ¿Qué soy?",
+      "respuestas": [
+        "harina"
+      ]
+    },
+    {
+      "adivinanza": "Soy dulce, crujiente, redonda y voy bien con la leche. ¿Qué soy?",
+      "respuestas": [
+        "galleta"
+      ]
+    },
+    {
+      "adivinanza": "Tengo velas, crema y se come en los cumpleaños. ¿Qué soy?",
+      "respuestas": [
+        "pastel",
+        "pastelito"
+      ]
+    },
+    {
+      "adivinanza": "Soy redonda, de maíz y me usas para los tacos. ¿Qué soy?",
+      "respuestas": [
+        "tortilla"
+      ]
+    },
+    {
+      "adivinanza": "Dos rebanadas de pan y algo rico adentro. ¿Qué soy?",
+      "respuestas": [
+        "sándwich",
+        "sandwich",
+        "emparedado"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarillo, tengo agujeros y me gusta a los ratones. ¿Qué soy?",
+      "respuestas": [
+        "queso"
+      ]
+    },
+    {
+      "adivinanza": "Soy dulce, espesa y voy sobre el pan tostado, hecha de frutas. ¿Qué soy?",
+      "respuestas": [
+        "mermelada"
+      ]
+    },
+    {
+      "adivinanza": "Me da la vaca y me tomas en el desayuno. ¿Qué soy?",
+      "respuestas": [
+        "leche"
+      ]
+    },
+    {
+      "adivinanza": "Me hacen las abejas, soy dulce y dorada. ¿Qué soy?",
+      "respuestas": [
+        "miel"
+      ]
+    },
+    {
+      "adivinanza": "Soy roja o verde, redonda, y un doctor me evita si me comes al día. ¿Qué soy?",
+      "respuestas": [
+        "manzana"
+      ]
+    },
+    {
+      "adivinanza": "Soy larga, amarilla y me pelas antes de comerme. ¿Qué soy?",
+      "respuestas": [
+        "plátano",
+        "platano",
+        "banana"
+      ]
+    },
+    {
+      "adivinanza": "Cuelgo en racimos, soy pequeña, y de mí sale el vino. ¿Qué soy?",
+      "respuestas": [
+        "uva",
+        "uvas"
+      ]
+    },
+    {
+      "adivinanza": "Soy roja, pequeña, con semillitas por fuera. ¿Qué soy?",
+      "respuestas": [
+        "fresa"
+      ]
+    },
+    {
+      "adivinanza": "Verde por fuera, roja por dentro, con muchas semillas negras. ¿Qué soy?",
+      "respuestas": [
+        "sandía",
+        "sandia"
+      ]
+    },
+    {
+      "adivinanza": "Tengo una corona de hojas y soy dulce y amarilla por dentro. ¿Qué soy?",
+      "respuestas": [
+        "piña",
+        "pina"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarillo y ácido, y con agua y azúcar me hacen limonada. ¿Qué soy?",
+      "respuestas": [
+        "limón",
+        "limon"
+      ]
+    },
+    {
+      "adivinanza": "Soy marrón por fuera, blanco por dentro, y tengo agua dulce. ¿Qué soy?",
+      "respuestas": [
+        "coco"
+      ]
+    },
+    {
+      "adivinanza": "Soy naranja, crezco bajo tierra y a los conejos les encanto. ¿Qué soy?",
+      "respuestas": [
+        "zanahoria"
+      ]
+    },
+    {
+      "adivinanza": "Crezco bajo tierra y me hacen en puré, frita o al horno. ¿Qué soy?",
+      "respuestas": [
+        "papa",
+        "patata"
+      ]
+    },
+    {
+      "adivinanza": "Soy amarillo, me hacen palomitas y tortillas. ¿Qué soy?",
+      "respuestas": [
+        "maíz",
+        "maiz",
+        "elote"
+      ]
+    },
+    {
+      "adivinanza": "Soy rojo, redondo y me ponen en las ensaladas y las salsas. ¿Qué soy?",
+      "respuestas": [
+        "tomate",
+        "jitomate"
+      ]
+    },
+    {
+      "adivinanza": "Soy picante y tengo fama de hacer llorar a los que no aguantan. ¿Qué soy?",
+      "respuestas": [
+        "chile"
+      ]
+    },
+    {
+      "adivinanza": "Soy verde, cremoso, y me usan para hacer guacamole. ¿Qué soy?",
+      "respuestas": [
+        "aguacate"
+      ]
+    },
+    {
+      "adivinanza": "Soy transparente, frío y me pones al vaso para enfriar tu bebida. ¿Qué soy?",
+      "respuestas": [
+        "hielo"
+      ]
+    },
+    {
+      "adivinanza": "Floto en el cielo, soy blanca y esponjosa, y a veces me pongo gris. ¿Qué soy?",
+      "respuestas": [
+        "nube"
+      ]
+    },
+    {
+      "adivinanza": "Caigo del cielo en gotas y mojo todo. ¿Qué soy?",
+      "respuestas": [
+        "lluvia"
+      ]
+    },
+    {
+      "adivinanza": "Aparezco con lluvia y sol, tengo siete colores y estoy curvo. ¿Qué soy?",
+      "respuestas": [
+        "arcoíris",
+        "arcoiris"
+      ]
+    },
+    {
+      "adivinanza": "No me ves, pero me sientes; muevo las hojas y despeino a todos. ¿Qué soy?",
+      "respuestas": [
+        "viento"
+      ]
+    },
+    {
+      "adivinanza": "Soy blanca, fría y caigo del cielo en invierno. ¿Qué soy?",
+      "respuestas": [
+        "nieve"
+      ]
+    },
+    {
+      "adivinanza": "Quemo, doy luz y calor, y si me tocas te duele. ¿Qué soy?",
+      "respuestas": [
+        "fuego"
+      ]
+    },
+    {
+      "adivinanza": "Soy transparente, sin sabor, y todos los seres vivos me necesitan. ¿Qué soy?",
+      "respuestas": [
+        "agua"
+      ]
+    },
+    {
+      "adivinanza": "De noche brillo como un diamante en el cielo, muy pequeña y lejana. ¿Qué soy?",
+      "respuestas": [
+        "estrella"
+      ]
+    },
+    {
+      "adivinanza": "Soy grande, azul, salado y tengo olas. ¿Qué soy?",
+      "respuestas": [
+        "mar",
+        "océano",
+        "oceano"
+      ]
+    },
+    {
+      "adivinanza": "Soy muy alta, de piedra, y a veces tengo nieve en la punta. ¿Qué soy?",
+      "respuestas": [
+        "montaña",
+        "montana",
+        "monte"
+      ]
+    },
+    {
+      "adivinanza": "Voy corriendo sin patas hacia el mar. ¿Qué soy?",
+      "respuestas": [
+        "río",
+        "rio"
+      ]
+    },
+    {
+      "adivinanza": "Tengo tronco, ramas y hojas, y doy sombra. ¿Qué soy?",
+      "respuestas": [
+        "árbol",
+        "arbol"
+      ]
+    },
+    {
+      "adivinanza": "Soy de colores, huelo bonito y a las abejas les gusto. ¿Qué soy?",
+      "respuestas": [
+        "flor"
+      ]
+    },
+    {
+      "adivinanza": "Soy verde, caigo en otoño y me llevo en el viento. ¿Qué soy?",
+      "respuestas": [
+        "hoja"
+      ]
+    },
+    {
+      "adivinanza": "Zumbo, hago miel y tengo rayas amarillas y negras. ¿Qué soy?",
+      "respuestas": [
+        "abeja"
+      ]
+    },
+    {
+      "adivinanza": "Tengo ocho patas y hago telarañas. ¿Qué soy?",
+      "respuestas": [
+        "araña",
+        "arana"
+      ]
+    },
+    {
+      "adivinanza": "Pongo huevos y canto «cocorocó»... bueno, mi pareja canta. ¿Qué soy?",
+      "respuestas": [
+        "gallina"
+      ]
+    },
+    {
+      "adivinanza": "Me encantan los ratones, ronroneo y tengo bigotes. ¿Qué soy?",
+      "respuestas": [
+        "gato"
+      ]
+    },
+    {
+      "adivinanza": "Soy el mejor amigo del humano y muevo la cola. ¿Qué soy?",
+      "respuestas": [
+        "perro"
+      ]
+    },
+    {
+      "adivinanza": "Vivo en el agua, no tengo patas y nado con aletas. ¿Qué soy?",
+      "respuestas": [
+        "pez"
+      ]
+    },
+    {
+      "adivinanza": "Voy lento, llevo mi casa a cuestas y tengo caparazón. ¿Qué soy?",
+      "respuestas": [
+        "tortuga"
+      ]
+    },
+    {
+      "adivinanza": "Dejo un rastro brillante y voy muy despacio con mi casita. ¿Qué soy?",
+      "respuestas": [
+        "caracol"
+      ]
+    },
+    {
+      "adivinanza": "Primero fui oruga, luego me hice capullo, y ahora vuelo con alas de colores. ¿Qué soy?",
+      "respuestas": [
+        "mariposa"
+      ]
+    },
+    {
+      "adivinanza": "Soy enorme, gris, con trompa y orejas grandes. ¿Qué soy?",
+      "respuestas": [
+        "elefante"
+      ]
+    },
+    {
+      "adivinanza": "Tengo el cuello más largo de todos los animales. ¿Qué soy?",
+      "respuestas": [
+        "jirafa"
+      ]
+    },
+    {
+      "adivinanza": "Soy un caballo con rayas blancas y negras. ¿Qué soy?",
+      "respuestas": [
+        "cebra"
+      ]
+    },
+    {
+      "adivinanza": "Tengo ocho brazos y vivo en el fondo del mar. ¿Qué soy?",
+      "respuestas": [
+        "pulpo"
+      ]
+    },
+    {
+      "adivinanza": "Soy pequeño, tengo bigotes y le tengo miedo al gato. ¿Qué soy?",
+      "respuestas": [
+        "ratón",
+        "raton"
+      ]
+    },
+    {
+      "adivinanza": "Tengo hojas pero no soy árbol; me leen y tengo historias. ¿Qué soy?",
+      "respuestas": [
+        "libro"
+      ]
+    },
+    {
+      "adivinanza": "Con punta y goma, escribo y borro. ¿Qué soy?",
+      "respuestas": [
+        "lápiz",
+        "lapiz"
+      ]
+    },
+    {
+      "adivinanza": "Me llevas en la espalda con todos tus útiles. ¿Qué soy?",
+      "respuestas": [
+        "mochila"
+      ]
+    },
+    {
+      "adivinanza": "Soy rayado o de cuadros y tengo hojas para escribir. ¿Qué soy?",
+      "respuestas": [
+        "cuaderno",
+        "libreta"
+      ]
+    },
+    {
+      "adivinanza": "Tengo dos hojas que cortan y dos agujeros para tus dedos. ¿Qué soy?",
+      "respuestas": [
+        "tijeras",
+        "tijera"
+      ]
+    },
+    {
+      "adivinanza": "Borro lo que escribiste con lápiz. ¿Qué soy?",
+      "respuestas": [
+        "borrador",
+        "goma"
+      ]
+    }
   ]
 }

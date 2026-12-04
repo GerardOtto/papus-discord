@@ -3,8 +3,8 @@
 ## Objetivo
 Servidor de Discord de la comunidad ("Papus") del canal Vocaloid de GyroP: membresías de Ko-fi por niveles y cuatro
 bots con personalidad (**Teto, Miku, Luka y Neru**) que conversan con LLM gratuitos, cumplen tareas del servidor y moderan,
-más once que solo conversan (**Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei y Ruko**; opcionales por
-token, rol 🎤 Coro, PLAN §4) y **Mango9374**, que imita a un Papu real: da los números del día y a veces frases fijas (sin LLM, PLAN §4).
+más quince que solo conversan (**Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei, Ruko, Defoko, Momo,
+Kanon y Anon**; los cuatro últimos desde el 23 nov. 2026; opcionales por token, rol 🎤 Coro, PLAN §4) y **Mango9374**, que imita a un Papu real: da los números del día y a veces frases fijas (sin LLM, PLAN §4).
 **Plan completo y decisiones: `docs/PLAN.md`** (leer antes de cualquier cambio). Estado (16 oct. 2026): **abre al público
 el 17 oct. 2026, sin prueba cerrada**; prueba de carga cuando esté lo mínimo (gratis + Puerro, Atún, Baguette). Hecho:
 conversación con cuota y cola, LLM local (Ollama) + APIs con reparto, moderación de Neru + AutoMod, bienvenidas, servidor
@@ -25,9 +25,39 @@ sus números, #despedidas, insignias «Fan de…» de todos, placa de membresía
 Vocaloids en #centro-de-comercio, ♟️ Ajedrez en el celular (motor propio, rivales Vocaloid, retos con apuesta) y
 premio de 100 Shaulitas por idea de esta actualización (`config/premios-ideas.json`, 1.000 en total). Objetos de broma de
 cada Vocaloid (como el Machete): GyroP los está repensando, no trabajarlos por ahora.
+**Parche del salón de la fama (23 nov. 2026, SUBIDO y ANUNCIADO en #novedades el 23 nov.)**: Defoko, Momo, Kanon y Anon en el
+Coro; /nemesis con duelo (piedra, papel o tijera), soborno a ciegas de Gallerian y duelo de trivia (PLAN §3.12); ranking
+ancho (nivel, Shaulitas, colección) y ranking de la trivia; banners nuevos y alternativos solo con un Papu de membresía;
+botón del celular en los retos de ajedrez; curva de XP continua entre prestigios (sin anunciar, PLAN §3.1).
+Segunda tanda (23 nov., SUBIDA y ANUNCIADA): Tribunal de Gallerian (#casino, /tribunal), insignia Fan supremo, ~1.100 preguntas
+de Evillious (`npm run trivia:evillious`, solo videos de `videosPublicados` en config/trivia.json) y 30 cajitas musicales.
+Tercera tanda (23 nov., SUBIDA, anuncio @everyone): **los juegos no tienen límite de XP** (`limites.sinLimite` en config/trivia.json),
+🃏 Memorize en el celular y consumibles de la trivia en la Trivia del celular.
 **¡Adivina, Papu! (20 nov. 2026, PLAN §3.17)**: adivinanzas al aire de cualquier tema (835 en `content/adivinanzas.json`),
 pozo de 50 a 150 Shaulitas en 2 min, dorada, bote, 4 premios al día, 🧠 Sabelotodo semanal, `/adivinanza`; +100
 adivinanzas de boda por personaje; las ofertas de #centro-de-comercio muestran las cartas de los objetos.
+**Parche del 28 nov. 2026 (PLAN §3.18, SUBIDO y ANUNCIADO en #novedades el 28 nov.)**: ranking diario en tablero de 3 columnas con cambios de puesto contra
+ayer; Memorize con 8 tamaños y retos contrarreloj con apuesta; raid de jefe (`/pelea modo:jefe`, 1 al día, cuotas fijas,
+boletos libres); Busca-baguettes, Ahorcado, Rompecabezas y Conecta 4 en el celular; 50 logros (`/logros`); fuente para
+letras de adorno en los nombres. Logros retroactivos: 346 a 56 Papus (37.300 Shaulitas).
+**Jefes de raid con habilidad (30 nov. 2026, SUBIDO y ANUNCIADO en #novedades el 30 nov.)**: Goku Ultra Instinto, Banica Conchita, Sateriasis Venomania y Shrek
+(grupo `"jefe"`, solo raid; PLAN §3.18); los 4 con avatar. Gallerian (Soborno) y diálogos en las peleas (`content/peleas-dialogos.json`) el 30 nov. Raid con jefe elegido: `/pelea modo:jefe` y el roster (GyroP y Mods) o `nube\nube.cmd npm raid:lanzar <jefe> [canal]`.
+**Bodas con beneficios y pensión (1 dic. 2026, SUBIDO y ANUNCIADO en #novedades el 1 dic.; PLAN §3.2)**: cada candidato da un beneficio de 24 h
+(`config/bodas.json` → `beneficios`, `src/bodas/beneficios.ts`) y el divorcio pasa por el Tribunal de Gallerian con pensión,
+cobradora Neru, foto rota y lo que se le quita al ex para el próximo espos@ (`src/bodas/pension.ts`, `content/frases/divorcio.json`).
+Worker desplegado el 1 dic. (tabla `celular_bodas`; Gumi, Anon y la Trivia del celular).
+**Roster y 4 jefes nuevos (2 dic. 2026, PLAN §3.18; SUBIDO y ANUNCIADO en #novedades el 2 dic.)**: Riliane, Nemesis Sudou, Kayo Sudou y Margarita Blankenheim
+como jefes de raid con habilidad (reverencia, furia, envidia, dormir en `src/peleas/raid.ts`); `/pelea` sin luchadores abre
+un roster privado con cuadrícula de caras y botones (`src/discord/roster.ts`), también para elegir jefe y equipo de la raid.
+**Parche en caliente (2 dic. 2026)**: filtro «❓ No obtenidos» (lo que falta, con «?» encima; solo se mira) en la tarjeta
+web y en Mi tarjeta del celular (`faltan` en `src/coins/tarjeta-web.ts`); buscar Papus con letras de adorno («☆𝐤𝐚𝐭𝐡𝐲☆»
+con «kathy», `src/discord/buscar-papus.ts`). Parches sin cortar partidas: `npm run worker:deploy -- --parche` (no rearma
+trivia multijugador ni imágenes de juegos del celular) y `nube\nube.cmd subir --sin-reiniciar` + `nube reiniciar` en un hueco.
+**Renovación de votos y novios (3 dic. 2026, SUBIDO y ANUNCIADO en #novedades el 3 dic.; PLAN §3.2)**: la boda que termina
+sin divorcio ofrece renovar (2 h para el botón, pregunta del candidato en 15 s; `src/bodas/renovacion.ts`); 5 días =
+título «Fiel a…» y anillo; 7 días = 1 de 57 tarjetas de novios al azar (`fondo-novios-<bot>-<pose>`, `npm run temporada2
+-- --novios`). Renders de novios (Diva-a-Render `pairs/_novios/generar.py`, sin velo) en `assets/bodas/novios/`: banner
+de boda a medio cuerpo, el mismo en la foto rota.
 Uso y archivos editables: `README.md`.
 
 Repo hermano: el motor de videos en `../Proyecto1` (fuente del lore, calendario y fuentes de noticias).

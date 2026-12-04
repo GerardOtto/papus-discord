@@ -3,6 +3,7 @@
 // animacion solo la muestra) y paga con apuestas mutuas. Si el bot se reinicia antes del final, todo lo apostado se
 // devuelve (recover). Sin Discord: src/discord/carreras.ts es el canal.
 import { randomBytes, randomInt } from "node:crypto";
+import type { BodaPort } from "../bodas/beneficios";
 import { kvGet, kvSet, transaction, type Db } from "../db/database";
 import { dayKey } from "../time";
 import type { CoinService } from "../coins/service";
@@ -120,6 +121,9 @@ export class CarreraService {
   private readonly now: () => number;
   private readonly rnd: () => number;
   private readonly semilla: () => number;
+
+  /** Beneficio de boda (1 dic. 2026): apostar por tu espos@ paga más. */
+  boda?: BodaPort;
 
   constructor(private readonly d: CarreraServiceDeps) {
     this.now = d.now ?? Date.now;
@@ -318,6 +322,8 @@ export class CarreraService {
       for (const b of boletos) {
         const q = cuotas[b.tipo][b.corredor];
         b.pago = q ? pagoBoleto(b.cantidad, q) : 0;
+        // Apostó por su espos@ (beneficio de boda, 1 dic. 2026): paga un poco más (no sale de la bolsa de los demás).
+        if (b.pago) b.pago += Math.floor(b.pago * (this.boda?.apuestaEspos(b.userId, b.corredor) ?? 0));
         const p = porPapu.get(b.userId) ?? { cobro: 0, apostado: 0 };
         p.apostado += b.cantidad;
         p.cobro += b.pago;

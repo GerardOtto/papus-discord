@@ -132,8 +132,8 @@ export class SorteoService {
   /** XP para subir `n` niveles completos desde el nivel actual (sin pasar del maximo; el avance dentro del nivel se queda). */
   private levelsXp(userId: string, n: number): number {
     const s = this.d.levels.settings;
-    const { level } = this.d.levels.snapshot(userId);
-    return xpToReach(s, Math.min(s.curva.maximo, level + n)) - xpToReach(s, level);
+    const { level, prestige } = this.d.levels.snapshot(userId);
+    return xpToReach(s, Math.min(s.curva.maximo, level + n), prestige) - xpToReach(s, level, prestige);
   }
 
   /** El ganador se queda el premio: se entrega la XP y los mensajes (los manuales los entrega GyroP) y se cierra el sorteo. */
@@ -147,7 +147,7 @@ export class SorteoService {
     const p = draw.prize;
     let xp = 0;
     let messages = 0;
-    if (p.tipo === "xp") xp = prizeXp(this.d.settings, this.d.levels.settings, p, this.d.levels.store.get(userId).xp, 1);
+    if (p.tipo === "xp") xp = prizeXp(this.d.settings, this.d.levels.settings, p, this.d.levels.store.get(userId).xp, 1, this.d.levels.store.get(userId).prestige);
     if (p.tipo === "fijo") {
       xp = this.levelsXp(userId, p.niveles ?? 0) + (p.xp ?? 0);
       messages = p.mensajes ?? 0;
@@ -162,7 +162,8 @@ export class SorteoService {
     }
     // Con 2 o mas machetazos de Neru no gana XP (los mensajes extra si).
     if (!this.d.levels.canEarn(userId, t)) xp = 0;
-    const change: LevelChange | null = this.d.levels.bonus(userId, xp, t);
+    // Premio de GyroP: entra entero, sin el rendimiento del día (se pide en niveles o XP exactos).
+    const change: LevelChange | null = this.d.levels.bonus(userId, xp, t, true);
     const detalle = JSON.stringify({ tipo: p.tipo, premio: p.nombre, xp, mensajes: messages, sobrante: overflow, giros: draw.spins, descartados: [...draw.excluded], papus: draw.candidates.length });
     this.d.db.prepare("INSERT INTO sorteos (user_id, detalle, at) VALUES (?, ?, ?)").run(userId, detalle, t);
     return { draw, xp, messages, overflow, change, levelBefore, levelAfter: this.d.levels.snapshot(userId).level };

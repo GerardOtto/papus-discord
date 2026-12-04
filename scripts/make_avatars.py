@@ -39,6 +39,12 @@ SPEC = {
     "adachirei": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "emocionado.png", "figura": ("saludando.png", 1.0)},
     # ruko: imagenes en el motor (assets/characters/ruko, 20 oct. 2026); avatar = su cara de la imagen principal (GyroP).
     "ruko": {"avatar": ("feliz.png", 0.49, 0.125, 0.40), "banner": "emocionado.png", "figura": ("feliz.png", 0.5)},
+    # Chatbots del 23 nov. 2026: su avatar de Discord es el ícono de las peleas (assets/peleas/luchadores/<id>.png,
+    # pedido de GyroP); el de aquí solo se genera y se reemplaza. Momo, Kanon y Anon tienen una sola pose en el motor.
+    "defoko": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "emocionado.png", "banner_escala": 1.0, "figura": ("emocionado.png", 0.85)},
+    "momo": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 1.0, "figura": ("feliz.png", 0.85)},
+    "kanon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
+    "anon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
 }
 # Navidad 2026 (12 nov.): renders de Diva-a-Render (busto 2048, trajes Santa del juego o cabezas sobre ellos).
 # Carpeta relativa a DIVA_DIR y codigo del personaje del juego que nombra los PNG (<codigo>_<reaccion>.png).

@@ -22,7 +22,11 @@ import { BOT_IDS, type BotId } from "../config";
 import { kvGet, kvSet, type Db } from "../db/database";
 import { logError, type LogFn } from "../log";
 import { renderCard, renderCardAny, type CardData, type CardEquip } from "../levels/card";
-import { podiumBots, renderRanking, RANKING_TOP, type RankingRow } from "../levels/ranking";
+import { podiumBots, renderRanking, renderRankingTablero, renderTriviaRanking, RANKING_TOP, type RankingRow, type SidePanel, type SideRow, type TableroColumna } from "../levels/ranking";
+import { cambioDePuesto, conPuestos, EdicionesRanking } from "../levels/ediciones";
+import type { Dificultad } from "../trivia/rules";
+
+const fmtN = (n: number) => new Intl.NumberFormat("es-CL").format(n);
 import { activeEvents, eventEnd, nickWithLevel, prestigeMark, stripNickTag } from "../levels/rules";
 import { renderPrestigioBanner, type PremioPrestigio } from "../levels/prestigio";
 import type { LevelChange, LevelService, Standing } from "../levels/service";
@@ -66,12 +70,20 @@ export interface LevelsDiscordDeps {
   equipment?: (userId: string) => Promise<CardEquip>;
   /** Subio de nivel: bono de Shaulitas (src/coins/). */
   onLevelUp?: (change: LevelChange) => void;
+  /** Remuneración del parche del rendimiento (23 nov. 2026): niveles que subió antes del recalculo. */
+  remunerar?: (userId: string, niveles: number) => void;
   /** Membresía de Ko-fi según sus roles: la cinta de su nivel en la tarjeta (PLAN §2). */
   membresia?: (roleNames: string[]) => MarcoMembresia | undefined;
   /** Premio por prestigiar (PLAN §2): lo entrega y dice qué fue (null sin tienda). */
   premioPrestigio?: (userId: string, stars: number) => PremioPrestigio | null;
   /** Quién patrocina el ranking de hoy: su tarjeta va al pie (membresías Baguette y más, por turnos; null = nadie). */
   presentador?: () => Promise<string | null>;
+  /** Datos de los otros rankings (23 nov. 2026): Shaulitas, colección y aciertos de la trivia por dificultad. */
+  rankings?: {
+    monedas?: () => { userId: string; n: number }[];
+    coleccion?: () => { userId: string; n: number; total: number }[];
+    trivia?: (level: Dificultad) => { userId: string; n: number }[];
+  };
   /** Justo después del ranking diario en #ranking: el desafío de los 7 pecados (src/pecados/). */
   despuesDelRanking?: (channelId: string, day: string) => Promise<void>;
   log: LogFn;
@@ -92,7 +104,12 @@ export class LevelsDiscord {
   private nickWarned = false;
   private rankingWarned = false;
 
-  constructor(private readonly d: LevelsDiscordDeps) {}
+  /** Ediciones del ranking diario: con ellas se calcula cuánto subió o bajó cada Papu desde ayer (28 nov. 2026). */
+  private readonly ediciones: EdicionesRanking;
+
+  constructor(private readonly d: LevelsDiscordDeps) {
+    this.ediciones = new EdicionesRanking(d.db);
+  }
 
   private get settings() {
     return this.d.levels.settings;
@@ -123,6 +140,21 @@ export class LevelsDiscord {
       byChannel.set(vs.channelId, [...(byChannel.get(vs.channelId) ?? []), { id: vs.id, muted: !!(vs.selfMute || vs.serverMute) }]);
     }
     for (const change of this.d.levels.onVoiceMinute([...byChannel.values()])) await this.handle(change, {});
+  }
+
+  /** Recalculo único del rendimiento del día (23 nov. 2026): baja a quienes subieron de más hoy y corrige su apodo. */
+  async recalcularRendimiento(): Promise<void> {
+    const { changes, subidos } = this.d.levels.recalcularRendimiento();
+    // Remuneración de GyroP: Shaulitas por cada nivel que subió desde el 23 nov. hasta el parche.
+    for (const [userId, n] of Object.entries(subidos)) {
+      try {
+        this.d.remunerar?.(userId, n);
+      } catch (e) {
+        logError("remuneración del rendimiento", e);
+      }
+    }
+    for (const c of changes) await this.handle(c, {}).catch((e) => logError("apodo con nivel", e));
+    if (changes.length) this.d.log(`📉 Rendimiento del día: ${changes.length} Papus recalculados (${changes.map((c) => `${c.from}→${c.to}`).join(", ")})`);
   }
 
   /** Machetazo de Neru: pierde la XP del dia (y el apodo se corrige si bajo de nivel). Devuelve cuanta, para el perdon. */
@@ -229,15 +261,16 @@ export class LevelsDiscord {
   // ───────────────────────── honor y roles ─────────────────────────
 
   /**
-   * Repaso (al conectar y cada hora): quien tiene el rol de honor empieza al menos en su nivel, y quien llego al nivel
-   * de honor tiene el rol (por si subio con los bots apagados o se lo quitaron sin querer).
+   * Repaso (al conectar y cada hora): quien llego al nivel de honor tiene el rol (por si subio con los bots apagados o
+   * se lo quitaron sin querer). El piso del rol (ensureHonor) ya NO se aplica aqui: cada hora devolvia el nivel 25 a
+   * quien regalaba su XP en /intercambio y eso fabricaba XP (fallo del 26 nov. 2026). Solo se aplica una vez, al dar el
+   * rol a mano (onMemberUpdate).
    */
   async sweep(members: Iterable<GuildMember>): Promise<void> {
     const rol = channelKey(this.settings.honor.rol);
     for (const mb of members) {
       if (mb.user.bot || this.d.owners.has(mb.id)) continue;
       const hasHonor = mb.roles.cache.some((r) => channelKey(r.name) === rol);
-      if (hasHonor) this.d.levels.ensureHonor(mb.id);
       const { level, prestige } = this.d.levels.level(mb.id);
       if (!hasHonor && (level >= this.settings.honor.nivel || prestige > 0)) {
         await this.d.grantRole(mb.id, this.settings.honor.rol, `Nivel ${this.settings.honor.nivel}: Papu de honor`).catch((e) => logError("rol de honor", e));
@@ -251,7 +284,10 @@ export class LevelsDiscord {
     if (member.user.bot) return;
     const rol = channelKey(this.settings.honor.rol);
     const had = old.partial ? false : old.roles.cache.some((r) => channelKey(r.name) === rol);
-    if (!had && member.roles.cache.some((r) => channelKey(r.name) === rol)) {
+    // Una sola vez por Papu: quitar y volver a dar el rol no repite el piso (si no, sería XP gratis para regalar).
+    const pisoKey = `niveles:honor-piso:${member.id}`;
+    if (!had && member.roles.cache.some((r) => channelKey(r.name) === rol) && !kvGet(this.d.db, pisoKey)) {
+      kvSet(this.d.db, pisoKey, String(Date.now()));
       const change = this.d.levels.ensureHonor(member.id);
       if (change) this.d.log(`🏅 ${member.user.username} recibió el rol de honor: sube al nivel ${change.to}`);
     }
@@ -371,6 +407,7 @@ export class LevelsDiscord {
       accent: snap.card.color ?? this.d.defaultAccent,
       background: this.background(userId, snap.card.fondo),
       multiplier: this.d.levels.multiplier(),
+      rendimiento: this.d.levels.factorHoy(userId),
       lado: snap.card.lado === "derecha" ? "derecha" : "izquierda",
       membresia: mb ? this.d.membresia?.(mb.roles.cache.map((r) => r.name)) : undefined,
     };
@@ -411,23 +448,134 @@ export class LevelsDiscord {
     });
   }
 
-  /** Imagen del ranking; con `viewerId`, agrega su fila si no esta entre los primeros. Null si nadie tiene nivel. */
-  async rankingImage(viewerId: string | null, now = new Date(), sponsorId: string | null = null): Promise<Buffer | null> {
+  /**
+   * Imagen del ranking; con `viewerId`, agrega su fila si no esta entre los primeros. Null si nadie tiene nivel.
+   * Desde el 28 nov. 2026 (GyroP, opción B) es un tablero de tres columnas (nivel, Shaulitas, colección) con el cambio
+   * de puesto desde la edición de ayer; con `guardar` (la publicación del día) guarda esta edición para mañana.
+   */
+  async rankingImage(viewerId: string | null, now = new Date(), sponsorId: string | null = null, guardar = false): Promise<Buffer | null> {
     const all = this.standings();
     if (!all.length) return null;
-    // Patrocinador (PLAN §2; GyroP, 18 nov. 2026): su tarjeta de nivel al pie del ranking, en vez de «presentado por @Papu».
+    const day = dayKey(now, this.d.timeZone);
+    // Patrocinador (PLAN §2; GyroP, 18 nov. 2026): su tarjeta de nivel en el ranking, en vez de «presentado por @Papu».
     const sponsor = sponsorId ? await this.cardPng(sponsorId).catch((e) => (logError("tarjeta del patrocinador", e), null)) : null;
-    const top = all.slice(0, RANKING_TOP);
-    const mine = viewerId && !top.some((st) => st.userId === viewerId) ? all.find((st) => st.userId === viewerId) ?? null : null;
-    const [rows, me] = await Promise.all([Promise.all(top.map((st) => this.rankingRow(st))), mine ? this.rankingRow(mine) : null]);
-    return renderRanking({
-      rows,
-      me,
-      bots: podiumBots(dayKey(now, this.d.timeZone), BOT_IDS),
-      colors: this.d.botColors,
-      date: new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", timeZone: this.d.timeZone }).format(now),
-      sponsor,
+    const r = this.d.rankings;
+    const monedas = r?.monedas?.() ?? null;
+    const coleccion = r?.coleccion?.() ?? null;
+    // Las flechas comparan con la última edición de un día anterior (leída antes de guardar la de hoy).
+    const prevNivel = this.ediciones.anterior("nivel", day);
+    const prevMonedas = this.ediciones.anterior("monedas", day);
+    const prevColeccion = this.ediciones.anterior("coleccion", day);
+    if (guardar) {
+      this.ediciones.guardar(day, "nivel", all.map((st) => ({ userId: st.userId, pos: st.position })));
+      if (monedas) this.ediciones.guardar(day, "monedas", this.puestos(monedas));
+      if (coleccion) this.ediciones.guardar(day, "coleccion", this.puestos(coleccion));
+    }
+    if (!monedas && !coleccion) {
+      // Sin tienda: el ranking de nivel de siempre (escenario con los Vocaloids).
+      const top = all.slice(0, RANKING_TOP);
+      const mine = viewerId && !top.some((st) => st.userId === viewerId) ? all.find((st) => st.userId === viewerId) ?? null : null;
+      const [rows, me] = await Promise.all([Promise.all(top.map((st) => this.rankingRow(st))), mine ? this.rankingRow(mine) : null]);
+      return renderRanking({ rows, me, bots: podiumBots(day, BOT_IDS), colors: this.d.botColors, date: this.fecha(now), sponsor });
+    }
+    const columns: TableroColumna[] = [];
+    const pick = all.filter((st, k) => k < RANKING_TOP || st.userId === viewerId).slice(0, RANKING_TOP + 1);
+    const members = this.d.guild().members;
+    columns.push({
+      title: "⭐ Nivel",
+      subtitle: "Los Papus con más nivel del servidor",
+      color: "#ff7eb6",
+      rows: await Promise.all(
+        pick.map(async (st) => {
+          const mb = members.cache.get(st.userId) ?? (await members.fetch(st.userId).catch(() => null));
+          return {
+            position: st.position,
+            name: mb ? stripNickTag(mb.displayName) : "Papu",
+            avatar: mb ? await fetchAvatar(mb.displayAvatarURL({ extension: "png", size: 128 })) : null,
+            value: `${st.prestige > 0 ? `${prestigeMark(st.prestige, true)}${st.prestige} · ` : ""}Nv ${st.level}`,
+            cambio: cambioDePuesto(prevNivel, st.userId, st.position, RANKING_TOP),
+            ...(st.userId === viewerId ? { yo: true } : {}),
+          };
+        }),
+      ),
     });
+    if (monedas) {
+      columns.push({ title: "🪙 Shaulitas", subtitle: "Las que tiene cada Papu ahora", color: "#ffd86b", rows: await this.sideRows(monedas, viewerId, (e) => fmtN(e.n), undefined, prevMonedas) });
+    }
+    if (coleccion) {
+      columns.push({
+        title: "🃏 Colección",
+        subtitle: `Objetos de la tarjeta (de ${fmtN(coleccion[0]?.total ?? 0)})`,
+        color: "#7ee0c3",
+        rows: await this.sideRows(coleccion, viewerId, (e) => `${Math.floor((100 * e.n) / Math.max(1, e.total))} %`, (e) => e.n / Math.max(1, e.total), prevColeccion),
+      });
+    }
+    return renderRankingTablero({ date: this.fecha(now), columns, sponsor });
+  }
+
+  private fecha(now: Date): string {
+    return new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", timeZone: this.d.timeZone }).format(now);
+  }
+
+  /** Solo Papus del servidor que cuentan para el ranking (sin bots ni GyroP). */
+  private rankeables<E extends { userId: string }>(list: readonly E[]): E[] {
+    const members = this.d.guild().members.cache;
+    return list.filter((e) => {
+      const mb = members.get(e.userId);
+      return !!mb && !mb.user.bot && this.d.levels.ranked(e.userId);
+    });
+  }
+
+  /** Puestos de todos (con empates) para guardar la edición. */
+  private puestos(list: readonly { userId: string; n: number }[]): { userId: string; pos: number }[] {
+    return conPuestos(this.rankeables(list)).map((e) => ({ userId: e.userId, pos: e.pos }));
+  }
+
+  /**
+   * Filas de un ranking lateral: solo Papus del servidor (sin bots ni GyroP), empates en el mismo puesto, los 10
+   * primeros y, si quien lo pide no está entre ellos, su fila al final. Con `prev`, el cambio de puesto desde ayer.
+   */
+  private async sideRows<E extends { userId: string; n: number }>(
+    list: E[],
+    viewerId: string | null,
+    value: (e: E) => string,
+    frac?: (e: E) => number,
+    prev: ReadonlyMap<string, number> | null = null,
+  ): Promise<SideRow[]> {
+    const members = this.d.guild().members.cache;
+    const pick = conPuestos(this.rankeables(list)).filter((x, k) => k < RANKING_TOP || x.userId === viewerId);
+    if (pick.length > RANKING_TOP + 1) pick.length = RANKING_TOP + 1;
+    return Promise.all(
+      pick.map(async (e) => {
+        const mb = members.get(e.userId);
+        return {
+          position: e.pos,
+          name: mb ? stripNickTag(mb.displayName) : "Papu",
+          avatar: mb ? await fetchAvatar(mb.displayAvatarURL({ extension: "png", size: 128 })) : null,
+          value: value(e),
+          ...(frac ? { frac: frac(e) } : {}),
+          cambio: cambioDePuesto(prev, e.userId, e.pos, RANKING_TOP),
+          ...(e.userId === viewerId ? { yo: true } : {}),
+        };
+      }),
+    );
+  }
+
+  /** Imagen del ranking de la trivia (una columna por dificultad). Null sin datos de trivia. Con `guardar`, guarda la edición. */
+  async triviaRankingImage(viewerId: string | null, now = new Date(), guardar = false): Promise<Buffer | null> {
+    const t = this.d.rankings?.trivia;
+    if (!t) return null;
+    const day = dayKey(now, this.d.timeZone);
+    const cols: [Dificultad, string, string][] = [["facil", "🟢 Fácil", "#7ee08a"], ["medio", "🟡 Media", "#ffd86b"], ["dificil", "🔴 Difícil", "#ff7a8a"]];
+    const panels: SidePanel[] = [];
+    for (const [level, title, color] of cols) {
+      const list = t(level);
+      const tipo = `trivia:${level}`;
+      const prev = this.ediciones.anterior(tipo, day);
+      if (guardar) this.ediciones.guardar(day, tipo, this.puestos(list));
+      panels.push({ title, subtitle: "Aciertos en total", color, rows: await this.sideRows(list, viewerId, (e) => fmtN(e.n), undefined, prev) });
+    }
+    return renderTriviaRanking(panels, this.fecha(now));
   }
 
   private async rankingRow(st: Standing): Promise<RankingRow> {
@@ -450,6 +598,11 @@ export class LevelsDiscord {
   /** /ranking: lo ve solo quien lo pide (con su puesto abajo si no esta entre los primeros). */
   async ranking(i: ChatInputCommandInteraction): Promise<void> {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
+    if (i.options.getString("tipo") === "trivia") {
+      const tp = await this.triviaRankingImage(i.user.id);
+      if (!tp) return void (await i.editReply("La trivia no está activa ahora. 🥖"));
+      return void (await i.editReply({ files: [new AttachmentBuilder(tp, { name: "ranking-trivia.png" })], allowedMentions: { parse: [] } }));
+    }
     const png = await this.rankingImage(i.user.id);
     if (!png) return void (await i.editReply("Todavía nadie tiene nivel. ¡Escribe y sé el primero! 🥖"));
     await i.editReply({ files: [new AttachmentBuilder(png, { name: "ranking.png" })], allowedMentions: { parse: [] } });
@@ -459,7 +612,7 @@ export class LevelsDiscord {
   async publicarRanking(i: ChatInputCommandInteraction): Promise<void> {
     if (!this.d.owners.has(i.user.id)) return void (await i.reply({ content: "¡Eso solo lo usa GyroP! Tú puedes verlo con /ranking. 🥖", flags: MessageFlags.Ephemeral }));
     await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const png = await this.rankingImage(null, new Date(), await this.d.presentador?.().catch(() => null));
+    const png = await this.rankingImage(null, new Date(), await this.d.presentador?.().catch(() => null), true);
     if (!png) return void (await i.editReply("Todavía nadie tiene nivel: no hay ranking que publicar."));
     const ch = i.channelId ? await this.d.sendable("teto", i.channelId).catch(() => null) : null;
     if (!ch) return void (await i.editReply("No puedo escribir en este canal."));
@@ -469,9 +622,11 @@ export class LevelsDiscord {
 
   private async sendRanking(ch: SendableChannels, png: Buffer): Promise<void> {
     // El patrocinador (membresías Baguette y más, por turnos) va dentro de la imagen, sin nombrarlo (GyroP, 18 nov. 2026).
+    // Desde el 23 nov. 2026 va también el ranking de la trivia, en la misma publicación.
+    const trivia = await this.triviaRankingImage(null, new Date(), true).catch((e) => (logError("ranking de la trivia", e), null));
     await ch.send({
       content: this.d.phrases.pick("teto", "ranking"),
-      files: [new AttachmentBuilder(png, { name: "ranking.png" })],
+      files: [new AttachmentBuilder(png, { name: "ranking.png" }), ...(trivia ? [new AttachmentBuilder(trivia, { name: "ranking-trivia.png" })] : [])],
       allowedMentions: { parse: [] },
     });
   }
@@ -492,11 +647,13 @@ export class LevelsDiscord {
       return;
     }
     kvSet(this.d.db, RANKING_DAY_KEY, day);
-    const png = await this.rankingImage(null, now, await this.d.presentador?.().catch(() => null));
+    const png = await this.rankingImage(null, now, await this.d.presentador?.().catch(() => null), true);
     if (png) {
       await this.sendRanking(await this.d.sendable("teto", canal.id), png);
       this.d.log(`🏆 Ranking del día publicado en #${canal.name}`);
     }
+    // Para las flechas basta la edición de ayer: las de hace más de 30 días se borran.
+    this.ediciones.prune(dayKey(new Date(now.getTime() - 30 * 86_400_000), this.d.timeZone));
     await this.d.despuesDelRanking?.(canal.id, day).catch((e) => logError("desafío de los pecados", e));
   }
 

@@ -9,6 +9,12 @@ export interface CelularSettings {
   xp: { tramos: [number, number][]; minimo: number };
   silueta: { lado: number; bloques: number[]; imagenesPorPersonaje: number };
   sesionHoras: number;
+  /** 🃏 Memorize (23 nov. 2026; tamaños y retos desde el 28 nov.; worker/src/celular/memorize.ts). */
+  memorize?: {
+    penalizacionSeg?: number;
+    tamanos?: { id: string; dificultad: "facil" | "media" | "dificil" | "experto"; cartas: number; columnas: number; tramos: [number, number][]; minimo: number }[];
+    reto?: { apuesta: { minima: number; maxima: number }; comision: number; horas: number };
+  };
 }
 
 export interface Personaje {

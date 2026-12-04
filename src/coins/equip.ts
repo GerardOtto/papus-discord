@@ -90,8 +90,8 @@ export async function toCardEquip(equipped: Map<string, Objeto>, fundador: numbe
         break;
       }
       case "titulo":
-        e.titulo = { texto: o.valor!, color: o.rareza === "mitica" ? "rainbow" : RAREZA_COLOR[o.rareza] };
-        if (o.rareza === "mitica") animado = true;
+        e.titulo = { texto: o.valor!, color: o.rareza === "mitica" ? "rainbow" : o.rareza === "milenario" ? "milenario" : RAREZA_COLOR[o.rareza] };
+        if (o.rareza === "mitica" || o.rareza === "milenario") animado = true;
         break;
     }
   }

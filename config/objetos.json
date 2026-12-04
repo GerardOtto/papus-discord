@@ -3688,7 +3688,7 @@
     },
     {
       "id": "borde-orgullo",
-      "nombre": "Marco de la orgullo",
+      "nombre": "Marco del orgullo",
       "tipo": "borde",
       "rareza": "rara",
       "origen": "arte",
@@ -3703,7 +3703,7 @@
     },
     {
       "id": "aro-orgullo",
-      "nombre": "Aro de la orgullo",
+      "nombre": "Aro del orgullo",
       "tipo": "aro",
       "rareza": "epica",
       "origen": "arte",
@@ -3719,7 +3719,7 @@
     },
     {
       "id": "barra-orgullo",
-      "nombre": "Barra de la orgullo",
+      "nombre": "Barra del orgullo",
       "tipo": "barra",
       "rareza": "rara",
       "origen": "arte",
@@ -4781,6 +4781,395 @@
       "imagen": "insignias/cumpleanos.png",
       "descripcion": "Llega sola el día de tu cumpleaños (regístralo en #tus-roles). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
       "temporada": "especial"
-    }
+    },
+    {
+      "id": "insignia-supremo-teto",
+      "nombre": "Fan supremo de Teto",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "❤️",
+      "imagen": "insignias/supremo-teto.png",
+      "colores": [
+        "#E8334A"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Teto (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "teto"
+      ]
+    },
+    {
+      "id": "insignia-supremo-luka",
+      "nombre": "Fan supremo de Luka",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🩷",
+      "imagen": "insignias/supremo-luka.png",
+      "colores": [
+        "#FF8FC7"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Luka (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "insignia-supremo-miku",
+      "nombre": "Fan supremo de Miku",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🩵",
+      "imagen": "insignias/supremo-miku.png",
+      "colores": [
+        "#5ED3F3"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Miku (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "miku"
+      ]
+    },
+    {
+      "id": "insignia-supremo-rin",
+      "nombre": "Fan supremo de Rin",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💛",
+      "imagen": "insignias/supremo-rin.png",
+      "colores": [
+        "#F7C531"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Rin (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "rin"
+      ]
+    },
+    {
+      "id": "insignia-supremo-len",
+      "nombre": "Fan supremo de Len",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💛",
+      "imagen": "insignias/supremo-len.png",
+      "colores": [
+        "#E8A317"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Len (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "len"
+      ]
+    },
+    {
+      "id": "insignia-supremo-neru",
+      "nombre": "Fan supremo de Neru",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💛",
+      "imagen": "insignias/supremo-neru.png",
+      "colores": [
+        "#FFCF33"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Neru (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "neru"
+      ]
+    },
+    {
+      "id": "insignia-supremo-kaito",
+      "nombre": "Fan supremo de Kaito",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💙",
+      "imagen": "insignias/supremo-kaito.png",
+      "colores": [
+        "#3478F6"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Kaito (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "kaito"
+      ]
+    },
+    {
+      "id": "insignia-supremo-adachirei",
+      "nombre": "Fan supremo de Adachi Rei",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🧡",
+      "imagen": "insignias/supremo-adachirei.png",
+      "colores": [
+        "#FF8A2B"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Adachi Rei (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "insignia-supremo-gumi",
+      "nombre": "Fan supremo de Gumi",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💚",
+      "imagen": "insignias/supremo-gumi.png",
+      "colores": [
+        "#3DBE5C"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Gumi (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "insignia-supremo-flower",
+      "nombre": "Fan supremo de flower",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💜",
+      "imagen": "insignias/supremo-flower.png",
+      "colores": [
+        "#9B5DE5"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de flower (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "flower"
+      ]
+    },
+    {
+      "id": "insignia-supremo-gakupo",
+      "nombre": "Fan supremo de Gakupo",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💜",
+      "imagen": "insignias/supremo-gakupo.png",
+      "colores": [
+        "#A77BFF"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Gakupo (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "insignia-supremo-ia",
+      "nombre": "Fan supremo de IA",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🩷",
+      "imagen": "insignias/supremo-ia.png",
+      "colores": [
+        "#F4A7C0"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de IA (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "ia"
+      ]
+    },
+    {
+      "id": "insignia-supremo-haku",
+      "nombre": "Fan supremo de Haku",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🤍",
+      "imagen": "insignias/supremo-haku.png",
+      "colores": [
+        "#B7A9E6"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Haku (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "haku"
+      ]
+    },
+    {
+      "id": "insignia-supremo-meiko",
+      "nombre": "Fan supremo de Meiko",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "❤️",
+      "imagen": "insignias/supremo-meiko.png",
+      "colores": [
+        "#E0383E"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Meiko (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "meiko"
+      ]
+    },
+    {
+      "id": "insignia-supremo-ruko",
+      "nombre": "Fan supremo de Ruko",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💙",
+      "imagen": "insignias/supremo-ruko.png",
+      "colores": [
+        "#4A6AA8"
+      ],
+      "descripcion": "Llega sola cuando juntas todos los objetos de Ruko (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "agregado": "2026-11-23",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {"id": "fondo-demonio-avaricia", "nombre": "Demonio de la Avaricia", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/kaito.png", "descripcion": "Premio único del 1.er lugar del desafío de la Avaricia (7 pecados, 2026): Gallerian Marlon. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["kaito"], "premio": "pecados:avaricia:1"},
+    {"id": "titulo-demonio-avaricia", "nombre": "El Demonio de la Avaricia", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Avaricia", "descripcion": "Premio único del 1.er lugar del desafío de la Avaricia (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["kaito"], "premio": "pecados:avaricia:1"},
+    {"id": "titulo-pecado-avaricia", "nombre": "Juez de la Avaricia", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "Juez de la Avaricia", "descripcion": "Premio único del 2.º lugar del desafío de la Avaricia (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["kaito"], "premio": "pecados:avaricia:2"},
+    {"id": "fondo-demonio-soberbia", "nombre": "Demonio de la Soberbia", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/rin.png", "descripcion": "Premio único del 1.er lugar del desafío de la Soberbia (7 pecados, 2026): Riliane, la Hija del Mal. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["rin"], "premio": "pecados:soberbia:1"},
+    {"id": "titulo-demonio-soberbia", "nombre": "El Demonio de la Soberbia", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Soberbia", "descripcion": "Premio único del 1.er lugar del desafío de la Soberbia (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["rin"], "premio": "pecados:soberbia:1"},
+    {"id": "titulo-pecado-soberbia", "nombre": "La Hija del Mal", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "La Hija del Mal", "descripcion": "Premio único del 2.º lugar del desafío de la Soberbia (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["rin"], "premio": "pecados:soberbia:2"},
+    {"id": "fondo-demonio-gula", "nombre": "Demonio de la Gula", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/meiko.png", "descripcion": "Premio único del 1.er lugar del desafío de la Gula (7 pecados, 2026): Banica Conchita. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["meiko"], "premio": "pecados:gula:1"},
+    {"id": "titulo-demonio-gula", "nombre": "El Demonio de la Gula", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Gula", "descripcion": "Premio único del 1.er lugar del desafío de la Gula (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["meiko"], "premio": "pecados:gula:1"},
+    {"id": "titulo-pecado-gula", "nombre": "La Duquesa de la Gula", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "La Duquesa de la Gula", "descripcion": "Premio único del 2.º lugar del desafío de la Gula (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["meiko"], "premio": "pecados:gula:2"},
+    {"id": "fondo-demonio-ira", "nombre": "Demonio de la Ira", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/gumi.png", "descripcion": "Premio único del 1.er lugar del desafío de la Ira (7 pecados, 2026): Nemesis Sudou. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gumi"], "premio": "pecados:ira:1"},
+    {"id": "titulo-demonio-ira", "nombre": "El Demonio de la Ira", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Ira", "descripcion": "Premio único del 1.er lugar del desafío de la Ira (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gumi"], "premio": "pecados:ira:1"},
+    {"id": "titulo-pecado-ira", "nombre": "Código: Ocho", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "Código: Ocho", "descripcion": "Premio único del 2.º lugar del desafío de la Ira (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gumi"], "premio": "pecados:ira:2"},
+    {"id": "fondo-demonio-lujuria", "nombre": "Demonio de la Lujuria", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/gakupo.png", "descripcion": "Premio único del 1.er lugar del desafío de la Lujuria (7 pecados, 2026): el duque Sateriasis Venomania. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gakupo"], "premio": "pecados:lujuria:1"},
+    {"id": "fondo-demonio-lujuria-2", "nombre": "La sonrisa del duque", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/gakupo-2.png", "descripcion": "Segundo premio único del 1.er lugar del desafío de la Lujuria (7 pecados, 2026): el duque Sateriasis Venomania. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gakupo"], "premio": "pecados:lujuria:1"},
+    {"id": "titulo-demonio-lujuria", "nombre": "El Demonio de la Lujuria", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Lujuria", "descripcion": "Premio único del 1.er lugar del desafío de la Lujuria (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gakupo"], "premio": "pecados:lujuria:1"},
+    {"id": "titulo-pecado-lujuria", "nombre": "Duque de Venomania", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "Duque de Venomania", "descripcion": "Premio único del 2.º lugar del desafío de la Lujuria (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["gakupo"], "premio": "pecados:lujuria:2"},
+    {"id": "fondo-demonio-envidia", "nombre": "Demonio de la Envidia", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/luka.png", "descripcion": "Premio único del 1.er lugar del desafío de la Envidia (7 pecados, 2026): Kayo Sudou, la sastre de Enbizaka. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["luka"], "premio": "pecados:envidia:1"},
+    {"id": "titulo-demonio-envidia", "nombre": "El Demonio de la Envidia", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Envidia", "descripcion": "Premio único del 1.er lugar del desafío de la Envidia (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["luka"], "premio": "pecados:envidia:1"},
+    {"id": "titulo-pecado-envidia", "nombre": "Sastre de Enbizaka", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "Sastre de Enbizaka", "descripcion": "Premio único del 2.º lugar del desafío de la Envidia (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["luka"], "premio": "pecados:envidia:2"},
+    {"id": "fondo-demonio-pereza", "nombre": "Demonio de la Pereza", "tipo": "fondo", "rareza": "milenario", "origen": "render", "encuadre": true, "imagen": "fondos/pecados/miku.png", "descripcion": "Premio único del 1.er lugar del desafío de la Pereza (7 pecados, 2026): Margarita Blankenheim. Nadie más lo puede conseguir.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["miku"], "premio": "pecados:pereza:1"},
+    {"id": "titulo-demonio-pereza", "nombre": "El Demonio de la Pereza", "tipo": "titulo", "rareza": "milenario", "origen": "arte", "valor": "El Demonio de la Pereza", "descripcion": "Premio único del 1.er lugar del desafío de la Pereza (7 pecados, 2026). Frase bajo tu nombre, en carmesí y oro.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["miku"], "premio": "pecados:pereza:1"},
+    {"id": "titulo-pecado-pereza", "nombre": "La Princesa que trae el Sueño", "tipo": "titulo", "rareza": "mitica", "origen": "arte", "valor": "La Princesa que trae el Sueño", "descripcion": "Premio único del 2.º lugar del desafío de la Pereza (7 pecados, 2026). Frase bajo tu nombre, en arcoíris.", "temporada": "t2", "temas": ["siete-pecados"], "personajes": ["miku"], "premio": "pecados:pereza:2"},
+    {"id": "titulo-fiel-teto", "nombre": "Fiel a Teto", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Teto", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Teto (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["teto"]},
+    {"id": "insignia-anillo-teto", "nombre": "Anillo de Teto", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-teto.png", "colores": ["#E8334A"], "descripcion": "Anillo del color de Teto: llega solo al cumplir 5 días seguidos de boda con Teto (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["teto"]},
+    {"id": "titulo-fiel-miku", "nombre": "Fiel a Miku", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Miku", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Miku (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["miku"]},
+    {"id": "insignia-anillo-miku", "nombre": "Anillo de Miku", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-miku.png", "colores": ["#5ED3F3"], "descripcion": "Anillo del color de Miku: llega solo al cumplir 5 días seguidos de boda con Miku (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["miku"]},
+    {"id": "titulo-fiel-luka", "nombre": "Fiel a Luka", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Luka", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Luka (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["luka"]},
+    {"id": "insignia-anillo-luka", "nombre": "Anillo de Luka", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-luka.png", "colores": ["#FF8FC7"], "descripcion": "Anillo del color de Luka: llega solo al cumplir 5 días seguidos de boda con Luka (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["luka"]},
+    {"id": "titulo-fiel-neru", "nombre": "Fiel a Neru", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Neru", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Neru (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["neru"]},
+    {"id": "insignia-anillo-neru", "nombre": "Anillo de Neru", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-neru.png", "colores": ["#FFCF33"], "descripcion": "Anillo del color de Neru: llega solo al cumplir 5 días seguidos de boda con Neru (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["neru"]},
+    {"id": "titulo-fiel-gakupo", "nombre": "Fiel a Gakupo", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Gakupo", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Gakupo (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["gakupo"]},
+    {"id": "insignia-anillo-gakupo", "nombre": "Anillo de Gakupo", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-gakupo.png", "colores": ["#A77BFF"], "descripcion": "Anillo del color de Gakupo: llega solo al cumplir 5 días seguidos de boda con Gakupo (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["gakupo"]},
+    {"id": "titulo-fiel-kaito", "nombre": "Fiel a Kaito", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Kaito", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Kaito (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["kaito"]},
+    {"id": "insignia-anillo-kaito", "nombre": "Anillo de Kaito", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-kaito.png", "colores": ["#3478F6"], "descripcion": "Anillo del color de Kaito: llega solo al cumplir 5 días seguidos de boda con Kaito (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["kaito"]},
+    {"id": "titulo-fiel-flower", "nombre": "Fiel a flower", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a flower", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con flower (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["flower"]},
+    {"id": "insignia-anillo-flower", "nombre": "Anillo de flower", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-flower.png", "colores": ["#9B5DE5"], "descripcion": "Anillo del color de flower: llega solo al cumplir 5 días seguidos de boda con flower (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["flower"]},
+    {"id": "titulo-fiel-ia", "nombre": "Fiel a IA", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a IA", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con IA (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["ia"]},
+    {"id": "insignia-anillo-ia", "nombre": "Anillo de IA", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-ia.png", "colores": ["#F4A7C0"], "descripcion": "Anillo del color de IA: llega solo al cumplir 5 días seguidos de boda con IA (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["ia"]},
+    {"id": "titulo-fiel-haku", "nombre": "Fiel a Haku", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Haku", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Haku (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["haku"]},
+    {"id": "insignia-anillo-haku", "nombre": "Anillo de Haku", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-haku.png", "colores": ["#B7A9E6"], "descripcion": "Anillo del color de Haku: llega solo al cumplir 5 días seguidos de boda con Haku (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["haku"]},
+    {"id": "titulo-fiel-gumi", "nombre": "Fiel a Gumi", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Gumi", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Gumi (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["gumi"]},
+    {"id": "insignia-anillo-gumi", "nombre": "Anillo de Gumi", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-gumi.png", "colores": ["#3DBE5C"], "descripcion": "Anillo del color de Gumi: llega solo al cumplir 5 días seguidos de boda con Gumi (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["gumi"]},
+    {"id": "titulo-fiel-rin", "nombre": "Fiel a Rin", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Rin", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Rin (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["rin"]},
+    {"id": "insignia-anillo-rin", "nombre": "Anillo de Rin", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-rin.png", "colores": ["#F7C531"], "descripcion": "Anillo del color de Rin: llega solo al cumplir 5 días seguidos de boda con Rin (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["rin"]},
+    {"id": "titulo-fiel-len", "nombre": "Fiel a Len", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Len", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Len (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["len"]},
+    {"id": "insignia-anillo-len", "nombre": "Anillo de Len", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-len.png", "colores": ["#E8A317"], "descripcion": "Anillo del color de Len: llega solo al cumplir 5 días seguidos de boda con Len (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["len"]},
+    {"id": "titulo-fiel-meiko", "nombre": "Fiel a Meiko", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Meiko", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Meiko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["meiko"]},
+    {"id": "insignia-anillo-meiko", "nombre": "Anillo de Meiko", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-meiko.png", "colores": ["#E0383E"], "descripcion": "Anillo del color de Meiko: llega solo al cumplir 5 días seguidos de boda con Meiko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["meiko"]},
+    {"id": "titulo-fiel-adachirei", "nombre": "Fiel a Adachi Rei", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Adachi Rei", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Adachi Rei (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["adachirei"]},
+    {"id": "insignia-anillo-adachirei", "nombre": "Anillo de Adachi Rei", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-adachirei.png", "colores": ["#FF8A2B"], "descripcion": "Anillo del color de Adachi Rei: llega solo al cumplir 5 días seguidos de boda con Adachi Rei (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["adachirei"]},
+    {"id": "titulo-fiel-ruko", "nombre": "Fiel a Ruko", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Ruko", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Ruko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["ruko"]},
+    {"id": "insignia-anillo-ruko", "nombre": "Anillo de Ruko", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-ruko.png", "colores": ["#4A6AA8"], "descripcion": "Anillo del color de Ruko: llega solo al cumplir 5 días seguidos de boda con Ruko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["ruko"]},
+    {"id": "titulo-fiel-defoko", "nombre": "Fiel a Defoko", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Defoko", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Defoko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["defoko"]},
+    {"id": "insignia-anillo-defoko", "nombre": "Anillo de Defoko", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-defoko.png", "colores": ["#A98BEA"], "descripcion": "Anillo del color de Defoko: llega solo al cumplir 5 días seguidos de boda con Defoko (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["defoko"]},
+    {"id": "titulo-fiel-momo", "nombre": "Fiel a Momo", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Momo", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Momo (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["momo"]},
+    {"id": "insignia-anillo-momo", "nombre": "Anillo de Momo", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-momo.png", "colores": ["#F07AA6"], "descripcion": "Anillo del color de Momo: llega solo al cumplir 5 días seguidos de boda con Momo (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["momo"]},
+    {"id": "titulo-fiel-kanon", "nombre": "Fiel a Kanon", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Kanon", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Kanon (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["kanon"]},
+    {"id": "insignia-anillo-kanon", "nombre": "Anillo de Kanon", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-kanon.png", "colores": ["#B18CFF"], "descripcion": "Anillo del color de Kanon: llega solo al cumplir 5 días seguidos de boda con Kanon (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["kanon"]},
+    {"id": "titulo-fiel-anon", "nombre": "Fiel a Anon", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Anon", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Anon (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["anon"]},
+    {"id": "insignia-anillo-anon", "nombre": "Anillo de Anon", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-anon.png", "colores": ["#FFB34D"], "descripcion": "Anillo del color de Anon: llega solo al cumplir 5 días seguidos de boda con Anon (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["anon"]},
+    {"id": "titulo-fiel-mango", "nombre": "Fiel a Mango9374", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Mango9374", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Mango9374 (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["mango"]},
+    {"id": "insignia-anillo-mango", "nombre": "Anillo de Mango9374", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-mango.png", "colores": ["#F2A33A"], "descripcion": "Anillo del color de Mango9374: llega solo al cumplir 5 días seguidos de boda con Mango9374 (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["mango"]},
+    {"id":"fondo-novios-teto-saludando","nombre":"Novia: Teto (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-saludando.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
+    {"id":"fondo-novios-teto-corazon","nombre":"Novia: Teto (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-corazon.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
+    {"id":"fondo-novios-teto-emocionada","nombre":"Novia: Teto (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-emocionada.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
+    {"id":"fondo-novios-teto-timida","nombre":"Novia: Teto (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-timida.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
+    {"id":"fondo-novios-miku-saludando","nombre":"Novia: Miku (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-miku-saludando.png","efecto":"corazones","colores":["#081c1a","#18534f","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Miku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["miku"],"temas":["bodas"]},
+    {"id":"fondo-novios-miku-corazon","nombre":"Novia: Miku (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-miku-corazon.png","efecto":"corazones","colores":["#081c1a","#18534f","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Miku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["miku"],"temas":["bodas"]},
+    {"id":"fondo-novios-miku-emocionada","nombre":"Novia: Miku (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-miku-emocionada.png","efecto":"corazones","colores":["#081c1a","#18534f","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Miku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["miku"],"temas":["bodas"]},
+    {"id":"fondo-novios-miku-timida","nombre":"Novia: Miku (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-miku-timida.png","efecto":"corazones","colores":["#081c1a","#18534f","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Miku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["miku"],"temas":["bodas"]},
+    {"id":"fondo-novios-luka-saludando","nombre":"Novia: Luka (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-luka-saludando.png","efecto":"corazones","colores":["#22171b","#664451","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Luka de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["luka"],"temas":["bodas"]},
+    {"id":"fondo-novios-luka-corazon","nombre":"Novia: Luka (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-luka-corazon.png","efecto":"corazones","colores":["#22171b","#664451","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Luka de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["luka"],"temas":["bodas"]},
+    {"id":"fondo-novios-luka-emocionada","nombre":"Novia: Luka (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-luka-emocionada.png","efecto":"corazones","colores":["#22171b","#664451","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Luka de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["luka"],"temas":["bodas"]},
+    {"id":"fondo-novios-luka-timida","nombre":"Novia: Luka (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-luka-timida.png","efecto":"corazones","colores":["#22171b","#664451","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Luka de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["luka"],"temas":["bodas"]},
+    {"id":"fondo-novios-neru-saludando","nombre":"Novia: Neru (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-neru-saludando.png","efecto":"corazones","colores":["#201c0a","#61531e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Neru de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["neru"],"temas":["bodas"]},
+    {"id":"fondo-novios-neru-corazon","nombre":"Novia: Neru (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-neru-corazon.png","efecto":"corazones","colores":["#201c0a","#61531e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Neru de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["neru"],"temas":["bodas"]},
+    {"id":"fondo-novios-neru-emocionada","nombre":"Novia: Neru (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-neru-emocionada.png","efecto":"corazones","colores":["#201c0a","#61531e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Neru de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["neru"],"temas":["bodas"]},
+    {"id":"fondo-novios-neru-timida","nombre":"Novia: Neru (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-neru-timida.png","efecto":"corazones","colores":["#201c0a","#61531e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Neru de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["neru"],"temas":["bodas"]},
+    {"id":"fondo-novios-gakupo-saludando","nombre":"Novio: Gakupo (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gakupo-saludando.png","efecto":"corazones","colores":["#140d1e","#3c265b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gakupo de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gakupo"],"temas":["bodas"]},
+    {"id":"fondo-novios-gakupo-emocionada","nombre":"Novio: Gakupo (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gakupo-emocionada.png","efecto":"corazones","colores":["#140d1e","#3c265b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gakupo de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gakupo"],"temas":["bodas"]},
+    {"id":"fondo-novios-gakupo-corazon","nombre":"Novio: Gakupo (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gakupo-corazon.png","efecto":"corazones","colores":["#140d1e","#3c265b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gakupo de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gakupo"],"temas":["bodas"]},
+    {"id":"fondo-novios-kaito-saludando","nombre":"Novio: Kaito (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-kaito-saludando.png","efecto":"corazones","colores":["#09101e","#1a2f5b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Kaito de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["kaito"],"temas":["bodas"]},
+    {"id":"fondo-novios-kaito-emocionada","nombre":"Novio: Kaito (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-kaito-emocionada.png","efecto":"corazones","colores":["#09101e","#1a2f5b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Kaito de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["kaito"],"temas":["bodas"]},
+    {"id":"fondo-novios-kaito-corazon","nombre":"Novio: Kaito (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-kaito-corazon.png","efecto":"corazones","colores":["#09101e","#1a2f5b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Kaito de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["kaito"],"temas":["bodas"]},
+    {"id":"fondo-novios-flower-saludando","nombre":"Novia: flower (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-flower-saludando.png","efecto":"corazones","colores":["#160f1f","#412d5e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"flower de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["flower"],"temas":["bodas"]},
+    {"id":"fondo-novios-flower-corazon","nombre":"Novia: flower (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-flower-corazon.png","efecto":"corazones","colores":["#160f1f","#412d5e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"flower de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["flower"],"temas":["bodas"]},
+    {"id":"fondo-novios-flower-emocionada","nombre":"Novia: flower (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-flower-emocionada.png","efecto":"corazones","colores":["#160f1f","#412d5e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"flower de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["flower"],"temas":["bodas"]},
+    {"id":"fondo-novios-flower-timida","nombre":"Novia: flower (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-flower-timida.png","efecto":"corazones","colores":["#160f1f","#412d5e","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"flower de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["flower"],"temas":["bodas"]},
+    {"id":"fondo-novios-ia-saludando","nombre":"Novia: IA (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ia-saludando.png","efecto":"corazones","colores":["#22171b","#664651","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"IA de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ia"],"temas":["bodas"]},
+    {"id":"fondo-novios-ia-corazon","nombre":"Novia: IA (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ia-corazon.png","efecto":"corazones","colores":["#22171b","#664651","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"IA de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ia"],"temas":["bodas"]},
+    {"id":"fondo-novios-ia-emocionada","nombre":"Novia: IA (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ia-emocionada.png","efecto":"corazones","colores":["#22171b","#664651","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"IA de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ia"],"temas":["bodas"]},
+    {"id":"fondo-novios-ia-timida","nombre":"Novia: IA (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ia-timida.png","efecto":"corazones","colores":["#22171b","#664651","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"IA de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ia"],"temas":["bodas"]},
+    {"id":"fondo-novios-haku-saludando","nombre":"Novia: Haku (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-haku-saludando.png","efecto":"corazones","colores":["#1a1a1d","#4d4d57","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Haku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["haku"],"temas":["bodas"]},
+    {"id":"fondo-novios-haku-corazon","nombre":"Novia: Haku (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-haku-corazon.png","efecto":"corazones","colores":["#1a1a1d","#4d4d57","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Haku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["haku"],"temas":["bodas"]},
+    {"id":"fondo-novios-haku-emocionada","nombre":"Novia: Haku (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-haku-emocionada.png","efecto":"corazones","colores":["#1a1a1d","#4d4d57","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Haku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["haku"],"temas":["bodas"]},
+    {"id":"fondo-novios-haku-timida","nombre":"Novia: Haku (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-haku-timida.png","efecto":"corazones","colores":["#1a1a1d","#4d4d57","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Haku de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["haku"],"temas":["bodas"]},
+    {"id":"fondo-novios-gumi-saludando","nombre":"Novia: Gumi (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gumi-saludando.png","efecto":"corazones","colores":["#121c0b","#355520","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gumi de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gumi"],"temas":["bodas"]},
+    {"id":"fondo-novios-gumi-corazon","nombre":"Novia: Gumi (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gumi-corazon.png","efecto":"corazones","colores":["#121c0b","#355520","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gumi de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gumi"],"temas":["bodas"]},
+    {"id":"fondo-novios-gumi-emocionada","nombre":"Novia: Gumi (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gumi-emocionada.png","efecto":"corazones","colores":["#121c0b","#355520","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gumi de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gumi"],"temas":["bodas"]},
+    {"id":"fondo-novios-gumi-timida","nombre":"Novia: Gumi (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-gumi-timida.png","efecto":"corazones","colores":["#121c0b","#355520","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Gumi de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["gumi"],"temas":["bodas"]},
+    {"id":"fondo-novios-rin-saludando","nombre":"Novia: Rin (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-rin-saludando.png","efecto":"corazones","colores":["#221c09","#67531c","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Rin de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["rin"],"temas":["bodas"]},
+    {"id":"fondo-novios-rin-corazon","nombre":"Novia: Rin (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-rin-corazon.png","efecto":"corazones","colores":["#221c09","#67531c","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Rin de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["rin"],"temas":["bodas"]},
+    {"id":"fondo-novios-rin-emocionada","nombre":"Novia: Rin (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-rin-emocionada.png","efecto":"corazones","colores":["#221c09","#67531c","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Rin de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["rin"],"temas":["bodas"]},
+    {"id":"fondo-novios-rin-timida","nombre":"Novia: Rin (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-rin-timida.png","efecto":"corazones","colores":["#221c09","#67531c","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Rin de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["rin"],"temas":["bodas"]},
+    {"id":"fondo-novios-len-saludando","nombre":"Novio: Len (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-len-saludando.png","efecto":"corazones","colores":["#221d0d","#665827","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Len de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["len"],"temas":["bodas"]},
+    {"id":"fondo-novios-len-emocionada","nombre":"Novio: Len (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-len-emocionada.png","efecto":"corazones","colores":["#221d0d","#665827","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Len de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["len"],"temas":["bodas"]},
+    {"id":"fondo-novios-len-corazon","nombre":"Novio: Len (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-len-corazon.png","efecto":"corazones","colores":["#221d0d","#665827","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Len de novio frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["len"],"temas":["bodas"]},
+    {"id":"fondo-novios-meiko-saludando","nombre":"Novia: Meiko (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-meiko-saludando.png","efecto":"corazones","colores":["#1e0a09","#5b1e1a","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Meiko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["meiko"],"temas":["bodas"]},
+    {"id":"fondo-novios-meiko-corazon","nombre":"Novia: Meiko (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-meiko-corazon.png","efecto":"corazones","colores":["#1e0a09","#5b1e1a","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Meiko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["meiko"],"temas":["bodas"]},
+    {"id":"fondo-novios-meiko-emocionada","nombre":"Novia: Meiko (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-meiko-emocionada.png","efecto":"corazones","colores":["#1e0a09","#5b1e1a","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Meiko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["meiko"],"temas":["bodas"]},
+    {"id":"fondo-novios-meiko-timida","nombre":"Novia: Meiko (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-meiko-timida.png","efecto":"corazones","colores":["#1e0a09","#5b1e1a","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Meiko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["meiko"],"temas":["bodas"]},
+    {"id":"fondo-novios-adachirei-saludando","nombre":"Novia: Adachi Rei (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-adachirei-saludando.png","efecto":"corazones","colores":["#241107","#6b3314","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Adachi Rei de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["adachirei"],"temas":["bodas"]},
+    {"id":"fondo-novios-adachirei-corazon","nombre":"Novia: Adachi Rei (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-adachirei-corazon.png","efecto":"corazones","colores":["#241107","#6b3314","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Adachi Rei de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["adachirei"],"temas":["bodas"]},
+    {"id":"fondo-novios-adachirei-emocionada","nombre":"Novia: Adachi Rei (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-adachirei-emocionada.png","efecto":"corazones","colores":["#241107","#6b3314","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Adachi Rei de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["adachirei"],"temas":["bodas"]},
+    {"id":"fondo-novios-adachirei-timida","nombre":"Novia: Adachi Rei (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-adachirei-timida.png","efecto":"corazones","colores":["#241107","#6b3314","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Adachi Rei de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["adachirei"],"temas":["bodas"]},
+    {"id":"fondo-novios-ruko-saludando","nombre":"Novia: Ruko (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ruko-saludando.png","efecto":"corazones","colores":["#0d1424","#263b6b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Ruko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ruko"],"temas":["bodas"]},
+    {"id":"fondo-novios-ruko-corazon","nombre":"Novia: Ruko (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ruko-corazon.png","efecto":"corazones","colores":["#0d1424","#263b6b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Ruko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ruko"],"temas":["bodas"]},
+    {"id":"fondo-novios-ruko-emocionada","nombre":"Novia: Ruko (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ruko-emocionada.png","efecto":"corazones","colores":["#0d1424","#263b6b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Ruko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ruko"],"temas":["bodas"]},
+    {"id":"fondo-novios-ruko-timida","nombre":"Novia: Ruko (tímida)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-ruko-timida.png","efecto":"corazones","colores":["#0d1424","#263b6b","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Ruko de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["ruko"],"temas":["bodas"]}
   ]
 }

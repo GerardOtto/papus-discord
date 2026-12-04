@@ -84,8 +84,10 @@ export class RuletaDiscord {
     // Mercado negro: Micrófono de Meiko activo y tiradas regaladas con la Naranja y el plátano de Rin y Len.
     const extras = [
       st.vozReducida ? "🎤 Micrófono de Meiko activo: hoy la misión de voz pide menos." : "",
+      st.bodaTiradas ? `❤️ Boda con Teto: +${st.bodaTiradas} ${st.bodaTiradas === 1 ? "tirada" : "tiradas"} hoy.` : "",
+      st.bodaLen ? "🍌 Boda con Len: las misiones piden solo el 75 %." : "",
       st.guardadas ? `💾 Disquete de Adachi Rei: **${st.guardadas} ${st.guardadas === 1 ? "tirada guardada" : "tiradas guardadas"}** de días anteriores.` : "",
-      st.regaladas ? `🍊🍌 Hoy te regalaron **${st.regaladas} ${st.regaladas === 1 ? "tirada" : "tiradas"}** (Rin y Len).` : "",
+      st.regaladas - st.bodaTiradas ? `🍊🍌 Hoy te regalaron **${st.regaladas - st.bodaTiradas} ${st.regaladas - st.bodaTiradas === 1 ? "tirada" : "tiradas"}** (Rin y Len).` : "",
     ].filter(Boolean);
     const content = [
       "🎰 **Ruleta de los Papus**",
@@ -267,6 +269,7 @@ export class RuletaDiscord {
       .then(async (x) => (x.ok ? Buffer.from(await x.arrayBuffer()) : null))
       .catch(() => null);
     const t0 = Date.now();
+    const membresia = this.d.membresia?.(this.d.guild().members.cache.get(userId)?.roles.cache.map((r) => r.name) ?? []);
     const gif = await renderWheelGif({
       prizes: this.r.settings.premios.map((p) => ({ icono: p.icono, etiqueta: p.etiqueta, color: p.color })),
       winner: res.index,
@@ -274,7 +277,9 @@ export class RuletaDiscord {
       host: { name: c.displayName, color: `#${c.color.toString(16).padStart(6, "0")}`, figure: existsSync(figure) ? readFileSync(figure) : null },
       ...this.gifText(res),
       seed: Date.now() % 1_000_000,
-      membresia: this.d.membresia?.(this.d.guild().members.cache.get(userId)?.roles.cache.map((r) => r.name) ?? []),
+      membresia,
+      // Banner alternativo de feria (GyroP, 23 nov. 2026): solo si quien gira tiene membresía.
+      estilo: membresia ? "feria" : "clasico",
     });
     const ch = await this.channelFor(channelId);
     if (!ch) throw new Error("no hay canal donde publicar");

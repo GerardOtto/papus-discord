@@ -16,19 +16,20 @@ import { loadConfig, loadDotEnv } from "../src/config";
 loadDotEnv();
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ENGINE = loadConfig().engineDir;
-const OUT = path.join(ROOT, "assets/coleccion/fondos/t2");
+const OUT_T2 = path.join(ROOT, "assets/coleccion/fondos/t2");
 
 import { AROS, BARRAS, BORDES, NOMBRES } from "../src/coins/arte";
 import type { CardEquip } from "../src/levels/card";
 import { INSIGNIAS_T2 } from "../src/coins/arte-t2-extra";
 import { spawnSync } from "node:child_process";
-import { ARTE_T2, FONDOS_PV, FONDOS_T2, INSIGNIAS_DIBUJADAS_T2, PVS, TEXTOS_T2, type ArteT2, type FondoPV, type FondoT2 } from "./temporada2-catalogo";
+import { ARTE_T2, FONDOS_NOVIOS, FONDOS_PV, FONDOS_T2, INSIGNIAS_DIBUJADAS_T2, PVS, TEXTOS_T2, type ArteT2, type FondoPV, type FondoT2 } from "./temporada2-catalogo";
 
 function fuente(ref: string): string {
   const [origen, resto] = ref.split(":") as [string, string];
   const [quien, reaccion] = resto.split("/") as [string, string];
   if (origen === "navidad") return path.join(ROOT, "assets/bots/navidad/renders", `${quien}_${reaccion}.png`);
   if (origen === "modelo") return path.join(ROOT, "assets/coleccion/renders", `${quien}_${reaccion}.png`);
+  if (origen === "novios") return path.join(ROOT, "assets/bodas/novios", quien, `${reaccion}.png`);
   if (origen === "motor") return path.join(ENGINE, "assets/characters", quien, `${reaccion}.png`);
   throw new Error(`Origen desconocido: ${ref}`);
 }
@@ -64,11 +65,15 @@ async function cargar(ref: string): Promise<Pj> {
   return { img, sx: x0 / s, sy: y0 / s, sw: (x1 - x0 + 1) / s, sh: (y1 - y0 + 1) / s };
 }
 
-function dibujar(ctx: SKRSContext2D, p: Pj, cx: number, top: number, h: number) {
+function dibujar(ctx: SKRSContext2D, p: Pj, cx: number, top: number, h: number, espejo = false) {
   const w = (p.sw * h) / p.sh;
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.45)";
   ctx.shadowBlur = 18;
+  if (espejo) {
+    ctx.translate(cx * 2, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(p.img, p.sx, p.sy, p.sw, p.sh, cx - w / 2, top, w, h);
   ctx.restore();
 }
@@ -88,7 +93,7 @@ async function capa(f: FondoT2): Promise<Buffer> {
     const zona = (f.zona ?? [zone0, zone1]) as [number, number];
     const cx = (n === 1 ? zona[0] + (zona[1] - zona[0]) * 0.55 : zona[0] + ((slotOf(i) + 0.5) * (zona[1] - zona[0])) / n) + (aj.dx ?? 0);
     const h = (n === 1 ? 430 : n === 2 ? 400 : 340) * (i === 0 ? 1 : 0.92) * (aj.escala ?? 1);
-    dibujar(ctx, p, cx, (n === 1 ? 24 : 34) + (i === 0 ? 0 : 10) + (aj.dy ?? 0), h);
+    dibujar(ctx, p, cx, (n === 1 ? 24 : 34) + (i === 0 ? 0 : 10) + (aj.dy ?? 0), h, aj.espejo);
   }
   // Los cuerpos cortados abajo se desvanecen en vez de terminar en una línea recta.
   ctx.globalCompositeOperation = "destination-out";
@@ -103,7 +108,7 @@ async function capa(f: FondoT2): Promise<Buffer> {
 /** Foto del motor recortada a la banda de la tarjeta, difuminada (se achica y se agranda) y oscurecida. */
 async function foto(f: FondoT2): Promise<Buffer | null> {
   if (!f.foto) return null;
-  const file = path.join(ENGINE, "assets/backgrounds", `${f.foto.fuente}.jpg`);
+  const file = f.foto.fuente.startsWith("papus:") ? path.join(ROOT, f.foto.fuente.slice(6)) : path.join(ENGINE, "assets/backgrounds", `${f.foto.fuente}.jpg`);
   if (!existsSync(file)) throw new Error(`Falta la foto ${f.foto.fuente}`);
   const img = await loadImage(readFileSync(file));
   const sh = (img.width * CARD_H) / CARD_W;
@@ -140,7 +145,11 @@ async function main() {
   const i = args.indexOf("--muestras");
   const muestras = i >= 0 ? path.resolve(args[i + 1] ?? "") : null;
   const ids = args.filter((a, k) => !a.startsWith("--") && !(i >= 0 && k === i + 1));
-  const lista = ids.length ? FONDOS_T2.filter((f) => ids.includes(f.id)) : FONDOS_T2;
+  // --novios: las tarjetas de novios (renovación de votos), en assets/coleccion/fondos/novios.
+  const novios = args.includes("--novios");
+  const base = novios ? FONDOS_NOVIOS : FONDOS_T2;
+  const OUT = novios ? path.join(ROOT, "assets/coleccion/fondos/novios") : OUT_T2;
+  const lista = ids.length ? base.filter((f) => ids.includes(f.id)) : base;
   mkdirSync(OUT, { recursive: true });
   if (muestras) mkdirSync(muestras, { recursive: true });
   let faltan = 0;
@@ -158,7 +167,8 @@ async function main() {
     const jpg = await foto(f);
     if (jpg) {
       mkdirSync(path.join(OUT, "fotos"), { recursive: true });
-      writeFileSync(path.join(OUT, "fotos", `${f.id}.jpg`), jpg);
+      // Las de novios comparten la misma foto del altar: un solo archivo.
+      writeFileSync(path.join(OUT, "fotos", `${novios ? "altar" : f.id}.jpg`), jpg);
     }
     if (muestras) {
       const gif = await muestra(f, png, jpg);
@@ -167,7 +177,7 @@ async function main() {
     } else console.log(`ok ${f.id} (${Math.round(png.length / 1024)} KB)`);
   }
   // Arte propio (bordes, barras, aros y nombres): una tarjeta de muestra por objeto, sobre el fondo de siempre.
-  if (muestras) {
+  if (muestras && !novios) {
     for (const a of ARTE_T2.filter((x) => !ids.length || ids.includes(x.id))) {
       const gif = await muestraArte(a);
       writeFileSync(path.join(muestras, `arte-${a.id}.${gif.gif ? "gif" : "png"}`), gif.data);

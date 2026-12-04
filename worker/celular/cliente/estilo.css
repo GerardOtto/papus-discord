@@ -129,6 +129,91 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .topciones button { border: 2px solid var(--surface2); cursor: pointer; min-height: 52px; padding: 10px 14px; border-radius: 16px; background: var(--surface); font-weight: 800; font-size: 15px; text-align: left; }
 .topciones button.elegida { border-color: var(--accent); }
 .topciones button:disabled { cursor: default; }
+.topciones button.borrada { opacity: .45; text-decoration: line-through; font-weight: 600; }
+/* Consumibles de la trivia (23 nov. 2026) */
+.tconsumibles { margin: 12px 14px 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tconsumibles .boton { flex: 1 1 auto; height: 40px; font-size: 13px; }
+.tconsumibles select.boton { padding: 0 10px; }
+.tconsumibles .nota { margin: 0; font-size: 12px; }
+/* 🃏 Memorize (23 nov. 2026): cartas cuadradas aunque cambie el ancho */
+.mtablero { margin: 12px 14px 0; display: grid; gap: 8px; }
+.mcarta { aspect-ratio: 1; min-width: 0; border: 0; padding: 0; border-radius: 14px; cursor: pointer; overflow: hidden; background: linear-gradient(135deg, var(--accent), #7f5bd6); box-shadow: 0 3px 8px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; transition: transform .15s; }
+.mcarta span { font: 800 26px Fredoka, sans-serif; color: rgba(255,255,255,.85); }
+.mcarta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mcarta.vuelta { background: var(--surface); transform: scale(1.03); }
+.mcarta.hecha { outline: 3px solid var(--verde); opacity: .85; }
+.mcarta:disabled { cursor: default; }
+/* Memorize: tamaños por dificultad y retos (28 nov. 2026). */
+.mgrupo { margin: 12px 14px 0; }
+.mgrupo h3, .mtit { margin: 0 0 6px; font: 700 16px Fredoka, sans-serif; }
+.mtit { margin: 16px 16px 0; }
+.mtams { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mtam { border: 2px solid transparent; background: var(--surface); color: var(--text); border-radius: 14px; padding: 8px 10px; text-align: left; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.mtam b { font: 700 17px Fredoka, sans-serif; color: var(--c); }
+.mtam small { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.mtam:disabled { opacity: .45; cursor: default; }
+.mselect { height: 46px; border-radius: 14px; border: 2px solid var(--surface2); background: var(--surface); color: var(--text); font: 700 15px Nunito, sans-serif; padding: 0 10px; }
+.mtablero .mcarta span { font-size: clamp(14px, 5vw, 26px); }
+/* Juegos repetibles (28 nov. 2026): Busca-baguettes, Ahorcado, Rompecabezas y Conecta 4. */
+.btablero { margin: 10px 12px 0; display: grid; gap: 3px; }
+.bcelda { aspect-ratio: 1; min-width: 0; border: 0; padding: 0; border-radius: 6px; background: linear-gradient(135deg, #f2c230, #d99a2b); font: 800 clamp(11px, 3.6vw, 17px) Fredoka, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.bcelda.abierta { background: var(--surface); cursor: default; }
+.bcelda.boom { background: var(--rojo); }
+.apatron { margin: 18px 12px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 5px; }
+.apatron b { min-width: 22px; height: 34px; border-bottom: 3px solid var(--text); font: 700 24px Fredoka, sans-serif; text-align: center; }
+.apatron i { width: 14px; }
+.teclado { margin: 16px 10px 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.tecla { height: 42px; border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font: 800 16px Nunito, sans-serif; cursor: pointer; }
+.tecla.bien { background: var(--verde); color: #fff; }
+.tecla.mal { background: var(--surface2); opacity: .5; }
+.rtablero { margin: 10px auto 0; width: min(92vw, 380px); display: grid; gap: 3px; background: var(--surface); padding: 3px; border-radius: 12px; }
+.rpieza { aspect-ratio: 1; border: 0; padding: 0; border-radius: 6px; cursor: pointer; background-color: var(--surface2); background-repeat: no-repeat; }
+.rpieza.hueco { background: transparent; }
+.rmodelo { margin: 12px 16px 0; display: flex; align-items: center; gap: 10px; }
+.rmodelo img { width: 64px; height: 64px; border-radius: 10px; }
+.c4tablero { position: relative; margin: 12px auto 0; width: min(92vw, 380px); }
+.c4celdas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; background: #3b6fd8; padding: 8px; border-radius: 16px; }
+.c4celda { aspect-ratio: 1; border-radius: 50%; background: var(--bg); }
+.c4celda.papu { background: #ffd84d; }
+.c4celda.rival { background: #ff6f91; }
+.c4celda.ultima { box-shadow: 0 0 0 3px #fff inset; }
+.c4celda.linea { box-shadow: 0 0 0 4px #4cc26b inset, 0 0 10px #4cc26b; }
+.c4cols { position: absolute; inset: 8px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.c4col { border: 0; background: transparent; border-radius: 12px; cursor: pointer; }
+.c4col:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+.c4col:disabled { cursor: default; }
+/* Rompecabezas de arrastrar (28 nov. 2026): mesa con el tablero arriba y el montón de piezas abajo. */
+.amesa { position: relative; margin: 8px auto 0; touch-action: none; }
+.atablero { position: absolute; top: 0; border-radius: 10px; background-color: var(--surface); background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: var(--celda) var(--celda); box-shadow: 0 0 0 2px var(--surface2); }
+.afantasma { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; opacity: .12; pointer-events: none; transition: opacity .15s; }
+.afantasma.visible { opacity: .85; z-index: 500; }
+.apieza { position: absolute; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.apieza.puesta { pointer-events: none; cursor: default; }
+.apieza.agarrada { cursor: grabbing; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.apieza.encaja { animation: encaja .25s ease-out; }
+@keyframes encaja { 0% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.apieza-svg { display: block; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.apieza.puesta .apieza-svg { filter: none; }
+.aver { border: 0; background: var(--surface2); color: var(--text); border-radius: 10px; padding: 4px 10px; font: 800 12px Nunito, sans-serif; cursor: pointer; touch-action: none; }
+/* Logros (28 nov. 2026). */
+.lresumen { margin: 12px 14px 0; background: var(--surface); border-radius: 18px; padding: 12px; display: flex; justify-content: space-around; text-align: center; }
+.lresumen b { font: 700 22px Fredoka, sans-serif; display: block; }
+.lresumen small { font-size: 12px; font-weight: 700; color: var(--muted); }
+.logros { margin: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.logro { background: var(--surface); border-radius: 16px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; }
+.logro.hecho { box-shadow: inset 0 0 0 2px rgba(76,194,107,.55); }
+.lmedalla { position: relative; flex: none; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+.logro:not(.hecho) .lmedalla { filter: grayscale(.75); opacity: .75; }
+.lmedalla i { position: absolute; right: -6px; bottom: -6px; font-size: 18px; font-style: normal; }
+.lcuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.lcuerpo b { font: 700 15.5px Fredoka, sans-serif; }
+.lcuerpo small { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.lcuerpo .barrita { height: 8px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 2px; }
+.lcuerpo .barrita > div { height: 100%; border-radius: 6px; }
+.lnum, .lhecho { font-size: 12px; font-weight: 800; }
+.lhecho { color: var(--verde); }
+.lpct { flex: none; text-align: center; font: 700 15px Fredoka, sans-serif; }
+.lpct small { display: block; font: 700 10px Nunito, sans-serif; color: var(--muted); }
 
 /* mi tarjeta */
 .chips { margin: 12px 14px 0; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
@@ -139,6 +224,10 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .minis button.puesto { border-color: var(--accent); }
 .minis img { width: 100%; aspect-ratio: 1; border-radius: 11px; display: block; background: var(--surface); }
 .minis span { font-size: 10.5px; font-weight: 700; text-align: center; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* «No obtenidos» (2 dic. 2026): lo que falta, apagado y con un «?» encima. */
+.minis button.falta { position: relative; cursor: help; }
+.minis button.falta img { filter: grayscale(1) brightness(.45); }
+.minis button.falta .q { position: absolute; left: 3px; right: 3px; top: 3px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px #000; pointer-events: none; -webkit-line-clamp: unset; line-height: 1; }
 .acciones { position: sticky; bottom: 0; margin: 14px 0 0; padding: 10px 14px 14px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; background: linear-gradient(transparent, var(--bg) 30%); }
 .boton:disabled { opacity: .45; cursor: default; }
 
@@ -205,8 +294,8 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .misiones small { color: var(--muted); }
 
 /* Ajedrez (18 nov. 2026): tablero táctil 8×8 con piezas Unicode, marcas de jugadas y relojes. */
-.ajedrez-tablero { margin: 10px auto 0; width: min(94vw, 420px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
-.casilla { border: 0; padding: 0; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ajedrez-tablero { margin: 10px auto 0; width: min(94vw, 420px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.casilla { border: 0; padding: 0; min-width: 0; min-height: 0; aspect-ratio: 1; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .casilla.clara { background: #f0d9b5; }
 .casilla.oscura { background: #b58863; }
 .casilla.ultima { box-shadow: inset 0 0 0 100px rgba(255, 214, 0, .35); }
@@ -214,7 +303,7 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .casilla.jaque { box-shadow: inset 0 0 0 100px rgba(229, 50, 63, .55); }
 .casilla.destino::after { content: ""; width: 28%; height: 28%; border-radius: 50%; background: rgba(20, 20, 30, .35); }
 .casilla.captura::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 4px solid rgba(20, 20, 30, .35); }
-.pieza { font-size: min(9.4vw, 44px); line-height: 1; pointer-events: none; font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", serif; }
+.pieza { font-size: min(9.4vw, 44px); line-height: 1; pointer-events: none; font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", serif; font-variant-emoji: text; }
 .pieza.pb { color: #fff; text-shadow: 0 0 1px #000, 0 0 2px #000, 0 1px 2px #000; }
 .pieza.pn { color: #1d1626; text-shadow: 0 0 1px #fff8, 0 1px 1px #fff6; }
 .ajedrez-estado { margin: 10px 16px 0; text-align: center; font-weight: 800; }

@@ -11,7 +11,8 @@ import { DeckStore } from "../src/phrases/deck";
 import { Quota } from "../src/quota/quota";
 import { loadRouletteSettings } from "../src/ruleta/rules";
 import { RouletteService } from "../src/ruleta/service";
-import { DayStats, papuText, serverText } from "../src/services/estadisticas";
+import { DayStats, juegoDe, papuText, serverText } from "../src/services/estadisticas";
+import { partir } from "../src/discord/mango";
 import { loadMangoSettings, MangoService, mentionsUser, pardonedFromLog, saysMango } from "../src/services/mango";
 import { loadTriviaSettings, type Question } from "../src/trivia/rules";
 import { TriviaService } from "../src/trivia/service";
@@ -67,7 +68,7 @@ describe("números del día de Mango (GyroP, 31 oct. 2026)", () => {
     const roulette = new RouletteService({ db, settings: loadRouletteSettings(), levels, quota, timeZone: TZ, now: () => NOON, rnd: () => 0 });
     const weddings = new WeddingService({ db, settings: loadWeddingSettings(), riddles: loadRiddles(), decks: new DeckStore(db, seededRng(3)), now: () => NOON });
     const questions: Question[] = ["a", "b"].map((id) => ({ id, kind: "opciones", topic: "t", level: "facil", text: "?", answer: "si", wrong: ["x", "y", "z"], accepted: [] }));
-    const trivia = new TriviaService({ db, settings: loadTriviaSettings(), questions, levels, timeZone: TZ, now: () => NOON, rnd: seededRng(2) });
+    const trivia = new TriviaService({ db, settings: { ...loadTriviaSettings(), limites: { ...loadTriviaSettings().limites, sinLimite: false } }, questions, levels, timeZone: TZ, now: () => NOON, rnd: seededRng(2) });
     const stats = new DayStats({ db, quota, levels, timeZone: TZ, roulette, weddings, trivia, owners: new Set(["gyrop"]) });
     return { db, levels, quota, roulette, weddings, trivia, stats };
   }
@@ -168,13 +169,13 @@ describe("Shaulitas y apuestas en los números de Mango (GyroP, 10 nov. 2026)", 
     expect(p.bets).toEqual({ peleas: 2, ganado: 150, perdido: 80, enJuego: 40 });
     const text = papuText(p, {});
     expect(text).toContain("🪙 Shaulitas: **1.700**");
-    expect(text).toContain("⚔️ Apuestas hoy: **2** peleas · ganado **+150** · perdido **−80** · vas **+70** · en juego: **40**");
-    expect(papuText(stats.papu("carla", new Date(NOON)), {})).not.toContain("Apuestas hoy");
+    expect(text).toContain("⏳ En juego ahora: ⚔️ peleas **40**");
+    expect(papuText(stats.papu("carla", new Date(NOON)), {})).not.toContain("En juego ahora");
     const t = stats.server(new Date(NOON));
     expect(t.bets).toEqual({ peleas: 2, ganado: 150, perdido: 130, enJuego: 40, papus: 2 });
     expect(t.coins).toMatchObject({ monedas: 1700 });
     const st = serverText(t);
-    expect(st).toContain("⚔️ Apuestas hoy: **2** peleas · 2 Papus · ganado **+150** · perdido **−130** · los Papus van **+20**");
+    expect(st).toContain("**2** peleas");
     expect(st).toContain("en los monederos: **1.700** Shaulitas");
   });
 });
@@ -199,11 +200,108 @@ describe("Ruleta de Némesis en los números de Mango (Nyrex y Yukina, 18 nov. 2
     duelo("n5", "miku", "ana", 300, "jugando", null, null, null, 1); // ana puso 300 al aceptar
     const p = stats.papu("ana", new Date(NOON));
     expect(p.nemesis).toEqual({ partidas: 2, ganado: 400, perdido: 100, enJuego: 350 });
-    expect(papuText(p, {})).toContain("🔫 Némesis hoy: **2** partidas · ganado **+400** · perdido **−100** · vas **+300** · en juego: **350**");
-    expect(papuText(stats.papu("dani", new Date(NOON)), {})).not.toContain("Némesis hoy");
+    expect(papuText(p, {})).toContain("🔫 Némesis **350**");
+    expect(papuText(stats.papu("dani", new Date(NOON)), {})).not.toContain("En juego ahora");
     const t = stats.server(new Date(NOON));
     expect(t.nemesis).toEqual({ partidas: 2, ganado: 400, perdido: 600, enJuego: 350, papus: 2 });
-    expect(serverText(t)).toContain("🔫 Némesis hoy: **2** partidas · 2 Papus · ganado **+400** · perdido **−600** · los Papus van **−200**");
+    expect(serverText(t)).toContain("🔫 Némesis **350**");
+  });
+});
+
+describe("Todas las cifras en los números de Mango (GyroP, 2 dic. 2026)", () => {
+  const TZ = "America/Santiago";
+  const NOON = Date.parse("2026-12-02T12:00:00-03:00");
+
+  it("cada motivo del registro de Shaulitas cae en su juego", () => {
+    const casos: [string, string][] = [
+      ["apuesta pelea abc", "peleas"],
+      ["pelea abc ganada", "peleas"],
+      ["pelea abc perdida (Seguro de Gakupo)", "peleas"],
+      ["boleto de raid r1", "raids"],
+      ["raid r1 ganada", "raids"],
+      ["raid r1 perdida (boda con Gakupo)", "raids"],
+      ["boleto carrera c1", "carreras"],
+      ["carrera c1 (boletos acertados)", "carreras"],
+      ["apuesta ruleta de Némesis", "nemesis"],
+      ["soborno a ciegas de Gallerian", "nemesis"],
+      ["soborno de Gallerian n1 ganado", "nemesis"],
+      ["soborno del Tribunal de Gallerian", "tribunal"],
+      ["Tribunal de Gallerian t1 ganado", "tribunal"],
+      ["soborno a Gallerian (pensión)", "bodas"],
+      ["pensión a Miku", "bodas"],
+      ["boda con Kaito (+5 %)", "bodas"],
+      ["apuesta de ajedrez f1", "ajedrez"],
+      ["Memorize m1 ganado", "memorize"],
+      ["adivinanza al aire #3", "adivinanzas"],
+      ["logro trivia_100", "logros"],
+      ["participación 2026-12-02", "actividad"],
+      ["nivel 12", "actividad"],
+      ["compra fondo_x", "tienda"],
+      ["sobre raro", "tienda"],
+      ["mercado atun", "mercado"],
+      ["intercambio #4", "intercambios"],
+      ["oferta de teto #5", "intercambios"],
+      ["premio por 2 ideas (salón)", "premios"],
+      ["prestigio 2", "premios"],
+      ["GyroP: regalo", "premios"],
+      ["algo raro", "otros"],
+    ];
+    for (const [m, j] of casos) expect(juegoDe(m), m).toBe(j);
+  });
+
+  it("a un Papu: nivel, logros, colección y las Shaulitas de hoy por juego, con lo que sigue en juego", () => {
+    const db = memDb();
+    const levels = new LevelService({ db, settings: loadLevelSettings(), timeZone: TZ });
+    const quota = new Quota(db, (id, d) => levels.limitFor(id, d), TZ);
+    let now = NOON;
+    const coins = new CoinService({ db, settings: loadCoinSettings(), catalog: loadCatalog(), timeZone: TZ, now: () => now });
+    const stats = new DayStats({ db, quota, levels, timeZone: TZ, coins, owners: new Set(["gyrop"]) });
+    now = NOON - 86_400_000;
+    coins.adjust("ana", "monedas", 5000, "GyroP: ayer"); // ayer: no cuenta
+    now = NOON;
+    coins.spend("ana", 200, "boleto de raid r1");
+    coins.adjust("ana", "monedas", 500, "raid r1 ganada");
+    coins.spend("ana", 100, "apuesta pelea p1");
+    coins.spend("ana", 50, "boleto carrera c1");
+    coins.adjust("ana", "monedas", 80, "adivinanza al aire #1");
+    coins.adjust("beto", "monedas", 300, "raid r1 ganada");
+    db.prepare("INSERT INTO raids (id, jefe, equipo, vida_jefe, cuotas, estado, creada_at, cierra_at) VALUES ('r2', 'goku', '[]', 10, '{}', 'abierta', ?, ?)").run(NOON, NOON + 60_000);
+    db.prepare("INSERT INTO raid_boletos (raid, user_id, tipo, cantidad, cuota, at) VALUES ('r2', 'ana', 'gana', 70, 2, ?)").run(NOON);
+    db.prepare("INSERT INTO logros (user_id, logro, at) VALUES ('ana', 'a', ?), ('ana', 'b', ?)").run(NOON, NOON);
+    levels.bonus("ana", 400, NOON);
+    const p = stats.papu("ana", new Date(NOON));
+    // La participación de hoy se paga al leer el monedero; va en su propia línea, no en el detalle por juego.
+    expect(p.juegos.filter((j) => j.id !== "actividad").map((j) => [j.id, j.ganado, j.gastado])).toEqual([
+      ["raids", 500, 200],
+      ["peleas", 0, 100],
+      ["carreras", 0, 50],
+      ["adivinanzas", 80, 0],
+    ]);
+    expect(p.enJuego).toEqual({ peleas: 0, raids: 70, carreras: 0, nemesis: 0 });
+    expect(p.logros).toBe(2);
+    expect(p.coleccion!.total).toBeGreaterThan(0);
+    expect(p.nivel.xpTotal).toBeGreaterThanOrEqual(400);
+    const text = papuText(p, {});
+    expect(text).toContain("> 👹 Raids: +500 / −200 → **+300**");
+    expect(text).toContain("> ⚔️ Peleas: −100");
+    expect(text).toContain("> ❓ Adivinanzas: +80");
+    expect(text).toContain("> **Balance: +230**");
+    expect(text).toContain("⏳ En juego ahora: 👹 raid **70**");
+    expect(text).toContain("🏅 Logros: **2**");
+    expect(text).toContain("puesto **#1**");
+    const t = stats.server(new Date(NOON));
+    expect(t.juegos.find((j) => j.id === "raids")).toEqual({ id: "raids", ganado: 800, gastado: 200, papus: 2 });
+    expect(t.logrosHoy).toBe(2);
+    expect(serverText(t)).toContain("> 👹 Raids: +800 / −200 → **+600** · 2 Papus");
+  });
+
+  it("parte los mensajes largos por líneas (Discord: 2.000 caracteres)", () => {
+    const text = Array.from({ length: 100 }, (_, i) => `línea ${i} ${"x".repeat(40)}`).join("\n");
+    const partes = partir(text);
+    expect(partes.length).toBeGreaterThan(1);
+    expect(partes.every((x) => x.length <= 2000)).toBe(true);
+    expect(partes.join("\n")).toBe(text);
+    expect(partir("hola")).toEqual(["hola"]);
   });
 });
 

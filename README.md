@@ -31,9 +31,10 @@ Para cada uno (hoy faltan Rin, Len, Meiko, Adachi Rei y Ruko; el código ya los 
 5. `npm run perfiles -- rin` (avatar, banner y biografía de `assets/bots/` y `content/perfiles.json`) y reiniciar los bots.
 
 ## Mango9374 (el que imita a un Papu)
-Bot de broma (PLAN §4): a cada @ (sin límite) le da al Papu sus números del día (cuota gastada, XP, mensajes enviados y con
-qué Vocaloids no se puede casar ahora) y, 1 de cada 3 veces, contesta "Sea serio ve", "Poco serio ve" o "See you in the
-next reel, tetolovers". A GyroP le da los totales del servidor.
+Bot de broma (PLAN §4): con `/mango` o un @ (botón «🥭 Ver mis números»), sin límite y en efímero le da al Papu, solo a él, sus números del día
+(nivel, cuota, XP, mensajes, voz, Shaulitas de hoy por juego, lo que tiene en juego, logros, colección, bodas y trivia) y,
+1 de cada 3 veces, contesta "Sea serio ve", "Poco serio ve" o "See you in the next reel, tetolovers". A GyroP le da los
+totales del servidor. `/mango` se registra solo al conectarse.
 1. Developer Portal → **New Application** "Mango9374" → **Bot** → Reset Token y copiarlo a `.env` (`DISCORD_TOKEN_MANGO9374`).
    Sin intents privilegiados; desactivar **Public Bot**.
 2. Invitarlo con la misma URL que los Vocaloids de conversación (scope `bot`, permissions=`274878024768`).
@@ -175,7 +176,7 @@ nivel y los mensajes que le quedan hoy al Papu. Los Papus de prueba (`wrangler d
 | Todos | `/trivia [dificultad]` (Teto): ~5.750 preguntas Vocaloid privadas con tiempo límite (opciones, verdadero o falso, texto, audio, siluetas e imágenes) en fácil, media o difícil, con contador de superadas; XP en cada acierto, la racha final sale en el canal y superar toda una dificultad da un sobre (común, raro o legendario). Desde la partida 16 del día, cada partida quita XP (el doble cada vez; Teto avisa antes) | PC |
 | Todos | `/ruleta` (Teto): misiones del día (2 h en voz, 200 mensajes, subir de nivel) y hasta 3 giros de la ruleta (XP, mensajes extra o un sobre común; con la cuota llena, los mensajes se vuelven XP); el resultado sale público como GIF | PC |
 | GyroP | `/sorteo [premio] [xp] [niveles] [mensajes]` (Teto): todos los Papus en una ruleta; el premio lo eliges tú (XP, niveles y mensajes extra de hoy se entregan solos; solo texto = lo entregas tú) o sale al azar; primero lo ves solo tú y decides si se lo queda, giras otra vez sin él o se lo das a otro; al confirmar sale público como GIF (`config/sorteo.json`) | PC |
-| GyroP, Mods, membresías y prestigio | `/pelea [vocaloid1] [vocaloid2] [cancelar]` (Teto): 1vs1 con apuestas de 10 a 1.000 Shaulitas (5 min) narrado línea a línea; también hay peleas solas a las 16:00 y 21:00 de México en #⚔️・peleas. Las membresías lanzan 1 a 3 al día en #peleas (desde Baguette eligen a los luchadores) y el prestigio 1 a la semana; `cancelar` (GyroP y Mods) devuelve lo apostado (`config/peleas.json`) | PC |
+| GyroP, Mods, membresías y prestigio | `/pelea [modo] [cancelar]` (Teto): abre el roster con las caras para elegir luchadores (o el jefe y su equipo); 1vs1 con apuestas de 10 a 1.000 Shaulitas (5 min) narrado línea a línea; también hay peleas solas a las 16:00 y 21:00 de México en #⚔️・peleas. Las membresías lanzan 1 a 3 al día en #peleas (desde Baguette eligen a los luchadores) y el prestigio 1 a la semana; `cancelar` (GyroP y Mods) devuelve lo apostado (`config/peleas.json`) | PC |
 | Todos | `/tienda` (Teto): abre el menú de la tienda (mi membresía, vitrina, sobres, colección, tarjeta y ayuda); solo lo ve quien lo usa | PC |
 | Atún y más | `/aportar pregunta · adivinanza · frase · luchador · consumible` (Teto): taller de los Papus; GyroP o un Mod aprueban en #registro-bots y lo aprobado se usa con crédito | PC |
 | Celular y más | `/color [hex]` (Teto): color con hex propio (vacío = quitarlo) | PC |

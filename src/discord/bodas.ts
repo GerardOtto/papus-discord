@@ -21,8 +21,13 @@ import { BOT_IDS, type BotId } from "../config";
 import type { CharacterInfo } from "../engine/reader";
 import { logError, type LogFn } from "../log";
 import { BANNER_STYLES, renderWeddingBanner } from "../bodas/banner";
-import { genderWords, isBotBride, isCorrect, weddingRole, weddingXp, type BrideId } from "../bodas/rules";
-import type { ActiveRiddle, RiddleKind, WeddingService } from "../bodas/service";
+import { figuraNovios } from "../bodas/novios";
+import { duracionTexto, fotoRotaGif, reciboPng } from "../bodas/divorcio-images";
+import type { BeneficiosBoda } from "../bodas/beneficios";
+import type { Cobro, Pension, PensionService } from "../bodas/pension";
+import type { Renovacion, RenovacionService } from "../bodas/renovacion";
+import { acreedoraDe, comidaTexto, genderWords, isBotBride, isCorrect, rolDeudor, weddingRole, weddingXp, type BrideId } from "../bodas/rules";
+import type { ActiveRiddle, RiddleKind, Wedding, WeddingService } from "../bodas/service";
 import { progress, rankFor, stripNickTag } from "../levels/rules";
 import type { LevelService } from "../levels/service";
 import type { Phrases } from "../phrases/catalog";
@@ -35,11 +40,23 @@ import { channelKey, findTextChannel } from "./channels";
 import type { LevelsDiscord } from "./levels";
 
 const ASSETS = path.resolve(import.meta.dirname, "../../assets/bots");
+/** Parte de arriba del render de novios en el banner: de la cintura para arriba (GyroP, 3 dic. 2026). */
+const MEDIO_CUERPO = 0.56;
 
 export interface BodasDiscordDeps {
   /** Ambiente casual (PLAN §3.13): otro Vocaloid comenta la boda o el divorcio en #general. */
   ambient?: (e: AmbientEvent) => void;
   weddings: WeddingService;
+  /** Pensión por divorcio (1 dic. 2026; null o sin esto, el divorcio es gratis como antes). */
+  pensiones?: PensionService | null;
+  /** Beneficios de boda (1 dic. 2026): el texto del anuncio y los de Miku y Meiko, que viven aquí. */
+  beneficios?: BeneficiosBoda | null;
+  /** Renovación de votos (3 dic. 2026; sin esto, la boda termina como antes). */
+  renovaciones?: RenovacionService | null;
+  /** Nombre de un objeto del catálogo (los premios de la renovación). */
+  objetoNombre?: (id: string) => string | null;
+  /** Da Shaulitas (Miku: 39 cada 39 mensajes). */
+  monedas?: (userId: string, n: number, motivo: string) => void;
   levels: LevelService;
   levelsDiscord: LevelsDiscord;
   quota: Quota;
@@ -107,7 +124,9 @@ export class BodasDiscord {
     try {
       const expired = this.w.expire();
       if (expired) await this.closeUnanswered(expired).catch((e) => logError("adivinanza sin respuesta", e));
+      await this.renovaciones().catch((e) => logError("renovación de votos", e));
       await this.removeEndedRoles().catch((e) => logError("roles de boda vencidos", e));
+      await this.cobrosDelDia().catch((e) => logError("cobros de pensión", e));
       // Boda lanzada por un Papu con membresía: sale a su hora (4 min después del aviso); mientras, nada más se abre.
       const lanzada = this.w.pendingLaunch();
       if (lanzada) {
@@ -164,6 +183,8 @@ export class BodasDiscord {
       `> 💍 **Respondan en el hilo de abajo 🧵** (aquí afuera no cuenta). Quien acierte primero se casa con ${name} por **24 horas**.`,
       `> ✍️ ${s.intentos} intentos por Papu · ⏳ ${s.duracionMinutos} min · los casados no juegan hasta que termine su boda.`,
       ...(lanzadaPor ? [`> 🎟️ Boda lanzada por <@${lanzadaPor}>.`] : []),
+      ...(this.d.beneficios?.texto(bot) ? [`> 💝 Beneficio mientras dure la boda: ${this.d.beneficios.texto(bot)}.`] : []),
+      ...(this.d.pensiones && this.d.pensiones.acumulado(bot) > 0 ? [`> 💰 Quien se case con ${name} se lleva las **${this.d.pensiones.acumulado(bot)} Shaulitas** que les quitó a sus ex.`] : []),
     ].join("\n");
     const ch = await this.d.sendable(bot, channel.id);
     // Aviso a los 💍 Rizzler (#tus-roles). La chica lo etiqueta si puede (rol Vocaloids); si no (Coro), lo hace Neru.
@@ -256,6 +277,12 @@ export class BodasDiscord {
           await this.say(r.bot, m.channelId, `🔒 <@${m.authorId}>, te casaste con ${this.girlName(r.bot)} hace poco: con ${genderWords(this.w.settings, r.bot).el} vuelves a intentarlo pasados ${this.w.settings.diasSinRepetir} días de tu boda. ¡Con el resto sí puedes!`, m.messageId, [m.authorId]);
         }
         return;
+      case "ex":
+        await this.react(r.bot, m.channelId, m.messageId, "🔒");
+        if (this.w.shouldRemind(`ex:${m.authorId}`)) {
+          await this.say(r.bot, m.channelId, `🔒 <@${m.authorId}>, esta adivinanza es la revancha de ${this.girlName(r.bot)} después de su divorcio contigo: la juegan los demás. 💔`, m.messageId, [m.authorId]);
+        }
+        return;
       case "ignorado":
         return;
     }
@@ -284,12 +311,15 @@ export class BodasDiscord {
     const before = this.d.levels.snapshot(m.authorId);
     const mult = this.d.levels.multiplier();
     // Con 2 o mas machetazos de Neru, la boda va igual (y reinicia la cuota), pero sin XP.
-    const gained = this.d.levels.canEarn(m.authorId) ? weddingXp(this.w.settings, ls, before.xp, mult) : 0;
-    const change = this.d.levels.bonus(m.authorId, gained);
+    const pedida = this.d.levels.canEarn(m.authorId) ? weddingXp(this.w.settings, ls, before.xp, mult, before.prestige) : 0;
+    // Las bodas no pasan por el rendimiento decreciente del día (solo los juegos; GyroP, 25 nov. 2026).
+    const { xp: gained, change } = this.d.levels.grant(m.authorId, pedida, Date.now(), true);
     const after = this.d.levels.snapshot(m.authorId);
-    this.w.marry(bot, m.authorId, m.authorName, gained);
+    const boda = this.w.marry(bot, m.authorId, m.authorName, gained);
     this.d.quota.reset(m.authorId);
     const sobre = this.d.sobreTematico?.(m.authorId, bot) ?? null;
+    // Lo que pagaron los ex de esta Vocaloid es para su nuevo espos@ (1 dic. 2026).
+    const acumulado = this.d.pensiones?.entregarAcumulado(bot, m.authorId) ?? 0;
     this.d.log(`💍 ${m.authorName} se casó con ${name} (+${gained} XP${sobre ? `, ${sobre}` : ""})`);
     this.d.ambient?.({
       tipo: "boda",
@@ -305,10 +335,14 @@ export class BodasDiscord {
     await this.giveRole(bot, m.authorId).catch((e) => logError("rol de boda", e));
     if (change) await this.d.levelsDiscord.handle(change, {}, { quiet: true }).catch((e) => logError("nivel por boda", e));
 
-    const banner = await this.banner(bot, m.authorId, m.authorName, before, after, gained, mult).catch((e) => (logError("banner de boda", e), null));
+    const banner = await this.banner(boda.id, bot, m.authorId, m.authorName, before, after, gained, mult).catch((e) => (logError("banner de boda", e), null));
     const ch = await this.d.sendable(bot, r.channelId);
     await ch.send({
-      content: this.d.phrases.pick(bot, "boda_acierto", { papu: `<@${m.authorId}>` }) + (sobre ? `\n🎁 Regalo de bodas: **${sobre}** (ábrelo en la tienda → Sobres).` : ""),
+      content:
+        this.d.phrases.pick(bot, "boda_acierto", { papu: `<@${m.authorId}>` }) +
+        (sobre ? `\n🎁 Regalo de bodas: **${sobre}** (ábrelo en la tienda → Sobres).` : "") +
+        (acumulado > 0 ? `\n${this.d.phrases.pick("divorcio", "acumulado", { papu: `<@${m.authorId}>`, vocaloid: name, monedas: acumulado })}` : "") +
+        (this.d.beneficios?.texto(bot) ? `\n💝 **Beneficio de tu boda** (mientras dure): ${this.d.beneficios.texto(bot)}.` : ""),
       files: banner ? [new AttachmentBuilder(banner, { name: "boda.png" })] : [],
       reply: { messageReference: r.messageId, failIfNotExists: false },
       allowedMentions: { users: [m.authorId], repliedUser: false },
@@ -350,6 +384,7 @@ export class BodasDiscord {
     if (married) {
       return void (await i.reply({ content: `${this.girlName(chosen!)} está ${genderWords(this.w.settings, chosen!).casado} con ${married.name} hasta el ${this.until(married.endsAt)}. Elige a otra.`, flags: MessageFlags.Ephemeral }));
     }
+    if (chosen && this.w.ocupada(chosen)) return void (await i.reply({ content: `${this.girlName(chosen)} espera la respuesta de su espos@ para renovar los votos. Elige a otra.`, flags: MessageFlags.Ephemeral }));
     const bot = this.w.pickBride(this.d.online, chosen);
     if (!bot) return void (await i.reply({ content: "No hay ningún Vocaloid libre y conectado ahora.", flags: MessageFlags.Ephemeral }));
     if (this.busy) return void (await i.reply({ content: "Estoy revisando las bodas; inténtalo en unos segundos.", flags: MessageFlags.Ephemeral }));
@@ -394,6 +429,7 @@ export class BodasDiscord {
       if (!this.d.online.includes(chosen)) return void (await reply(`${this.girlName(chosen)} no está conectada.`));
       const married = this.w.weddings().find((x) => x.bot === chosen);
       if (married) return void (await reply(`${this.girlName(chosen)} está ${genderWords(this.w.settings, chosen).casado} con ${married.name} hasta el ${this.until(married.endsAt)}. Elige a otra.`));
+      if (this.w.ocupada(chosen)) return void (await reply(`${this.girlName(chosen)} espera la respuesta de su espos@ para renovar los votos. Elige a otra.`));
     }
     const bot = this.w.pickBride(this.d.online, chosen);
     if (!bot) return void (await reply("No hay ningún Vocaloid libre y conectado ahora. 💍"));
@@ -426,11 +462,30 @@ export class BodasDiscord {
       return void (await i.reply({ content: "No estás casad@ con ninguna Vocaloid. Para casarte, adivina la próxima adivinanza en #general. 💍", flags: MessageFlags.Ephemeral }));
     }
     const name = this.girlName(wed.bot);
+    const pen = this.d.pensiones;
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder().setCustomId(`boda:divorcio:${wed.id}`).setLabel(`Sí, divorciarme de ${name}`).setStyle(ButtonStyle.Danger),
     );
+    let extra = "";
+    if (pen) {
+      const q = pen.cotizar(i.user.id);
+      const p = pen.p;
+      row.addComponents(
+        new ButtonBuilder()
+          .setCustomId(`boda:divorcio:${wed.id}:soborno`)
+          .setLabel(q.soborno > 0 ? `Divorciarme y sobornar a Gallerian (${q.soborno} Shaulitas)` : "Divorciarme y sobornar a Gallerian (gratis)")
+          .setEmoji("🤫")
+          .setStyle(ButtonStyle.Secondary)
+          .setDisabled(!pen.puedeSobornar(i.user.id)),
+      );
+      extra =
+        `\n\n⚖️ **Pasa por el Tribunal de Gallerian.** Sería tu divorcio **n.º ${q.n}** del mes: pensión de **${q.monto} Shaulitas** (${comidaTexto(p, wed.bot, q.monto)}) para ${acreedoraDe(this.w.settings, wed.bot)}, en ${p.cuotas} cuotas diarias. ` +
+        `Neru cobra de tus Shaulitas y, si no te alcanzan, te embarga el ${Math.round(p.embargo * 100)} % de lo que ganes hasta ponerte al día. Cada divorcio más del mes la multiplica ×${p.multiplica}.` +
+        `\n🤫 **Soborno:** ${q.soborno > 0 ? `pagas ${q.soborno} Shaulitas a Gallerian` : "no cuesta nada"}; la pensión baja a la mitad, pero hay un ${Math.round(p.soborno.descubre * 100)} % de que ${name} se entere y se duplique.` +
+        `\n💔 Tampoco juegas la adivinanza de revancha de ${name}.`;
+    }
     await i.reply({
-      content: `¿Seguro? Te divorcias de **${name}**: conservas la XP y la cuota que ganaste, pero pierdes el rol, y con ${genderWords(this.w.settings, wed.bot).el} no puedes volver a jugar hasta ${this.w.settings.diasSinRepetir} días después de tu boda. Dejará otra adivinanza. No se puede deshacer.`,
+      content: `¿Seguro? Te divorcias de **${name}**: conservas la XP y la cuota que ganaste, pero pierdes el rol, y con ${genderWords(this.w.settings, wed.bot).el} no puedes volver a jugar hasta ${this.w.settings.diasSinRepetir} días después de tu boda. Dejará otra adivinanza. No se puede deshacer.${extra}`,
       components: [row],
       flags: MessageFlags.Ephemeral,
     });
@@ -438,16 +493,32 @@ export class BodasDiscord {
 
   /** Botones de las bodas. Devuelve false si el boton no es de aqui. */
   async button(i: ButtonInteraction): Promise<boolean> {
-    const [kind, action, id] = i.customId.split(":");
+    const [kind, action, id, opcion] = i.customId.split(":");
+    if (kind === "boda" && action === "renovar") {
+      await this.botonRenovar(i, Number(id), opcion);
+      return true;
+    }
     if (kind !== "boda" || action !== "divorcio") return false;
     const wed = this.w.weddingOf(i.user.id);
     if (!wed || String(wed.id) !== id) {
       await i.update({ content: "Esa boda ya terminó. 💍", components: [] });
       return true;
     }
+    const soborno = opcion === "soborno";
+    if (soborno && this.d.pensiones && !this.d.pensiones.puedeSobornar(i.user.id)) {
+      await i.update({ content: "Ya no te alcanzan las Shaulitas para el soborno. Usa /divorcio otra vez.", components: [] });
+      return true;
+    }
     const done = this.w.divorce(i.user.id)!;
     const name = this.girlName(done.bot);
-    await i.update({ content: `Listo: te divorciaste de ${name}. Conservas tu XP y tu cuota. Con ${genderWords(this.w.settings, done.bot).el} vuelves a jugar en ${this.w.settings.diasSinRepetir} días desde tu boda.`, components: [] });
+    const pension = this.d.pensiones?.crear(done, soborno) ?? null;
+    const cobro = pension ? this.d.pensiones!.cobrar(pension.pension.id) : null;
+    await i.update({
+      content:
+        `Listo: te divorciaste de ${name}. Conservas tu XP y tu cuota. Con ${genderWords(this.w.settings, done.bot).el} vuelves a jugar en ${this.w.settings.diasSinRepetir} días desde tu boda.` +
+        (pension ? `\n⚖️ Pensión: **${pension.pension.total} Shaulitas**${cobro?.cobrado ? ` (Neru ya cobró ${cobro.cobrado})` : ""}. Mira la sentencia en #${this.w.settings.canal}.` : ""),
+      components: [],
+    });
     this.d.log(`💔 ${done.name} se divorció de ${name}`);
     this.d.ambient?.({
       tipo: "divorcio",
@@ -458,13 +529,142 @@ export class BodasDiscord {
     await this.removeEndedRoles().catch((e) => logError("rol de boda (divorcio)", e));
     const channel = findTextChannel(this.d.guild(), this.w.settings.canal);
     if (channel) {
+      // La foto de la boda, rota (GyroP, 1 dic. 2026).
+      const foto = pension ? await this.fotoRota(done).catch((e) => (logError("foto rota", e), null)) : null;
       const ch = await this.d.sendable(done.bot, channel.id);
-      await ch.send({ content: this.d.phrases.pick(done.bot, "boda_divorcio", { papu: `<@${i.user.id}>` }), allowedMentions: { users: [i.user.id] } });
+      await ch.send({
+        content: this.d.phrases.pick(done.bot, "boda_divorcio", { papu: `<@${i.user.id}>` }),
+        files: foto ? [new AttachmentBuilder(foto, { name: "divorcio.gif" })] : [],
+        allowedMentions: { users: [i.user.id] },
+      });
+      if (pension) await this.sentencia(channel.id, done, pension.pension, pension.costoSoborno !== null).catch((e) => logError("sentencia de divorcio", e));
     }
-    await this.d.report(`💔 <@${i.user.id}> se divorció de ${name}. Deja otra adivinanza.`);
+    if (cobro) await this.publicarCobro(cobro, true).catch((e) => logError("primer cobro de pensión", e));
+    await this.d.report(`💔 <@${i.user.id}> se divorció de ${name}${pension ? ` (pensión ${pension.pension.total} Shaulitas${pension.pension.soborno ? `, soborno ${pension.pension.soborno}` : ""})` : ""}. Deja otra adivinanza.`);
     // La nueva adivinanza sale ya (o cuando se cierre la que este abierta).
     await this.tick().catch((e) => logError("bodas (tras divorcio)", e));
     return true;
+  }
+
+  // ───────────────────────── beneficios ─────────────────────────
+
+  /**
+   * Mensaje con XP de un Papu (src/discord/app.ts). Casado con Miku: cada `cada` mensajes de su boda, `monedas`
+   * Shaulitas y Miku reacciona 🩵 a ese mensaje.
+   */
+  async onMensaje(userId: string, channelId: string, messageId: string): Promise<void> {
+    const b = this.d.beneficios;
+    const cada = b?.valor(userId, "miku", "cada");
+    if (!b || !cada || !this.d.monedas) return;
+    const wed = this.w.weddingOf(userId);
+    if (!wed) return;
+    const n = this.w.contarMensaje(wed.id);
+    if (n % cada !== 0) return;
+    const monedas = b.valor(userId, "miku", "monedas") ?? cada;
+    this.d.monedas(userId, monedas, `boda con Miku (${n} mensajes)`);
+    await this.react("miku", channelId, messageId, "🩵");
+  }
+
+  // ───────────────────────── pensión ─────────────────────────
+
+  /** Lo que el Papu ve en el texto: la Vocaloid o, para Kaito, Piña. */
+  private acreedora(bot: BrideId): string {
+    return acreedoraDe(this.w.settings, bot);
+  }
+
+  /** El banner de su boda, rasgado en dos (con cuánto duró y el récord del servidor). */
+  private async fotoRota(w: Wedding): Promise<Buffer> {
+    const after = this.d.levels.snapshot(w.userId);
+    const before = { ...after, xp: Math.max(0, after.xp - w.xp) };
+    const banner = await this.banner(w.id, w.bot, w.userId, w.name, before, after, w.xp, 1);
+    const dur = (w.divorcedAt ?? Date.now()) - w.startedAt;
+    const rec = this.w.recordDivorcio();
+    const record = rec === null ? null : rec >= dur ? "¡Nuevo récord del servidor!" : `Récord del servidor: ${duracionTexto(rec)}`;
+    return fotoRotaGif({ banner, duracion: duracionTexto(dur), record });
+  }
+
+  /** Gallerian (lo hace Kaito, como en el Tribunal) dicta la pensión en #general; Kaito se disculpa con Piña si era él. */
+  private async sentencia(channelId: string, w: Wedding, p: Pension, sobornó: boolean): Promise<void> {
+    const ch = await this.d.sendable("kaito", channelId).catch(() => this.d.sendable("teto", channelId));
+    const papu = `<@${w.userId}>`;
+    const lines = [this.d.phrases.pick("divorcio", "sentencia", { papu, vocaloid: this.acreedora(w.bot), monedas: p.total, comida: comidaTexto(this.w.settings.pension!, w.bot, p.total) })];
+    if (sobornó && p.soborno === "cubierto") lines.push(this.d.phrases.pick("divorcio", "soborno_cubierto", { papu }));
+    if (sobornó && p.soborno === "descubierto") lines.push(this.d.phrases.pick("divorcio", "soborno_descubierto", { papu, vocaloid: this.girlName(w.bot) }));
+    if (w.bot === "kaito") lines.push(this.d.phrases.pick("divorcio", "kaito_disculpa", { papu }));
+    await ch.send({ content: lines.join("\n"), allowedMentions: { users: [w.userId] } });
+  }
+
+  /** Cobro diario de las pensiones (a la hora de cobro de México). */
+  private async cobrosDelDia(): Promise<void> {
+    const pen = this.d.pensiones;
+    if (!pen) return;
+    for (const p of pen.porCobrar()) {
+      const c = pen.cobrar(p.id);
+      if (c) await this.publicarCobro(c, false).catch((e) => logError("cobro de pensión", e));
+    }
+  }
+
+  /**
+   * Recibo de Neru en #casino, el chisme de Miku en #general («le quitó X Shaulitas a su ex malagradecid@») y el rol
+   * de deudor@ mientras debe. Un día sin nada cobrado ni embargado no publica nada (salvo el primero).
+   */
+  private async publicarCobro(c: Cobro, primero: boolean): Promise<void> {
+    const pen = this.d.pensiones!;
+    const p = c.pension;
+    const papu = `<@${p.userId}>`;
+    const acreedora = this.acreedora(p.bot);
+    const pagadoHoy = c.cobrado + c.embargado;
+    await this.rolDeudor(p, !c.saldada).catch((e) => logError("rol de deudor", e));
+    if (!pagadoHoy && !primero && !c.saldada) return;
+    const casino = findTextChannel(this.d.guild(), pen.p.canalCobros);
+    if (casino) {
+      const mb = await this.d.guild().members.fetch(p.userId).catch(() => null);
+      const neruFig = path.join(ASSETS, "neru_figura.png");
+      const recibo = await reciboPng({
+        papu: stripNickTag(mb?.displayName ?? "Papu"),
+        acreedora,
+        cuota: c.atrasado > 0 && p.cuotaN >= pen.p.cuotas ? "Cuota atrasada" : `Cuota ${p.cuotaN} de ${pen.p.cuotas}`,
+        comida: comidaTexto(pen.p, p.bot, pagadoHoy || c.saldo),
+        cobrado: c.cobrado,
+        embargado: c.embargado,
+        saldo: c.saldo,
+        saldada: c.saldada,
+        fecha: new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", timeZone: this.d.timeZone }).format(new Date()),
+        neru: existsSync(neruFig) ? readFileSync(neruFig) : null,
+      }).catch((e) => (logError("recibo de pensión", e), null));
+      const texto = [
+        pagadoHoy > 0
+          ? this.d.phrases.pick("divorcio", "cobro", { papu, monedas: pagadoHoy, acreedora })
+          : `🧾 ${papu}, hoy no tenías Shaulitas para la pensión de ${acreedora}. Te embargo el ${Math.round(pen.p.embargo * 100)} % de lo que ganes hasta ponerte al día.`,
+        c.saldada ? this.d.phrases.pick("divorcio", "saldada", { papu, acreedora }) : "",
+      ].filter(Boolean);
+      const ch = await this.d.sendable("neru", casino.id);
+      await ch.send({ content: texto.join("\n"), files: recibo ? [new AttachmentBuilder(recibo, { name: "recibo.png" })] : [], allowedMentions: { users: [p.userId] } });
+    }
+    if (pagadoHoy > 0) {
+      const general = findTextChannel(this.d.guild(), this.w.settings.canal);
+      if (general) {
+        const ch = await this.d.sendable("miku", general.id).catch(() => this.d.sendable("teto", general.id));
+        await ch.send({ content: this.d.phrases.pick("divorcio", "presume", { vocaloid: this.girlName(p.bot), monedas: pagadoHoy, ex: papu }), allowedMentions: { parse: [] } });
+      }
+    }
+  }
+
+  /** Rol de deudor@ (o Divorciador@ serial) mientras debe; Teto lo crea, lo da y lo quita. */
+  private async rolDeudor(p: Pension, debe: boolean): Promise<void> {
+    const pen = this.d.pensiones!;
+    const guild = await this.tetoGuild();
+    const name = rolDeudor(pen.p, p.bot, p.divorcioN);
+    let role = guild.roles.cache.find((x) => channelKey(x.name) === channelKey(name));
+    if (debe) {
+      role ??= await guild.roles.create({ name, colors: { primaryColor: 0x8a8a8a }, permissions: [], mentionable: false, hoist: false, reason: "Debe una pensión de divorcio" });
+      await guild.members.addRole({ user: p.userId, role: role.id, reason: "Debe una pensión de divorcio" });
+      return;
+    }
+    // Si todavía debe otra pensión con el mismo rol, se lo deja.
+    if (!role || pen.deudas(p.userId).some((x) => rolDeudor(pen.p, x.bot, x.divorcioN) === name)) return;
+    await guild.members.removeRole({ user: p.userId, role: role.id, reason: "Pagó la pensión" }).catch(() => {});
+    if (!pen.activas().some((x) => rolDeudor(pen.p, x.bot, x.divorcioN) === name)) await role.delete("Nadie debe esta pensión").catch(() => {});
   }
 
   // ───────────────────────── rol ─────────────────────────
@@ -493,12 +693,120 @@ export class BodasDiscord {
     await guild.members.addRole({ user: userId, role: role.id, reason: `Se casó con ${this.girlName(bot)} (24 h)` });
   }
 
+  // ───────────────────────── renovación de votos (3 dic. 2026) ─────────────────────────
+
+  /** «🎁 Para tu tarjeta: …» con los premios que se dieron (título, anillo, fondo de novios). */
+  private textoPremios(ids: readonly string[]): string {
+    if (!ids.length) return "";
+    const nombres = ids.map((id) => `**${this.d.objetoNombre?.(id) ?? id}**`);
+    return `\n🎁 Para tu tarjeta: ${nombres.join(", ")}.`;
+  }
+
+  /** Bodas que terminaron solas: premios por los días, propuesta de renovar (o luna de miel cumplida) y lo vencido. */
+  private async renovaciones(): Promise<void> {
+    const rv = this.d.renovaciones;
+    if (!rv) return;
+    const s = rv.settings;
+    for (const w of rv.porOfrecer()) {
+      const res = rv.terminar(w);
+      const channel = findTextChannel(this.d.guild(), this.w.settings.canal);
+      if (!channel) continue;
+      const ch = await this.d.sendable(w.bot, channel.id).catch(() => this.d.sendable("teto", channel.id));
+      const papu = `<@${w.userId}>`;
+      const premios = this.textoPremios(res.premios);
+      if (res.kind === "cumplida") {
+        await ch.send({ content: `${this.d.phrases.pick("renovacion", "cumplida", { papu, n: w.racha })}${premios}\n-# ${this.girlName(w.bot)} vuelve a las adivinanzas.`, allowedMentions: { users: [w.userId] } });
+        this.d.log(`💍 ${w.name} cumplió ${w.racha} días con ${this.girlName(w.bot)}`);
+        continue;
+      }
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setCustomId(`boda:renovar:${w.id}`).setLabel("Renovar votos").setEmoji("💍").setStyle(ButtonStyle.Primary),
+      );
+      const msg = await ch.send({
+        content:
+          `${this.d.phrases.pick("renovacion", "oferta", { papu, n: w.racha })}${premios}\n` +
+          `-# Solo ${papu} puede renovar, hasta <t:${Math.floor(res.ren.hasta / 1000)}:t> (<t:${Math.floor(res.ren.hasta / 1000)}:R>). Al tocar el botón sale una pregunta sobre ${this.girlName(w.bot)}: ${s.segundos} segundos y una sola oportunidad. Si renuevas, la boda y su beneficio siguen 24 h más.`,
+        components: [row],
+        allowedMentions: { users: [w.userId] },
+      });
+      rv.setMensaje(w.id, channel.id, msg.id);
+      this.d.log(`💍 ${this.girlName(w.bot)} le propuso renovar a ${w.name} (día ${w.racha} cumplido)`);
+    }
+    for (const r of rv.vencer()) await this.cerrarRenovacion(r, r.estado === "vencida" ? "vencida" : "tarde").catch((e) => logError("cerrar renovación", e));
+  }
+
+  /** Quita el botón de la propuesta y deja una línea de cómo terminó. */
+  private async editarPropuesta(r: Renovacion, linea: string): Promise<void> {
+    if (!r.channelId || !r.messageId) return;
+    const ch = await this.d.sendable(r.bot, r.channelId).catch(() => null);
+    if (!ch || !("messages" in ch)) return;
+    const msg = await ch.messages.fetch(r.messageId).catch(() => null);
+    if (msg) await msg.edit({ content: `${msg.content.split("\n-# ")[0]}\n-# ${linea}`, components: [], allowedMentions: { parse: [] } }).catch(() => {});
+  }
+
+  /** La renovación no se dio (falló, no respondió o no tocó el botón): su frase y la boda termina. */
+  private async cerrarRenovacion(r: Renovacion, grupo: "fallo" | "tarde" | "vencida"): Promise<void> {
+    const name = this.girlName(r.bot);
+    await this.editarPropuesta(r, grupo === "vencida" ? `Nadie tocó «Renovar». ${name} vuelve a las adivinanzas.` : `No se renovó. ${name} vuelve a las adivinanzas.`);
+    if (r.channelId) {
+      const ch = await this.d.sendable(r.bot, r.channelId).catch(() => null);
+      await ch?.send({ content: this.d.phrases.pick("renovacion", grupo, { papu: `<@${r.userId}>` }), allowedMentions: { parse: [] } }).catch(() => {});
+    }
+    this.d.log(`💔 No se renovó la boda de ${r.userId} con ${name} (${grupo})`);
+    await this.removeEndedRoles().catch((e) => logError("rol de boda (renovación)", e));
+  }
+
+  /** «Renovar votos» (sin opción: sale la pregunta) o una de sus 4 respuestas. */
+  private async botonRenovar(i: ButtonInteraction, bodaId: number, opcion: string | undefined): Promise<void> {
+    const rv = this.d.renovaciones;
+    if (!rv) {
+      await i.reply({ content: "La renovación de votos no está activa.", flags: MessageFlags.Ephemeral });
+      return;
+    }
+    if (opcion === undefined) {
+      const res = rv.empezar(bodaId, i.user.id);
+      if (res.kind === "no_es") return void (await i.reply({ content: "Esta propuesta es para su espos@, no para ti. 💍", flags: MessageFlags.Ephemeral }));
+      if (res.kind === "vencida") return void (await i.reply({ content: "Ya pasó el plazo para renovar. 🕯️", flags: MessageFlags.Ephemeral }));
+      if (res.kind === "ya") return void (await i.reply({ content: "Ya usaste tu oportunidad de renovar.", flags: MessageFlags.Ephemeral }));
+      const r = rv.get(bodaId)!;
+      const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        res.opciones.map((o, k) => new ButtonBuilder().setCustomId(`boda:renovar:${bodaId}:${k}`).setLabel(o.length > 80 ? `${o.slice(0, 77)}…` : o).setStyle(ButtonStyle.Secondary)),
+      );
+      await i.reply({
+        content: `💍 **${this.girlName(r.bot)} te pregunta:** ${res.texto}\n⏳ Responde <t:${Math.ceil(res.fin / 1000)}:R> (${rv.settings.segundos} segundos).`,
+        components: [row],
+        flags: MessageFlags.Ephemeral,
+      });
+      return;
+    }
+    const res = rv.responder(bodaId, i.user.id, Number(opcion));
+    if (res.kind === "no_es" || res.kind === "ya") return void (await i.update({ content: "Esa pregunta ya terminó. 💍", components: [] }));
+    const name = this.girlName(res.ren.bot);
+    if (res.kind === "renovada") {
+      await i.update({ content: `✅ ¡Correcto! Renovaste con ${name}: empieza el día ${res.boda.racha}. Tu beneficio sigue 24 h más.`, components: [] });
+      await this.editarPropuesta(res.ren, `💞 Votos renovados: día ${res.boda.racha}.`);
+      // Normalmente el rol nunca se quitó (espera la renovación); si la boda terminó justo antes de un reinicio, vuelve.
+      await this.giveRole(res.ren.bot, i.user.id).catch((e) => logError("rol de boda renovada", e));
+      if (res.ren.channelId) {
+        const ch = await this.d.sendable(res.ren.bot, res.ren.channelId).catch(() => null);
+        await ch?.send({ content: this.d.phrases.pick("renovacion", "renovada", { papu: `<@${i.user.id}>`, n: res.boda.racha }), allowedMentions: { parse: [] } }).catch(() => {});
+      }
+      this.d.log(`💞 ${res.boda.name} renovó con ${name}: día ${res.boda.racha}`);
+      return;
+    }
+    await i.update({ content: `${res.kind === "tarde" ? "⏰ Se acabó el tiempo." : "❌ Esa no era."} La respuesta era **${res.correcta}**.`, components: [] });
+    await this.cerrarRenovacion(res.ren, res.kind);
+  }
+
+
   /** Bodas terminadas: Teto borra su rol (solo existe mientras dura la boda). */
   private async removeEndedRoles(): Promise<void> {
     const ended = this.w.ended();
     if (!ended.length) return;
     const guild = await this.tetoGuild();
     for (const wed of ended) {
+      // Espera la renovación de votos: el rol sigue hasta que se decida.
+      if (this.d.renovaciones?.esperando(wed.id)) continue;
       const busy = this.w.weddings().some((x) => x.bot === wed.bot);
       const name = weddingRole(this.w.settings, wed.bot);
       const role = guild.roles.cache.find((x) => channelKey(x.name) === channelKey(name));
@@ -511,7 +819,17 @@ export class BodasDiscord {
 
   // ───────────────────────── banner ─────────────────────────
 
+  /** Render de novios de la boda (medio cuerpo) o, si el candidato no tiene, su figura de siempre (entera). */
+  private noviaFigura(bot: BrideId, bodaId: number): { figure: Buffer | null; medio?: number; espejo?: boolean } {
+    const r = figuraNovios(bot, undefined, () => ((bodaId * 2654435761) % 4294967296) / 4294967296);
+    if (r) return { figure: r.png, medio: MEDIO_CUERPO, espejo: r.espejo };
+    const f = path.join(ASSETS, `${bot}_figura.png`);
+    return { figure: existsSync(f) ? readFileSync(f) : null };
+  }
+
+  /** El banner sale de la boda (`bodaId`): estilo, render de novios y pétalos; la foto rota del divorcio es la misma. */
   private async banner(
+    bodaId: number,
     bot: BrideId,
     userId: string,
     papuName: string,
@@ -524,7 +842,7 @@ export class BodasDiscord {
       const f = path.join(ASSETS, `${b}_figura.png`);
       return existsSync(f) ? readFileSync(f) : null;
     };
-    const seed = Date.now() % 100_000;
+    const seed = (bodaId * 7919) % 100_000;
     const others = BOT_IDS.filter((b) => b !== bot)
       .map((b) => ({ b, k: ((seed * 31 + b.charCodeAt(0) * 17 + b.length * 7) % 97) / 97 }))
       .sort((x, y) => x.k - y.k)
@@ -538,11 +856,11 @@ export class BodasDiscord {
           .catch(() => null)
       : null;
     const ls = this.d.levels.settings;
-    const prev = progress(ls, before.xp);
+    const prev = progress(ls, before.xp, before.prestige);
     const rank = rankFor(ls, after.level);
     return renderWeddingBanner({
-      style: Math.floor(Math.random() * BANNER_STYLES),
-      bride: { name: this.girlName(bot), color: `#${this.colorOf(bot).toString(16).padStart(6, "0")}`, figure: figure(bot) },
+      style: bodaId % BANNER_STYLES,
+      bride: { name: this.girlName(bot), color: `#${this.colorOf(bot).toString(16).padStart(6, "0")}`, ...this.noviaFigura(bot, bodaId) },
       crowd: others,
       papu: { name: stripNickTag(mb?.displayName ?? papuName), avatar },
       role: weddingRole(this.w.settings, bot),

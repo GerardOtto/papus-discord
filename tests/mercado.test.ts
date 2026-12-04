@@ -43,7 +43,7 @@ function setup(questions: Question[] = ["a", "b", "c", "d", "e", "f"].map(q)) {
       return { done: list.filter((m) => m.done).length, total: list.length };
     },
   });
-  const trivia = new TriviaService({ db, settings: loadTriviaSettings(), questions, levels, timeZone: TZ, now: clock, rnd: seededRng(5) });
+  const trivia = new TriviaService({ db, settings: { ...loadTriviaSettings(), limites: { ...loadTriviaSettings().limites, sinLimite: false } }, questions, levels, timeZone: TZ, now: clock, rnd: seededRng(5) });
   // Adivinanza de boda abierta de mentira (para el Sake de Haku).
   let riddle: { messageId: string; respuesta: string } | null = null;
   const weddings = {

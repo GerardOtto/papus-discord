@@ -46,6 +46,8 @@ export interface AppsCelularDeps {
     celularPublicar(userId: string, b: { para: string | null; da: unknown; pide: unknown; padre: number | null }, noSePuede: (msg: string) => Error): Promise<string>;
     celularResponder(userId: string, id: number, accion: string, noSePuede: (msg: string) => Error): Promise<string>;
   } | null;
+  /** Logros (src/discord/logros.ts; 28 nov. 2026). */
+  logros?: { celularEstado(userId: string): unknown } | null;
   /** Busca Papus del servidor por nombre (sin bots). */
   buscarPapus?: (q: string) => Promise<PapuElegible[]>;
   store: LevelStore;
@@ -84,6 +86,10 @@ export class AppsCelular {
     if (p.app === "tienda") return this.tiendaApp(p);
     if (p.app === "ruleta") return this.ruletaApp(p);
     if (p.app === "comercio") return this.comercioApp(p);
+    if (p.app === "logros") {
+      if (!this.d.logros) throw new NoSePuede("Los logros están apagados por ahora.");
+      return this.d.logros.celularEstado(p.papu);
+    }
     throw new NoSePuede("Esa app todavía no está lista. Muy pronto.");
   }
 
@@ -209,7 +215,7 @@ export class AppsCelular {
     const nota = (descartados: string[]) => (descartados.length ? ` (${descartados.length} que ya no tienes no se pusieron)` : "");
     if (p.accion === "vista") {
       const { equipo, descartados } = elegidos(coins, p.papu, e);
-      const animado = [...equipo.values()].some((o) => o.animado || o.rareza === "mitica");
+      const animado = [...equipo.values()].some((o) => o.animado || o.rareza === "mitica" || o.rareza === "milenario");
       return { imagen: await this.dibujar(p.papu, e), mensaje: `Así se vería${animado ? " (en Discord se mueve)" : ""}.${nota(descartados)}` };
     }
     if (p.accion === "guardar") {

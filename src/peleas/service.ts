@@ -3,6 +3,7 @@
 // lo apostado se devuelve (recover). Sin Discord: src/discord/peleas.ts es el canal.
 import { randomBytes } from "node:crypto";
 import type { FighterId } from "./rules";
+import type { BodaPort } from "../bodas/beneficios";
 import { transaction, type Db } from "../db/database";
 import type { CoinService } from "../coins/service";
 import { checkBet, esEquipo, miembros, oddsFor, payout, simulate, simulateTeams, winChance, winChanceTeams, type Luchador, type PeleaSettings, type Resultado, type ResultadoEquipos } from "./rules";
@@ -100,6 +101,9 @@ export class PeleaService {
   /** Pelea ya simulada (entre que se cierran las apuestas y se paga). */
   private readonly results = new Map<string, Resultado | ResultadoEquipos>();
 
+  /** Beneficios de boda (1 dic. 2026): Gakupo devuelve la mitad de lo perdido y apostar por tu espos@ paga más. */
+  boda?: BodaPort;
+
   constructor(private readonly d: PeleaServiceDeps) {
     this.now = d.now ?? Date.now;
     this.rnd = d.rnd ?? Math.random;
@@ -136,9 +140,9 @@ export class PeleaService {
     });
   }
 
-  /** Vocaloids que pelean (los de la config). */
+  /** Vocaloids que pelean (los de la config, sin los jefes propios de la raid). */
   get fighters(): FighterId[] {
-    return Object.keys(this.d.settings.luchadores) as FighterId[];
+    return Object.keys(this.d.settings.luchadores).filter((id) => this.d.settings.luchadores[id]!.grupo !== "jefe") as FighterId[];
   }
 
   /** Frase del especial escrita por un Papu y aprobada (taller, PLAN §2): reemplaza la del luchador. False si no pelea. */
@@ -315,10 +319,20 @@ export class PeleaService {
             this.d.coins.adjust(x.userId, "monedas", x.cantidad, `pelea ${id} perdida (Seguro de Gakupo)`);
             this.d.db.prepare("UPDATE apuestas SET pago = ? WHERE pelea = ? AND user_id = ?").run(x.cantidad, id, x.userId);
             perdedores.push({ ...x, pago: x.cantidad });
+            continue;
+          }
+          // Casado con Gakupo (beneficio de boda, 1 dic. 2026): le devuelve una parte.
+          const vuelve = Math.floor(x.cantidad * (this.boda?.valor(x.userId, "gakupo", "devuelve") ?? 0));
+          if (vuelve > 0) {
+            this.d.coins.adjust(x.userId, "monedas", vuelve, `pelea ${id} perdida (boda con Gakupo)`);
+            this.d.db.prepare("UPDATE apuestas SET pago = ? WHERE pelea = ? AND user_id = ?").run(vuelve, id, x.userId);
+            perdedores.push({ ...x, pago: vuelve });
           } else perdedores.push(x);
           continue;
         }
-        const pago = payout(x.cantidad, cuota);
+        // Apostó por su espos@: paga un poco más (beneficio de boda).
+        const base = payout(x.cantidad, cuota);
+        const pago = base + Math.floor(base * (this.boda?.apuestaEspos(x.userId, x.lado) ?? 0));
         this.d.coins.adjust(x.userId, "monedas", pago, `pelea ${id} ganada`);
         this.d.db.prepare("UPDATE apuestas SET pago = ? WHERE pelea = ? AND user_id = ?").run(pago, id, x.userId);
         ganadores.push({ ...x, pago });

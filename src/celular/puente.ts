@@ -4,7 +4,10 @@
 //    del tope de la trivia (decisión de GyroP, 17 nov. 2026). Cada premio se marca ANTES de dar la XP: nunca dos veces;
 // 2) deja el perfil que pidió la página (Shaulitas y la tarjeta de nivel como PNG);
 // 3) cada 2 s, resuelve los pedidos de las apps con datos del bot (Mi tarjeta, Tienda…; src/discord/celular.ts).
+import { readFileSync } from "node:fs";
 import path from "node:path";
+import type { BodaPort } from "../bodas/beneficios";
+import { aciertosPorIntentos, type CelularSettings } from "./rules";
 import { d1Client, workerDatabaseId, type D1Query } from "../cloud/d1";
 import type { LevelChange } from "../levels/service";
 import type { TriviaService } from "../trivia/service";
@@ -41,8 +44,19 @@ export class PuenteCelular {
   onChange: ((change: LevelChange) => Promise<void>) | null = null;
   /** Lo conecta Discord (necesita la tarjeta y el monedero). Sin él, el perfil queda vacío. */
   perfil: PerfilFn | null = null;
+  /** Cada partida ganada en el celular (para los logros: src/logros/). Lo conecta Discord. */
+  onPremio: ((userId: string, juego: string) => void) | null = null;
   /** Resuelve un pedido de una app (lo conecta Discord). Lanza NoSePuede con el mensaje para el Papu. */
   manejar: ((p: PedidoCelular) => Promise<unknown>) | null = null;
+  /**
+   * Beneficios de boda (1 dic. 2026): Defoko da XP doble en Silueta y Vocaloidle y Gumi un intento gratis en el
+   * Vocaloidle (aquí); Gumi y Anon en el Ahorcado y Memorize, en el worker (con `bodas`).
+   */
+  boda: BodaPort | null = null;
+  /** Bodas vigentes con los números de su beneficio (las deja en D1 para el worker). */
+  bodas: (() => { papu: string; bot: string; hasta: number; valores: Record<string, number> }[]) | null = null;
+  private bodasEnviadas = "";
+  private xpCelular: CelularSettings["xp"] | null = null;
 
   constructor(private readonly d: PuenteDeps) {
     this.now = d.now ?? Date.now;
@@ -55,20 +69,48 @@ export class PuenteCelular {
 
   /** Una vuelta. Devuelve cuántos premios aplicó y cuántos perfiles dejó. */
   async sync(): Promise<{ premios: number; perfiles: number }> {
+    await this.enviarBodas().catch(() => {});
     return { premios: await this.premios(), perfiles: await this.perfiles() };
   }
 
   private async premios(): Promise<number> {
-    const rows = await this.d.query<{ id: number; papu_id: string; aciertos: number }>(
-      `UPDATE celular_premios SET aplicado = 1 WHERE id IN (SELECT id FROM celular_premios WHERE aplicado = 0 ORDER BY id LIMIT ${LOTE}) RETURNING id, papu_id, aciertos`,
+    const rows = await this.d.query<{ id: number; papu_id: string; aciertos: number; juego: string; intentos: number }>(
+      `UPDATE celular_premios SET aplicado = 1 WHERE id IN (SELECT id FROM celular_premios WHERE aplicado = 0 ORDER BY id LIMIT ${LOTE}) RETURNING id, papu_id, aciertos, juego, intentos`,
     );
     for (const r of rows.sort((a, b) => a.id - b.id)) {
       if (/^prueba-/.test(r.papu_id)) continue;
-      const { xp, change } = this.d.trivia.dailyGameXp(r.papu_id, r.aciertos);
+      const { xp, change } = this.d.trivia.dailyGameXp(r.papu_id, this.aciertosConBoda(r));
+      try {
+        this.onPremio?.(r.papu_id, r.juego);
+      } catch {
+        /* un logro que falla no frena la XP */
+      }
       await this.d.query("UPDATE celular_premios SET xp = ? WHERE id = ?", xp, r.id);
       if (change && this.onChange) await this.onChange(change).catch(() => {});
     }
     return rows.length;
+  }
+
+  /** Aciertos del premio con los beneficios de boda: Gumi (un intento gratis en el Vocaloidle) y Defoko (doble). */
+  aciertosConBoda(r: { papu_id: string; aciertos: number; juego: string; intentos: number }): number {
+    let n = r.aciertos;
+    if (r.juego === "vocaloidle" && r.intentos > 1 && this.boda?.valor(r.papu_id, "gumi", "vidas")) {
+      this.xpCelular ??= (JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../config/celular.json"), "utf8")) as CelularSettings).xp;
+      n = Math.max(n, aciertosPorIntentos({ xp: this.xpCelular } as CelularSettings, r.intentos - 1));
+    }
+    const defoko = r.juego === "vocaloidle" || r.juego === "silueta" ? this.boda?.valor(r.papu_id, "defoko", "factor") : null;
+    return defoko ? Math.round(n * defoko) : n;
+  }
+
+  /** Deja en D1 las bodas vigentes (solo si cambiaron) para los beneficios que aplica el worker. */
+  private async enviarBodas(): Promise<void> {
+    if (!this.bodas) return;
+    const lista = this.bodas();
+    const firma = JSON.stringify(lista);
+    if (firma === this.bodasEnviadas) return;
+    await this.d.query("DELETE FROM celular_bodas");
+    for (const b of lista) await this.d.query("INSERT INTO celular_bodas (papu_id, bot, hasta, valores) VALUES (?, ?, ?, ?)", b.papu, b.bot, b.hasta, JSON.stringify(b.valores));
+    this.bodasEnviadas = firma;
   }
 
   private async perfiles(): Promise<number> {

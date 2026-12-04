@@ -99,7 +99,7 @@ export function pickPrize(s: { premios: readonly { peso: number }[] }, rnd: () =
 }
 
 /** XP de un premio de XP: porcentaje de lo que pide su nivel actual (con minimo), por el multiplicador del evento. */
-export function prizeXp(s: { xpMinima: number }, ls: LevelSettings, prize: { porcentaje?: number }, xp: number, multiplier: number): number {
-  const { needed } = progress(ls, xp);
+export function prizeXp(s: { xpMinima: number }, ls: LevelSettings, prize: { porcentaje?: number }, xp: number, multiplier: number, prestige = 0): number {
+  const { needed } = progress(ls, xp, prestige);
   return Math.round(Math.max(s.xpMinima, (prize.porcentaje ?? 0) * needed) * multiplier);
 }

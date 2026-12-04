@@ -219,10 +219,10 @@ export async function bannerImage(a: FighterCard, b: FighterCard, max: StatMax, 
   return c.toBuffer("image/png");
 }
 
-type Icon = "vida" | "ataque" | "defensa" | "agilidad";
+export type Icon = "vida" | "ataque" | "defensa" | "agilidad";
 
 /** Iconos dibujados (no emojis: asi se ven igual en el PC y en el servidor). Centrados en (cx, cy), de unos 2s px. */
-function statIcon(ctx: SKRSContext2D, icon: Icon, cx: number, cy: number, s: number, color: string): void {
+export function statIcon(ctx: SKRSContext2D, icon: Icon, cx: number, cy: number, s: number, color: string): void {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.fillStyle = color;
@@ -357,6 +357,22 @@ function grayscale(img: Image, size: number): Canvas {
   for (let k = 0; k < p.length; k += 4) {
     const l = Math.round((0.299 * p[k]! + 0.587 * p[k + 1]! + 0.114 * p[k + 2]!) * 0.8);
     p[k] = p[k + 1] = p[k + 2] = l;
+  }
+  ctx.putImageData(data, 0, 0);
+  return c;
+}
+
+/** Avatar teñido de morado (hechizado por el jefe de la raid). */
+function purpleTint(img: Image, size: number): Canvas {
+  const [c, ctx] = canvas(size, size);
+  ctx.drawImage(img, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size);
+  const p = data.data;
+  for (let k = 0; k < p.length; k += 4) {
+    const l = 0.299 * p[k]! + 0.587 * p[k + 1]! + 0.114 * p[k + 2]!;
+    p[k] = Math.round(l * 0.75 + 60);
+    p[k + 1] = Math.round(l * 0.45 + 10);
+    p[k + 2] = Math.round(Math.min(255, l * 0.8 + 90));
   }
   ctx.putImageData(data, 0, 0);
   return c;
@@ -502,6 +518,191 @@ export async function resultGif(d: ResultData): Promise<Buffer> {
   const palette = quantize(sample, 256);
   const gif = GIFEncoder();
   frames.forEach((data, i) => gif.writeFrame(applyPalette(data, palette), RESULT_W, RESULT_H, { palette: i === 0 ? palette : undefined, delay: FRAME_MS, repeat: i === 0 ? 0 : undefined }));
+  gif.finish();
+  return Buffer.from(gif.bytes());
+}
+
+// ───────────────────────── final de la raid de jefe (GIF, 28 nov. 2026) ─────────────────────────
+
+export const RAID_GIF_W = 900;
+export const RAID_GIF_H = 500;
+
+export interface RaidGifData {
+  jefe: { name: string; color: string; avatar: Buffer };
+  /** Integrantes del equipo y si siguen vivos al final. `hechizado`: se quedó con el jefe (Venomania), en morado. */
+  equipo: { name: string; color: string; avatar: Buffer; vivo: boolean; hechizado?: boolean; sobornado?: boolean }[];
+  ganaJefe: boolean;
+  /** «en 24 turnos», «por puntos tras 36 turnos»… */
+  subtitle: string;
+  seed: number;
+}
+
+/**
+ * GIF del final de la raid: el jefe grande a la izquierda y el equipo en 2×2 a la derecha. Del lado que gana caen
+ * Shaulitas y sus caras laten con un aro dorado; el jefe derrotado (o cada integrante que cayó) queda en blanco y negro
+ * con la cruz roja. Si gana el jefe por puntos, los que siguieron vivos quedan en gris pero sin cruz. Los hechizados
+ * (el jefe ganó y se quedaron con él) van en morado, con un aro morado que late junto al del jefe.
+ */
+export async function raidGif(d: RaidGifData): Promise<Buffer> {
+  const W = RAID_GIF_W, H = RAID_GIF_H;
+  let s = d.seed >>> 0 || 1;
+  const rand = () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+  const JX = 235, JY = 285, JR = 125, HR = 60;
+  const pos = [
+    [575, 200],
+    [765, 200],
+    [575, 375],
+    [765, 375],
+  ] as const;
+  const jefeImg = await loadImage(d.jefe.avatar);
+  const imgs = await Promise.all(d.equipo.map((x) => loadImage(x.avatar)));
+  let coinImg: Image | null = null;
+  try {
+    coinImg = await loadImage(readFileSync(COIN_FILE));
+  } catch {
+    coinImg = null;
+  }
+
+  // Fondo fijo: degradado, luz del lado ganador, estrellas y todo lo que no se mueve (perdedores y nombres).
+  const [base, b] = canvas(W, H);
+  const g = b.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, d.ganaJefe ? "#2a0d14" : "#0f1a33");
+  g.addColorStop(1, "#1d1033");
+  b.fillStyle = g;
+  b.fillRect(0, 0, W, H);
+  const lx = d.ganaJefe ? JX : 670;
+  const spot = b.createRadialGradient(lx, 290, 20, lx, 290, 300);
+  spot.addColorStop(0, d.ganaJefe ? shade(d.jefe.color, 0.1) : "rgba(120,180,255,0.9)");
+  spot.addColorStop(1, "rgba(0,0,0,0)");
+  b.globalAlpha = 0.5;
+  b.fillStyle = spot;
+  b.fillRect(0, 0, W, H);
+  b.globalAlpha = 1;
+  stars(b, W, H, 70, 17);
+  b.fillStyle = "#3a2a4a";
+  b.fillRect(450, 150, 2, 290);
+
+  if (!d.ganaJefe) {
+    circleAvatar(b, grayscale(jefeImg, JR * 2), JX, JY, JR, "#5a5a66", 0);
+    redCross(b, JX, JY, JR * 0.78);
+  }
+  for (const [k, x] of d.equipo.entries()) {
+    const [cx, cy] = pos[k] ?? pos[0];
+    const ganador = !d.ganaJefe && x.vivo;
+    // Hechizado: si ganó el jefe, late con él en cada cuadro; si no (el equipo ganó por puntos), queda quieto en morado.
+    if (x.hechizado) {
+      if (!d.ganaJefe) circleAvatar(b, purpleTint(imgs[k]!, HR * 2), cx, cy, HR, "#a24bff", 0);
+      continue;
+    }
+    if (!ganador) {
+      circleAvatar(b, grayscale(imgs[k]!, HR * 2), cx, cy, HR, "#5a5a66", 0);
+      if (!x.vivo) redCross(b, cx, cy, HR * 0.7);
+    }
+  }
+
+  // Textos (capa transparente encima de las monedas).
+  const [top, o] = canvas(W, H);
+  o.save();
+  o.fillStyle = "#ffffff";
+  o.shadowColor = d.ganaJefe ? d.jefe.color : "#6bb8ff";
+  o.shadowBlur = 20;
+  fitCenter(o, d.ganaJefe ? `¡${d.jefe.name.toUpperCase()} ARRASA CON EL EQUIPO!` : `¡EL EQUIPO DERROTA A ${d.jefe.name.toUpperCase()}!`, W / 2, 50, W - 60, 44, 24);
+  o.restore();
+  o.save();
+  o.shadowColor = "#000000";
+  o.shadowBlur = 8;
+  o.fillStyle = "#e6dcff";
+  fitCenter(o, d.subtitle, W / 2, 92, W - 80, 20, 13, FONT, "600");
+  o.fillStyle = d.ganaJefe ? "#ffffff" : "#9a96a8";
+  fitCenter(o, d.jefe.name, JX, JY + JR + 34, 340, 28, 16);
+  o.fillStyle = d.ganaJefe ? "#ffd23d" : "#ff5c6e";
+  fitCenter(o, d.ganaJefe ? "JEFE" : "DERROTADO", JX, JY + JR + 62, 240, 18, 12);
+  for (const [k, x] of d.equipo.entries()) {
+    const [cx, cy] = pos[k] ?? pos[0];
+    const ganador = !d.ganaJefe && x.vivo;
+    o.fillStyle = ganador ? "#ffffff" : "#9a96a8";
+    fitCenter(o, x.name, cx, cy + HR + 20, 175, 18, 11);
+    if (x.hechizado) {
+      o.fillStyle = "#c89bff";
+      fitCenter(o, "BAJO EL HECHIZO", cx, cy + HR + 40, 160, 13, 10);
+    } else if (x.sobornado && x.vivo) {
+      // Soborno de Gallerian: vivo, pero no peleó.
+      o.fillStyle = "#f1c40f";
+      fitCenter(o, "SOBORNADO", cx, cy + HR + 40, 140, 13, 10);
+    } else if (!x.vivo) {
+      o.fillStyle = "#ff5c6e";
+      fitCenter(o, "FUERA", cx, cy + HR + 40, 120, 13, 10);
+    } else if (ganador) {
+      o.fillStyle = "#7ee08a";
+      fitCenter(o, "SIGUE VIVO", cx, cy + HR + 40, 140, 13, 10);
+    }
+  }
+  o.restore();
+
+  // Monedas que caen sobre el lado ganador (por delante y por detrás de las caras).
+  const zona = d.ganaJefe ? { x0: JX - JR - 100, x1: JX + JR + 100 } : { x0: 480, x1: 870 };
+  const coins: Coin[] = Array.from({ length: 40 }, () => ({
+    x: zona.x0 + rand() * (zona.x1 - zona.x0),
+    y0: rand() * (H + 60),
+    size: 24 + rand() * 20,
+    laps: 1 + Math.floor(rand() * 2),
+    spin: 1 + Math.floor(rand() * 3),
+    phase: rand() * Math.PI * 2,
+    sway: rand() * Math.PI * 2,
+  }));
+  const caras: [number, number, number][] = d.ganaJefe ? [[JX, JY, JR]] : d.equipo.flatMap((x, k) => (x.vivo ? [[pos[k]![0], pos[k]![1], HR] as [number, number, number]] : []));
+  const [, ctx] = canvas(W, H);
+  const drawCoins = (f: number, front: boolean) => {
+    for (const [k, c] of coins.entries()) {
+      if ((k % 2 === 0) !== front) continue;
+      const t = f / FRAMES;
+      const y = ((c.y0 + t * c.laps * (H + 60)) % (H + 60)) - 30;
+      const x = c.x + Math.sin(c.sway + t * Math.PI * 2) * 10;
+      if (front && caras.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r + c.size / 2)) continue;
+      const squash = Math.abs(Math.cos(c.phase + t * c.spin * Math.PI * 2)) * 0.85 + 0.15;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(squash, 1);
+      if (coinImg) ctx.drawImage(coinImg, -c.size / 2, -c.size / 2, c.size, c.size);
+      else {
+        ctx.beginPath();
+        ctx.arc(0, 0, c.size / 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffc83d";
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  };
+  const tintes = d.equipo.map((x, k) => (x.hechizado ? purpleTint(imgs[k]!, HR * 2) : null));
+  const frames: Uint8ClampedArray[] = [];
+  for (let f = 0; f < FRAMES; f++) {
+    ctx.drawImage(base, 0, 0);
+    drawCoins(f, false);
+    const pulse = 18 + Math.sin((f / FRAMES) * Math.PI * 2) * 10;
+    if (d.ganaJefe) {
+      circleAvatar(ctx, jefeImg, JX, JY, JR, "#ffd23d", pulse);
+      for (const [k, t] of tintes.entries()) if (t) circleAvatar(ctx, t, pos[k]![0], pos[k]![1], HR, "#a24bff", pulse * 0.7);
+    } else
+      for (const [k, x] of d.equipo.entries()) {
+        if (!x.vivo) continue;
+        const [cx, cy] = pos[k] ?? pos[0];
+        circleAvatar(ctx, imgs[k]!, cx, cy, HR, "#ffd23d", pulse * 0.7);
+      }
+    drawCoins(f, true);
+    ctx.drawImage(top, 0, 0);
+    frames.push(ctx.getImageData(0, 0, W, H).data);
+  }
+  const sample = new Uint8Array(frames[0]!.length * 2);
+  sample.set(frames[0]!, 0);
+  sample.set(frames[Math.floor(FRAMES / 2)]!, frames[0]!.length);
+  const palette = quantize(sample, 256);
+  const gif = GIFEncoder();
+  frames.forEach((data, i) => gif.writeFrame(applyPalette(data, palette), W, H, { palette: i === 0 ? palette : undefined, delay: FRAME_MS, repeat: i === 0 ? 0 : undefined }));
   gif.finish();
   return Buffer.from(gif.bytes());
 }

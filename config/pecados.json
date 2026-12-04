@@ -1,16 +1,35 @@
 {
-  "$comment": "Desafío semanal de los 7 pecados (temporada 2, GyroP 18 nov. 2026). Una semana por pecado, de jueves a miércoles (hora de la cuota, Chile). El anfitrión es el dueño del pecado en las Evillious Chronicles de mothy y publica el progreso en #ranking justo después del ranking de Teto; al día siguiente del fin, el cierre con el ganador. Solo la Avaricia tiene meta programada por ahora. Avaricia: suma lo que entra al monedero (de cualquier forma, también intercambios) y resta lo que el Papu entrega en intercambios, lo que apuesta (boletos y apuestas: lo que gana después sí cuenta), lo que le quita GyroP y los machetazos. Gastar en tienda, mercado o sobres no resta. Los motivos son los de la tabla movimientos (empiezan con estos textos).",
+  "$comment": "Desafío semanal de los 7 pecados (temporada 2, GyroP 18 nov. 2026). Una semana por pecado, de jueves a miércoles (hora de la cuota, Chile). El anfitrión es el dueño del pecado en las Evillious Chronicles de mothy y publica el progreso en #ranking justo después del ranking de Teto; al día siguiente del fin, el cierre con el ganador. Metas programadas: Avaricia y Soberbia (mejor racha de trivia difícil de la semana). Avaricia: suma lo que entra al monedero (de cualquier forma, también intercambios) y resta lo que el Papu entrega en intercambios, lo que apuesta (boletos y apuestas: lo que gana después sí cuenta), lo que le quita GyroP y los machetazos. Gastar en tienda, mercado o sobres no resta. Los motivos son los de la tabla movimientos (empiezan con estos textos).",
+  "$semanas": "avatar y banner: perfil de evento del anfitrión (con la biografía de content/perfiles-pecados.json y la personalidad de content/personajes/pecados/<bot>.md) mientras duren los perfiles (ver perfiles; los pone y los quita el bot solo, a medianoche de Chile); volver y volverBanner: fuera del evento (por defecto los navideños, assets/bots/navidad/<bot>_*.png, y la biografía de content/perfiles.json).",
+  "$meta": "meta: qué hay que hacer para ganar (se muestra en el marcador y en el anuncio de inicio; sin meta, el pecado no se anuncia). anuncioHilo: publicación del evento en #novedades, donde el anfitrión anuncia cada pecado al empezar.",
+  "anuncioHilo": "1572993278884712551",
+  "perfiles": {
+    "$comment": "Perfiles de evento (foto, banner, biografía y personalidad) de los 7 anfitriones a la vez, desde 'desde' hasta 'hasta' (días de Chile), salvo los días de 'pausa', en que vuelven los de siempre (GyroP, 25 nov. 2026: Navidad 24 y 25 de dic.).",
+    "desde": "2026-11-25",
+    "hasta": "2027-01-06",
+    "pausa": ["2026-12-24", "2026-12-25"]
+  },
   "semanas": [
-    { "id": "avaricia", "nombre": "Avaricia", "emoji": "💰", "anfitrion": "kaito", "inicio": "2026-11-19", "fin": "2026-11-25", "titulo": "El Demonio de la Avaricia" },
-    { "id": "soberbia", "nombre": "Soberbia", "emoji": "👑", "anfitrion": "rin", "inicio": "2026-11-26", "fin": "2026-12-02", "titulo": "El Demonio de la Soberbia" },
-    { "id": "gula", "nombre": "Gula", "emoji": "🍰", "anfitrion": "meiko", "inicio": "2026-12-03", "fin": "2026-12-09", "titulo": "El Demonio de la Gula" },
-    { "id": "ira", "nombre": "Ira", "emoji": "🔥", "anfitrion": "gumi", "inicio": "2026-12-10", "fin": "2026-12-16", "titulo": "El Demonio de la Ira" },
-    { "id": "lujuria", "nombre": "Lujuria", "emoji": "💍", "anfitrion": "gakupo", "inicio": "2026-12-17", "fin": "2026-12-23", "titulo": "El Demonio de la Lujuria" },
-    { "id": "envidia", "nombre": "Envidia", "emoji": "💚", "anfitrion": "luka", "inicio": "2026-12-24", "fin": "2026-12-30", "titulo": "El Demonio de la Envidia" },
-    { "id": "pereza", "nombre": "Pereza", "emoji": "😴", "anfitrion": "miku", "inicio": "2026-12-31", "fin": "2027-01-06", "titulo": "El Demonio de la Pereza" }
+    { "id": "avaricia", "personaje": "Gallerian Marlon", "nombre": "Avaricia", "emoji": "💰", "anfitrion": "kaito", "inicio": "2026-11-19", "fin": "2026-11-25", "titulo": "El Demonio de la Avaricia", "avatar": "assets/bots/pecados/kaito_avatar.png", "banner": "assets/bots/pecados/kaito_banner.png", "meta": "Junta más Shaulitas que nadie. Cuenta todo lo que ganes (peleas, carreras, Némesis, ajedrez, intercambios, niveles…); lo que apuestas o entregas en un intercambio se descuenta. Gastar en la tienda o el mercado no resta." },
+    { "id": "soberbia", "personaje": "Riliane", "nombre": "Soberbia", "emoji": "👑", "anfitrion": "rin", "inicio": "2026-11-26", "fin": "2026-12-02", "titulo": "El Demonio de la Soberbia", "avatar": "assets/bots/pecados/rin_avatar.png", "banner": "assets/bots/pecados/rin_banner.png", "meta": "Logra la racha más larga de aciertos seguidos en la trivia difícil (/trivia o la Trivia del celular). Si dos empatan, gana quien la logró primero." },
+    { "id": "gula", "personaje": "Banica Conchita", "nombre": "Gula", "emoji": "🍰", "anfitrion": "meiko", "inicio": "2026-12-03", "fin": "2026-12-09", "titulo": "El Demonio de la Gula", "avatar": "assets/bots/pecados/meiko_avatar.png", "banner": "assets/bots/pecados/meiko_banner.png", "meta": "Come más que nadie: cada consumible de comida del mercado negro que uses suma 1 (Atún, Baguette, Helado, Doble helado, Zanahoria, Sake y la Naranja y plátano de Rin y Len). Vale usar los que juntaste antes." },
+    { "id": "ira", "personaje": "Nemesis Sudou", "nombre": "Ira", "emoji": "🔥", "anfitrion": "gumi", "inicio": "2026-12-10", "fin": "2026-12-16", "titulo": "El Demonio de la Ira", "avatar": "assets/bots/pecados/gumi_avatar.png", "banner": "assets/bots/pecados/gumi_banner.png", "meta": "Gana duelos 1vs1: Némesis (ruleta, cachipún, soborno a ciegas y duelo de trivia, también los retos de los Vocaloids) y retos de ajedrez entre Papus. Cada victoria suma 1, hasta 3 contra el mismo rival por día. Acertar una pelea suma 0,5 (hasta 5 al día)." },
+    { "id": "lujuria", "personaje": "el duque Venomania", "nombre": "Lujuria", "emoji": "💍", "anfitrion": "gakupo", "inicio": "2026-12-17", "fin": "2026-12-23", "titulo": "El Demonio de la Lujuria", "avatar": "assets/bots/pecados/gakupo_avatar.png", "banner": "assets/bots/pecados/gakupo_banner.png", "meta": "Gana más bodas que nadie, con las Vocaloids o con Mango." },
+    { "id": "envidia", "personaje": "Kayo Sudou", "nombre": "Envidia", "emoji": "💚", "anfitrion": "luka", "inicio": "2026-12-24", "fin": "2026-12-30", "titulo": "El Demonio de la Envidia", "avatar": "assets/bots/pecados/luka_avatar.png", "banner": "assets/bots/pecados/luka_banner.png", "meta": "Consigue más objetos que nunca habías tenido: de sobres, la tienda, intercambios, ofertas de los Vocaloids o la membresía. Recuperar uno que ya tuviste no cuenta." },
+    { "id": "pereza", "personaje": "Margarita Blankenheim", "nombre": "Pereza", "emoji": "😴", "anfitrion": "miku", "inicio": "2026-12-31", "fin": "2027-01-06", "titulo": "El Demonio de la Pereza", "avatar": "assets/bots/pecados/miku_avatar.png", "banner": "assets/bots/pecados/miku_banner.png" }
   ],
   "avaricia": {
     "restar": ["intercambio #", "apuesta", "boleto carrera", "GyroP:", "machetazo"]
+  },
+  "gula": {
+    "$comment": "Gula: usos de consumibles de comida del mercado negro (mercado_registro, accion 'uso'). TODOS los alimentos, también el Sake (GyroP); vale juntarlos antes.",
+    "comida": ["atun-luka", "baguette-teto", "helado-kaito", "doble-helado-kaito", "zanahoria-gumi", "sake-haku", "regalo-rin-len"]
+  },
+  "ira": {
+    "$comment": "Ira: 1 punto por victoria 1vs1 (ruleta de Némesis, cachipún, soborno a ciegas y duelo de trivia, también contra los Vocaloids, y retos de ajedrez entre Papus), con máximo 'maxPorRival' victorias contra el mismo rival por día. Acertar una pelea de Vocaloids vale 'pelea' punto, hasta 'peleasTopeDia' puntos al día. Las carreras y el Tribunal no cuentan.",
+    "maxPorRival": 3,
+    "pelea": 0.5,
+    "peleasTopeDia": 5
   },
   "comentarista": {
     "$comment": "El anfitrión comenta cuando un Papu gana Shaulitas durante su semana (GyroP, 19 nov. 2026; por ahora solo Kaito en la Avaricia, frases <pecado>_ganancia y <pecado>_ganancia_varios). Solo ganancias de 'minimo' o más y de las fuentes de abajo (participar en el chat, devoluciones y lo que da GyroP no cuentan). Por Papu: una vez cada 'esperaMin' y hasta 'maxDiaPorPapu' al día. Los que ganan en el mismo evento (misma pelea, carrera...) salen en un solo mensaje, 'retrasoSeg' después, para que vaya tras el anuncio. 'canal': nombre del canal; 'nemesis' = el canal donde se jugó esa ruleta.",
@@ -18,6 +37,9 @@
     "esperaMin": 30,
     "maxDiaPorPapu": 10,
     "retrasoSeg": 20,
+    "$vigia": "Los demás anfitriones comentan lo que pasa en su semana (src/pecados/vigia.ts, frases <pecado>_avance; mismos topes por Papu): Rin las rachas de 'rachaMinima' o más en la trivia difícil, Conchita la comida usada, Nemesis los duelos ganados (en el canal del duelo), Venomania las bodas y Kayo los objetos nuevos. 'canales': dónde, si no se sabe.",
+    "rachaMinima": 5,
+    "canales": { "soberbia": "general", "gula": "general", "ira": "casino", "lujuria": "general", "envidia": "general" },
     "fuentes": [
       { "motivo": "^pelea \\S+ ganada$", "canal": "casino" },
       { "motivo": "^carrera \\S+ \\(boletos acertados\\)$", "canal": "casino" },
@@ -28,6 +50,15 @@
       { "motivo": "^prestigio ", "canal": "general" },
       { "motivo": "^premio por ", "canal": "general" }
     ]
+  },
+  "premios": {
+    "$comment": "Premios de cada semana (GyroP, 25 nov. 2026), se entregan solos al cierre (12:00 del día siguiente al fin). Objetos: los de config/objetos.json con premio 'pecados:<id>:<puesto>' (1.º: fondo y título «El Demonio de la …», Milenario; 2.º: título del personaje, Mítica). Todo se puede intercambiar. 'top': del 4.º al 'hasta'.",
+    "puestos": [
+      { "sobre": "legendario", "monedas": 1000 },
+      { "sobre": "raro", "monedas": 500 },
+      { "sobre": "raro", "monedas": 200 }
+    ],
+    "top": { "hasta": 10, "monedas": 100 }
   },
   "top": 5
 }

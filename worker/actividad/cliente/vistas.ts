@@ -72,7 +72,7 @@ export function sala(v: Vista): string {
     </div>
     <div class="seccion">Preguntas</div>
     <div class="grupo">${ELECCIONES.map(elec).join("")}</div>
-    <p class="nota">Cada acierto cuenta como en /trivia: XP con racha, partidas y tope del día, preguntas superadas e hitos.</p>
+    <p class="nota">Cada acierto cuenta como en /trivia: XP con racha (sin límite), preguntas superadas e hitos.</p>
     ${host ? `<button class="verde grande" data-accion="empezar">▶️ Empezar · ${n} ${n === 1 ? "Papu" : "Papus"}</button>` : `<div class="tarjeta espera"><img src="teto-nerd.webp" alt="" /><span>Esperando a que <b>${esc(nombreHost)}</b> 👑 empiece<span class="puntos"></span></span></div>`}
     ${estado.aviso ? `<p class="error">${esc(estado.aviso)}</p>` : ""}
     ${jugadores(v)}

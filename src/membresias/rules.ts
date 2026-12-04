@@ -20,6 +20,8 @@ export interface NivelMembresia {
   bodas: { dia: number; elige: boolean };
   /** Carreras que lanza al día (PLAN §3.14): siempre con corredores al azar. Sin el campo, 0. */
   carreras?: { dia: number };
+  /** Raids de jefe que lanza al día (GyroP, 28 nov. 2026: Baguette y Celular 1, Triple Baka 3), con el jefe al azar. Sin el campo, 0. */
+  raids?: { dia: number };
   sobres: { cantidad: number; ve: number; elige: number; mitico: number };
   recuperar: number;
   descuento: number;
@@ -91,12 +93,13 @@ export function antiguedadPara(s: MembresiaSettings, meses: number): string[] {
   return s.antiguedad.filter((a) => meses >= a.meses).map((a) => a.objeto);
 }
 
-export type QueLanza = "pelea" | "boda" | "carrera";
+export type QueLanza = "pelea" | "boda" | "carrera" | "raid";
 
 /** Cuántas peleas, bodas o carreras puede lanzar hoy (0 = no puede) y si elige a los personajes (en carreras, nunca). */
 export function lanzamientos(n: NivelMembresia | null, que: QueLanza): { dia: number; elige: boolean; propio: boolean } {
   if (!n) return { dia: 0, elige: false, propio: false };
   if (que === "carrera") return { dia: n.carreras?.dia ?? 0, elige: false, propio: false };
+  if (que === "raid") return { dia: n.raids?.dia ?? 0, elige: false, propio: false };
   const x = que === "pelea" ? n.peleas : n.bodas;
   return { dia: x.dia, elige: x.elige, propio: que === "pelea" && !!n.peleas.propio };
 }
