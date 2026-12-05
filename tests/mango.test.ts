@@ -12,7 +12,7 @@ import { Quota } from "../src/quota/quota";
 import { loadRouletteSettings } from "../src/ruleta/rules";
 import { RouletteService } from "../src/ruleta/service";
 import { DayStats, juegoDe, papuText, serverText } from "../src/services/estadisticas";
-import { partir } from "../src/discord/mango";
+import { MangoDiscord, partir, type MangoDeps } from "../src/discord/mango";
 import { loadMangoSettings, MangoService, mentionsUser, pardonedFromLog, saysMango } from "../src/services/mango";
 import { loadTriviaSettings, type Question } from "../src/trivia/rules";
 import { TriviaService } from "../src/trivia/service";
@@ -333,5 +333,27 @@ describe("🔪 Sobreviviente", () => {
     expect(pardonedFromLog("🧽 GyroP perdonó 2 advertencias de <@123>.")).toBeNull();
     expect(pardonedFromLog("🧽 GyroP perdonó el silencio de <@123>.")).toBeNull();
     expect(pardonedFromLog("⚠️ No pude quitarle el silencio a <@123>")).toBeNull();
+  });
+});
+
+describe("MangoDiscord: botones de otros sistemas", () => {
+  // «Renovar votos» de una boda con Mango9374 lo publica su app, así que Discord le entrega el clic a ella (4 dic. 2026).
+  const mango = (otrosBotones: MangoDeps["otrosBotones"]) =>
+    new MangoDiscord({ otrosBotones, casado: () => false } as unknown as MangoDeps) as unknown as { onInteraction(i: unknown): Promise<void>; stop(): Promise<void> };
+  const boton = (customId: string) => ({ isChatInputCommand: () => false, isButton: () => true, customId });
+
+  it("pasa a las bodas los botones que no son «Ver mis números»", async () => {
+    const vistos: string[] = [];
+    const m = mango(async (i) => (vistos.push(i.customId), true));
+    await m.onInteraction(boton("boda:renovar:12"));
+    await m.onInteraction(boton("boda:renovar:12:3"));
+    expect(vistos).toEqual(["boda:renovar:12", "boda:renovar:12:3"]);
+    await m.stop();
+  });
+
+  it("sin desvío, ignora el botón sin fallar", async () => {
+    const m = mango(undefined);
+    await expect(m.onInteraction(boton("boda:renovar:12"))).resolves.toBeUndefined();
+    await m.stop();
   });
 });

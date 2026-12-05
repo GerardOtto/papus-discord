@@ -63,6 +63,11 @@ export interface MangoDeps {
   log: LogFn;
   /** ¿Está casado con Mango9374? (beneficio de boda, 1 dic. 2026: siempre le da los números). */
   casado?: (userId: string) => boolean;
+  /**
+   * Botones de otros sistemas en mensajes que publica Mango9374 (Discord le entrega el clic a su app, no a la de Teto):
+   * «Renovar votos» de su boda y la pregunta que sale (4 dic. 2026). Devuelve si lo atendió.
+   */
+  otrosBotones?: (i: ButtonInteraction) => Promise<boolean>;
 }
 
 export class MangoDiscord {
@@ -71,7 +76,7 @@ export class MangoDiscord {
   constructor(private readonly d: MangoDeps) {
     this.client = new Client({ intents: [GatewayIntentBits.Guilds], enforceNonce: true, allowedMentions: { parse: ["users"], repliedUser: true } }); // como SAFE_MENTIONS de app.ts
     this.client.on(Events.Error, (e) => logError("cliente mango", e));
-    this.client.on(Events.InteractionCreate, (i) => void this.onInteraction(i).catch((e) => logError("Mango9374 (/mango)", e)));
+    this.client.on(Events.InteractionCreate, (i) => void this.onInteraction(i).catch((e) => logError("Mango9374 (interacción)", e)));
   }
 
   get userId(): string | null {
@@ -133,7 +138,8 @@ export class MangoDiscord {
   /** /mango: la respuesta solo la ve quien lo usó (efímera). */
   private async onInteraction(i: Interaction): Promise<void> {
     if (i.isChatInputCommand() && i.commandName === "mango") return this.responder(i);
-    if (!i.isButton() || !i.customId.startsWith(BOTON_ID)) return;
+    if (!i.isButton()) return;
+    if (!i.customId.startsWith(BOTON_ID)) return void (await this.d.otrosBotones?.(i));
     await this.responder(i);
     // Quien lo nombró ya los vio: el botón sobra. A los demás también les muestra los suyos.
     if (i.user.id === i.customId.slice(BOTON_ID.length)) await i.message.delete().catch(() => {});

@@ -58,6 +58,7 @@
     "etiquetar": "node --disable-warning=ExperimentalWarning --import tsx scripts/etiquetar-objetos.ts",
     "peleas:papu": "node --disable-warning=ExperimentalWarning --import tsx scripts/peleas-papu.ts",
     "decir": "node --disable-warning=ExperimentalWarning --import tsx scripts/decir.ts",
+    "pecados:refrescar": "node --disable-warning=ExperimentalWarning --import tsx scripts/pecados-refrescar.ts",
     "guias:foro": "node --disable-warning=ExperimentalWarning --import tsx scripts/post-foro.ts",
     "fanart:migrar": "node --disable-warning=ExperimentalWarning --import tsx scripts/fanart-migrar.ts",
     "novedades:migrar": "node --disable-warning=ExperimentalWarning --import tsx scripts/novedades-migrar.ts"

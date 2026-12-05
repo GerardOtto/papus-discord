@@ -154,6 +154,11 @@ export class LevelStore {
     this.db.prepare("INSERT INTO xp_dia (user_id, day, subio) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET subio = 1").run(userId, day);
   }
 
+  /** Primer día con actividad registrada (xp_dia), o null. No cambia si sale y vuelve a entrar al servidor. */
+  primerDia(userId: string): string | null {
+    return (this.db.prepare("SELECT MIN(day) AS d FROM xp_dia WHERE user_id = ?").get(userId) as { d: string | null } | undefined)?.d ?? null;
+  }
+
   /** Lo que hizo un Papu ese dia (misiones de la ruleta). */
   dayStats(userId: string, day: string): { vozMin: number; mensajes: number; subio: boolean; castigo: boolean } {
     const r = this.db.prepare("SELECT voz_min, mensajes, subio, castigo FROM xp_dia WHERE user_id = ? AND day = ?").get(userId, day) as

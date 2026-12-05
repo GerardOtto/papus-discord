@@ -294,7 +294,7 @@ Para animar a jugar con las chicas. Todo en `config/bodas.json` y `content/bodas
   - **Revancha**: el ex no juega la adivinanza que deja la Vocaloid tras el divorcio.
 - **Beneficios de boda (decisiones de GyroP, 1 dic. 2026; SUBIDOS y ANUNCIADOS el 1 dic. 2026)**: mientras dura la boda (24 h;
   se pierde al divorciarse), cada candidato da un beneficio (`config/bodas.json` → `beneficios`, `src/bodas/beneficios.ts`;
-  cada sistema recibe un `BodaPort` y pregunta por el suyo; el texto sale en la adivinanza y en el anuncio de la boda): Teto +1 tirada de la ruleta; Miku 39 Shaulitas cada 39
+  cada sistema recibe un `BodaPort` y pregunta por el suyo; el texto sale en la adivinanza y en el anuncio de la boda): Teto +1 tirada de la ruleta (cada día en que estuvo casado, aunque sea un rato: si la boda termina a media tarde, la tirada de ese día no se pierde; arreglo del 4 dic. 2026, caso de bblanxe; también cuenta como ganada para el Disquete de Adachi Rei); Miku 39 Shaulitas cada 39
   mensajes; Luka elimina 1 alternativa en la trivia; Neru 15 % de descuento en el mercado negro; Gakupo devuelve la
   mitad de las apuestas perdidas (1vs1 y raid); Kaito +5 % de Shaulitas de todas las fuentes; flower +10 s en las
   preguntas de audio; IA +10 % de XP por participación; Haku: Némesis cobra el 10 % en vez del 20 %; Gumi +1 vida en
@@ -1427,6 +1427,20 @@ impide arrancar. Ids como en el motor (Adachi Rei = `adachirei`). Pasos para cre
   `/charla` de Teto (solo GyroP; escribe aunque el último mensaje ya sea de un bot), con opciones `vocaloid` (quién
   habla), `tema` (de qué habla) y `a` (a quién le pregunta con @).
   Código: `src/services/charla.ts`, `buildSpontaneousRequest` en `src/llm/prompt.ts` y `charlaPort` en `src/discord/app.ts`.
+
+### Sukone Tei (pedido de GyroP, 4 dic. 2026)
+Chatbot del Coro y luchadora del 1vs1 (también corre en las carreras). UTAU VIPPERLOID de 2channel, **yandere de Len**:
+dulce con una vuelta inquietante, y **yandere extrema cuando la "triggerean"**. El disparador es por **reglas fijas**
+(`src/llm/disparadores.ts`, no el LLM): coquetear con Len, decir que Len es de otra o tiene novia, que no la quiere, que
+lo olvide, o shippearlo con otra («Len x Miku»); emparejarlo con ella no cuenta. Entonces se le pasa una nota en «Para
+esta respuesta» y responde posesiva y escalofriante, con los límites de su ficha (`content/personajes/tei.md`: nada de
+amenazas reales, daño, armas, sangre, muerte, «muérete» ni nada sexual; hay Papus desde 14 años). Vale en las menciones,
+en la charla de #general y en el metiche. Sin bodas por ahora. Se descartan su objeto del pepino (sentido sexual en
+algunas wikis de fans) y su muletilla «死ね». Token `DISCORD_TOKEN_TEI`; lore en `content/lore-extra.json` (el motor la
+tiene en `characters.json` con renders, pero sin lore); avatar, banner y figura de la ilustración que eligió GyroP,
+sin fondo, en `assets/bots/fuentes/tei.png` (`python scripts/make_avatars.py tei`, paleta carmesí del repo); color
+🎨 Tei `#C4123A` en #tus-roles; cara de carreras `tei_cara`. En el 1vs1: vida 24, ataque 5, defensa 1, agilidad 40,
+especial «Len es mío»; diálogos y cruces con Len, Rin, Miku, Teto y Ruko en `content/peleas-dialogos.json`.
 
 ### Mango9374 (pedido de GyroP, 28 oct. 2026)
 Bot de broma que imita al Papu real **mango9374**, con su misma foto (Teto de peluche: al conectarse la copia de su

@@ -22,12 +22,12 @@ const S = loadWeddingSettings();
 const TZ = "America/Santiago";
 const NOON = Date.parse("2026-12-01T12:00:00-03:00");
 
-/** Boda falsa: `user` está casado con `bot`. */
-function casadoCon(user: string, bot: BrideId): BodaPort {
+/** Boda falsa: `user` está casado con `bot` (desde `desde`, por defecto hoy al mediodía; `ahora` = cuándo se pregunta). */
+function casadoCon(user: string, bot: BrideId, desde = NOON, ahora = NOON): BodaPort {
   const db = memDb();
-  const w = new WeddingService({ db, settings: S, riddles: loadRiddles(), decks: new DeckStore(db, seededRng(1)), now: () => NOON });
-  w.marry(bot, user, "karin", 0, NOON);
-  return new BeneficiosBoda({ weddingOf: (u: string) => w.weddingOf(u, NOON) }, S);
+  const w = new WeddingService({ db, settings: S, riddles: loadRiddles(), decks: new DeckStore(db, seededRng(1)), now: () => desde });
+  w.marry(bot, user, "karin", 0, desde);
+  return new BeneficiosBoda({ weddingOf: (u: string) => w.weddingOf(u, ahora), casadoEntre: (u, b, d, h) => w.casadoEntre(u, b, d, h) }, S);
 }
 
 describe("configuración", () => {
@@ -87,11 +87,11 @@ describe("XP", () => {
 });
 
 describe("ruleta", () => {
-  const ruleta = (boda: BodaPort) => {
+  const ruleta = (boda: BodaPort, now = NOON) => {
     const db = memDb();
     const levels = new LevelService({ db, settings: loadLevelSettings(), timeZone: TZ });
     const quota = new Quota(db, (id, d) => levels.limitFor(id, d), TZ);
-    return new RouletteService({ db, settings: loadRouletteSettings(), levels, quota, boda, timeZone: TZ, now: () => NOON });
+    return new RouletteService({ db, settings: loadRouletteSettings(), levels, quota, boda, timeZone: TZ, now: () => now });
   };
 
   it("Teto: una tirada más hoy", () => {
@@ -99,6 +99,16 @@ describe("ruleta", () => {
     expect(st.bodaTiradas).toBe(1);
     expect(st.left).toBe(1);
     expect(ruleta(casadoCon("a", "miku")).status("a").left).toBe(0);
+  });
+
+  it("Teto: la tirada del día no se pierde si la boda termina a media tarde (caso de bblanxe, 4 dic. 2026)", () => {
+    // Se casó ayer a las 15:18; la boda (24 h) terminó hoy a las 15:18 y ahora son las 19:30.
+    const ayer = Date.parse("2026-11-30T15:18:00-03:00");
+    const tarde = Date.parse("2026-12-01T19:30:00-03:00");
+    expect(ruleta(casadoCon("a", "teto", ayer, tarde), tarde).status("a").bodaTiradas).toBe(1);
+    // Al día siguiente ya no estuvo casado: sin tirada.
+    const manana = Date.parse("2026-12-02T10:00:00-03:00");
+    expect(ruleta(casadoCon("a", "teto", ayer, manana), manana).status("a").bodaTiradas).toBe(0);
   });
 
   it("Len: las misiones piden el 75 %", () => {

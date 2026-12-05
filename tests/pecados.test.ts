@@ -197,7 +197,7 @@ describe("marcador en vivo de Gallerian", () => {
     expect(textoMarcador(avaricia, [], fin, fin, "Frase", true)).toMatch(/Resultado final/);
   });
 
-  it("publica una vez, edita cada 2 horas y cierra al terminar", async () => {
+  it("publica una vez, edita cada hora y cierra al terminar", async () => {
     const { db, coins } = setup();
     coins.adjust("a", "monedas", 300, "pelea 1 ganada");
     const enviados: string[] = [];
@@ -210,15 +210,15 @@ describe("marcador en vivo de Gallerian", () => {
     const t0 = Date.UTC(2026, 10, 25, 19, 0);
     await marcadorPecados(deps, "c", t0);
     await marcadorPecados(deps, "c", t0 + 60_000);
-    await marcadorPecados(deps, "c", t0 + 119 * 60_000);
+    await marcadorPecados(deps, "c", t0 + 59 * 60_000);
     expect(enviados).toHaveLength(1);
     expect(ediciones).toHaveLength(0);
-    await marcadorPecados(deps, "c", t0 + 2 * 3_600_000);
+    await marcadorPecados(deps, "c", t0 + 3_600_000);
     expect(ediciones).toHaveLength(1);
     await marcadorPecados(deps, "c", Date.UTC(2026, 10, 26, 3, 1)); // ya es 26 nov. en Chile
     expect(ediciones).toHaveLength(2);
     expect(ediciones[1]).toMatch(/Resultado final/);
-    await marcadorPecados(deps, "c", Date.UTC(2026, 10, 26, 4, 0)); // el de la Avaricia ya no se toca; el de la Soberbia aún no cumple 2 h
+    await marcadorPecados(deps, "c", Date.UTC(2026, 10, 26, 3, 30)); // el de la Avaricia ya no se toca; el de la Soberbia aún no cumple 1 h
     expect(ediciones).toHaveLength(2);
     expect(enviados).toHaveLength(3); // y abre el marcador de la Soberbia y anuncia su inicio
   });
@@ -322,20 +322,15 @@ describe("personalidad de evento", () => {
   });
 });
 
-describe("horario del marcador (25 nov. 2026)", () => {
+describe("horario del marcador (cada hora desde el 4 dic. 2026)", () => {
   const soberbia = S.semanas.find((s) => s.id === "soberbia")!;
   const h = (d: number, hh: number, mm = 0) => Date.UTC(2026, 10, d, hh + 3, mm); // hora de Chile (UTC-3)
-  it("la Avaricia, cada 2 horas hasta el final", () => {
-    expect(tocaActualizar(S, avaricia, h(25, 10), h(25, 11, 59), TZ)).toBe(false);
-    expect(tocaActualizar(S, avaricia, h(25, 10), h(25, 12), TZ)).toBe(true);
-  });
-  it("las demás, una vez al día desde las 12:00 y cada 2 horas el último día", () => {
-    expect(tocaActualizar(S, soberbia, h(26, 0), h(27, 11, 59), TZ)).toBe(false);
-    expect(tocaActualizar(S, soberbia, h(26, 0), h(27, 12), TZ)).toBe(true);
-    expect(tocaActualizar(S, soberbia, h(27, 12), h(27, 18), TZ)).toBe(false); // ya se actualizó hoy
-    const fin = (hh: number) => Date.UTC(2026, 11, 2, hh + 3); // 2 dic., último día
-    expect(tocaActualizar(S, soberbia, fin(0), fin(1), TZ)).toBe(false);
-    expect(tocaActualizar(S, soberbia, fin(0), fin(2), TZ)).toBe(true);
+  it("todos los pecados, cada hora, cualquier día", () => {
+    expect(tocaActualizar(S, avaricia, h(25, 10), h(25, 10, 59), TZ)).toBe(false);
+    expect(tocaActualizar(S, avaricia, h(25, 10), h(25, 11), TZ)).toBe(true);
+    expect(tocaActualizar(S, soberbia, h(27, 12), h(27, 12, 59), TZ)).toBe(false);
+    expect(tocaActualizar(S, soberbia, h(27, 12), h(27, 13), TZ)).toBe(true);
+    expect(tocaActualizar(S, soberbia, h(27, 3), h(27, 4), TZ)).toBe(true); // también de madrugada
   });
 });
 

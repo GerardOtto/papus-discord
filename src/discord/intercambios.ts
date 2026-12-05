@@ -97,6 +97,15 @@ export interface IntercambiosDiscordDeps {
   rnd?: () => number;
 }
 
+/**
+ * Desde cuándo cuenta la antigüedad para intercambiar: lo más antiguo entre la entrada al servidor (Discord la reinicia
+ * si el Papu sale y vuelve; caso de ezquiso777, 4 dic. 2026) y su primer día con actividad en la base del bot.
+ */
+export function antiguedad(joinedTimestamp: number | null, primerDia: string | null): number {
+  const joined = joinedTimestamp ?? 0;
+  return primerDia ? Math.min(joined, Date.parse(`${primerDia}T00:00:00Z`)) : joined;
+}
+
 export class IntercambiosDiscord {
   private readonly borradores = new Map<string, Borrador>();
 
@@ -231,7 +240,7 @@ export class IntercambiosDiscord {
     if (mb.user.bot) return "Los Vocaloids no intercambian. 🥖";
     const sujeto = quien === "tu" ? "necesitas" : "ese Papu necesita";
     if (lv.level < nivel && lv.prestige === 0) return `Para intercambiar ${sujeto} el **nivel ${nivel}** (${quien === "tu" ? "vas en el" : "va en el"} ${lv.level}).`;
-    if ((mb.joinedTimestamp ?? 0) > Date.now() - dias * DAY_MS) return `Para intercambiar ${sujeto} **${dias} días** en el servidor.`;
+    if (antiguedad(mb.joinedTimestamp, this.d.levels.store.primerDia(userId)) > Date.now() - dias * DAY_MS) return `Para intercambiar ${sujeto} **${dias} días** en el servidor.`;
     return null;
   }
 

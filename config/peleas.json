@@ -541,6 +541,39 @@
         }
       }
     },
+    "tei": {
+      "por": "Sukone Tei (4 dic. 2026, pedido de GyroP): la yandere de las UTAU. Pega fuerte y no se rinde; aguanta poco, pero aparece donde menos la esperas. Su especial es el modo yandere.",
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 40,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 10,
+        "esquiva": 30,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "le avienta el bento que era para Len",
+          "da una cachetada celosa",
+          "se le queda mirando sin parpadear hasta que le duele"
+        ],
+        "bloqueo": [
+          "se cubre con su álbum de fotos de Len",
+          "sonríe y ni se inmuta"
+        ],
+        "esquiva": [
+          "desaparece… y aparece detrás, sonriendo",
+          "se esconde como cuando sigue a Len"
+        ],
+        "especial": {
+          "nombre": "Len es mío",
+          "texto": "se le borra la sonrisa, le brillan los ojos rojos y ataca sin piedad",
+          "dano": 9
+        }
+      }
+    },
     "ted": {
       "nombre": "Ted",
       "color": "#C77DB5",

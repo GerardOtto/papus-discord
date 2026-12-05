@@ -359,6 +359,11 @@ export class WeddingService {
     return this.weddings(t).find((w) => w.userId === userId) ?? null;
   }
 
+  /** ¿Estuvo casado con `bot` en algún momento entre `desde` y `hasta` (ms)? (también si se divorció en medio). */
+  casadoEntre(userId: string, bot: BrideId, desde: number, hasta: number): boolean {
+    return !!this.d.db.prepare("SELECT 1 FROM bodas WHERE user_id = ? AND bot = ? AND inicio < ? AND fin > ?").get(userId, bot, hasta, desde);
+  }
+
   /** Se caso con esa chica hace menos de `diasSinRepetir` dias. */
   repeats(userId: string, bot: BrideId, t = this.now()): boolean {
     const since = t - this.d.settings.diasSinRepetir * 86_400_000;

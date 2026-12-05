@@ -276,3 +276,14 @@ describe("ofertas de los Vocaloids (idea de Pina, salon de la fama; GyroP, 18 no
     expect(pobre.ok ? null : JSON.stringify(pobre.motivo)).toContain("monedas");
   });
 });
+
+describe("antigüedad para intercambiar (4 dic. 2026)", () => {
+  it("si salió y volvió al servidor, cuenta desde su primer día con actividad", async () => {
+    const { antiguedad } = await import("../src/discord/intercambios");
+    const hoy = Date.parse("2026-12-04T22:00:00Z");
+    expect(antiguedad(hoy, "2026-11-01")).toBe(Date.parse("2026-11-01T00:00:00Z"));
+    // Sin actividad registrada, la de Discord; si la de Discord es más antigua, esa.
+    expect(antiguedad(hoy, null)).toBe(hoy);
+    expect(antiguedad(Date.parse("2026-10-20T00:00:00Z"), "2026-11-01")).toBe(Date.parse("2026-10-20T00:00:00Z"));
+  });
+});

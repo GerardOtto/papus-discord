@@ -107,6 +107,13 @@
       "cae": ["Ruko… se aleja…", "Pídanme para un video… aunque sea…"],
       "gana": ["Ruko se acercó. Ruko ganó.", "Y todavía no me sacan en un video, ¿eh?"]
     },
+    "tei": {
+      "inicio": ["Hola… ¿Vienes a pelear o a quitarme a Len?", "Sonrío, ¿ves? No parpadeo, pero sonrío."],
+      "especial": ["Len es mío. Mío. ¡MÍO!", "…Se me borró la sonrisa. Qué pena por ti."],
+      "esquiva": ["Jeje. Aquí atrás.", "Llevo años siguiendo a Len sin que me vea. Esto es fácil."],
+      "cae": ["Len… guárdame… un bento…", "Te anoté… en mi libretita…"],
+      "gana": ["Gané. Se lo voy a contar a Len. Catorce veces.", "…¿Eh? ¿Ya terminó? Jeje. ¿Quieres un bento?"]
+    },
     "ted": {
       "inicio": ["El hermano de Teto también pelea.", "Taladros listos."],
       "especial": ["¡Taladros Kasane, a girar!", "¡Con la baguette prestada!"],
@@ -317,6 +324,18 @@
       "con": [[{ "dice": "momo", "texto": "¡Las chicas originales de UTAU!" }, { "dice": "teto", "texto": "¡Taladros y duraznos!" }]] },
     { "a": "defoko", "b": "momo",
       "con": [[{ "dice": "momo", "texto": "¡Defoko, como en los viejos tiempos de UTAU!" }, { "dice": "defoko", "texto": "Configuración clásica: activada." }]] },
+    { "a": "tei", "b": "len",
+      "contra": [[{ "dice": "tei", "texto": "Len… si te gano, ¿te casas conmigo?" }, { "dice": "len", "texto": "¡¿Qué?! ¡No apostamos eso!" }]],
+      "con": [[{ "dice": "tei", "texto": "Len y yo en el mismo equipo. Es el destino." }, { "dice": "len", "texto": "Es el sorteo, Tei." }]] },
+    { "a": "tei", "b": "rin",
+      "contra": [[{ "dice": "tei", "texto": "Rin, cuñada… tenemos que hablar de tu hermano." }, { "dice": "rin", "texto": "¡No te le acerques!" }]],
+      "con": [[{ "dice": "tei", "texto": "Juntas por Len, cuñada." }, { "dice": "rin", "texto": "No soy tu cuñada." }]] },
+    { "a": "tei", "b": "miku",
+      "contra": [[{ "dice": "tei", "texto": "Miku… cantaste con Len, ¿verdad? Lo anoté." }, { "dice": "miku", "texto": "¡Era un dueto, Tei!" }]] },
+    { "a": "teto", "b": "tei",
+      "con": [[{ "dice": "teto", "texto": "¡Las VIPPERLOID unidas!" }, { "dice": "tei", "texto": "Unidas. Y si gano, el bento es para Len." }]] },
+    { "a": "ruko", "b": "tei",
+      "contra": [[{ "dice": "ruko", "texto": "Ruko se acerca, Tei." }, { "dice": "tei", "texto": "Yo también sé acercarme sin que me vean." }]] },
     { "a": "teto", "b": "ruko",
       "contra": [[{ "dice": "ruko", "texto": "Ruko se acerca, Teto." }, { "dice": "teto", "texto": "¡Las UTAU no nos asustamos!" }]] },
     { "a": "kanon", "b": "anon",

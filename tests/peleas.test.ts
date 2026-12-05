@@ -26,9 +26,10 @@ function setup(settings: PeleaSettings = S) {
 }
 
 describe("reglas del 1vs1", () => {
-  it("la config carga con los 19 Vocaloids y los invitados, con sus movimientos", () => {
+  it("la config carga con los 20 Vocaloids y los invitados, con sus movimientos", () => {
     // Defoko, Momo, Kanon y Anon son Vocaloids del servidor desde el 23 nov. 2026 y siguen en el grupo de invitados.
-    expect(VOCALOIDS).toHaveLength(19);
+    // Sukone Tei desde el 4 dic. 2026.
+    expect(VOCALOIDS).toHaveLength(20);
     for (const id of VOCALOIDS) expect(readFileSync(avatarFile(id)).length, id).toBeGreaterThan(0);
     // Invitados (pedido de GyroP, 8 nov. 2026; Meowl, sugerencia de Wiwi, 16 nov.): los de los videos y los especiales.
     expect(INVITADOS.sort()).toEqual(

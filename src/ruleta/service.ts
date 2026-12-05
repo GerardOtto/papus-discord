@@ -6,7 +6,7 @@ import type { LevelChange, LevelService } from "../levels/service";
 import { reinicioDe } from "../mercado/reinicios";
 import type { Quota } from "../quota/quota";
 import { addDays } from "../coins/rules";
-import { dayKey } from "../time";
+import { dayKey, nextDayStart } from "../time";
 import type { BodaPort } from "../bodas/beneficios";
 import { missions, pickPrize, prizeXp, spinsLeft, type DayStats, type MissionId, type MissionStatus, type Prize, type RouletteSettings } from "./rules";
 
@@ -125,11 +125,11 @@ export class RouletteService {
     this.d.disquete = has;
   }
 
-  /** Tiradas ganadas ese dia: una por mision cumplida mas las regaladas (0 con la ruleta bloqueada por un machetazo). */
+  /** Tiradas ganadas ese dia: una por mision cumplida mas las regaladas y las de la boda con Teto (0 con la ruleta bloqueada por un machetazo). */
   private earnedOn(userId: string, day: string): number {
     const st = this.d.levels.store.dayStats(userId, day);
     if (this.d.settings.bloqueoPorStrike && st.castigo) return 0;
-    return missions(this.settingsFor(userId, day), st).filter((m) => m.done).length + this.gifted(userId, day);
+    return missions(this.settingsFor(userId, day), st).filter((m) => m.done).length + this.gifted(userId, day) + this.bodaSpins(userId, day);
   }
 
   /**
@@ -191,9 +191,18 @@ export class RouletteService {
     return s;
   }
 
-  /** Tiradas de más por la boda con Teto (solo hoy y mientras dure). */
+  /**
+   * Tiradas de más por la boda con Teto: cada día en que estuvo casado con ella, aunque sea un rato (4 dic. 2026: antes
+   * solo mientras durara, y si la boda terminaba a media tarde la tirada ya usada dejaba de contar y se comía la de
+   * una misión; le pasó a bblanxe).
+   */
   private bodaSpins(userId: string, day: string): number {
-    return day === this.day() ? (this.d.boda?.valor(userId, "teto", "tiradas") ?? 0) : 0;
+    const b = this.d.boda;
+    if (!b) return 0;
+    if (!b.valorEnRango) return day === this.day() ? (b.valor(userId, "teto", "tiradas") ?? 0) : 0;
+    const desde = nextDayStart(new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000), this.d.timeZone);
+    const hasta = nextDayStart(new Date(Date.parse(`${day}T12:00:00Z`)), this.d.timeZone);
+    return b.valorEnRango(userId, "teto", "tiradas", desde, hasta) ?? 0;
   }
 
   /** Misiones de ese Papu ese dia (para las monedas por mision y el sobre de las misiones). */

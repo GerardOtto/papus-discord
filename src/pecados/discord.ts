@@ -109,23 +109,18 @@ async function cierre(d: PecadosDeps, s: SemanaPecado, channelId: string): Promi
 }
 
 // ───────────────────────── marcador en vivo (GyroP, 25 nov. 2026) ─────────────────────────
-// Un solo mensaje del anfitrión en #ranking que él mismo edita (una vez al día a las 12:00; cada 2 h el último día del
-// pecado; ver tocaActualizar): cuánto queda (hora de Discord, cada Papu la ve en su zona, con cuenta regresiva) y la
+// Un solo mensaje del anfitrión en #ranking que él mismo edita (cada hora desde el 4 dic. 2026, pedido de GyroP; antes
+// una vez al día a las 12:00 y cada 2 h el último día; ver tocaActualizar): cuánto queda (hora de Discord, cada Papu la ve en su zona, con cuenta regresiva) y la
 // tabla, sin pings. Al terminar la semana queda con el resultado final.
 
-export const MARCADOR_CADA_MS = 2 * 3_600_000;
-/** Hora (de la cuota) de la actualización diaria, la misma del ranking de Teto. */
-export const MARCADOR_HORA_DIARIA = 12;
+export const MARCADOR_CADA_MS = 3_600_000;
 
 /**
- * ¿Toca editar el marcador? (GyroP, 25 nov. 2026): cada 2 horas el último día del pecado (y toda la Avaricia, la
- * primera); los demás días, una vez al día desde las 12:00, junto al ranking.
+ * ¿Toca editar el marcador? Cada hora, todos los días (GyroP, 4 dic. 2026: cuesta una consulta chica y una edición del
+ * mismo mensaje, sin LLM ni notificaciones). Antes (25 nov.): una vez al día desde las 12:00 y cada 2 h el último día.
  */
-export function tocaActualizar(settings: PecadosSettings, s: SemanaPecado, ultima: number, now: number, timeZone: string): boolean {
-  const day = dayKey(new Date(now), timeZone);
-  if (day === s.fin || s.id === settings.semanas[0]?.id) return now - ultima >= MARCADOR_CADA_MS;
-  const hora = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone }).format(new Date(now)));
-  return hora >= MARCADOR_HORA_DIARIA && dayKey(new Date(ultima), timeZone) !== day;
+export function tocaActualizar(_settings: PecadosSettings, _s: SemanaPecado, ultima: number, now: number, _timeZone: string): boolean {
+  return now - ultima >= MARCADOR_CADA_MS;
 }
 const MARCADOR_TOP = 10;
 
@@ -142,13 +137,13 @@ export function finDeSemana(s: SemanaPecado, timeZone: string): number {
   return nextDayStart(new Date(Date.parse(`${s.fin}T12:00:00Z`)), timeZone);
 }
 
-export function textoMarcador(s: SemanaPecado, tabla: Puesto[], fin: number, now: number, frase: string, final: boolean, cadaDos = true): string {
+export function textoMarcador(s: SemanaPecado, tabla: Puesto[], fin: number, now: number, frase: string, final: boolean): string {
   const t = Math.floor(fin / 1000);
   const unidad = UNIDAD[s.id] ?? "puntos";
   const cabeza = final
     ? `${s.emoji} **Desafío de la ${s.nombre}** · terminó el <t:${t}:F>. Resultado final:`
     : `${s.emoji} **Desafío de la ${s.nombre}** · termina el <t:${t}:F> (<t:${t}:R>)`;
-  const pie = final ? "-# Marcador cerrado." : `-# ${cadaDos ? "Se actualiza cada 2 horas" : "Se actualiza cada día a las 12:00 (Chile) y cada 2 horas el último día"} · última vez: <t:${Math.floor(now / 1000)}:t>`;
+  const pie = final ? "-# Marcador cerrado." : `-# Se actualiza cada hora · última vez: <t:${Math.floor(now / 1000)}:t>`;
   const meta = s.meta && !final ? `\n🎯 ${s.meta}` : "";
   return `${frase}\n\n${cabeza}${meta}\n${lineasTabla(tabla, MARCADOR_TOP, unidad)}\n\n${pie}`;
 }
@@ -187,7 +182,7 @@ async function mensajeDe(ch: SendableChannels, id: string) {
   return msgs ? msgs.fetch(id).catch(() => null) : null;
 }
 
-/** Cada minuto: crea el marcador de la semana en curso, lo edita cada 2 h y lo cierra al terminar. */
+/** Cada minuto: crea el marcador de la semana en curso, lo edita cada hora y lo cierra al terminar. */
 export async function marcadorPecados(d: PecadosDeps, channelId: string, now = Date.now()): Promise<void> {
   const day = dayKey(new Date(now), d.timeZone);
   const cerrada = semanaTerminada(d.settings, day);
@@ -205,17 +200,16 @@ async function tickMarcador(d: PecadosDeps, s: SemanaPecado, channelId: string, 
   const tabla = tablaPecado(d.db, d.settings, s, d.timeZone);
   if (!tabla) return;
   const fin = finDeSemana(s, d.timeZone);
-  const cadaDos = dayKey(new Date(now), d.timeZone) === s.fin || s.id === d.settings.semanas[0]?.id;
   const ch = await canalDe(d, s.anfitrion, e?.channelId ?? channelId);
   const msg = e ? await mensajeDe(ch, e.msgId) : null;
   if (msg && e) {
-    await msg.edit({ content: textoMarcador(s, tabla, fin, now, e.frase, final, cadaDos), allowedMentions: { parse: [] } });
+    await msg.edit({ content: textoMarcador(s, tabla, fin, now, e.frase, final), allowedMentions: { parse: [] } });
     kvSet(d.db, key, JSON.stringify({ ...e, at: now, final }));
     return;
   }
   if (final) return; // se borró el mensaje: el cierre ya lo anuncia publicarPecados
   const frase = d.phrases.has("pecados", `${s.id}_progreso`) ? d.phrases.pick("pecados", `${s.id}_progreso`) : "";
-  const nuevo = (await ch.send({ content: textoMarcador(s, tabla, fin, now, frase, false, cadaDos), allowedMentions: { parse: [] } })) as { id: string };
+  const nuevo = (await ch.send({ content: textoMarcador(s, tabla, fin, now, frase, false), allowedMentions: { parse: [] } })) as { id: string };
   kvSet(d.db, key, JSON.stringify({ msgId: nuevo.id, channelId, at: now, frase }));
   d.log(`${s.emoji} Marcador de la ${s.nombre} publicado`);
   // Pecado que empieza (no había marcador y es su primer día): se anuncia su meta en la publicación del evento.

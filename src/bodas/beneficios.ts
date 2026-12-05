@@ -11,10 +11,21 @@ export interface BodaPort {
   valor(userId: string, bot: BrideId, clave: string, t?: number): number | null;
   /** Fracción extra que pagan las apuestas por su espos@ (0 si no apostó por él). */
   apuestaEspos(userId: string, luchador: string, t?: number): number;
+  /**
+   * Como `valor`, pero si estuvo casado con `bot` en algún momento entre `desde` y `hasta` (beneficios «por día»: la
+   * tirada de Teto no se pierde al terminar la boda a media tarde; caso de bblanxe, 4 dic. 2026).
+   */
+  valorEnRango?(userId: string, bot: BrideId, clave: string, desde: number, hasta: number): number | null;
 }
 
 export class BeneficiosBoda implements BodaPort {
-  constructor(private readonly w: Pick<WeddingService, "weddingOf">, private readonly s: WeddingSettings) {}
+  constructor(private readonly w: Pick<WeddingService, "weddingOf" | "casadoEntre">, private readonly s: WeddingSettings) {}
+
+  valorEnRango(userId: string, bot: BrideId, clave: string, desde: number, hasta: number): number | null {
+    if (!this.w.casadoEntre(userId, bot, desde, hasta)) return null;
+    const v = this.s.beneficios?.[bot]?.[clave];
+    return typeof v === "number" ? v : null;
+  }
 
   espos(userId: string, t?: number): BrideId | null {
     return this.w.weddingOf(userId, t)?.bot ?? null;

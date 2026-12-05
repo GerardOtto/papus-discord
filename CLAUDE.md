@@ -3,8 +3,8 @@
 ## Objetivo
 Servidor de Discord de la comunidad ("Papus") del canal Vocaloid de GyroP: membresías de Ko-fi por niveles y cuatro
 bots con personalidad (**Teto, Miku, Luka y Neru**) que conversan con LLM gratuitos, cumplen tareas del servidor y moderan,
-más quince que solo conversan (**Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei, Ruko, Defoko, Momo,
-Kanon y Anon**; los cuatro últimos desde el 23 nov. 2026; opcionales por token, rol 🎤 Coro, PLAN §4) y **Mango9374**, que imita a un Papu real: da los números del día y a veces frases fijas (sin LLM, PLAN §4).
+más dieciséis que solo conversan (**Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei, Ruko, Defoko, Momo,
+Kanon y Anon**; los cuatro últimos desde el 23 nov. 2026; y **Sukone Tei** desde el 4 dic. 2026, yandere de Len con modo extremo por disparador fijo; opcionales por token, rol 🎤 Coro, PLAN §4) y **Mango9374**, que imita a un Papu real: da los números del día y a veces frases fijas (sin LLM, PLAN §4).
 **Plan completo y decisiones: `docs/PLAN.md`** (leer antes de cualquier cambio). Estado (16 oct. 2026): **abre al público
 el 17 oct. 2026, sin prueba cerrada**; prueba de carga cuando esté lo mínimo (gratis + Puerro, Atún, Baguette). Hecho:
 conversación con cuota y cola, LLM local (Ollama) + APIs con reparto, moderación de Neru + AutoMod, bienvenidas, servidor

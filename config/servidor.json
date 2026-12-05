@@ -118,7 +118,8 @@
     "defoko": "🎨 Defoko",
     "momo": "🎨 Momone Momo",
     "kanon": "🎨 Kanon",
-    "anon": "🎨 Anon"
+    "anon": "🎨 Anon",
+    "tei": "🎨 Tei"
   },
   "coloresPapu": {
     "canal": "tus-roles",
@@ -151,6 +152,10 @@
       {
         "rol": "🎨 Meiko",
         "color": "#E0383E"
+      },
+      {
+        "rol": "🎨 Tei",
+        "color": "#C4123A"
       },
       {
         "rol": "🎨 Meito",
@@ -392,6 +397,14 @@
           "escriben": false,
           "comentan": true,
           "tema": "Una publicación por novedad: parches, funciones nuevas, temporadas, estrenos y noticias (filtra con las etiquetas). Siempre iguales para todos, paguen o no. Tus dudas, en los comentarios de cada una."
+        },
+        {
+          "nombre": "✌️・presentaciones",
+          "tipo": "foro",
+          "manual": true,
+          "escriben": true,
+          "$comment": "Foro desde el 4 dic. 2026 (GyroP): cada Papu abre su publicación y los saludos van dentro. Lo creó scripts/presentaciones-foro.ts; las 8 traídas del canal viejo las publica el Vocaloid del color del Papu.",
+          "tema": "¡Bienvenido, Papu! Abre una publicación con tu nombre y preséntate: copia una plantilla de «📌 Plantillas» y comparte solo lo que quieras (nada es obligatorio). Para saludar a alguien, responde dentro de su publicación. La charla general va en #general."
         }
       ]
     },
@@ -710,6 +723,12 @@
         },
         {
           "nombre": "🎨・fanart-de-los-papus",
+          "manual": true,
+          "escriben": false,
+          "archivado": true
+        },
+        {
+          "nombre": "✌️・presentaciones-antiguas",
           "manual": true,
           "escriben": false,
           "archivado": true

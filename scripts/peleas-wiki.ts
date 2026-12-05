@@ -55,6 +55,7 @@ const EMOJI: Record<string, string> = {
   shaula: "🦂",
   pina: "🍍",
   meowl: "🦉",
+  tei: "💗",
 };
 const E = {
   nerd: "<:gato_nerd:1561227707247894599>",
@@ -153,9 +154,26 @@ const messages = [
   { key: "guia", embeds: [{ title: guia.title, description: link(guia.description), color: color("teto"), footer: { text: "Teto ・ ¡que gane el mejor! 🥖" } }] },
   ...grupos.map((g) => ({
     key: g.key,
-    embeds: [{ title: g.title, description: [g.intro, "", ...g.ids.map(ficha)].join("\n"), color: color(g.ids[0]!) }],
+    // Discord admite 4096 caracteres por recuadro: con muchos luchadores (Tei, 4 dic. 2026) el grupo se parte en
+    // varios recuadros del mismo mensaje (así se sigue editando el mismo mensaje del foro).
+    embeds: partes([g.intro, "", ...g.ids.map(ficha)], 4000).map((d, i) => ({ ...(i === 0 ? { title: g.title } : {}), description: d, color: color(g.ids[0]!) })),
   })),
 ];
+
+/** Junta las líneas en bloques de hasta `max` caracteres sin partir una ficha. */
+function partes(bloques: string[], max: number): string[] {
+  const out: string[] = [];
+  let cur = "";
+  for (const b of bloques) {
+    const next = cur ? `${cur}\n${b}` : b;
+    if (next.length > max && cur) {
+      out.push(cur);
+      cur = b;
+    } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
 // En el foro #📚・guías (pedido de GyroP, 16 nov. 2026): en el canal se perdían hacia arriba con cada banner.
 await publicarWikiForo({ rest, db, guildId: config.guildId, clave: "fichas-peleas", titulo: "📖 Fichas del 1vs1", etiquetas: ["🎮 Juegos"], mensajes: messages, apply: APPLY });
 await borrarWikiCanal(rest, db, "peleas-wiki", messages.map((m) => m.key), APPLY);

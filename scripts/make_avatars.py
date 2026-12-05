@@ -45,6 +45,9 @@ SPEC = {
     "momo": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 1.0, "figura": ("feliz.png", 0.85)},
     "kanon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
     "anon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
+    # Sukone Tei (4 dic. 2026): no está en el motor ni en Diva-a-Render; su ilustración (la elegida por GyroP, sin fondo
+    # con rembg isnet-anime) está en el repo: assets/bots/fuentes/tei.png (ver FUENTES_REPO).
+    "tei": {"avatar": ("tei.png", 0.51, 0.137, 0.40), "banner": "tei.png", "banner_escala": 2.6, "figura": ("tei.png", 1.0)},
 }
 # Navidad 2026 (12 nov.): renders de Diva-a-Render (busto 2048, trajes Santa del juego o cabezas sobre ellos).
 # Carpeta relativa a DIVA_DIR y codigo del personaje del juego que nombra los PNG (<codigo>_<reaccion>.png).
@@ -113,7 +116,13 @@ def with_glow(img, color, radius=18):
     return out
 
 
+# Personajes cuya imagen vive en el repo y no en el motor.
+FUENTES_REPO = {"tei": os.path.join(ROOT, "assets/bots/fuentes/tei.png")}
+
+
 def source(cid, name):
+    if cid in FUENTES_REPO:
+        return FUENTES_REPO[cid]
     if cid in NAVIDAD_ON:
         folder = NAVIDAD[cid]
         return os.path.join(DIVA, folder, f"{os.path.basename(folder)}_{name}.png")
@@ -246,7 +255,8 @@ def main():
             NAVIDAD_ON.add(cid)
             keep_renders(cid)
         if not only_figures:
-            palette = palette_of(chars[cid])
+            # Las de FUENTES_REPO usan la paleta del repo (lore-extra.json -> display), aunque el motor tenga otra.
+            palette = palette_of(extra[cid] if cid in FUENTES_REPO and cid in extra else chars[cid])
             make_avatar(cid, palette)
             make_banner(cid, palette)
         make_figure(cid)

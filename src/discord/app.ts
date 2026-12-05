@@ -393,6 +393,7 @@ export class PapusApp {
             report: (t) => this.report(t),
             log: d.log,
             casado: (id) => d.weddings?.weddingOf(id)?.bot === "mango",
+            otrosBotones: async (i) => (await this.bodas?.button(i)) ?? false,
           })
         : null;
   }
