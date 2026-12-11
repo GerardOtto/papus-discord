@@ -5,7 +5,7 @@
 //   npm run informe -- --desde-ultimo  -> desde el informe anterior de data/informes (como mucho 24 h; lo usa el timer)
 //   npm run informe -- --subir         -> además lo sube al repo privado de informes (INFORMES_DIR en .env: carpeta con
 //                                         un clon de ese repo y permiso para hacer push; nube/LEEME.md)
-// Salida: data/informes/informe-<fecha>-<hora>.md (data/ no va a este repo; tiene nombres reales). Con --subir se copia
+// Salida: data/informes/informe-<fecha>-<hora>.md (data/ no va a este repo; tiene nombres reales; se guardan 14 días). Con --subir se copia
 // a INFORMES_DIR/informes/ y se borran de ahí los de más de 14 días.
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -134,6 +134,13 @@ writeFileSync(
 );
 console.log(`✔ ${messages.length} mensajes de ${settings.canales.length} canales${unreadable.size ? ` (sin acceso: ${[...unreadable].join(", ")})` : ""}`);
 console.log(`✔ informe: ${out}`);
+
+// En el servidor el disco es chico: data/informes guarda solo los últimos 14 días (el repo privado, igual).
+const keepFrom = now.getTime() - 14 * 86_400_000;
+for (const f of readdirSync(outDir)) {
+  const d = /^informe-(\d{4}-\d{2}-\d{2})/.exec(f)?.[1];
+  if (d && Date.parse(`${d}T23:59:59Z`) < keepFrom) rmSync(path.join(outDir, f));
+}
 
 if (upload && informesDir) {
   const git = (...args: string[]) => execFileSync("git", ["-C", informesDir, ...args], { stdio: "inherit" });
