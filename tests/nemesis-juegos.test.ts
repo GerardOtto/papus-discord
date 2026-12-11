@@ -57,6 +57,11 @@ describe("reglas de los juegos", () => {
     expect(out.find((p) => p.id === "si-audio")?.audio).toBe("x.mp3");
     for (const p of out) expect(p.opciones[p.correcta]).toBe("ok");
   });
+
+  it("el crédito de una pregunta propuesta por un Papu llega al duelo (Nyrex, 11 dic. 2026)", () => {
+    const banco: Question[] = [{ id: "mango-x", kind: "opciones", topic: "t", level: "facil", text: "¿?", answer: "ok", wrong: ["a", "b", "c"], accepted: [], credit: "Nyrex" }];
+    expect(preguntasDuelo(banco, 1, seededRng(1))[0]!.credito).toBe("Nyrex");
+  });
 });
 
 describe("servicio", () => {

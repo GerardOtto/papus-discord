@@ -9,6 +9,7 @@ import {
   dayEarnings,
   levelBonus,
   missionSobre,
+  missionSobreRaro,
   loadCatalog,
   loadCoinSettings,
   membershipBadges,
@@ -66,6 +67,13 @@ describe("ganar", () => {
     expect(missionSobre(S, { ...idle, misiones: 2, misionesTotal: 3 })).toBe(false);
     expect(missionSobre(S, { ...idle, misiones: 3, misionesTotal: 3, castigo: true })).toBe(false);
     expect(missionSobre(S, idle)).toBe(false);
+  });
+
+  it("con 3 misiones de 6, el sobre común; con todas, además un raro (10 dic. 2026)", () => {
+    expect(missionSobre(S, { ...idle, misiones: 3, misionesTotal: 6 })).toBe(true);
+    expect(missionSobreRaro(S, { ...idle, misiones: 3, misionesTotal: 6 })).toBe(false);
+    expect(missionSobreRaro(S, { ...idle, misiones: 6, misionesTotal: 6 })).toBe(true);
+    expect(missionSobreRaro(S, { ...idle, misiones: 6, misionesTotal: 6, castigo: true })).toBe(false);
   });
 
   it("bono por nivel y rango nuevo; bajar no da nada", () => {

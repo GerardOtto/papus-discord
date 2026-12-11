@@ -66,8 +66,8 @@ solas por comentarios, mensajes y #ideas-y-opiniones), votar la pareja del 1vs1,
 | 🥬 **Puerro** (Miku) | 2 USD | Rol con color; emojis exclusivos; votar el tema de los próximos videos 🤖; ver la vitrina siguiente un día antes 🤖 |
 | 🐟 **Atún** (Luka) | 4 USD | Escribir preguntas de trivia y adivinanzas de boda con crédito, en #✍️・taller-de-papus (el autor sí las juega) 🤖 |
 | 🥖 **Baguette** (Teto) | 7 USD | Título de tarjeta escrito por el Papu (filtro fijo de Neru) y un lugar extra de insignia 🤖; fondo de membresía de la temporada (arte propio animado) 🤖; su tarjeta **patrocina el ranking diario** por turnos (al pie de la imagen, sin nombrarlo en el texto; antes «presentado por @Papu», cambio de GyroP del 18 nov. 2026) 🤖; escribir la frase especial de un luchador del 1vs1 🤖; video final 24 h antes que en Instagram ✋ |
-| 📱 **Celular** (Neru) | 12 USD | Color de rol con hex propio 🤖; proponer un luchador invitado por temporada 🤖; nombre en la portada de la trivia multijugador 🤖; *lost media* (los 11 episodios archivados) |
-| 💥 **Triple Baka** (Miku, Teto y Neru) | 25 USD | Video personalizado cada 30 días (por chat con GyroP) ✋; bóveda con todos los videos ✋; tarjeta de agradecimiento en un video ✋; **ser luchador del 1vs1** con su ficha en la wiki 🤖; diseñar con GyroP un objeto de arte de la temporada («diseñado por @Papu») y proponer un consumible del mercado negro; placa en la Plaza 3D cuando abra |
+| 📱 **Celular** (Neru) | 12 USD | Color de rol con hex propio 🤖 (`/color`; desde el 8 dic. 2026 manda sobre todo, también bodas, mercado y trivia: va arriba de los roles que Teto/Neru mueven, pero bajo 🛡️ Mod y 👑 Admin para que puedan silenciar; `src/discord/roles-color.ts`, se reacomoda cada hora); proponer un luchador invitado por temporada 🤖; nombre en la portada de la trivia multijugador 🤖; *lost media* (los 11 episodios archivados) |
+| 💥 **Triple Baka** (Miku, Teto y Neru) | 25 USD | Video personalizado cada 30 días (por chat con GyroP) ✋; bóveda con todos los videos ✋; tarjeta de agradecimiento en un video ✋; **2 luchadores invitados por temporada** de peleas y raids, los que quiera (puede ser él mismo), con su ficha en la wiki (`invitados` en config/membresias.json; GyroP, 8 dic. 2026: antes 1 invitado de Celular + él mismo; todo se pide en #✍️・taller-de-papus, y el video es de tema libre) ✋; diseñar con GyroP un objeto de arte de la temporada («diseñado por @Papu») y proponer un consumible del mercado negro; placa en la Plaza 3D cuando abra |
 
 Fuera de los niveles: sesiones de escucha y eventos por cumpleaños de los Vocaloids son gratis; la insignia de
 **Fundador** es para quienes tuvieron cualquier nivel en la primera semana (17 al 23 oct. 2026); Teto la da sola y es para siempre.
@@ -317,7 +317,7 @@ Para animar a jugar con las chicas. Todo en `config/bodas.json` y `content/bodas
   boda termina sola (sin divorcio), su candidato le propone renovar en #general (frase fija `renovacion.oferta`, botón
   «Renovar votos»). El espos@ tiene **2 horas** para tocarlo; al tocarlo le sale, solo a él/ella, **una pregunta sobre
   el candidato con 4 opciones y 15 segundos** (poco, para que no la busque), una sola oportunidad. Acierta: la boda
-  sigue **24 h más** con su beneficio, sin la XP de regalo ni la cuota (se gana jugando). Falla, no contesta o no toca
+  sigue **24 h más** con su beneficio; desde el 8 dic. 2026 (GyroP) **sí reinicia la cuota del día**, como la boda (se gana acertando, no pagando), y desde el 9 dic. 2026 (GyroP) **da la misma XP de regalo que la boda** (`weddingXp`, con el multiplicador del evento; sin XP con 2+ machetazos). Falla, no contesta o no toca
   el botón: la boda termina (separación amistosa, sin tribunal ni pensión) y el candidato vuelve a las adivinanzas.
   Mientras espera, nadie más se casa con él/ella (`WeddingService.reservadas`, también en `/boda`). Premios por días
   seguidos: **5 días** = título «Fiel a…» y anillo del color del candidato (insignia; `npm run coleccion` los dibuja);
@@ -333,6 +333,23 @@ Para animar a jugar con las chicas. Todo en `config/bodas.json` y `content/bodas
   tímida, y para los chicos el corazón de Rin. `pairs/_novios/generar.py`; en el bot, `assets/bodas/novios/<bot>/<pose>.png`
   (900 px): el banner de boda usa uno al azar (`src/bodas/novios.ts`). Tarjetas: `npm run temporada2 -- --novios`
   (cintura para arriba, foto del altar «Aisle for a Wedding», CC0, y corazones).
+- **Canal de renovación, reabrir y abandono (GyroP, 6 dic. 2026; reportes de gilberto0787, le cafard, Soul_Chaser y
+  Yukina.j6)**: el botón de la propuesta en #general es un **enlace** a #💍・renovación-de-votos, un canal oculto que
+  Teto crea y muestra a todos (solo lectura) **solo mientras alguien puede renovar**; ahí Teto deja el mensaje con
+  «Mostrar la pregunta» (los botones de Miku y Luka iban al worker de Cloudflare, que contestaba «No sé qué hacer con
+  eso»; un enlace no pasa por ningún bot). En `config/servidor.json` va como `manual` (el `--apply` no toca sus
+  permisos). Una renovación que falló por culpa nuestra se **reabre** con `npm run bodas:reabrir -- <boda_id>… --si`
+  (misma racha, 12 h, el rol de vuelta; migración 44). El nombre del candidato dentro de un título de canción ya no
+  cuenta para sus preguntas (a flower le salió «Len canta una de estas» por «Fire◎Flower»). **Abandono**: si el Papu
+  pasa **20 h sin hacerle @ ni responderle** a su espos@ (`config/bodas.json` → `abandono`), se divorcia sol@ y no
+  ofrece renovar: sin tribunal ni pensión (no cuenta en los divorcios del mes), con frase fija
+  `renovacion.abandono`; a las 12 h avisa una vez (`renovacion.abandono_aviso`). Las bodas que corrían al subirlo
+  empiezan a contar desde ese momento.
+- **Hot-fix del 9 dic. 2026 (ManiC quedó con dos espos@s)**: mientras un Papu tiene una renovación de votos pendiente
+  (o jugando, o con el Bento), no puede casarse con nadie más: su respuesta a una adivinanza se marca 🔒 y el candidato
+  le avisa una vez (`WeddingService.renovandoDe` ← `RenovacionService.esperandoDe`). Para quien ya quedó con dos:
+  `nube\nube.cmd npm bodas:doble [-- --si]` lo divorcia de la que lleva menos tiempo (menos días seguidos; si empatan,
+  la más reciente), sin tribunal ni pensión. ManiC: divorciado de Kanon (boda 407), sigue con Anon, el 9 dic.
 
 ### 3.3 Ruleta de los Papus (decisiones de GyroP, 24 oct. 2026)
 
@@ -396,7 +413,8 @@ y `src/discord/trivia.ts`.
   sale con dos botones), **personajes**, **curiosidades** y el **servidor**; **imágenes** (unas 2.400, dos efectos
   distintos por cada imagen de `assets/characters` del motor: tal cual, silueta, pixelada, acercamiento, a medias, en
   gris, piezas revueltas o en franjas; trajes de la saga, fanloids como Mikuo o Ted, duetos y la **emoción** que
-  muestra cada uno), dibujadas en WebP con `npm run trivia:imagenes` en `assets/trivia/imagenes/` (no se versionan;
+  muestra cada uno; desde el 6 dic. 2026 solo las de renders revisados a mano en `content/trivia-emociones.json`,
+  110 de 225, porque la emoción salía del nombre del archivo y no de la cara), dibujadas en WebP con `npm run trivia:imagenes` en `assets/trivia/imagenes/` (no se versionan;
   `nube subir` las copia), y **fragmentos de audio** (~600, cada ~8 s de las canciones del motor sin silencios,
   preguntando la canción, quién canta, quién la hizo o el cover; también cajas musicales, orquesta y el «Vanilla» de
   Gackt) que recorta `npm run trivia:audio`. Los id no cambian al volver a generar (salen del título o del archivo). Cada partida pasa primero por las que
@@ -583,6 +601,12 @@ de la tienda, `arte.ts` dibujos de arte propio) y `src/discord/tienda.ts`. Propu
   `pedidos_monedas` y `compras_control`.
 - **dLocal descartado (GyroP, 13 nov. 2026)**: no se sigue con ellos; los pagos quedan en PayPal.me y transferencia.
 - **Temporada 2 «Navidad y los 7 pecados» (PUBLICADA el 13 nov. 2026, hasta el 6 ene. 2027)**: 189 objetos en `config/objetos.json` (`temporada: "t2"`). **Pozo compartido** (decisión de GyroP): `temporada.incluye: ["t1"]` en `config/monedas.json`, así que lo de la temporada 1 sigue en sobres y vitrinas (lo nuevo se suma, no se resta); vitrinas de 18 (10 de arte y 8 con renders) para que todo salga al menos una vez. Fondos **animados con renders**.
+- **Marcador de los 7 pecados (cambio del 9 dic. 2026, GyroP)**: el aviso diario del anfitrión a las 12:00 en #ranking
+  **es** el marcador: se publica con el formato del marcador y desde ahí se edita cada hora (`src/pecados/discord.ts`,
+  `progreso`); el anterior queda con «la tabla al día está en el mensaje más reciente». Cada 2 ediciones el anfitrión
+  publica el top resumido en #general (`marcadorTambien` en `config/pecados.json`). Herramientas: `npm pecados:mover-marcador`
+  (mudar a mano al último aviso) y `npm pecados:cada -- --cada 30 --hasta <ISO>` (refrescar más seguido sin reiniciar;
+  `--estado` muestra el mensaje y la última edición).
   Cada fondo = una escena de `src/coins/efectos.ts` (nieve, luces de Navidad, truenos, fuego de colores, incendio,
   pueblo de Enbizaka con faroles, corazones, lluvia de oro, sueño) + la capa transparente de los personajes
   (`assets/coleccion/fondos/t2/<id>.png`), con partículas que pasan por detrás y por delante. La escena puede ir
@@ -613,6 +637,12 @@ de la tienda, `arte.ts` dibujos de arte propio) y `src/discord/tienda.ts`. Propu
   `src/coins/tarjeta-web.ts`) revisa los pedidos cada 3 s mientras haya sesiones abiertas y **solo aplica lo que el Papu
   tiene**. Secretos: `PAPUS_WEB` y `TARJETA_CLAVE` en `.env` (la clave también como secreto del worker). Límite de 60
   pedidos por enlace y uno a la vez.
+  **Pre-sets** (pedido de GyroP, 9 dic. 2026): 3 espacios por Papu para guardar la combinación completa (todas las
+  ranuras, insignias y lado) y volver a ella con «✨ Usar», en la web y en Mi tarjeta del celular (los mismos en los dos).
+  Viven solo en D1 (`tarjeta_presets`, `worker/src/tarjeta/presets.ts`; `POST /tarjeta/api/s/<token>/presets` y
+  `GET|POST /celular/api/presets`): guardar o borrar uno no le pide nada a la VM. «Usar» pone el pre-set en la selección
+  sin lo que ya no tiene y pide la vista previa; «Guardar» la aplica como siempre (el bot vuelve a comprobar cada
+  objeto). 1 s mínimo entre cambios del mismo Papu.
 - **Catálogo público** (pedido de GyroP, 13 nov. 2026): `npm run catalogo` arma `worker/public/catalogo/` (una página
   con cada objeto puesto en una tarjeta de ejemplo; las animadas como video corto; filtros por tipo, rareza y
   temporada, y buscador). Lo de la temporada en curso sale «Nuevo»; `python -X utf8 scripts/catalogo_pdf.py` arma el PDF descargable (<10 MB, para adjuntarlo en Discord). Se publica en
@@ -750,6 +780,8 @@ Precios bajados a un tercio el 16 nov. 2026 (estudio de la economía: en una sem
 | 🥕 Zanahoria de Gumi | 800 | 10 preguntas | Botón en `/trivia`: elige el tema de la siguiente pregunta (canciones, personajes, imágenes, audio…; los que queden en la partida). Una vez por pregunta. |
 | 🍨 Doble helado de Kaito | 1.500 | 3 sobres | Desde `/consumibles`: un sobre común regalado pasa a ser raro (Épica segura). |
 | 🎸 Guitarra de flower | 1.600 | 5 partidas | Botón en `/trivia` (solo en partidas con XP): desde que la toca, los aciertos de esa partida dan el doble de XP, siempre dentro del tope del día. |
+| 🍱 Bento de Tei | 1.500 | 3 renovaciones | Idea de kaffardlc en #ideas-y-opiniones (8 dic. 2026). En la renovación de votos (§3.2), si falla la pregunta o responde tarde, Tei le ofrece el Bento por 20 s: su espos@ le hace otra pregunta distinta, la última. Uno por renovación; si no lo usa, la boda termina como siempre. |
+| 💍 Anillo de Margarita | 2.000 | 1 renovación | Otra idea de kaffardlc (8 dic. 2026; premio de 200 Shaulitas por las dos, `config/premios-ideas.json`); Margarita = la pereza. No se activa a mano: si vence el plazo para renovar sin que el Papu toque «Mostrar la pregunta», se gasta solo y empiezan 10 h más (la Vocaloid le avisa con @ en #general). Uno por renovación. |
 | 💻 PC de Adachi Rei | 10.000 | 3 | Desde `/consumibles`: devuelve la cuota del día (lo donado no vuelve), las tiradas de las misiones ya cumplidas, las partidas con XP y el tope de la trivia, y el tope de monedas por actividad. **No quita nada de lo ganado** (se guarda lo que llevaba en la tabla `reinicios` y todo cuenta desde ahí). El más caro. |
 | 💾 Disquete de Adachi Rei | 8.000 | para siempre | Las tiradas de la ruleta que no usa ya no se pierden a medianoche: se guardan para los días siguientes (guardadas de mañana = ganadas hoy + guardadas − usadas; un día con machetazo no las usa pero tampoco las pierde). Pedido de GyroP. |
 | 🔪 Machete de Neru | 5.000 | para siempre | `/machetear papu` (Neru): machetazo **de mentira**, con una frase fija (`neru.machetazo_ficticio`, 30) y la aclaración de que no cuenta. No es moderación: no da strike ni quita nada (regla 3). Uno cada 10 min por Papu. Pedido de GyroP. |
@@ -1197,6 +1229,12 @@ GyroP eligió las ideas de #ideas-y-opiniones y del #salón-de-la-fama (revisió
   Frases de Ruko: `cumple_hoy`, `cumple_vocaloid`, `cumple_proximos` (30 cada uno). Fechas de los Vocaloids en
   `config/cumpleanos.json`: la de lanzamiento de su voz o de su primera aparición
   (el motor no las tiene); se buscaron en internet el 18 nov.: Neru 1 nov., Haku 21 nov., flower 9 may., Adachi Rei 23 oct. (la que propuso su creador) y Ruko 17 nov. (`$fuentes`).
+  **Banner de cumpleaños (GyroP, 7 dic. 2026)**: el aviso de Ruko lleva un banner de 1600x800 por cada Papu que cumple
+  (hasta 10), con su avatar y su nombre (`src/cumpleanos/banner.ts`). Tres estilos que rotan (fiesta, pastel y foto de
+  grupo; `cumple:estilo` en la base) y Vocaloids al azar con pose al azar. Solo renders F2nd del «Método actual»
+  (`assets/cumple/renders/<bot>_<pose>.png`: Teto, Miku, Luka, Neru, Rin, Len, Kaito, Meiko y Haku, 5 poses de fiesta,
+  recortados); nunca dibujos junto a renders, Ruko no sale (firma el mensaje) y nadie se refleja. Si el aviso ya salió
+  sin banner: `npm run cumple:banner [-- <papuId>] [--estilo N] --apply` (desde el PC, REST con la cuenta de Ruko).
 - **Ofertas de los Vocaloids** (Piña): en #centro-de-comercio, a veces (hasta 4 al día, de 12 a 23 h, 2 abiertas, 2 h
   entre una y otra) un Vocaloid conectado ofrece UN objeto suyo de la temporada en curso (sin míticas ni regalos) al
   precio de la tienda según su rareza (`casa` en `config/intercambios.json`). Sin contraofertas; la acepta el primer
@@ -1323,8 +1361,8 @@ Propuestas y bocetos en el escritorio («Propuestas Papus 28 nov», PDF). Decisi
   propios, más los 6 invitados especiales. **Roster** (`src/peleas/roster.ts`, `src/peleas/roster-image.ts`,
   `src/discord/roster.ts`): `/pelea` sin luchadores abre, en privado, una pantalla de «elige a tu luchador»: imagen con
   los lugares arriba (P1 VS P2, los dos equipos o el jefe contra su equipo) y la cuadrícula de caras abajo, y un botón
-  por cara (con su emoji de las carreras) en el mismo orden; 20 por página con ◀️ ▶️, ↩️ Deshacer, ⚔️ ¡A pelear! y
-  Cancelar. Tocar una cara llena el lugar que toca; tocarla otra vez la saca; lo vacío sale al azar. Lo abren GyroP y
+  por cara (con su emoji de las carreras) en el mismo orden; 15 por página (antes 20) con 🎲 Aleatorio (llena el lugar que toca al azar), 🎲 Rellenar con
+  aleatorios (todos los vacíos; 8 dic. 2026, pedido de GyroP), ↩️ Deshacer, ◀️ ▶️, ⚔️ ¡A pelear! y Cancelar. Tocar una cara llena el lugar que toca; tocarla otra vez la saca; lo vacío sale al azar. Lo abren GyroP y
   los Mods (1vs1, 2vs2 y raid: primero el jefe y después el equipo, en el canal donde están) y las membresías que eligen
   luchadores (🥖 Baguette y más, y el prestigio; las raids de membresía siguen al azar). Las opciones viejas de `/pelea`
   (`vocaloid1` a `vocaloid4` y `jefe`, con autocompletar) se quitaron el 2 dic., cuando GyroP probó el roster. Resuelve el tope de 25 opciones del autocompletar de Discord.
@@ -1356,6 +1394,81 @@ Propuestas y bocetos en el escritorio («Propuestas Papus 28 nov», PDF). Decisi
   `assets/fuentes/` y se registra en `src/levels/card.ts` (lista `FONT`).
 - **Descartado por ahora**: Papus Wrapped (no está en la base con qué Vocaloid habla más cada Papu ni a qué hora;
   los mensajes solo desde fines de oct.); mascota y expediciones (después).
+
+### 3.19 Papus fuera del servidor: la app de Teto en la cuenta (GyroP, 10 dic. 2026; HECHO en el repo, SIN SUBIR)
+Gancho para traer gente a Papus: el Papu instala **solo la app de Teto** en su cuenta (instalación de usuario, no un
+bot invitado a otros servidores) y usa lo nuestro en cualquier servidor o chat privado. Plan completo y decisiones:
+`C:\Users\UsuarioCompuElite\.claude\plans\incluye-el-desarrollo-del-refactored-ladybug-of-c2c6829c-6b0b-4b91-8283-3915e21424c8.md`.
+- **Caché de tarjetas en la VM** (`src/levels/card-cache.ts`): misma tarjeta → mismo archivo en `data/cache-tarjetas/`
+  (500 MB, se vacía al arrancar; avatares en `data/cache-avatares/`). ~500 ms la primera vez, ~2 ms después. Sirve
+  también dentro de Papus (/nivel, subidas, tienda, celular). Las peleas y raids dibujan su propia carta: sin caché.
+  R2 descartado: la VM adjunta el archivo del caché.
+- **Un solo editor de tarjeta** (la web, `worker/src/tarjeta/`), dibujado en el navegador (`npm run tarjeta:editor`,
+  lo arma `worker:deploy`): animado, sin pedidos de vista previa a la VM; solo «Guardar» pasa por ella. El celular lo
+  abre dentro de la Actividad (`/celular/tarjeta/…`) y «Probar» de la tienda lo abre con el objeto puesto.
+  La tarjeta del **inicio del celular** también se dibuja en el teléfono, animada, con el mismo `dibujo.js` (GyroP,
+  10 dic. 2026): Neru deja los datos en la tabla `celular_dibujos` de D1 junto al PNG de `celular_perfiles`, que sale
+  primero y queda de **respaldo** si el dibujo falla.
+- **Comandos globales de Teto** (instalables en la cuenta; los registra la VM al arrancar): `/trivia` y `/tarjeta` (los
+  mismos de Papus), `/teto`, «Pregúntale a Teto», `/retar` y el comando de entrada de su Actividad, `/celular`.
+  - **La Actividad de Teto pasa a ser el celular** (la trivia multijugador aparte se retira: nadie la usaba). Falta en
+    el portal: URL mapping de la Actividad de Teto → `/celular`, instalación de usuario y la prueba de 10 min.
+  - **XP afuera ×0,5, sin tope** (`multiplicadorAfuera` en config/niveles.json): al final, después del rendimiento
+    diario y de la membresía. Las Shaulitas y los premios fijos no se tocan.
+  - `/trivia` afuera es igual al de Papus; el resultado sale como seguimiento de la interacción (Teto no está en ese
+    canal). Quien no es de Papus juega «de visita»: no se guarda nada y al final ve cuánta XP le habría dado.
+  - `/tarjeta` afuera publica la tarjeta «vitrina» (sin cuota ni rendimiento, barra en pasos de 10 %, puesto del corte
+    de las 12:00).
+  - **Celular afuera** (`celular_contexto` en D1): Tienda, Mochila, Mercado, Donar, Roles, Comercio y Ruleta con
+    candado («Disponible en Papus»), retos sin apuesta. Quien no es de Papus entra **de invitado** (`invitado-<id>`):
+    juegos sin guardar nada, sin tarjeta ni pedidos, con la invitación y el enlace para instalar.
+- **Invitación** (regla de GyroP): nada público. Solo en privado, solo cuando quien no es de Papus usa algo nuestro, y
+  como mucho una vez al día (`src/discord/afuera.ts`). Dos botones: «Entrar a Papus» e «Instalar el celular en tu
+  cuenta». La VM crea dos invitaciones permanentes (general y la de Némesis, para medir) y las deja en D1 (`papus_config`).
+- **Solo Teto habla afuera** (regla 4 ampliada): `/teto mensaje:` y «Pregúntale a Teto» (solo sobre mensajes propios),
+  solo Papus, gasta 1 de su cuota, el contexto es solo su mensaje y pasan las reglas fijas de moderación. Quien no es de
+  Papus recibe una sola frase fija, «Solo hablo con los Papus», con la invitación (excepción a los 30-40 por grupo).
+- **Ruleta de Némesis amistosa** (`/retar`, `src/discord/retar.ts`, config/afuera.json): por honor, sin apuesta ni
+  comisión; un Papu reta (o deja el reto abierto) y cualquiera acepta. Si quien no es de Papus le gana a un Papu,
+  quedan **100 Shaulitas por cobrar** (una vez en la vida, sin vencimiento ni antigüedad de cuenta) que se pagan al
+  entrar a Papus con cualquier enlace. **Traer Papus: 50 Shaulitas** al último Papu que jugó con esa persona afuera,
+  sin tope diario, solo en su primera entrada (`afuera_*` en la base local).
+- Pendiente: trivia en grupo dentro del celular (la sala por instancia de la Actividad); por ahora cada uno juega su
+  sala privada, como dentro de Papus.
+
+### 3.20 Cajitas sorpresa de Navidad y misiones nuevas de la ruleta (GyroP, 10 dic. 2026; HECHO en el repo, SIN SUBIR)
+
+`config/navidad.json`, `src/navidad/`, `src/discord/navidad.ts`, frases en `content/frases/navidad.json`.
+
+- **Cajas**: pequeña 🎁, mediana 🎀, grande 🎄 y legendaria 🌟; al abrirlas dan 1, 2, 3 y 4 premios al azar de su tabla
+  (XP, Shaulitas, sobres, cuota de hoy, tiradas de la ruleta de hoy y usos de consumibles del mercado negro).
+- **Carbón** (GyroP, 11 dic. 2026): cada sorteo de premio puede salir carbón, que no da nada (pesos 12/8/6/4 de pequeña a
+  legendaria, ~11 %, 7 %, 5 % y 4 % por premio). El primer carbón trae la insignia **Carbón** (el ítem de carbón de
+  Minecraft, `assets/coleccion/insignias/carbon.png`, sacado del jar oficial). El título **«#1 en la lista de niños
+  malos»** lo tiene un solo Papu: el que más carbón sacó; si otro lo supera se lo lleva (en empate se queda) y Neru lo
+  avisa en el canal (frases `nino_malo`). /cajas muestra la lista de niños malos (top 5). `carbon` en config/navidad.json.
+- **Se ganan del 20 al 25 dic.** (días de Chile), solo jugando (regla 1: nunca se venden ni vienen con la membresía):
+  cada misión de la ruleta cumplida da una pequeña; acertar la apuesta de la raid de jefe (cobrar más de lo apostado),
+  una mediana; **regalos bajo el árbol**: 20 al día a horas al azar (9-24 h de México), un Vocaloid deja una caja en un
+  canal al azar y el primero que toca el botón se la lleva (máximo 3 por Papu al día; se va a los 30 min);
+  **Nochebuena** a las 00:00 del 25 (México): Teto reparte en #general, los 10 primeros una grande y el resto una pequeña.
+- **/cajas** (Teto, privado): abrir, **regalar** gratis a otro Papu (sin nada a cambio, Teto lo anuncia) y **fabricar**
+  (3 pequeñas → 1 mediana, 3 medianas → 1 grande). También se **intercambian** en /intercambio como el consumible
+  «caja-<tamaño>». Se abren y regalan **hasta el 1 ene. 2027**; el 2 se borran las que queden.
+- **Premio secreto (NO anunciar)**: cada 3 cajas propias regaladas, una grande (80 %) o legendaria (20 %). No cuentan las
+  cajas que le regalaron o le llegaron por intercambio, ni las fabricadas con ellas (a cualquier Papu del servidor, sin
+  mínimo de nivel ni de días: GyroP, 10 dic.). Llega como «¡Sorpresa!» sin decir por qué.
+- **Misiones nuevas de la ruleta** (permanentes, `config/ruleta.json`): 10 aciertos en la trivia, apostar en una pelea,
+  raid o carrera, hablar 3 veces con los Vocaloids y, en Navidad, regalar una cajita. El sobre diario de las misiones
+  pide 3 cumplidas (`sobre.misionesParaSobre`), como antes; con **todas**, además un sobre raro (`sobre.raroPorTodas`).
+  La boda con Len también baja las nuevas al 75 %.
+- **Un mensaje de ruleta por Papu al día**: cada giro nuevo borra el GIF anterior y lleva arriba la lista de premios
+  del día (kv `ruleta:mensaje:<id>`).
+- **Anuncio** en el foro #novedades (Miku, etiquetas Novedad y Temporada) a las 00:00 del 20 dic. (Chile), programado
+  en `config/navidad.json` → `anuncio`; sin el premio secreto.
+- **Envidia** (7 pecados, 24-30 dic.): cuenta los objetos distintos que le llegan desde el 24, aunque ya los hubiera
+  tenido; cada objeto suma una vez y por intercambio entre Papus suman hasta 5 al día (`topeIntercambiosDia`).
+- GyroP, los 👑 Admin y los 🛡️ Mod pueden dejar un regalo con `/cajas soltar:<tamaño>`.
 
 ## 4. Los cuatro bots
 
@@ -1544,6 +1657,31 @@ Las frases de Miku y Luka llevan espacios para datos (`{video}`, `{tema}`, `{gan
 
 Reglas fijas, **nunca el LLM** (instantáneas, sin cuota, imposibles de engañar con instrucciones).
 
+### Equipo: GyroP, 👑 Admin y 🛡️ Mod (8 dic. 2026, decisión de GyroP; `src/moderation/staff.ts`)
+- **👑 Admin** (GyroP y Yukina): todos los comandos que eran solo de GyroP (lanzar peleas, bodas, carreras,
+  adivinanzas, raids, tribunal, sorteos, eventos, /monedas, perdonar, fondos, postulaciones, comandos de Miku…) y ven
+  #moderación (su canal privado), #registro-bots y #revisión-de-mods. **No es dueño**: sin cuota ilimitada ni exenciones de juego (regla 1).
+  En Discord: **Administrador** (GyroP, 8 dic. 2026): todos los canales, sin modo lento y todas las facultades
+  (también expulsar y banear).
+- **🛡️ Mod** (entran por `/postular`, ver abajo): **solo moderación explícita**: /machetazo, /advertir, /machetazos,
+  el clic derecho de Neru y silenciar con el timeout de Discord (Moderar miembros). Desde el 10 dic. 2026 (GyroP) **sí perdonan** con `/perdonar` (solo a Papus sin rango; la
+  frase de Neru dice quién perdonó y queda en #moderación). No lanzan nada, no
+  aprueban y **no ven quién sanciona** (#moderación y el registro de auditoría son de GyroP y los admins). Sus
+  machetazos, advertencias y silencios (Neru los lee del registro de auditoría) llegan a **#moderación** con «Bien
+  hecho», «Perdonar (deshacer)» y «Quitar silencio». Los Mods le escriben a GyroP (bugs, comportamientos) en
+  **#revisión-de-mods**, que lee todo el equipo (`"leen": "equipo"`; sin comando /informe, decisión de GyroP). Un Mod no sanciona a
+  otro Mod ni a un admin; un admin no sanciona a otro admin; nadie a GyroP.
+- Roles, permisos y canales: `npm run staff` (vista previa) y `npm run staff -- --apply`.
+- **Postulaciones a Mod** (`/postular`, `config/postulaciones.json`, `src/postulaciones/`): nivel 40 (o un prestigio),
+  30 días en el servidor, sin machetazos activos; formulario de 3 preguntas (edad, por qué quiere ser Mod y país); llega a #moderación; aceptan o rechazan
+  GyroP y los admins (Teto da el rol). 30 días de espera tras un rechazo. Se abren y cierran con `/postulaciones`
+  (abiertas desde el 8 dic.).
+- **Sueldo e insignia de los Mods** (8 dic. 2026; `src/postulaciones/sueldo.ts`, `config/postulaciones.json`): cada
+  lunes, por la semana anterior (lunes a domingo, hora de Chile), **300 Shaulitas** a cada 🛡️ Mod con al menos
+  5 mensajes en al menos 5 días distintos (`mensajes_dia`); Neru lo anuncia en #revisión-de-mods. Se paga por estar
+  presente, nunca por sancionar. Los 👑 Admin no cobran. Insignia exclusiva «Mod del servidor» (`insignia-mod`,
+  escudo rojo; `npm run coleccion -- insignia-mod`) para siempre a quien tenga 🛡️ Mod o 👑 Admin.
+
 ### Dos capas
 - **AutoMod de Discord**: el bot lo configura por la API una vez; las reglas viven en Discord y funcionan **aunque el PC esté apagado**. Se usa para lo grave y sin matices, castigando por gravedad (no recuerda historial).
 - **Neru** (con el PC encendido): todo lo que necesita contexto o historial.
@@ -1618,7 +1756,7 @@ o a mano con `/machetazo`) es un machetazo; las advertencias a mano (`/advertir`
 | 3+ | 24 h de silencio + sin ganar XP + aviso a GyroP para revisar el caso |
 
 - Machetazos y advertencias **vencen a los 3 días**.
-- **`/perdonar` (GyroP y, desde el 8 nov. 2026, los Mods, nunca a sí mismos) revierte**: borra machetazos y advertencias activos, **devuelve la XP que quitaron** (y la
+- **`/perdonar` (todo el equipo; los Mods desde el 10 dic. 2026 y solo a Papus sin rango; nadie a sí mismo; la frase de Neru nombra a quien perdonó) revierte**: borra machetazos y advertencias activos, **devuelve la XP que quitaron** (y la
   ruleta y las monedas de esos días) y levanta el silencio.
 - Se quitó la lista blanca `sinStrikes` (28 oct. 2026): todos los Papus siguen la misma escalera.
 - Los strikes de antes del cambio quedaron como `antiguo` en la base y no cuentan.

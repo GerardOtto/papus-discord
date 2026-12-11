@@ -22,6 +22,8 @@ export interface PreguntaPool {
   /** texto: respuestas que valen (incluye `respuesta`). */
   aceptadas: string[];
   dato?: string;
+  /** Papu que propuso la pregunta (sale debajo: «Pregunta de …»). */
+  credito?: string;
   /** Imagen o audio, servido en /actividad/media/<archivo> (nombre que no delata la respuesta). */
   media?: { tipo: "audio" | "imagen"; archivo: string };
   segundos: number;
@@ -81,6 +83,8 @@ export interface Vista {
     dificultad: Dificultad;
     tipo: "opciones" | "texto";
     texto: string;
+    /** Papu que propuso la pregunta (sale debajo: «Pregunta de …»). */
+    credito?: string;
     opciones: string[];
     media?: { tipo: "audio" | "imagen"; url: string };
     segundos: number;

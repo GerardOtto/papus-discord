@@ -56,6 +56,10 @@ const DORADO = 0xf1c40f;
 /** Destello del sueño de Margarita y de la ira de Nemesis o la envidia de Kayo (2 dic. 2026). */
 const SUENO = 0x7fa7d9;
 const FURIA = 0xe0442b;
+/** Destello del grito de Ado (su azul). */
+const GRITO = 0x2f4fd8;
+/** Destello de Yairo Pi cuando manda a pelear o reinicia el server. */
+const INVOCA = 0xe0559b;
 const fmt = (n: number) => new Intl.NumberFormat("es-CL").format(n);
 const fmtOdds = (n: number) => `×${n.toFixed(2).replace(".", ",")}`;
 const hex = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
@@ -84,6 +88,9 @@ export interface RaidsDiscordDeps {
 }
 
 export class RaidsDiscord {
+  /** Cajitas de Navidad (10 dic. 2026): a quienes ganaron más de lo que apostaron. Devuelve la línea del anuncio. */
+  alAcertar: ((userIds: string[]) => string | null) | null = null;
+
   private banner: Message | null = null;
   private closeTimer: ReturnType<typeof setTimeout> | null = null;
   private lastCallTimer: ReturnType<typeof setTimeout> | null = null;
@@ -174,7 +181,7 @@ export class RaidsDiscord {
   }
 
   /**
-   * «¡A pelear!» del roster (GyroP y los Mods, 2 dic. 2026): la raid con el jefe y los integrantes elegidos (null = al
+   * «¡A pelear!» del roster (GyroP y los admins, 2 dic. 2026): la raid con el jefe y los integrantes elegidos (null = al
    * azar) en el canal donde se usó. Devuelve el texto para quien la lanzó.
    */
   async lanzarElegida(channelId: string, jefe: FighterId | null, equipo: (FighterId | null)[]): Promise<string> {
@@ -215,7 +222,7 @@ export class RaidsDiscord {
     const reply = (content: string) => i.reply({ content, flags: MessageFlags.Ephemeral });
     if (!this.s.config.activo) return void (await reply("Las raids de jefe están apagadas por ahora. 👹"));
     if (i.options.getBoolean("cancelar")) {
-      if (!staff) return void (await reply("Cancelar raids es solo de GyroP y los Mods. 🥖"));
+      if (!staff) return void (await reply("Cancelar raids es solo de GyroP y los admins. 🥖"));
       const res = this.s.cancel();
       if (!res) return void (await reply("No hay ninguna raid en curso."));
       this.stop();
@@ -225,14 +232,14 @@ export class RaidsDiscord {
       return void (await reply(`🚫 Raid cancelada: devolví ${fmt(res.devueltos.reduce((a, x) => a + x.cantidad, 0))} Shaulitas.`));
     }
     if (this.s.active()) return void (await reply("Ya hay una raid en curso: espera a que termine. 👹"));
-    // GyroP y los Mods eligen jefe y equipo en el roster (src/discord/roster.ts); aquí llegan si no se pudo abrir.
+    // GyroP y los admins eligen jefe y equipo en el roster (src/discord/roster.ts); aquí llegan si no se pudo abrir.
     if (staff) {
       await i.deferReply({ flags: MessageFlags.Ephemeral });
       const ok = await this.launch(i.channelId).catch((e) => (logError("raid lanzada", e), false));
       return void (await i.editReply(ok ? "👹 ¡Raid lanzada aquí!" : "No pude lanzarla (¿ya hay otra en curso?)."));
     }
     const l = this.d.lanzar;
-    if (!l) return void (await reply("¡Eso solo lo usan GyroP y los Mods! 🥖"));
+    if (!l) return void (await reply("¡Eso solo lo usan GyroP y los admins! 🥖"));
     const n = await l.nivel(i.user.id);
     const day = dayKey(new Date(), this.d.timeZone);
     const via = viaLanzamiento(l, n, 0, i.user.id, "raid", day, weekStart(day));
@@ -507,9 +514,9 @@ export class RaidsDiscord {
       // Marcas: 🍽️ devorado (Banica), 💤 dormido (Margarita), 🙇 de rodillas (Riliane), ✂️ le robaron (Kayo).
       marcas = r.equipo.map((_, k) => (devorados.has(k) ? "🍽️" : t.dormidos?.[k] ? "💤" : t.arrodillados?.[k] ? "🙇" : envidiados.has(k) && t.vidas[k]! > 0 ? "✂️" : ""));
       // Destello: morado cuando el jefe hechiza a alguien, rosa si el hechizo se rompe, dorado si soborna o hace
-      // arrodillarse a alguien, azul si duerme a alguien, rojo si se enfurece o roba.
+      // arrodillarse a alguien, azul si duerme a alguien, rojo si se enfurece o roba, azul Ado si grita.
       const hay = (...tipos: string[]) => t.eventos.some((e) => tipos.includes(e.tipo));
-      const destello = hay("seduce") ? MORADO : hay("libera") ? ROSA : hay("soborna", "arrodilla") ? DORADO : hay("duerme") ? SUENO : hay("furia", "envidia") ? FURIA : neutral;
+      const destello = hay("seduce") ? MORADO : hay("libera") ? ROSA : hay("soborna", "arrodilla") ? DORADO : hay("duerme") ? SUENO : hay("furia", "envidia") ? FURIA : hay("grito") ? GRITO : hay("dueto") ? ROSA : hay("invoca", "reinicia") ? INVOCA : neutral;
       await msg.edit({ embeds: [this.embed(r, t.vidaJefe, t.vidas, t.heroe, relato, t.n, destello, undefined, marcas, t.hechizados, t.sobornados)] }).catch((e) => logError("turno de la raid", e));
     }
     await sleep(step);
@@ -581,12 +588,25 @@ export class RaidsDiscord {
       for (const [u, x] of lista.slice(0, 20)) out.push(`• <@${u}> gana **${fmt(x.pago)}** Shaulitas (con ${fmt(x.apostado)} en boletos acertados)`);
       if (lista.length > 20) out.push(`…y ${lista.length - 20} Papus más.`);
     } else out.push("Nadie acertó ni un boleto. 😱");
-    const perdido = liq.perdedores.filter((b) => !b.seguro).reduce((a, b) => a + b.cantidad, 0);
+    // Lo perdido de verdad: sin los boletos asegurados ni lo que devolvió la boda con Gakupo (reporte de Yukina, 7 dic. 2026).
+    const perdido = liq.perdedores.filter((b) => !b.seguro).reduce((a, b) => a + b.cantidad - b.pago, 0);
     if (perdido) out.push(`💸 Se perdieron ${fmt(perdido)} Shaulitas en boletos fallados.`);
     // Seguro de Gakupo: lo devuelto a cada Papu.
     const devuelto = new Map<string, number>();
-    for (const b of liq.perdedores) if (b.seguro) devuelto.set(b.userId, (devuelto.get(b.userId) ?? 0) + b.pago);
+    const casados = new Map<string, number>();
+    for (const b of liq.perdedores) {
+      const m = b.seguro ? devuelto : b.pago > 0 ? casados : null;
+      if (m) m.set(b.userId, (m.get(b.userId) ?? 0) + b.pago);
+    }
     if (devuelto.size) out.push(`🍆 Gakupo le devolvió sus boletos perdidos a ${[...devuelto].map(([u, n]) => `<@${u}> (${fmt(n)})`).join(", ")}.`);
+    // Boda con Gakupo (1 dic. 2026): recuperaron la mitad; antes se pagaba pero el mensaje no lo decía.
+    if (casados.size) out.push(`💜 Por su boda con Gakupo, recuperan la mitad: ${[...casados].map(([u, n]) => `<@${u}> (${fmt(n)})`).join(", ")}.`);
+    // Cajitas de Navidad: acertó quien cobró más de lo que apostó en esta raid (apostar a los dos lados no cuenta).
+    const neto = new Map<string, number>();
+    for (const b of [...liq.ganadores, ...liq.perdedores]) neto.set(b.userId, (neto.get(b.userId) ?? 0) + b.pago - b.cantidad);
+    const acertaron = [...neto].filter(([, n]) => n > 0).map(([u]) => u);
+    const cajas = acertaron.length ? this.alAcertar?.(acertaron) : null;
+    if (cajas) out.push(cajas);
     let content = out.join("\n");
     if (content.length > 1990) content = `${content.slice(0, 1985)}…`;
     // GIF del final: el lado ganador con Shaulitas que caen; el derrotado en blanco y negro.

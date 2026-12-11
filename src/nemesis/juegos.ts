@@ -48,6 +48,8 @@ export interface PreguntaDuelo {
   opciones: string[];
   correcta: number;
   dato?: string;
+  /** Papu que propuso la pregunta (sale debajo, como en /trivia). */
+  credito?: string;
   /** Imagen o audio de la pregunta (ruta del archivo), como en /trivia. */
   picture?: string;
   audio?: string;
@@ -108,6 +110,6 @@ export function preguntasDuelo(banco: readonly Question[], n: number, rnd: () =>
     .slice(0, n)
     .map((q) => {
       const { options, correct } = shuffledOptions(q, rnd);
-      return { id: q.id, texto: q.text, opciones: options, correcta: correct, ...(q.fact ? { dato: q.fact } : {}), ...(q.picture ? { picture: q.picture } : {}), ...(q.audio ? { audio: q.audio } : {}) };
+      return { id: q.id, texto: q.text, opciones: options, correcta: correct, ...(q.fact ? { dato: q.fact } : {}), ...(q.credit ? { credito: q.credit } : {}), ...(q.picture ? { picture: q.picture } : {}), ...(q.audio ? { audio: q.audio } : {}) };
     });
 }

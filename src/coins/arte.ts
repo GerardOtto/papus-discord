@@ -6,6 +6,9 @@ import type { SKRSContext2D } from "@napi-rs/canvas";
 import { CARD_H, CARD_W, FONT, gradient, rainbowAt, roundRect, sparkles } from "../levels/card";
 import { AROS_T2, BARRAS_T2, BORDES_T2, NOMBRES_T2 } from "./arte-t2";
 import { AROS_T2_EXTRA, BARRAS_T2_EXTRA, BORDES_T2_EXTRA, NOMBRES_T2_EXTRA } from "./arte-t2-extra";
+import { BARRAS_T3, BORDES_T3 } from "./arte-t3";
+import { BARRAS_T3_MAS, BORDES_T3_MAS } from "./arte-t3-mas";
+import { AROS_T3, NOMBRES_T3 } from "./arte-t3-aros";
 
 export { rainbowAt };
 
@@ -683,7 +686,7 @@ export const FONDOS: Record<string, Paint> = {
 
 // Arte de la temporada 2 (propuesta, src/coins/arte-t2.ts): mismos registros, para que la tarjeta, la tienda y las
 // miniaturas los encuentren igual que a los de la temporada 1.
-Object.assign(BORDES, BORDES_T2, BORDES_T2_EXTRA);
-Object.assign(BARRAS, BARRAS_T2, BARRAS_T2_EXTRA);
-Object.assign(AROS, AROS_T2, AROS_T2_EXTRA);
-Object.assign(NOMBRES, NOMBRES_T2, NOMBRES_T2_EXTRA);
+Object.assign(BORDES, BORDES_T2, BORDES_T2_EXTRA, BORDES_T3, BORDES_T3_MAS);
+Object.assign(BARRAS, BARRAS_T2, BARRAS_T2_EXTRA, BARRAS_T3, BARRAS_T3_MAS);
+Object.assign(AROS, AROS_T2, AROS_T2_EXTRA, AROS_T3);
+Object.assign(NOMBRES, NOMBRES_T2, NOMBRES_T2_EXTRA, NOMBRES_T3);

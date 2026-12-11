@@ -288,8 +288,8 @@ export class LevelService {
   }
 
   /**
-   * XP de regalo ya calculada (boda, ruleta, trivia…): sin espera ni multiplicador de evento, pero con el rendimiento
-   * del día y la membresía. `exento`: no pasa por el rendimiento ni cuenta para sus tramos (premio fijo del sorteo de
+   * XP de regalo ya calculada (boda, ruleta, trivia…): sin espera, pero con el /evento de GyroP (desde el 11 dic. 2026),
+   * el rendimiento del día y la membresía. `exento`: no pasa por el rendimiento ni cuenta para sus tramos (premio fijo del sorteo de
    * GyroP y las bodas; desde el 25 nov. 2026 el rendimiento es solo para los juegos).
    */
   bonus(userId: string, amount: number, at = Date.now(), exento = false): LevelChange | null {
@@ -297,8 +297,9 @@ export class LevelService {
   }
 
   /** Como `bonus`, pero dice cuánta XP se sumó de verdad (con el rendimiento del día y la membresía), para mostrarla. */
-  grant(userId: string, amount: number, at = Date.now(), exento = false): { xp: number; change: LevelChange | null } {
-    return amount > 0 ? this.awardDetail(userId, amount, at, exento) : { xp: 0, change: null };
+  /** `final`: factor que va al último, encima de la membresía (×0,5 fuera de Papus: multiplicadorAfuera, 10 dic. 2026). */
+  grant(userId: string, amount: number, at = Date.now(), exento = false, final = 1): { xp: number; change: LevelChange | null } {
+    return amount > 0 ? this.awardDetail(userId, amount, at, exento, final) : { xp: 0, change: null };
   }
 
   /** Le quita XP (partidas de trivia de mas del dia, config/trivia.json limites.castigo). Puede bajarlo de nivel. */
@@ -321,6 +322,11 @@ export class LevelService {
   }
 
   /** Factor del rendimiento del día en que va ahora (1 si aún no pasa el primer tramo), para la tarjeta. */
+  /** XP ganada fuera de Papus (app instalada en la cuenta): vale este factor (config/niveles.json, 10 dic. 2026). */
+  get factorAfuera(): number {
+    return this.d.settings.multiplicadorAfuera ?? 0.5;
+  }
+
   factorHoy(userId: string, at = Date.now()): number {
     return factorRendimiento(this.d.settings, this.store.bruta(userId, dayKey(new Date(at), this.d.timeZone)));
   }
@@ -374,14 +380,17 @@ export class LevelService {
    * tramos (GyroP, 25 nov. 2026: el rendimiento decreciente es solo para los juegos).
    */
   private award(userId: string, amount: number, at: number): LevelChange | null {
-    return this.awardDetail(userId, amount, at, true).change;
+    // Mensajes y voz ya traen el /evento dentro de multiplier(): no se vuelve a aplicar.
+    return this.awardDetail(userId, amount, at, true, 1, false).change;
   }
 
   /**
    * Suma XP ganada: primero el rendimiento decreciente del día (según la XP bruta que ya lleva hoy; `exento` no pasa
-   * por él ni lo cuenta) y después la membresía, que así conserva su ventaja entera.
+   * por él ni lo cuenta), después el /evento de GyroP y la membresía, que así conserva su ventaja entera.
+   * `evento`: el multiplicador de /evento vale para TODAS las fuentes de XP (GyroP, 11 dic. 2026: cajitas, bodas,
+   * ruleta, trivia, juegos, sorteo…); solo mensajes y voz lo traen ya en multiplier().
    */
-  private awardDetail(userId: string, amount: number, at: number, exento: boolean): { xp: number; change: LevelChange | null } {
+  private awardDetail(userId: string, amount: number, at: number, exento: boolean, final = 1, evento = true): { xp: number; change: LevelChange | null } {
     if (!this.canEarn(userId, at)) return { xp: 0, change: null };
     const day = dayKey(new Date(at), this.d.timeZone);
     let bruta = 0;
@@ -389,8 +398,11 @@ export class LevelService {
       bruta = amount;
       amount = xpTramo(this.d.settings, this.store.bruta(userId, day), amount);
     }
+    const ev = evento && amount > 0 ? (this.manualEvent(at)?.multiplicador ?? 1) : 1;
+    if (ev > 1) amount = Math.round(amount * ev);
     const boost = amount > 0 ? (this.membershipBoost?.(userId) ?? 1) : 1;
     if (boost > 1) amount = Math.round(amount * boost);
+    if (final !== 1) amount = Math.round(amount * final);
     const { before, after } = this.store.add(userId, amount, day, bruta);
     const change = this.change(userId, before, after);
     if (change && change.to > change.from) this.store.markLevelUp(userId, day);

@@ -40,6 +40,15 @@ export interface WeddingSettings {
   pension?: PensionSettings;
   /** Renovación de votos al terminar la boda sin divorcio (3 dic. 2026). Sin esto, la boda termina como antes. */
   renovacion?: RenovacionSettings;
+  /** Abandono (6 dic. 2026): si el Papu ignora a su espos@, se divorcia sol@ y no ofrece renovar. Sin esto, no pasa. */
+  abandono?: AbandonoSettings;
+}
+
+export interface AbandonoSettings {
+  /** Horas sin un @ ni una respuesta del Papu a su espos@ para que se divorcie. */
+  horas: number;
+  /** Horas sin trato para el aviso («me tienes abandonad@»); null = sin aviso. */
+  avisoHoras: number | null;
 }
 
 export interface RenovacionSettings {
@@ -53,7 +62,12 @@ export interface RenovacionSettings {
   diasTitulo: number;
   /** Días cumplidos que dan el fondo con el render de novios (solo los candidatos que lo tienen en el catálogo). */
   diasFondo: number;
+  /** Canal de la pregunta (6 dic. 2026): oculto, todos lo ven solo mientras alguien puede renovar. Teto lo crea. */
+  canal?: string;
 }
+
+/** Canal de la renovación si config/bodas.json no dice otro. */
+export const CANAL_RENOVACION = "💍・renovación-de-votos";
 
 /** Objetos de la renovación de votos de cada candidato (config/objetos.json). */
 export const tituloFiel = (bot: string) => `titulo-fiel-${bot}`;
@@ -144,6 +158,8 @@ export function loadWeddingSettings(file = path.join(REPO_ROOT, "config/bodas.js
   if (s.inaugural && !s.chicas[s.inaugural]) throw new Error(`config/bodas.json: la inaugural (${s.inaugural}) no está en 'chicas'`);
   if (s.beneficios) for (const id of Object.keys(s.chicas)) if (!s.beneficios[id as BrideId]?.texto) throw new Error(`config/bodas.json: beneficios no tiene a "${id}"`);
   if (s.pension) for (const id of Object.keys(s.chicas)) if (!s.pension.comida[id as BrideId]) throw new Error(`config/bodas.json: pension.comida no tiene a "${id}"`);
+  if (s.abandono && !(s.abandono.horas > 0 && (s.abandono.avisoHoras === null || (s.abandono.avisoHoras > 0 && s.abandono.avisoHoras < s.abandono.horas))))
+    throw new Error("config/bodas.json: abandono necesita horas > avisoHoras > 0 (o avisoHoras null)");
   return s;
 }
 

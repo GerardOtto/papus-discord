@@ -22,6 +22,8 @@ export interface NivelMembresia {
   carreras?: { dia: number };
   /** Raids de jefe que lanza al día (GyroP, 28 nov. 2026: Baguette y Celular 1, Triple Baka 3), con el jefe al azar. Sin el campo, 0. */
   raids?: { dia: number };
+  /** Luchadores invitados de peleas y raids que propone por temporada con /aportar luchador (puede ser él mismo; GyroP, 8 dic. 2026: Celular 1, Triple Baka 2). Sin el campo, 1. */
+  invitados?: number;
   sobres: { cantidad: number; ve: number; elige: number; mitico: number };
   recuperar: number;
   descuento: number;

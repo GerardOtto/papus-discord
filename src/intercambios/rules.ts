@@ -160,7 +160,8 @@ export function describir(p: Paquete, n: Nombres, xpNiveles: number | null = nul
   }
   for (const [id, usos] of Object.entries(p.consumibles)) {
     const c = n.consumible(id);
-    out.push(`${c?.emoji ?? "🎒"} **${c?.nombre ?? id}** × ${usos} ${usos === 1 ? "uso" : "usos"}`);
+    // Las cajitas de Navidad (caja-<tamaño>) se cuentan por cajas, no por usos.
+    out.push(`${c?.emoji ?? "🎒"} **${c?.nombre ?? id}** × ${usos}${id.startsWith("caja-") ? "" : ` ${usos === 1 ? "uso" : "usos"}`}`);
   }
   return out;
 }

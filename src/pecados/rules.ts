@@ -25,6 +25,8 @@ export interface SemanaPecado {
   /** Foto y banner a los que vuelve al terminar (por defecto los navideños, assets/bots/navidad/<bot>_*.png). */
   volver?: string;
   volverBanner?: string;
+  /** Envidia (GyroP, 10 dic. 2026): objetos recibidos por intercambio entre Papus que suman como máximo por día. */
+  topeIntercambiosDia?: number;
 }
 
 export interface PecadosSettings {
@@ -52,6 +54,11 @@ export interface PecadosSettings {
   /** Premios de cada semana: 1.º, 2.º y 3.º (sobre y Shaulitas) y del 4.º hasta top.hasta (Shaulitas). */
   premios: { puestos: { sobre?: "comun" | "raro" | "legendario"; monedas: number }[]; top: { hasta: number; monedas: number } };
   top: number;
+  /**
+   * El marcador también se publica en otro canal (nombre) cada `cada` actualizaciones (GyroP, 9 dic. 2026: en #general
+   * cada 2). Sin esto, solo en #ranking.
+   */
+  marcadorTambien?: { canal: string; cada: number };
 }
 
 /** Lo que gana el puesto `puesto` (1 = primero) de la semana `s`; null fuera del top. Objetos: ids del catálogo. */
@@ -256,8 +263,29 @@ export function tablaLujuria(db: Db, s: SemanaPecado, timeZone: string): Puesto[
   return ordenar(rows.filter((r) => enSemana(s, r.at, timeZone)).map((r) => ({ userId: r.user_id, puntos: 1, at: r.at })));
 }
 
-/** Envidia: objetos que el Papu tuvo por primera vez en la semana (de cualquier origen, también membresía). */
+/**
+ * Envidia (GyroP, 10 dic. 2026): objetos distintos que le llegaron al Papu en la semana, de cualquier origen (también
+ * membresía), aunque ya los hubiera tenido antes de la semana. Cada objeto suma una sola vez por Papu (la primera vez que
+ * le llega en la semana): entregarlo y recuperarlo no vuelve a sumar. Por intercambio entre Papus, hasta
+ * `topeIntercambiosDia` al día (los que pasan el tope no suman, pero el objeto puede sumar si le vuelve a llegar otro día).
+ */
 export function tablaEnvidia(db: Db, s: SemanaPecado, timeZone: string): Puesto[] {
-  const rows = db.prepare("SELECT user_id, at FROM objetos_historial WHERE at BETWEEN ? AND ?").all(...rango(s)) as { user_id: string; at: number }[];
-  return ordenar(rows.filter((r) => enSemana(s, r.at, timeZone)).map((r) => ({ userId: r.user_id, puntos: 1, at: r.at })));
+  const rows = db.prepare("SELECT user_id, objeto_id, origen, at FROM objetos_llegadas WHERE at BETWEEN ? AND ? ORDER BY at").all(...rango(s)) as { user_id: string; objeto_id: string; origen: string; at: number }[];
+  const vistos = new Set<string>();
+  // Intercambios entre Papus: como mucho `topeIntercambiosDia` al día (que dos amigos no se pasen la colección entera).
+  const porIntercambio = new Map<string, number>();
+  const tope = s.topeIntercambiosDia ?? Infinity;
+  const eventos = rows.filter((r) => {
+    const k = `${r.user_id}|${r.objeto_id}`;
+    if (!enSemana(s, r.at, timeZone) || vistos.has(k)) return false;
+    if (r.origen.startsWith("intercambio")) {
+      const d = `${r.user_id}|${dayKey(new Date(r.at), timeZone)}`;
+      const n = porIntercambio.get(d) ?? 0;
+      if (n >= tope) return false;
+      porIntercambio.set(d, n + 1);
+    }
+    vistos.add(k);
+    return true;
+  });
+  return ordenar(eventos.map((r) => ({ userId: r.user_id, puntos: 1, at: r.at })));
 }

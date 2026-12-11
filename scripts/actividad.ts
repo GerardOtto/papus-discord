@@ -98,6 +98,7 @@ for (const q of picked) {
     otras: q.wrong,
     aceptadas: q.accepted,
     ...(q.fact ? { dato: q.fact } : {}),
+    ...(q.credit ? { credito: q.credit } : {}),
     ...(media ? { media } : {}),
     segundos: timerFor(settings, q),
   });

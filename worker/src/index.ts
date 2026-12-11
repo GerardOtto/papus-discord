@@ -66,6 +66,9 @@ function celular(env: Env): Celular {
     datos: datosCelular as unknown as DatosCelular,
     clientId: env.NERU_CLIENT_ID,
     clientSecret: env.NERU_CLIENT_SECRET,
+    // La Actividad de Teto también es el celular (instalable en la cuenta, para usarlo fuera de Papus; 10 dic. 2026).
+    otrasApps: env.TETO_CLIENT_ID ? [{ clientId: env.TETO_CLIENT_ID, clientSecret: env.TETO_CLIENT_SECRET }] : [],
+    guildId: env.GUILD_ID,
     prueba: env.ACTIVIDAD_PRUEBA === "1",
     identificar: (s) => identificar(s, env, "El celular es solo para los Papus del servidor."),
     asset: env.ASSETS ? (ruta) => env.ASSETS!.fetch(new Request(`https://assets.local${ruta}`)) : undefined,
@@ -98,7 +101,23 @@ function worker(env: Env): PapusWorker {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url);
+    let url = new URL(request.url);
+    // Dentro de la Actividad todo pasa por /celular (URL mapping del portal): el editor de la tarjeta que abre el
+    // celular pide /tarjeta/… y llega como /celular/tarjeta/… (10 dic. 2026).
+    if (url.pathname.startsWith("/celular/tarjeta/") || url.pathname === "/celular/tarjeta") {
+      url = new URL(url.toString().replace("/celular/tarjeta", "/tarjeta"));
+      request = new Request(url.toString(), request);
+      // Los archivos (dibujo.js, mini/, a/, objetos.json) son estáticos: fuera de la Actividad los sirve Assets antes
+      // que el worker, así que aquí hay que pedírselos primero (si no, la API contesta 404 y el editor sale sin estilo).
+      const p = url.pathname.replace(/\/+$/, "");
+      if (env.ASSETS && request.method === "GET" && p !== "/tarjeta" && p !== "/tarjeta/index.html" && !p.startsWith("/tarjeta/api/")) {
+        const a = await env.ASSETS.fetch(request);
+        if (a.status !== 404) return a;
+      }
+      const r = await tarjeta(request, { sql: d1Sql(env.DB), clave: env.TARJETA_CLAVE });
+      if (r) return r;
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("No encontrado", { status: 404 });
+    }
     if (request.method === "GET" && url.pathname === "/") return new Response("Papus bots: en línea ✨");
     const act =
       (await celular(env).handle(request)) ??

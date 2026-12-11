@@ -1,7 +1,7 @@
 // El Tribunal de Gallerian en Discord (GyroP, 23 nov. 2026; reglas en src/tribunal/service.ts). Kaito (haciendo de
 // Gallerian) abre el juicio en #casino con su banner y el botón «Sobornar al juez» (ventanita con el monto, secreto);
 // el mensaje solo cuenta los sobornos (el bote y los montos son secretos hasta el fallo). Al cerrar revela todo.
-// Automático hasta `porDia` veces al día en su ventana; GyroP y los Mods lo abren con /tribunal.
+// Automático hasta `porDia` veces al día en su ventana; GyroP y los admins lo abren con /tribunal.
 import {
   ActionRowBuilder,
   AttachmentBuilder,
@@ -245,9 +245,9 @@ export class TribunalDiscord {
 
   // ───────────────────────── /tribunal ─────────────────────────
 
-  /** /tribunal (GyroP y Mods): abre un juicio aquí, o lo cierra ya con `cerrar`. */
+  /** /tribunal (GyroP y admins): abre un juicio aquí, o lo cierra ya con `cerrar`. */
   async comando(i: ChatInputCommandInteraction): Promise<void> {
-    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await i.reply({ content: "El Tribunal lo abren GyroP y los Mods. ⚖️", flags: MessageFlags.Ephemeral }));
+    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await i.reply({ content: "El Tribunal lo abren GyroP y los admins. ⚖️", flags: MessageFlags.Ephemeral }));
     await i.deferReply({ flags: MessageFlags.Ephemeral });
     if (i.options.getBoolean("cerrar")) {
       const ok = await this.cerrar(true);

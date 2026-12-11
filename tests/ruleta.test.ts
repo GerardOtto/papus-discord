@@ -89,6 +89,15 @@ describe("reglas de la ruleta", () => {
 });
 
 describe("servicio de la ruleta", () => {
+  it("guarda el último mensaje público del día para reemplazar el GIF (10 dic. 2026); al otro día empieza de cero", () => {
+    const t = setup();
+    expect(t.r.ultimoMensaje("a")).toBeNull();
+    t.r.guardarMensaje("a", { channelId: "c", messageId: "m1", premios: ["⭐ +10 XP"] });
+    expect(t.r.ultimoMensaje("a")).toEqual({ channelId: "c", messageId: "m1", premios: ["⭐ +10 XP"] });
+    t.at(NOON + 86_400_000);
+    expect(t.r.ultimoMensaje("a")).toBeNull();
+  });
+
   it("sin misiones no hay tirada", () => {
     const t = setup();
     expect(t.r.status("a").left).toBe(0);

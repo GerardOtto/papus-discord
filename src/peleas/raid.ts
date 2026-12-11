@@ -74,7 +74,33 @@ export type MecanicaRaid =
   | { tipo: "envidia"; probabilidad: number; robo: number; objetos: string[]; frases: FrasesRaid }
   /** Con `probabilidad` por turno duerme a un integrante (si quedan dos o más en pie) durante `turnos` turnos: no pelea
    * ni lo atacan, y despierta solo (o si ya no queda nadie despierto). Hasta `maximo` por raid (Margarita). */
-  | { tipo: "dormir"; probabilidad: number; turnos: number; maximo: number; frases: FrasesRaid };
+  | { tipo: "dormir"; probabilidad: number; turnos: number; maximo: number; frases: FrasesRaid }
+  /** Con `probabilidad` por turno grita: cada integrante en pie (despierto, no hechizado ni sobornado) pierde `dano` de
+   * vida, `sube` más en cada grito, hasta `maximo` gritos por raid; `frases[k]` es lo que grita la vez k + 1. Los
+   * `inmunes` no lo sienten (y pueden dañar al jefe con `dano`). Con `dueto`, si `vocaloid` no está en el equipo, con su
+   * `probabilidad` por turno lo llama y golpean juntos a un integrante en pie: el ataque de los dos + `extra`, menos la
+   * mitad de la defensa; hasta su `maximo` por raid. Ado, 11 dic. 2026 (dueto con Miku: «Sakura Biyori and Time Machine»). */
+  | {
+      tipo: "grito";
+      probabilidad: number;
+      dano: number;
+      sube: number;
+      maximo: number;
+      frases: string[];
+      inmunes: Record<FighterId, InmuneRaid>;
+      dueto?: { probabilidad: number; maximo: number; extra: number; vocaloid: FighterId; nombre: string; cancion?: string; jefe?: string; invocado?: string };
+    }
+  /** Con `probabilidad` por turno manda a pelear a uno de sus `vocaloids` que no esté en el equipo: le pega a un
+   * integrante en pie con su ataque + `extra` (menos la mitad de la defensa). Hasta `maximo` por raid. Con `reinicio`,
+   * una sola vez, al bajar de `umbral` (0 a 1) de vida, recupera `cura` (0 a 1) de su vida (Yairo Pi, 11 dic. 2026). */
+  | {
+      tipo: "invocar";
+      probabilidad: number;
+      maximo: number;
+      extra: number;
+      vocaloids: Record<FighterId, { nombre: string; jefe?: string; invocado?: string }>;
+      reinicio?: { umbral: number; cura: number; frase?: string; nota?: string };
+    };
 
 /** Habilidad de un jefe de raid (se explica en el anuncio). */
 export interface HabilidadRaid {
@@ -108,6 +134,17 @@ export function validarHabilidad(id: FighterId, h: HabilidadRaid): void {
   } else if (m.tipo === "dormir") {
     if (!prob(m.probabilidad) || !(m.turnos >= 1) || !(m.maximo >= 1)) throw err("probabilidad va de 0 a 1, turnos y maximo >= 1");
     if (!m.frases?.["*"]) throw err('falta la frase "*"');
+  } else if (m.tipo === "grito") {
+    if (!prob(m.probabilidad) || !(m.dano >= 1) || !(m.sube >= 0) || !(m.maximo >= 1)) throw err("probabilidad va de 0 a 1, dano y maximo >= 1 y sube >= 0");
+    if (!Array.isArray(m.frases) || m.frases.length < m.maximo) throw err("hace falta una frase por cada grito (maximo)");
+    for (const [k, v] of Object.entries(m.inmunes ?? {})) if (!(v.jefe || v.heroe || v.nota) || !((v.dano ?? 0) >= 0)) throw err(`inmune ${k} necesita jefe, heroe o nota (y dano >= 0)`);
+    const u = m.dueto;
+    if (u && (!prob(u.probabilidad) || !(u.maximo >= 1) || !(u.extra >= 0) || !u.vocaloid || !u.nombre)) throw err("dueto: probabilidad de 0 a 1, maximo >= 1, extra >= 0, vocaloid y nombre");
+  } else if (m.tipo === "invocar") {
+    if (!prob(m.probabilidad) || !(m.maximo >= 1) || !(m.extra >= 0)) throw err("probabilidad va de 0 a 1, maximo >= 1 y extra >= 0");
+    if (!Object.keys(m.vocaloids ?? {}).length) throw err("hace falta algún Vocaloid que mandar a pelear");
+    for (const [k, v] of Object.entries(m.vocaloids)) if (!v.nombre) throw err(`el Vocaloid ${k} necesita nombre`);
+    if (m.reinicio && (!prob(m.reinicio.umbral) || !prob(m.reinicio.cura))) throw err("reinicio: umbral y cura van de 0 a 1");
   } else throw err(`tipo desconocido ${(m as { tipo: string }).tipo}`);
 }
 
@@ -157,7 +194,14 @@ export type EventoRaid =
   /** Envidia: le quitó `robo` de ataque a ese integrante con el objeto número `objeto`. */
   | { tipo: "envidia"; heroe: number; objeto: number; robo: number }
   | { tipo: "duerme"; heroe: number }
-  | { tipo: "despierta"; heroes: number[] };
+  | { tipo: "despierta"; heroes: number[] }
+  /** Yairo Pi manda a pelear a `vocaloid` (id), que le pega `dano` al integrante `heroe`. */
+  | { tipo: "invoca"; vocaloid: FighterId; heroe: number; dano: number }
+  /** Yairo Pi reinicia el server y recupera `cura`. */
+  | { tipo: "reinicia"; cura: number }
+  /** Grito de Ado (nivel = cuántos lleva): `heroes` pierden `dano`; a los `inmunes` no les hace nada. */
+  | { tipo: "dueto"; heroe: number; dano: number }
+  | { tipo: "grito"; nivel: number; dano: number; heroes: number[]; inmunes: number[]; danoJefe: number };
 
 export interface TurnoRaid {
   n: number;
@@ -202,7 +246,7 @@ export const fraseDe = (f: FrasesRaid, id: FighterId | null | undefined): Escena
 
 export function simulateRaid(s: PeleaSettings, r: RaidSettings, jefe: Luchador, equipo: Luchador[], rnd: () => number = Math.random): ResultadoRaid {
   const m = jefe.habilidad?.mecanica;
-  const ids = m && "inmunes" in m ? idsDe(s, equipo) : [];
+  const ids = m && ("inmunes" in m || m.tipo === "invocar") ? idsDe(s, equipo) : [];
   // Copias: la envidia de Kayo les baja el ataque, y los luchadores son los objetos de la config.
   equipo = equipo.map((l) => ({ ...l }));
   let vidaJefe = jefe.vida;
@@ -221,6 +265,10 @@ export function simulateRaid(s: PeleaSettings, r: RaidSettings, jefe: Luchador, 
   let furia = 0;
   let envidias = 0;
   let robado = 0;
+  let gritos = 0;
+  let duetos = 0;
+  let invocados = 0;
+  let reiniciado = false;
   const turnos: TurnoRaid[] = [];
   const enPie = () => vidas.flatMap((v, i) => (v > 0 && !hechizado[i] && !sobornado[i] && !sueno[i] ? [i] : []));
   /** Despierta a los que ya cumplieron su sueño (o a todos) y les descuenta un turno a los demás. */
@@ -288,6 +336,61 @@ export function simulateRaid(s: PeleaSettings, r: RaidSettings, jefe: Luchador, 
         vidas[i] = vidas[i]! - d;
         cae(i);
       });
+    }
+    // Ado: «¡Usseewa!» a todos los que siguen en pie, cada vez más fuerte (los inmunes no lo sienten).
+    if (m?.tipo === "grito" && vidaJefe > 0 && gritos < m.maximo && rnd() < m.probabilidad) {
+      const d = m.dano + gritos * m.sube;
+      gritos++;
+      const heroes: number[] = [];
+      const inmunes: number[] = [];
+      let danoJefe = 0;
+      for (const i of enPie()) {
+        const inm = ids[i] ? m.inmunes[ids[i]!] : undefined;
+        if (inm) {
+          inmunes.push(i);
+          danoJefe += inm.dano ?? 0;
+          continue;
+        }
+        heroes.push(i);
+        vidas[i] = vidas[i]! - d;
+        cae(i);
+      }
+      vidaJefe -= danoJefe;
+      eventos.push({ tipo: "grito", nivel: gritos, dano: d, heroes, inmunes, danoJefe });
+    }
+    // Ado: dueto con Miku (si no está en el equipo): golpean juntas a un integrante en pie.
+    const u = m?.tipo === "grito" ? m.dueto : undefined;
+    if (u && vidaJefe > 0 && duetos < u.maximo && s.luchadores[u.vocaloid] && !ids.includes(u.vocaloid) && rnd() < u.probabilidad) {
+      const pie = enPie();
+      if (pie.length) {
+        const k = pie[Math.floor(rnd() * pie.length)]!;
+        const d = Math.max(1, J.ataque + s.luchadores[u.vocaloid]!.ataque + u.extra - Math.floor(equipo[k]!.defensa / 2));
+        vidas[k] = vidas[k]! - d;
+        duetos++;
+        eventos.push({ tipo: "dueto", heroe: k, dano: d });
+        cae(k);
+      }
+    }
+    // Yairo Pi: manda a pelear a uno de sus Vocaloids (que no esté en el equipo) contra un integrante en pie.
+    if (m?.tipo === "invocar" && vidaJefe > 0 && invocados < m.maximo && rnd() < m.probabilidad) {
+      const libres = Object.keys(m.vocaloids).filter((v) => s.luchadores[v] && !ids.includes(v));
+      const pie = enPie();
+      if (libres.length && pie.length) {
+        const v = libres[Math.floor(rnd() * libres.length)]!;
+        const k = pie[Math.floor(rnd() * pie.length)]!;
+        const d = Math.max(1, s.luchadores[v]!.ataque + m.extra - Math.floor(equipo[k]!.defensa / 2));
+        vidas[k] = vidas[k]! - d;
+        invocados++;
+        eventos.push({ tipo: "invoca", vocaloid: v, heroe: k, dano: d });
+        cae(k);
+      }
+    }
+    // Yairo Pi: una vez, al quedar bajo el umbral, reinicia el server y se recupera.
+    if (m?.tipo === "invocar" && m.reinicio && !reiniciado && vidaJefe > 0 && vidaJefe <= jefe.vida * m.reinicio.umbral) {
+      const cura = Math.max(1, Math.round(jefe.vida * m.reinicio.cura));
+      vidaJefe = Math.min(jefe.vida, vidaJefe + cura);
+      reiniciado = true;
+      eventos.push({ tipo: "reinicia", cura });
     }
     // La gula de Banica: se come al más débil (si está bajo el umbral) y recupera vida.
     if (m?.tipo === "devorar" && vidaJefe > 0 && devorados < m.maximo && rnd() < m.probabilidad) {
@@ -474,6 +577,44 @@ export function lineaEvento(
       const x = frases ? fraseDe(frases, ids[e.heroe]) : undefined;
       const t = m?.tipo === "dormir" ? m.turnos : 0;
       return [`💤 **${hab}**: ${J} le hace un regalo a **${nombres[e.heroe]}**, que se queda dormido.${nota(x)} No pelea${t ? ` por ${t} turnos` : ""}.`, ...escena(x, e.heroe)];
+    }
+    case "invoca": {
+      const v = m?.tipo === "invocar" ? m.vocaloids[e.vocaloid] : undefined;
+      const quien = v?.nombre ?? e.vocaloid;
+      return [
+        `📣 **${hab}**: ${J} manda a **${quien}** a pelear, que le pega a **${nombres[e.heroe]}** → ${nombres[e.heroe]} **−${e.dano}**`,
+        ...(v?.jefe ? [dice(J, v.jefe)] : []),
+        ...(v?.invocado ? [dice(quien, v.invocado)] : []),
+      ];
+    }
+    case "reinicia": {
+      const x = m?.tipo === "invocar" ? m.reinicio : undefined;
+      return [`🔄 **Reiniciar el server**: ${J} reinicia el server.${x?.nota ? ` ${x.nota}` : ""} → ${J} **+${e.cura}**`, ...(x?.frase ? [dice(J, x.frase)] : [])];
+    }
+    case "dueto": {
+      const u = m?.tipo === "grito" ? m.dueto : undefined;
+      const quien = u?.nombre ?? "su invitada";
+      return [
+        `🌸 **Dueto**: ${J} llama a **${quien}**${u?.cancion ? ` y cantan «${u.cancion}»` : ""}: golpean juntas a **${nombres[e.heroe]}** → ${nombres[e.heroe]} **−${e.dano}**`,
+        ...(u?.jefe ? [dice(J, u.jefe)] : []),
+        ...(u?.invocado ? [dice(quien, u.invocado)] : []),
+      ];
+    }
+    case "grito": {
+      const grita = m?.tipo === "grito" ? m.frases[e.nivel - 1] : undefined;
+      const de = m?.tipo === "grito" ? ` (${e.nivel} de ${m.maximo})` : "";
+      const lista = (xs: number[]) => xs.map((i) => `**${nombres[i]}**`).join(", ");
+      const golpe = e.heroes.length ? ` ${lista(e.heroes)} **−${e.dano}**` : "";
+      const sordos = e.inmunes.map((i) => {
+        const x = inmunes?.[ids[i] ?? ""];
+        return ` 🛡️ A **${nombres[i]}** no le hace nada.${nota(x)}`;
+      });
+      const dichos = e.inmunes.flatMap((i) => escena(inmunes?.[ids[i] ?? ""], i));
+      return [
+        `📢 **${hab}**${de}: ¡${J} grita con todo!${golpe}${sordos.join("")}${e.danoJefe ? ` → ${J} **−${e.danoJefe}**` : ""}`,
+        ...(grita ? [dice(J, grita)] : []),
+        ...dichos,
+      ];
     }
     case "despierta":
       return [`⏰ ¡${e.heroes.map((i) => `**${nombres[i]}**`).join(", ")} ${e.heroes.length > 1 ? "despiertan" : "despierta"} y ${e.heroes.length > 1 ? "vuelven" : "vuelve"} a pelear!`];

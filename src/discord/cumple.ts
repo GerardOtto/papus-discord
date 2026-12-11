@@ -1,13 +1,15 @@
 // Cumpleaños en Discord (config/cumpleanos.json; GyroP, 18 nov. 2026): cada minuto, la insignia del pastel a quien
 // cumple hoy y, una vez al día desde las 12:00, el aviso de Ruko en #general con los de hoy (con @) y los de los
-// próximos 7 días (sin @). /cumple de Teto: ver el de un Papu; GyroP y los Mods lo cambian o lo borran.
-import { MessageFlags, type ChatInputCommandInteraction, type Guild, type SendableChannels } from "discord.js";
+// próximos 7 días (sin @). /cumple de Teto: ver el de un Papu; GyroP y los admins lo cambian o lo borran.
+import { AttachmentBuilder, MessageFlags, type ChatInputCommandInteraction, type Guild, type SendableChannels } from "discord.js";
 import type { BotId } from "../config";
 import type { CoinService } from "../coins/service";
+import { ESTILOS_CUMPLE, renderBannerCumple } from "../cumpleanos/banner";
 import { lineaProximo, type CumpleService } from "../cumpleanos/service";
 import { logError, type LogFn } from "../log";
 import type { Phrases } from "../phrases/catalog";
 import { fechaTexto, leerFecha } from "../setup/cumple";
+import { dayKey } from "../time";
 import { findTextChannel } from "./channels";
 
 /** Días que muestra /cumple proximos. */
@@ -76,10 +78,41 @@ export class CumpleDiscord {
     let content = out.join("\n");
     if (content.length > 1990) content = `${content.slice(0, 1985)}…`;
     const ch = await this.d.sendable(bot, canal.id);
+    // Un banner por Papu (GyroP, 7 dic. 2026); si falla, sale el texto solo.
+    const files = await this.banners(a.hoyPapus.slice(0, 10), now);
     // Solo se etiqueta a los que cumplen hoy (los de los próximos días salen sin notificar).
-    await ch.send({ content, allowedMentions: { users: a.hoyPapus } });
+    await ch.send({ content, files, allowedMentions: { users: a.hoyPapus } });
     this.d.log(`🎂 Aviso de cumpleaños: ${a.hoyPapus.length} Papus y ${a.hoyVocaloids.length} Vocaloids hoy, ${a.pronto.length} pronto`);
     return true;
+  }
+
+  /** Banners de cumpleaños (estilos en rotación, Vocaloids al azar). */
+  async banners(ids: readonly string[], now = Date.now()): Promise<AttachmentBuilder[]> {
+    const g = this.d.guild();
+    const [y, m, d] = dayKey(new Date(now), this.c.timeZone).split("-").map(Number);
+    const fecha = fechaTexto({ dia: d!, mes: m! });
+    const out: AttachmentBuilder[] = [];
+    for (const id of ids) {
+      try {
+        const mb = g.members.cache.get(id) ?? (await g.members.fetch(id).catch(() => null));
+        if (!mb) continue;
+        const avatar = await fetch(mb.displayAvatarURL({ extension: "png", size: 512 }), { signal: AbortSignal.timeout(15_000) })
+          .then(async (r) => (r.ok ? Buffer.from(await r.arrayBuffer()) : null))
+          .catch(() => null);
+        const png = await renderBannerCumple({
+          estilo: this.c.siguienteEstilo(ESTILOS_CUMPLE),
+          nombre: mb.displayName,
+          avatar,
+          fecha,
+          multiplicador: this.c.settings.multiplicador,
+          seed: (y! * 400 + m! * 31 + d!) * 13 + Number(BigInt(id) % 9973n),
+        });
+        out.push(new AttachmentBuilder(png, { name: `cumple-${out.length + 1}.png` }));
+      } catch (e) {
+        logError(`banner de cumpleaños (${id})`, e);
+      }
+    }
+    return out;
   }
 
   /** /cumple ver|poner|borrar. */
@@ -110,7 +143,7 @@ export class CumpleDiscord {
       const quien = papu.id === i.user.id ? "Tu cumpleaños" : `El cumpleaños de <@${papu.id}>`;
       return void (await reply(f ? `🎂 ${quien}: **${fechaTexto(f)}**.` : papu.id === i.user.id ? "🎂 Aún no registras tu cumpleaños: hazlo en #tus-roles." : `🎂 <@${papu.id}> no ha registrado su cumpleaños.`));
     }
-    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await reply("Cambiar cumpleaños es solo de GyroP y los Mods. 🎂"));
+    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await reply("Cambiar cumpleaños es solo de GyroP y los admins. 🎂"));
     if (sub === "borrar") {
       const tenia = await this.c.borrar(papu.id);
       await this.d.report(`🎂 <@${i.user.id}> borró el cumpleaños de <@${papu.id}>.`);

@@ -25,7 +25,7 @@
     "probabilidad": 0.34,
     "maxTurnos": 30
   },
-  "$raid": "Raid de jefe (GyroP, 28 nov. 2026): un jefe contra un equipo de 'equipo' Vocaloids, una vez al día a las 'horario' (zona de arriba) en el canal de las peleas; los Mods la lanzan cuando quieran con /pelea modo:jefe en el canal donde la usan, y las membresías según 'raids.dia' de config/membresias.json (Baguette y Celular 1, Triple Baka 3), siempre en #casino. La vida del jefe se ajusta en cada raid para que gane cerca del 'objetivoJefe' de las veces; suma 'ataqueExtra' de ataque y, con 'area.probabilidad' por turno, daña 'area.dano' a los demás integrantes. Apuestas libres (varios boletos por Papu, hasta 'maximoPorRaid' en total) al jefe, al equipo o a que un integrante siga vivo al final, con cuota FIJA (simulando, con el margen y los topes de 'apuestas'). 'jefes' vacío = los invitados especiales y los jefes propios (grupo 'jefe', 30 nov. 2026: Goku Ultra Instinto, Banica Conchita, Sateriasis Venomania, Shrek y Gallerian Marlon; 2 dic. 2026: Riliane, Nemesis Sudou, Kayo Sudou y Margarita Blankenheim; no pelean en el 1vs1 ni van en el equipo). Un jefe puede traer 'habilidad' (src/peleas/raid.ts): migatte (esquiva el primer golpe de cada integrante y se cansa), devorar (se come a un integrante débil y se cura) , seduccion (un integrante se pasa a su bando hasta que el jefe cae), soborno (un integrante deja de pelear pero cuenta como vivo), reverencia (uno se arrodilla 'turnos' turnos y sus golpes no le hacen daño), furia (cada 'paso' de vida perdida suma 'ataque', hasta 'maximo'), envidia (le quita 'robo' de ataque al que más tiene, una vez por cada uno de los 'objetos') o dormir (uno se duerme 'turnos' turnos: no pelea ni lo atacan); en seducción, soborno y reverencia, 'inmunes' no caen. Las frases son escenas: 'jefe' y 'heroe' salen como diálogo, 'nota' en la línea del evento.",
+  "$raid": "Raid de jefe (GyroP, 28 nov. 2026): un jefe contra un equipo de 'equipo' Vocaloids, una vez al día a las 'horario' (zona de arriba) en el canal de las peleas; los Mods la lanzan cuando quieran con /pelea modo:jefe en el canal donde la usan, y las membresías según 'raids.dia' de config/membresias.json (Baguette y Celular 1, Triple Baka 3), siempre en #casino. La vida del jefe se ajusta en cada raid para que gane cerca del 'objetivoJefe' de las veces; suma 'ataqueExtra' de ataque y, con 'area.probabilidad' por turno, daña 'area.dano' a los demás integrantes. Apuestas libres (varios boletos por Papu, hasta 'maximoPorRaid' en total) al jefe, al equipo o a que un integrante siga vivo al final, con cuota FIJA (simulando, con el margen y los topes de 'apuestas'). 'jefes' vacío = los invitados especiales y los jefes propios (grupo 'jefe', 30 nov. 2026: Goku Ultra Instinto, Banica Conchita, Sateriasis Venomania, Shrek y Gallerian Marlon; 2 dic. 2026: Riliane, Nemesis Sudou, Kayo Sudou y Margarita Blankenheim; 11 dic. 2026: Yairo Pi, idea de Nyrex por su Triple Baka (Ado, también de Nyrex, es especial: pelea en el 1vs1 y sale de jefa con su habilidad); no pelean en el 1vs1 ni van en el equipo). Un jefe puede traer 'habilidad' (src/peleas/raid.ts): migatte (esquiva el primer golpe de cada integrante y se cansa), devorar (se come a un integrante débil y se cura) , seduccion (un integrante se pasa a su bando hasta que el jefe cae), soborno (un integrante deja de pelear pero cuenta como vivo), reverencia (uno se arrodilla 'turnos' turnos y sus golpes no le hacen daño), furia (cada 'paso' de vida perdida suma 'ataque', hasta 'maximo'), envidia (le quita 'robo' de ataque al que más tiene, una vez por cada uno de los 'objetos') dormir (uno se duerme 'turnos' turnos: no pelea ni lo atacan) grito (daña 'dano' a todos los que siguen en pie, 'sube' más en cada grito, hasta 'maximo'; con 'dueto', llama a 'vocaloid' si no está en el equipo y golpean juntos a un integrante con los dos ataques + 'extra', hasta su 'maximo') o invocar (manda a pelear a uno de 'vocaloids' que no esté en el equipo: golpea a un integrante con su ataque + 'extra'; hasta 'maximo'; con 'reinicio', una vez bajo 'umbral' de vida recupera 'cura'); en seducción, soborno, reverencia y grito, 'inmunes' no caen. Las frases son escenas: 'jefe' y 'heroe' salen como diálogo, 'nota' en la línea del evento.",
   "raid": {
     "activo": true,
     "horario": "19:00",
@@ -1066,6 +1066,43 @@
         }
       }
     },
+    "abo": {
+      "nombre": "Abo",
+      "color": "#2FA7B8",
+      "grupo": "especial",
+      "por": "Invitado especial (idea de Nyrex por su Triple Baka, 11 dic. 2026): el peluche de Ado (mercancía de sus giras), que los fans llaman «Abo» y ponen a girar en tornamesas en mil memes, sobre todo «Gyaru!» y «Shake yo booty»; hasta tiene sello de verificado (video de Ado, 8 oct. 2026). Es de felpa: aguanta y absorbe golpes, pega suave y, como siempre está girando, cuesta atinarle. No habla: pone la misma cara de siempre.",
+      "vida": 31,
+      "ataque": 4,
+      "defensa": 3,
+      "agilidad": 40,
+      "acciones": {
+        "ataque": 35,
+        "bloqueo": 25,
+        "esquiva": 30,
+        "especial": 10
+      },
+      "movimientos": {
+        "ataque": [
+          "se lanza girando desde la tornamesa",
+          "grita «¡Gyaru!» y embiste con la cabeza de felpa",
+          "gira y golpea con la rosa azul"
+        ],
+        "bloqueo": [
+          "absorbe el golpe: es de felpa",
+          "se pone a hacer shake yo booty y el golpe rebota",
+          "ni se inmuta y pone la misma cara de siempre"
+        ],
+        "esquiva": [
+          "gira en la tornamesa y el golpe pasa de largo",
+          "da tantas vueltas que nadie le atina"
+        ],
+        "especial": {
+          "nombre": "Shake yo booty",
+          "texto": "suena «Shake yo booty», se sube a la tornamesa y menea, gira y menea hasta marear a su rival",
+          "dano": 8
+        }
+      }
+    },
     "goku": {
       "nombre": "Goku Ultra Instinto",
       "color": "#B8C4D6",
@@ -1617,6 +1654,161 @@
             "haku": {
               "heroe": "Por fin alguien me deja descansar…"
             }
+          }
+        }
+      }
+    },
+    "ado": {
+      "nombre": "Ado",
+      "color": "#2F4FD8",
+      "grupo": "especial",
+      "por": "Invitada especial y jefa de raid (idea de Nyrex por su Triple Baka, 11 dic. 2026; también pelea en el 1vs1 y corre desde el mismo día, pedido de GyroP): Ado, la cantante japonesa que empezó cantando Vocaloid en internet y debutó en 2020 con Usseewa («¡qué molesto!»); los fans le dicen «la gritona». Nunca muestra su cara (solo su silueta y su dibujo), llenó el Estadio Nacional de Japón en Shinzou y cantó a dúo con Miku (video del 8 oct. 2026). Su voz es su arma: grita sin perder la voz y cada grito es más fuerte.",
+      "vida": 26,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 15,
+        "esquiva": 25,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "grita «¡Usseewa!» a quemarropa",
+          "suelta una nota altísima",
+          "lanza una rosa azul"
+        ],
+        "bloqueo": [
+          "se esconde detrás de su silueta",
+          "se cubre con el micrófono"
+        ],
+        "esquiva": [
+          "nadie le ve la cara: el golpe atraviesa su silueta",
+          "se apaga la luz del escenario y ya no está"
+        ],
+        "especial": {
+          "nombre": "Shinzou",
+          "texto": "sube al escenario del Estadio Nacional y la voz de todo el estadio cae encima",
+          "dano": 10
+        }
+      },
+      "habilidad": {
+        "nombre": "Usseewa",
+        "descripcion": "A veces grita «¡Usseewa!» con todo: daña a todo el equipo en pie, 2 el primer grito, 3 el segundo y 4 el tercero (hasta 3 por raid). Abo es un peluche y no tiene orejas; con Miku no grita: canta. Si Miku no está en el equipo, Ado la llama para atacar en pareja, como en «Sakura Biyori and Time Machine»: las dos golpean juntas a un integrante (hasta 2 por raid).",
+        "mecanica": {
+          "tipo": "grito",
+          "probabilidad": 0.2,
+          "dano": 2,
+          "sube": 1,
+          "maximo": 3,
+          "frases": [
+            "¡Usseewa!",
+            "¡Usseewa, usseewa, usseewa!",
+            "¡Ni en Silent Hill grité tanto!"
+          ],
+          "dueto": {
+            "probabilidad": 0.15,
+            "maximo": 2,
+            "extra": 0,
+            "vocaloid": "miku",
+            "nombre": "Miku",
+            "cancion": "Sakura Biyori and Time Machine",
+            "jefe": "Miku, ¿me ayudas? Como en Sakura Biyori and Time Machine.",
+            "invocado": "¡Cantemos juntas otra vez!"
+          },
+          "inmunes": {
+            "abo": {
+              "nota": "Abo es un peluche: no tiene orejas. Sigue girando como si nada."
+            },
+            "miku": {
+              "jefe": "¿Miku? Contigo no grito… contigo canto.",
+              "heroe": "¡Sakura Biyori and Time Machine otra vez!"
+            }
+          }
+        }
+      }
+    },
+    "gyrop": {
+      "nombre": "Yairo Pi",
+      "color": "#E0559B",
+      "grupo": "jefe",
+      "por": "Jefe de raid (11 dic. 2026, idea de Nyrex por su Triple Baka): GyroP («yairo pi»), el productor del canal y dueño del servidor, el «P» que nunca se ve. No pelea solo: manda a pelear a sus Vocaloids. Su foto es la de su perfil de Discord. Si la cosa se pone fea, reinicia el server; y si se enoja de verdad, lo borra.",
+      "vida": 24,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 20,
+        "esquiva": 25,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "lanza un parche en caliente",
+          "golpea con el teclado",
+          "suelta un render en 4K"
+        ],
+        "bloqueo": [
+          "se esconde detrás del logo: nadie ve al P",
+          "se cubre con la nube de Google"
+        ],
+        "esquiva": [
+          "se desconecta justo a tiempo",
+          "estaba en el PC sincronizando datos"
+        ],
+        "especial": {
+          "nombre": "Borrar el server",
+          "texto": "amenaza con borrar el server… y el golpe llega igual",
+          "dano": 11
+        }
+      },
+      "habilidad": {
+        "nombre": "Manda a pelear",
+        "descripcion": "A veces manda a pelear a uno de sus Vocaloids (Luka, Neru, Gumi, Haku, Miku o Teto; nunca a uno que esté en el equipo): llega, le pega a un integrante y se va. Hasta 4 por raid. Una vez, al quedar con menos del 30 % de vida, reinicia el server y recupera el 40 %.",
+        "mecanica": {
+          "tipo": "invocar",
+          "probabilidad": 0.25,
+          "maximo": 4,
+          "extra": 2,
+          "vocaloids": {
+            "luka": {
+              "nombre": "Luka",
+              "jefe": "¡Luka, a pelear! Te pago en atún.",
+              "invocado": "Solo porque es atún del bueno."
+            },
+            "neru": {
+              "nombre": "Neru",
+              "jefe": "Neru, suelta el celular y ve.",
+              "invocado": "Ya voy, ya voy… (sin soltar el celular)"
+            },
+            "gumi": {
+              "nombre": "Gumi",
+              "jefe": "¡Gumi, sal a pelear!",
+              "invocado": "¡Con zanahoria y todo!"
+            },
+            "haku": {
+              "nombre": "Haku",
+              "jefe": "Haku, deja el sake un rato.",
+              "invocado": "Un golpe y me vuelvo a dormir…"
+            },
+            "miku": {
+              "nombre": "Miku",
+              "jefe": "¡Miku, número 01, a escena!",
+              "invocado": "¡Puerro listo!"
+            },
+            "teto": {
+              "nombre": "Teto",
+              "jefe": "¡Teto, taladros encendidos!",
+              "invocado": "¡Por la baguette!"
+            }
+          },
+          "reinicio": {
+            "umbral": 0.3,
+            "cura": 0.4,
+            "frase": "Un momento… reinicio el server.",
+            "nota": "Todos los bots se desconectan un segundo."
           }
         }
       }

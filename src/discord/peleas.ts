@@ -97,7 +97,7 @@ export interface PeleasDiscordDeps {
   owners: ReadonlySet<string>;
   /** GyroP o un Mod: tambien lanzan o cancelan peleas (pedido de GyroP, 8 nov. 2026). Sin esto, solo GyroP. */
   isStaff?: (userId: string) => Promise<boolean>;
-  /** Membresías y prestigio: lanzan peleas con /pelea (PLAN §2). Sin esto, solo GyroP y los Mods. */
+  /** Membresías y prestigio: lanzan peleas con /pelea (PLAN §2). Sin esto, solo GyroP y los admins. */
   lanzar?: LanzarPort;
   guild: () => Guild;
   sendable: (bot: BotId, channelId: string) => Promise<SendableChannels>;
@@ -331,12 +331,12 @@ export class PeleasDiscord {
       return this.raids.comando(i, staff);
     }
     if (i.options.getBoolean("cancelar")) {
-      if (!staff) return void (await i.reply({ content: this.d.lanzar ? "Cancelar peleas es solo de GyroP y los Mods. 🥖" : "¡Eso solo lo usan GyroP y los Mods! 🥖", flags: MessageFlags.Ephemeral }));
+      if (!staff) return void (await i.reply({ content: this.d.lanzar ? "Cancelar peleas es solo de GyroP y los admins. 🥖" : "¡Eso solo lo usan GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral }));
       const res = this.s.cancel();
       if (!res) return void (await i.reply({ content: "No hay ninguna pelea en curso.", flags: MessageFlags.Ephemeral }));
       // Solo los temporizadores de la pelea: stop() también apaga las raids (30 nov. 2026: dejó congelada la de Banica).
       this.clearTimers();
-      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${this.d.owners.has(i.user.id) ? "GyroP" : "Un Mod"} canceló esta pelea: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
+      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${this.d.owners.has(i.user.id) ? "GyroP" : "Un admin"} canceló esta pelea: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
       this.banner = null;
       const total = res.devueltas.reduce((a, x) => a + x.cantidad, 0);
       return void (await i.reply({ content: `🚫 Pelea cancelada: devolví ${fmt(total)} Shaulitas a ${res.devueltas.length} Papus.`, flags: MessageFlags.Ephemeral }));
@@ -353,13 +353,13 @@ export class PeleasDiscord {
   private async desdeRoster(i: ButtonInteraction, modo: ModoRoster, elegidos: (FighterId | null)[]): Promise<string> {
     const staff = await this.esStaff(i.user.id);
     if (modo !== "jefe") return this.lanzarPelea(i.user.id, staff, modo, elegidos, i.channelId);
-    if (!staff) return "Elegir el jefe de la raid es solo de GyroP y los Mods. 👹";
+    if (!staff) return "Elegir el jefe de la raid es solo de GyroP y los admins. 👹";
     if (!this.raids) return "Las raids de jefe están apagadas por ahora. 👹";
     return this.raids.lanzarElegida(i.channelId, elegidos[0] ?? null, elegidos.slice(1));
   }
 
   /**
-   * Lanza un 1vs1 o un 2vs2 y devuelve el texto para quien lo pidió. GyroP y los Mods: en el canal donde están. Un Papu
+   * Lanza un 1vs1 o un 2vs2 y devuelve el texto para quien lo pidió. GyroP y los admins: en el canal donde están. Un Papu
    * con membresía (PLAN §2): según su nivel lanza 1 a 3 peleas al día, al azar o eligiendo a los luchadores; el premio
    * de prestigio da 1 a la semana eligiendo. Va siempre a #casino, con «lanzada por @Papu».
    */
@@ -373,7 +373,7 @@ export class PeleasDiscord {
       return ok ? `⚔️ ¡Pelea lanzada! ${this.name(a)} vs ${this.name(b)}.` : "No pude lanzarla (¿ya hay otra en curso?).";
     }
     const v = await this.viaDe(userId);
-    if (!v) return "¡Eso solo lo usan GyroP y los Mods! 🥖";
+    if (!v) return "¡Eso solo lo usan GyroP y los admins! 🥖";
     const { l, n, via } = v;
     if (!via) {
       const dia = n?.peleas.dia ?? 0;

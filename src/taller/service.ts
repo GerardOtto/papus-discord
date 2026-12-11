@@ -1,6 +1,7 @@
 // Taller de los Papus (PLAN §2; decisiones de GyroP del 13 nov. 2026): lo que las membresías escriben con /aportar.
 // Atún y más: preguntas de trivia y adivinanzas de boda. Baguette y más: la frase del especial de un luchador del 1vs1.
-// Celular y más: proponer un luchador invitado (1 por temporada). Triple Baka: proponer un consumible del mercado
+// Celular y más: proponer luchadores invitados de peleas y raids (Celular 1 por temporada, Triple Baka 2; puede ser el
+// mismo Papu: `invitados` en config/membresias.json). Triple Baka: proponer un consumible del mercado
 // negro. Todo queda pendiente hasta que GyroP o un Mod lo aprueba; lo aprobado se usa solo y con crédito (las
 // preguntas y adivinanzas, también para su autor: el autor sí las juega). Los luchadores y consumibles los agrega
 // GyroP a mano. Sin Discord: src/discord/taller.ts.
@@ -52,6 +53,11 @@ export const NOMBRE_APORTE: Record<TipoAporte, string> = {
   luchador: "luchador invitado",
   consumible: "consumible del mercado negro",
 };
+
+/** Luchadores invitados que puede proponer por temporada (sin el campo en la config, 1). */
+export function invitadosPorTemporada(n: NivelMembresia | null): number {
+  return n ? (n.invitados ?? 1) : 0;
+}
 
 /** ¿Su nivel alcanza para este aporte? (los niveles son acumulativos: vale el orden de config/membresias.json). */
 export function puedeAportar(niveles: readonly NivelMembresia[], n: NivelMembresia | null, tipo: TipoAporte): boolean {

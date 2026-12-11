@@ -617,7 +617,310 @@ const incendio: Efecto = {
   },
 };
 
+// ───────────────── escenas de la temporada 3 (GyroP, 11 dic. 2026: «genera más escenas… sé creativo») ─────────────────
+// Pensadas sobre todo para ir encima de un escenario (foto o escenario de Project DIVA): `sobreFoto` solo pone la luz y lo
+// que se mueve; `atras` dibuja una escena completa por si el fondo no trae foto.
+
+/** Chispazo de cuatro puntas (brillo de agua, de escenario o de estrella). */
+function chispazo(ctx: SKRSContext2D, x: number, y: number, r: number, color: string, a: number) {
+  if (a <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = a;
+  halo(ctx, x, y, r * 2.2, rgba(color, 0.5));
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let k = 0; k < 8; k++) {
+    const ang = (k * Math.PI) / 4, rr = k % 2 ? r * 0.18 : r;
+    ctx.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// Pétalos de cerezo: caen girando y con viento (lejos, chicos y lentos; cerca, grandes y por delante).
+const SAKURA_LEJOS = repetir(semillas(26, 211), 3);
+const SAKURA_CERCA = repetir(semillas(8, 213), 2);
+
+function petalo(ctx: SKRSContext2D, x: number, y: number, s: number, giro: number, color: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(giro);
+  ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(giro * 1.7)));
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, -s);
+  ctx.bezierCurveTo(s * 0.9, -s * 0.8, s * 0.8, s * 0.6, 0, s);
+  ctx.bezierCurveTo(-s * 0.8, s * 0.6, -s * 0.9, -s * 0.8, -s * 0.2, -s * 0.9);
+  ctx.lineTo(0, -s * 0.6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function lluviaSakura(ctx: SKRSContext2D, t: number, lista: number[][], tam: number, vueltas: number, alfa: number) {
+  for (const [x0, y0, s, fase, giro] of lista) {
+    const p = frac(y0! + t * vueltas);
+    const x = ((x0! * W + p * 220 + Math.sin((p * 2 + fase!) * TAU) * 26) % (W + 40)) - 20;
+    petalo(ctx, x, p * (H + 40) - 20, tam * (0.6 + s! * 0.8), (p * 2 + giro!) * TAU, `rgba(255,${185 + Math.round(s! * 40)},${210 + Math.round(fase! * 30)},${alfa})`);
+  }
+}
+
+const sakura: Efecto = {
+  nombre: "Pétalos de cerezo",
+  atras: (ctx, t, [a = "#3A1430", b = "#F4A0B8"]) => {
+    cielo(ctx, a, b);
+    halo(ctx, W * 0.78, H * 0.3, 260, "rgba(255,230,240,0.35)");
+    // Copas de cerezo en la parte de arriba.
+    for (const [x, y, r] of semillas(14, 217)) halo(ctx, x! * W, y! * H * 0.25, 70 + r! * 80, "rgba(255,190,215,0.55)");
+    lluviaSakura(ctx, t, SAKURA_LEJOS, 4, 1 / 3, 0.75);
+  },
+  sobreFoto: (ctx, t) => {
+    ctx.fillStyle = "rgba(255,170,200,0.08)";
+    ctx.fillRect(0, 0, W, H);
+    lluviaSakura(ctx, t, SAKURA_LEJOS, 4, 1 / 3, 0.85);
+  },
+  delante: (ctx, t) => lluviaSakura(ctx, t, SAKURA_CERCA, 8, 1 / 2, 0.9),
+};
+
+// Playa: sol de verano con reflejos, destellos en el agua y burbujas que suben por delante.
+const BRILLOS_AGUA = semillas(26, 221);
+const BURBUJAS = repetir(semillas(10, 223), 2);
+const RAYOS_SOL = semillas(9, 227);
+
+function solVerano(ctx: SKRSContext2D, t: number, x: number, y: number) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (const [ang, largo, fase] of RAYOS_SOL) {
+    const a = ang! * Math.PI * 0.9 + Math.PI * 0.05;
+    const al = 0.07 + 0.06 * Math.sin((t * 2 + fase!) * TAU);
+    const g = ctx.createLinearGradient(x, y, x - Math.cos(a) * 600, y + Math.sin(a) * 600);
+    g.addColorStop(0, `rgba(255,245,200,${al})`);
+    g.addColorStop(1, "rgba(255,245,200,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    const l = 420 + largo! * 300;
+    ctx.lineTo(x - Math.cos(a - 0.05) * l, y + Math.sin(a - 0.05) * l);
+    ctx.lineTo(x - Math.cos(a + 0.05) * l, y + Math.sin(a + 0.05) * l);
+    ctx.fill();
+  }
+  halo(ctx, x, y, 170, "rgba(255,250,215,0.55)");
+  halo(ctx, x, y, 60, "rgba(255,255,240,0.9)");
+  ctx.restore();
+}
+
+function brillosAgua(ctx: SKRSContext2D, t: number, y0: number, y1: number) {
+  for (const [x, y, r, fase] of BRILLOS_AGUA) {
+    const a = Math.max(0, Math.sin((t * 2 + fase!) * TAU)) ** 3;
+    chispazo(ctx, x! * W, y0 + y! * (y1 - y0), 5 + r! * 8, "#FFFFFF", a * 0.9);
+  }
+}
+
+function burbujas(ctx: SKRSContext2D, t: number, lista: number[][], tam: number, vueltas: number) {
+  for (const [x0, y0, r, fase] of lista) {
+    const p = frac(y0! + t * vueltas);
+    const x = x0! * W + Math.sin((p * 3 + fase!) * TAU) * 10, y = H + 20 - p * (H + 40), rr = tam * (0.5 + r!);
+    ctx.strokeStyle = `rgba(255,255,255,${0.55 * Math.sin(p * Math.PI)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, y, rr, 0, TAU);
+    ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,255,${0.6 * Math.sin(p * Math.PI)})`;
+    ctx.beginPath();
+    ctx.arc(x - rr * 0.35, y - rr * 0.35, rr * 0.25, 0, TAU);
+    ctx.fill();
+  }
+}
+
+const playa: Efecto = {
+  nombre: "Playa",
+  atras: (ctx, t, [a = "#1E6FD9", b = "#7FD6F5"]) => {
+    cielo(ctx, a, b);
+    // Mar con el horizonte bajo y arena abajo.
+    const mar = ctx.createLinearGradient(0, H * 0.58, 0, H * 0.82);
+    mar.addColorStop(0, "#1C8FC9");
+    mar.addColorStop(1, "#3FD0D8");
+    ctx.fillStyle = mar;
+    ctx.fillRect(0, H * 0.58, W, H * 0.24);
+    ctx.fillStyle = "#F2DDAE";
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H * 0.82 + Math.sin(x / 90 + t * TAU) * 4);
+    ctx.lineTo(W, H);
+    ctx.fill();
+    brillosAgua(ctx, t, H * 0.6, H * 0.8);
+    solVerano(ctx, t, W * 0.9, H * 0.12);
+  },
+  sobreFoto: (ctx, t) => {
+    ctx.fillStyle = "rgba(255,220,150,0.06)";
+    ctx.fillRect(0, 0, W, H);
+    brillosAgua(ctx, t, H * 0.45, H * 0.85);
+    solVerano(ctx, t, W * 0.92, H * 0.06);
+  },
+  delante: (ctx, t) => burbujas(ctx, t, BURBUJAS, 7, 1 / 2),
+};
+
+// Concierto: haces de focos de colores que barren el escenario, polvo en el aire y confeti por delante.
+const FOCOS_ESC = semillas(6, 231);
+const CONFETI = repetir(semillas(18, 233), 2);
+const POLVO = semillas(40, 237);
+
+function haces(ctx: SKRSContext2D, t: number, cols: string[], alfa: number) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  FOCOS_ESC.forEach(([x0, fase, largo], i) => {
+    const x = (0.12 + x0! * 0.8) * W, ang = Math.sin((t + fase!) * TAU) * 0.45 + (x / W - 0.5) * -0.5;
+    const col = cols[i % cols.length]!;
+    const l = H * (1.3 + largo! * 0.5), ancho = 70 + largo! * 50;
+    const g = ctx.createLinearGradient(x, -10, x + Math.sin(ang) * l, -10 + Math.cos(ang) * l);
+    g.addColorStop(0, rgba(col, alfa));
+    g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - 6, -10);
+    ctx.lineTo(x + 6, -10);
+    ctx.lineTo(x + Math.sin(ang) * l + Math.cos(ang) * ancho, -10 + Math.cos(ang) * l - Math.sin(ang) * ancho);
+    ctx.lineTo(x + Math.sin(ang) * l - Math.cos(ang) * ancho, -10 + Math.cos(ang) * l + Math.sin(ang) * ancho);
+    ctx.fill();
+    halo(ctx, x, -4, 34, rgba(col, 0.8));
+  });
+  ctx.restore();
+}
+
+function confeti(ctx: SKRSContext2D, t: number, cols: string[]) {
+  for (const [x0, y0, s, fase, c] of CONFETI) {
+    const p = frac(y0! + t / 2);
+    ctx.save();
+    ctx.translate(x0! * W + Math.sin((p * 2 + fase!) * TAU) * 30, p * (H + 30) - 15);
+    ctx.rotate((p * 4 + fase!) * TAU);
+    ctx.scale(1, Math.cos((p * 6 + fase!) * TAU));
+    ctx.fillStyle = cols[Math.floor(c! * cols.length) % cols.length]!;
+    ctx.fillRect(-4 - s! * 3, -2.5, 8 + s! * 6, 5);
+    ctx.restore();
+  }
+}
+
+const COLORES_CONCIERTO = ["#39C5BB", "#FF5FA2", "#FFD23F", "#7A5CFF", "#FF7A2F"];
+
+const concierto: Efecto = {
+  nombre: "Concierto",
+  atras: (ctx, t, colores) => {
+    const cols = colores.length >= 3 ? colores.slice(2) : COLORES_CONCIERTO;
+    cielo(ctx, colores[0] ?? "#08061A", colores[1] ?? "#231446");
+    // Escenario: tarima con luces en el borde.
+    ctx.fillStyle = "#0B0818";
+    ctx.fillRect(0, H * 0.78, W, H * 0.22);
+    for (let i = 0, x = 20; x < W; i++, x += 40) {
+      const on = Math.sin((t * 4 + i * 0.25) * TAU) > 0;
+      halo(ctx, x, H * 0.79, 16, rgba(cols[i % cols.length]!, on ? 0.8 : 0.25));
+    }
+    haces(ctx, t, cols, 0.35);
+    for (const [x, y, r, fase] of POLVO) {
+      ctx.fillStyle = `rgba(255,255,255,${0.25 * (0.5 + 0.5 * Math.sin((t * 2 + fase!) * TAU))})`;
+      ctx.beginPath();
+      ctx.arc(x! * W, y! * H * 0.8, 0.6 + r!, 0, TAU);
+      ctx.fill();
+    }
+  },
+  sobreFoto: (ctx, t, colores) => haces(ctx, t, colores.length >= 3 ? colores.slice(2) : COLORES_CONCIERTO, 0.28),
+  delante: (ctx, t, colores) => confeti(ctx, t, colores.length >= 3 ? colores.slice(2) : COLORES_CONCIERTO),
+};
+
+// Fuegos artificiales: estallidos que se abren y se apagan por turnos (cada uno dura un tramo del bucle).
+const ESTALLIDOS = semillas(6, 241);
+
+function estallidos(ctx: SKRSContext2D, t: number, cols: string[], escala: number) {
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  ESTALLIDOS.forEach(([x0, y0, r, fase, c], i) => {
+    const p = frac(t + fase!);
+    if (p > 0.7) return; // el resto del tramo, apagado
+    const q = p / 0.7, rad = (60 + r! * 60) * escala * (1 - (1 - q) ** 3), a = (1 - q) ** 1.5;
+    const col = cols[Math.floor(c! * cols.length + i) % cols.length]!;
+    const x = (0.08 + x0! * 0.88) * W, y = (0.12 + y0! * 0.4) * H + q * 18;
+    halo(ctx, x, y, rad * 1.2, rgba(col, 0.18 * a));
+    ctx.fillStyle = rgba(col, a);
+    for (let k = 0; k < 22; k++) {
+      const ang = (k / 22) * TAU;
+      for (const f of [1, 0.88, 0.76]) {
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(ang) * rad * f, y + Math.sin(ang) * rad * f + q * q * 14 * f, 2.2 * f * escala, 0, TAU);
+        ctx.fill();
+      }
+    }
+  });
+  ctx.restore();
+}
+
+const COLORES_FUEGOS = ["#FF5F7A", "#FFD23F", "#5FD3FF", "#B07CFF", "#7CFF9A"];
+
+const fuegosArtificiales: Efecto = {
+  nombre: "Fuegos artificiales",
+  atras: (ctx, t, colores) => {
+    cielo(ctx, colores[0] ?? "#05061A", colores[1] ?? "#1A1440");
+    for (const [x, y, r, fase] of ESTRELLAS.slice(0, 40)) {
+      ctx.fillStyle = `rgba(255,255,255,${0.2 + 0.4 * (0.5 + 0.5 * Math.sin((t * 2 + fase!) * TAU))})`;
+      ctx.beginPath();
+      ctx.arc(x! * W, y! * H * 0.7, 0.7 + r!, 0, TAU);
+      ctx.fill();
+    }
+    estallidos(ctx, t, colores.length >= 3 ? colores.slice(2) : COLORES_FUEGOS, 1);
+    pueblo(ctx, H + 4, 0.9, "#05040E", "#FFB347", t);
+  },
+  sobreFoto: (ctx, t, colores) => estallidos(ctx, t, colores.length >= 3 ? colores.slice(2) : COLORES_FUEGOS, 1),
+};
+
+// Cielo estrellado con estrellas fugaces y brillos por delante.
+const FUGACES = semillas(3, 251);
+const BRILLOS = repetir(semillas(10, 253), 2);
+
+function fugaces(ctx: SKRSContext2D, t: number) {
+  FUGACES.forEach(([x0, y0, largo, fase]) => {
+    const p = frac(t + fase!);
+    if (p > 0.35) return;
+    const q = p / 0.35, x = (0.3 + x0! * 0.7) * W - q * 380, y = y0! * H * 0.45 + q * 160, l = 90 + largo! * 80;
+    const g = ctx.createLinearGradient(x, y, x + l, y - l * 0.42);
+    g.addColorStop(0, `rgba(255,255,255,${Math.sin(q * Math.PI)})`);
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + l, y - l * 0.42);
+    ctx.stroke();
+    halo(ctx, x, y, 10, `rgba(255,255,255,${0.8 * Math.sin(q * Math.PI)})`);
+  });
+}
+
+const estrellas: Efecto = {
+  nombre: "Estrellas fugaces",
+  atras: (ctx, t, [a = "#04061C", b = "#1C2A5A", c = "#9FD8FF"]) => {
+    cielo(ctx, a, b);
+    halo(ctx, W * 0.6, H * 0.5, 420, rgba(c, 0.12)); // vía láctea
+    for (const [x, y, r, fase] of ESTRELLAS) {
+      ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.65 * (0.5 + 0.5 * Math.sin((t * 2 + fase!) * TAU))})`;
+      ctx.beginPath();
+      ctx.arc(x! * W, y! * H, 0.7 + r! * 1.5, 0, TAU);
+      ctx.fill();
+    }
+    fugaces(ctx, t);
+  },
+  sobreFoto: (ctx, t) => fugaces(ctx, t),
+  delante: (ctx, t, [, , c = "#9FD8FF"]) => {
+    for (const [x0, y0, r, fase] of BRILLOS) {
+      const p = frac(y0! + t / 2);
+      chispazo(ctx, x0! * W, H - p * H * 0.9, 4 + r! * 6, c, Math.sin(p * Math.PI) * (0.5 + 0.5 * Math.sin((p * 4 + fase!) * TAU)));
+    }
+  },
+};
+
 export const EFECTOS: Record<string, Efecto> = {
+  sakura,
+  playa,
+  concierto,
+  "fuegos-artificiales": fuegosArtificiales,
+  estrellas,
   pueblo: puebloNoche,
   incendio,
   nieve,

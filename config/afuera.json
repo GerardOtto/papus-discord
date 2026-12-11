@@ -1,0 +1,9 @@
+{
+  "$comment": "Papus fuera del servidor (plan del 10 dic. 2026): la app de Teto instalada en la cuenta del Papu. La XP ganada afuera vale config/niveles.json → multiplicadorAfuera.",
+  "$premioNemesis": "Shaulitas por cobrar para quien no es de Papus y le gana a un Papu en la Ruleta de Némesis amistosa (/retar). Una vez por persona en toda la vida, sin vencimiento ni requisito de antigüedad de la cuenta (GyroP: no vale la pena hacerse cuentas falsas por esto). Se pagan al entrar a Papus con cualquier invitación. Cuentan como ganadas (regla 1).",
+  "premioNemesis": 100,
+  "$premioReferido": "Shaulitas para el Papu que trajo a alguien: el último Papu que jugó con esa persona afuera. Sin tope diario; solo la primera vez que esa cuenta entra a Papus (salir y volver no cuenta).",
+  "premioReferido": 50,
+  "$ruleta": "Ruleta amistosa de afuera (/retar): sin apuesta; mismas recámaras y tiempos que config/nemesis.json.",
+  "ruleta": { "recamaras": 6, "aceptarMinutos": 3, "turnoSegundos": 30 }
+}

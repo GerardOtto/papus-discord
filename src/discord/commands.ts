@@ -16,6 +16,13 @@ export interface CastMember {
   name: string;
 }
 
+/**
+ * Quién ve los comandos de GyroP en Discord (8 dic. 2026, src/moderation/staff.ts): «Ver el registro de auditoría», que
+ * tienen GyroP (dueño) y los 👑 Admin. Los de moderación (machetazo, advertir) piden «Moderar miembros», que tienen
+ * también los 🛡️ Mod. Igual cada comando revisa el rango al usarse.
+ */
+const STAFF = PermissionFlagsBits.ViewAuditLog;
+
 /** Los quince Vocaloids del servidor, para elegir quien habla en /charla (Discord admite hasta 25 opciones). */
 const VOCALOID_CHOICES = (
   [
@@ -61,13 +68,13 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("reiniciar-cuota")
           .setDescription("Devuelve los mensajes de hoy a todos los Papus, o a uno (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addUserOption((o) => o.setName("papu").setDescription("Solo a este Papu (si lo dejas vacío, a todos)"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("charla")
           .setDescription("Un Vocaloid escribe ahora mismo por su cuenta en #general (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addStringOption((o) => o.setName("vocaloid").setDescription("Quién habla (si lo dejas vacío, le toca al siguiente)").addChoices(...VOCALOID_CHOICES))
           .addStringOption((o) => o.setName("tema").setDescription("De qué habla (si lo dejas vacío, elige solo)").setMaxLength(300))
           .addStringOption((o) => o.setName("a").setDescription("A qué Vocaloid le pregunta con @ (le contesta una vez)").addChoices(...VOCALOID_CHOICES))
@@ -80,13 +87,13 @@ export function commandsFor(
           .toJSON(),
         new SlashCommandBuilder()
           .setName("boda")
-          .setDescription("Lanza una boda en #general: una Vocaloid deja su adivinanza (membresías, GyroP y Mods)")
+          .setDescription("Lanza una boda en #general: una Vocaloid deja su adivinanza (membresías, GyroP y admins)")
           .addStringOption((o) => o.setName("vocaloid").setDescription("Quién la deja (vacío = al azar; elegir es de 📱 Celular y más)").addChoices(...BRIDE_CHOICES))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("adivinanza")
-          .setDescription("Un Vocaloid suelta ahora una adivinanza al aire con pozo en este canal (GyroP y Mods)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+          .setDescription("Un Vocaloid suelta ahora una adivinanza al aire con pozo en este canal (GyroP y admins)")
+          .setDefaultMemberPermissions(STAFF)
           .addStringOption((o) => o.setName("vocaloid").setDescription("Quién la suelta (vacío = al azar)").addChoices(...VOCALOID_CHOICES))
           .addBooleanOption((o) => o.setName("dorada").setDescription("Forzar dorada (pozo ×2) o normal; vacío = al azar"))
           .toJSON(),
@@ -130,7 +137,7 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("publicar-ranking")
           .setDescription("Teto publica el ranking de Papus en este canal para todos (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .toJSON(),
         // Desde el 13 nov. 2026 (pedido de GyroP) /tarjeta solo da el enlace a la web: ya no tiene opciones.
         new SlashCommandBuilder().setName("tarjeta").setDescription("Personaliza tu tarjeta de nivel en la web (enlace privado, solo lo ves tú)").toJSON(),
@@ -172,8 +179,8 @@ export function commandsFor(
           .addSubcommand((s) =>
             s
               .setName("luchador")
-              .setDescription("Propón un luchador invitado para el 1vs1 (📱 Celular y más; 1 por temporada)")
-              .addStringOption((o) => o.setName("nombre").setDescription("Quién").setRequired(true).setMaxLength(60))
+              .setDescription("Propón un luchador invitado de peleas y raids (📱 Celular 1 por temporada, 💥 Triple Baka 2)")
+              .addStringOption((o) => o.setName("nombre").setDescription("Quién (puedes ser tú mismo)").setRequired(true).setMaxLength(60))
               .addStringOption((o) => o.setName("detalle").setDescription("De dónde es y cómo pelearía").setRequired(true).setMaxLength(500)),
           )
           .addSubcommand((s) =>
@@ -190,6 +197,17 @@ export function commandsFor(
           .addStringOption((o) => o.setName("hex").setDescription("Ej.: #FF5FA2").setMinLength(6).setMaxLength(7))
           .toJSON(),
         new SlashCommandBuilder().setName("tienda").setDescription("Tienda de las Shaulitas: vitrina, sobres, tu membresía, tu colección y tu tarjeta (solo lo ves tú)").toJSON(),
+        // Cajitas sorpresa de Navidad (config/navidad.json, 10 dic. 2026).
+        new SlashCommandBuilder()
+          .setName("cajas")
+          .setDescription("Tus cajitas de Navidad: ábrelas, regálalas o junta varias en una más grande (solo lo ves tú)")
+          .addStringOption((o) =>
+            o
+              .setName("soltar")
+              .setDescription("Dejar un regalo en este canal ahora (solo GyroP, admins y mods)")
+              .addChoices({ name: "Pequeña", value: "pequena" }, { name: "Mediana", value: "mediana" }, { name: "Grande", value: "grande" }, { name: "Legendaria", value: "legendaria" }, { name: "Aleatorio", value: "aleatorio" }),
+          )
+          .toJSON(),
         new SlashCommandBuilder()
           .setName("consumibles")
           .setDescription("Tus objetos del mercado negro: cuántos usos te quedan y el PC de Adachi Rei (solo lo ves tú)")
@@ -218,18 +236,18 @@ export function commandsFor(
           )
           .addUserOption((o) => o.setName("rival").setDescription("A quién desafías"))
           .addIntegerOption((o) => o.setName("apuesta").setDescription("Shaulitas que pone cada uno").setMinValue(1).setMaxValue(100_000))
-          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la ruleta en curso y devolver todo (GyroP y Mods)"))
+          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la ruleta en curso y devolver todo (GyroP y admins)"))
           .toJSON(),
-        // Tribunal de Gallerian (23 nov. 2026, src/discord/tribunal.ts): GyroP y los Mods lo abren a mano.
+        // Tribunal de Gallerian (23 nov. 2026, src/discord/tribunal.ts): GyroP y los admins lo abren a mano.
         new SlashCommandBuilder()
           .setName("tribunal")
-          .setDescription("Tribunal de Gallerian: abrir un juicio de sobornos aquí (GyroP y Mods)")
+          .setDescription("Tribunal de Gallerian: abrir un juicio de sobornos aquí (GyroP y admins)")
           .addBooleanOption((o) => o.setName("cerrar").setDescription("Cerrar ya el juicio abierto y dar el fallo"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("monedas")
           .setDescription("Shaulitas: dar o quitar Shaulitas o Ecos a un Papu (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addSubcommand((s) =>
             s
               .setName("dar")
@@ -252,7 +270,7 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("sorteo")
           .setDescription("Sorteo: todos los Papus en la ruleta; tú decides si el ganador se queda el premio (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addStringOption((o) => o.setName("premio").setDescription("Qué se sortea (con XP, niveles o mensajes, es solo el nombre; vacío = al azar)").setMaxLength(80))
           .addIntegerOption((o) => o.setName("xp").setDescription("XP exacta para el ganador (se entrega sola)").setMinValue(1).setMaxValue(1_000_000))
           .addIntegerOption((o) => o.setName("niveles").setDescription("Niveles completos para el ganador (sin pasar del 99)").setMinValue(1).setMaxValue(98))
@@ -260,7 +278,7 @@ export function commandsFor(
           .toJSON(),
         new SlashCommandBuilder()
           .setName("pelea")
-          .setDescription("1vs1, 2vs2 o raid de jefe con apuestas de Shaulitas (membresías, prestigio, GyroP y Mods)")
+          .setDescription("1vs1, 2vs2 o raid de jefe con apuestas de Shaulitas (membresías, prestigio, GyroP y admins)")
           .addStringOption((o) =>
             o
               .setName("modo")
@@ -269,7 +287,7 @@ export function commandsFor(
           )
           // Los luchadores y el jefe se eligen en el roster con las caras de todos (2 dic. 2026); las opciones
           // vocaloid1-4 y jefe (con autocompletar) se quitaron cuando GyroP lo probó.
-          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la pelea (con modo jefe, la raid) en curso y devolver lo apostado (GyroP y Mods)"))
+          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la pelea (con modo jefe, la raid) en curso y devolver lo apostado (GyroP y admins)"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("cumple")
@@ -284,7 +302,7 @@ export function commandsFor(
           .addSubcommand((s) =>
             s
               .setName("poner")
-              .setDescription("Poner o cambiar el cumpleaños de un Papu (GyroP y Mods)")
+              .setDescription("Poner o cambiar el cumpleaños de un Papu (GyroP y admins)")
               .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true))
               .addIntegerOption((o) => o.setName("dia").setDescription("Día").setMinValue(1).setMaxValue(31).setRequired(true))
               .addStringOption((o) =>
@@ -298,19 +316,19 @@ export function commandsFor(
           .addSubcommand((s) =>
             s
               .setName("borrar")
-              .setDescription("Borrar el cumpleaños de un Papu para que lo registre de nuevo (GyroP y Mods)")
+              .setDescription("Borrar el cumpleaños de un Papu para que lo registre de nuevo (GyroP y admins)")
               .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true)),
           )
           .toJSON(),
         new SlashCommandBuilder()
           .setName("carrera")
-          .setDescription("Lanza una carrera de Vocaloids con apuestas de Shaulitas (membresías, GyroP y Mods)")
-          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la carrera en curso y devolver lo apostado (GyroP y Mods)"))
+          .setDescription("Lanza una carrera de Vocaloids con apuestas de Shaulitas (membresías, GyroP y admins)")
+          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la carrera en curso y devolver lo apostado (GyroP y admins)"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("evento")
           .setDescription("Evento de XP multiplicada; Miku lo anuncia en #general (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addNumberOption((o) =>
             o
               .setName("multiplicador")
@@ -326,7 +344,7 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("votacion")
           .setDescription("Votaciones con encuesta (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addSubcommand((s) => {
             s.setName("abrir")
               .setDescription("Abre una votación (Miku la anuncia, recuerda el cierre y anuncia el ganador)")
@@ -403,14 +421,14 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("estreno")
           .setDescription("Miku anuncia un video nuevo en #novedades (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addStringOption((o) => o.setName("titulo").setDescription("Título del video").setRequired(true).setMaxLength(150))
           .addStringOption((o) => o.setName("enlace").setDescription("Enlace al video").setRequired(true).setMaxLength(300))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("noticia")
           .setDescription("Miku comparte una noticia Vocaloid en #novedades (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
           .addStringOption((o) => o.setName("texto").setDescription("La noticia (puedes incluir el enlace)").setRequired(true).setMaxLength(1500))
           .toJSON(),
       ];
@@ -429,27 +447,27 @@ export function commandsFor(
           .toJSON(),
         new SlashCommandBuilder()
           .setName("machetazos")
-          .setDescription("Machetazos y advertencias activos de un Papu (GyroP y Mods)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDescription("Machetazos y advertencias activos de un Papu (equipo de moderación)")
+          .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
           .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("perdonar")
-          .setDescription("Borra machetazos y advertencias, devuelve la XP y quita el silencio (GyroP y Mods)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDescription("Borra machetazos y advertencias, devuelve la XP y quita el silencio (equipo de moderación)")
+          .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
           .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("advertir")
-          .setDescription("Advertencia de Neru, sin borrar; 3 en 3 días = 1 machetazo (GyroP y Mods)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDescription("Advertencia de Neru, sin borrar; 3 en 3 días = 1 machetazo (equipo de moderación)")
+          .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
           .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true))
           .addStringOption((o) => o.setName("motivo").setDescription("Qué cuidar (sale citado bajo la frase de Neru)").setMaxLength(300))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("machetazo")
-          .setDescription("Neru le da un machetazo a un Papu: silencio y sin la XP de hoy (GyroP y Mods)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDescription("Neru le da un machetazo a un Papu: silencio y sin la XP de hoy (equipo de moderación)")
+          .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
           .addUserOption((o) => o.setName("papu").setDescription("Papu").setRequired(true))
           .addStringOption((o) => o.setName("motivo").setDescription("Por qué (sale citado bajo la frase de Neru)").setMaxLength(300))
           .toJSON(),
@@ -461,7 +479,20 @@ export function commandsFor(
         new SlashCommandBuilder()
           .setName("cerrar-ticket")
           .setDescription("Cierra el ticket de este hilo (solo GyroP)")
-          .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+          .setDefaultMemberPermissions(STAFF)
+          .toJSON(),
+        // Postulaciones a Mod (8 dic. 2026, src/postulaciones/).
+        new SlashCommandBuilder().setName("postular").setDescription("Postula a 🛡️ Mod del servidor (cuando GyroP abre las postulaciones)").toJSON(),
+        new SlashCommandBuilder()
+          .setName("postulaciones")
+          .setDescription("Abre, cierra o revisa las postulaciones a Mod (solo GyroP)")
+          .setDefaultMemberPermissions(STAFF)
+          .addStringOption((o) =>
+            o
+              .setName("accion")
+              .setDescription("Qué hacer (sin nada: ver cómo están)")
+              .addChoices({ name: "Abrir", value: "abrir" }, { name: "Cerrar", value: "cerrar" }, { name: "Ver", value: "ver" }),
+          )
           .toJSON(),
       ];
     default:
@@ -474,6 +505,41 @@ export const WARN_MENU = "Advertir (Neru)";
 /** Clic derecho sobre un mensaje → Apps → "Machetazo (Neru)": machetazo a mano, y Neru borra el mensaje. */
 export const STRIKE_MENU = "Machetazo (Neru)";
 
+// ───────────────────────── Teto fuera de Papus (plan del 10 dic. 2026) ─────────────────────────
+
+/** Menú de clic derecho de Teto, solo sobre mensajes propios: Teto contesta ese mensaje (gasta cuota). */
+export const PREGUNTA_TETO = "Pregúntale a Teto";
+/** Comandos de Teto que también se usan fuera de Papus (globales, instalables en la cuenta). */
+export const TETO_GLOBALES: readonly string[] = ["trivia", "tarjeta", "teto", "retar", "celular", PREGUNTA_TETO];
+/** Instalación en el servidor y en la cuenta; en servidores, chats privados con el bot y chats privados/grupos. */
+const EN_TODAS_PARTES = { integration_types: [0, 1], contexts: [0, 1, 2] };
+
+/** Comandos globales de Teto: /trivia y /tarjeta (los mismos de Papus), /teto y «Pregúntale a Teto». */
+export function globalesTeto(): (RESTPostAPIChatInputApplicationCommandsJSONBody | RESTPostAPIContextMenuApplicationCommandsJSONBody)[] {
+  const propios = commandsFor("teto").filter((c) => TETO_GLOBALES.includes(c.name));
+  const teto = new SlashCommandBuilder()
+    .setName("teto")
+    .setDescription("Háblale a Teto (solo Papus; gasta 1 mensaje de tu cuota)")
+    .addStringOption((o) => o.setName("mensaje").setDescription("Lo que le dices").setRequired(true).setMaxLength(1500))
+    .toJSON();
+  const menu = new ContextMenuCommandBuilder().setName(PREGUNTA_TETO).setType(ApplicationCommandType.Message).toJSON();
+  // Ruleta de Némesis amistosa (fase 4): por honor, sin apuesta; en Papus se usa /nemesis.
+  const retar = new SlashCommandBuilder()
+    .setName("retar")
+    .setDescription("Ruleta de Némesis amistosa: por honor, sin apuesta (fuera de Tetociencia)")
+    .addUserOption((o) => o.setName("rival").setDescription("A quién retas (si no eliges, lo acepta cualquiera)"))
+    .toJSON();
+  // /celular normal (GyroP, 10 dic. 2026): el comando de entrada solo sale en el lanzador de apps, no en la lista de «/».
+  const celular = new SlashCommandBuilder().setName("celular").setDescription("Abre el celular de los Papus: juegos, trivia y tu tarjeta").toJSON();
+  return [...propios, teto, retar, celular, menu].map((c) => ({ ...c, ...EN_TODAS_PARTES }) as typeof c);
+}
+
+/** Comando de entrada de la Actividad de Teto, que es el celular (Discord la abre solo: handler 2). */
+export function entradaCelularTeto(): Record<string, unknown> {
+  // «launch», el nombre por defecto de Discord: /celular es el comando normal (arriba), y los nombres no se repiten.
+  return { name: "launch", description: "Abre el celular de los Papus: juegos, trivia y tu tarjeta.", type: 4, handler: 2, ...EN_TODAS_PARTES };
+}
+
 /** Comandos de clic derecho (menu de Apps). */
 export function contextMenusFor(bot: BotId): RESTPostAPIContextMenuApplicationCommandsJSONBody[] {
   if (bot !== "neru") return [];
@@ -481,7 +547,7 @@ export function contextMenusFor(bot: BotId): RESTPostAPIContextMenuApplicationCo
     new ContextMenuCommandBuilder()
       .setName(name)
       .setType(ApplicationCommandType.Message)
-      .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+      .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
       .toJSON(),
   );
 }

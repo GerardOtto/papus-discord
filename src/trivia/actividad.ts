@@ -86,12 +86,17 @@ export class ActividadTrivia {
     );
     const tocados = new Map<string, string>();
     for (const r of rows.sort((a, b) => a.id - b.id)) {
+      // Invitados del celular (no son de Papus, plan del 10 dic. 2026): juegan sin guardar nada.
+      if (/^invitado-/.test(r.papu_id)) continue;
+      // canal 'afuera': Trivia del celular abierto fuera de Papus (XP ×multiplicadorAfuera; sin canal donde avisar).
+      const afuera = r.canal === "afuera";
+      const canal = afuera ? null : r.canal;
       const factor = (await this.guitarra(r.partida, r.papu_id, r.creado_at)) ? 2 : 1;
-      const res = this.d.trivia.answerShared(r.papu_id, r.partida, r.pregunta, r.racha, factor);
+      const res = this.d.trivia.answerShared(r.papu_id, r.partida, r.pregunta, r.racha, factor, afuera);
       tocados.set(r.papu_id, r.partida);
       await this.d.query("UPDATE actividad_aciertos SET xp = ? WHERE id = ?", res.xp, r.id);
-      if (res.change && this.onChange) await this.onChange(res.change, r.canal).catch(() => {});
-      if ((res.completed || res.secret || res.milestone) && this.onPremio) await this.onPremio(r.papu_id, res, r.canal).catch(() => {});
+      if (res.change && this.onChange) await this.onChange(res.change, canal).catch(() => {});
+      if ((res.completed || res.secret || res.milestone) && this.onPremio) await this.onPremio(r.papu_id, res, canal).catch(() => {});
     }
     // Su tope del dia cambio: perfil nuevo para la sala.
     for (const [id, partida] of tocados) await this.guardarPerfil(id, partida);

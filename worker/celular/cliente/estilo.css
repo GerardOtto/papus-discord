@@ -50,6 +50,10 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 
 .tarjeta { margin: 8px 14px 0; border: 0; padding: 0; background: none; border-radius: 12px; display: block; cursor: pointer; }
 .tarjeta img { width: 100%; display: block; border-radius: 12px; aspect-ratio: 1000 / 340; object-fit: cover; }
+/* Tarjeta dibujada en el teléfono (10 dic. 2026): oculta hasta que se dibuja; el PNG queda de respaldo. */
+.tarjeta canvas { display: none; width: 100%; border-radius: 12px; aspect-ratio: 1000 / 340; }
+.tarjeta.viva canvas { display: block; }
+.tarjeta.viva img { display: none; }
 .tarjeta .hueco { aspect-ratio: 1000 / 340; border-radius: 12px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 700; font-size: 13px; }
 
 .neru { margin: 10px 16px 0; display: flex; gap: 10px; align-items: flex-end; }
@@ -122,6 +126,7 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .tbarra b { color: var(--text); font-family: Fredoka, sans-serif; font-size: 16px; }
 .ttiempo { margin: 10px 14px 0; height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
 .ttiempo i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 4px; }
+.tcredito { margin: 4px 16px 0; font-size: 12px; opacity: 0.7; }
 .tpregunta { margin: 14px 16px 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.3; }
 .tmedia { margin: 12px 14px 0; display: flex; justify-content: center; }
 .tmedia img { max-width: 100%; max-height: 260px; border-radius: 16px; background: var(--surface); }
@@ -216,6 +221,15 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .lpct small { display: block; font: 700 10px Nunito, sans-serif; color: var(--muted); }
 
 /* mi tarjeta */
+/* Pre-sets de Mi tarjeta (9 dic. 2026) */
+.presets { margin: 10px 14px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.preset { background: var(--surface); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 0; }
+.preset .pmini { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
+.preset .pnom { font-size: 11px; font-weight: 700; text-align: center; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset button { border: 0; cursor: pointer; height: 30px; border-radius: 8px; background: var(--surface2); font-weight: 800; font-size: 12px; color: var(--text); padding: 0 4px; }
+.preset button.usar { background: var(--accent); color: var(--on-accent); }
+.preset .pbts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.preset button.armado { font-size: 10.5px; }
 .chips { margin: 12px 14px 0; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
 .chips button { flex-shrink: 0; border: 1px solid var(--surface2); cursor: pointer; height: 32px; padding: 0 12px; border-radius: 16px; background: transparent; font-weight: 800; font-size: 12.5px; }
 .chips button.activo { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -323,3 +337,14 @@ body.con-dock .aviso { bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); }
 .aj-partida .aj-fila { margin: 0; justify-content: flex-start; }
 .aj-partida .boton { height: 36px; font-size: 13px; }
 #retar { display: block; margin: 8px auto 0; width: calc(100% - 32px); }
+
+/* Mi tarjeta: el editor web dentro del celular (plan del 10 dic. 2026). */
+.editor-tarjeta { display: block; width: 100%; height: calc(100dvh - 150px); min-height: 420px; border: 0; border-radius: 14px; background: #16131f; margin-top: 8px; }
+
+/* Celular fuera de Papus (app de Teto en la cuenta, 10 dic. 2026): invitación del invitado y nota de la XP ×0,5. */
+.invitado { margin: 10px 14px; padding: 12px 14px; border-radius: 16px; background: var(--surface2); color: var(--text); }
+.invitado p { margin: 0 0 10px; font-size: 13px; line-height: 1.35; }
+.invitado .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.invitado button { flex: 1 1 140px; border: 1px solid var(--muted); background: var(--surface); color: var(--text); border-radius: 12px; padding: 8px 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+.invitado button.primario { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.nota.afuera { margin: 6px 14px 0; font-size: 12px; color: var(--muted); }

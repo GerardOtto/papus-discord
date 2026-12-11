@@ -6,7 +6,6 @@ import type { CoinService } from "../coins/service";
 import { transaction, type Db } from "../db/database";
 import type { LevelChange, LevelService } from "../levels/service";
 import type { MercadoService } from "../mercado/service";
-import { CONSUMIBLES } from "../mercado/rules";
 import type { Quota } from "../quota/quota";
 import { nextDayStart } from "../time";
 import { estaVacio, llevaCuota, normalizar, objetoCambiable, TIPOS_SOBRE, type IntercambioSettings, type Paquete } from "./rules";
@@ -170,8 +169,7 @@ export class IntercambioService {
       else if (!owned.has(id)) out.push({ que: "objeto", id });
     }
     for (const [id, n] of Object.entries(p.consumibles)) {
-      const o = this.d.mercado?.byId.get(id);
-      const tiene = o && CONSUMIBLES.includes(o.efecto) ? this.d.mercado!.usos(userId, id) : 0;
+      const tiene = this.d.mercado?.esCambiable(id) ? this.d.mercado.usos(userId, id) : 0;
       if (tiene < n) out.push({ que: "consumible", id, tiene, pide: n });
     }
     return out;

@@ -41,13 +41,14 @@ SPEC = {
     "ruko": {"avatar": ("feliz.png", 0.49, 0.125, 0.40), "banner": "emocionado.png", "figura": ("feliz.png", 0.5)},
     # Chatbots del 23 nov. 2026: su avatar de Discord es el ícono de las peleas (assets/peleas/luchadores/<id>.png,
     # pedido de GyroP); el de aquí solo se genera y se reemplaza. Momo, Kanon y Anon tienen una sola pose en el motor.
-    "defoko": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "emocionado.png", "banner_escala": 1.0, "figura": ("emocionado.png", 0.85)},
-    "momo": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 1.0, "figura": ("feliz.png", 0.85)},
+    # Defoko, Momo y Tei (11 dic. 2026): renders F2nd método actual de sus módulos de Project DIVA (Diva-a-Render,
+    # pairs/utau_mod), de cuerpo entero, en el repo: assets/bots/fuentes/<id>/<pose>.png (ver FUENTES_DIR).
+    "defoko": {"avatar": ("orgullosa.png", 0.50, 0.10, 0.70, True), "banner": "emocionada.png", "banner_escala": 2.6, "figura": ("emocionada.png", 0.62)},
+    "momo": {"avatar": ("orgullosa.png", 0.50, 0.10, 0.70, True), "banner": "saludando.png", "banner_escala": 2.6, "figura": ("saludando.png", 0.62)},
     "kanon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
     "anon": {"avatar": ("feliz.png", 0.50, 0.40, 0.95), "banner": "feliz.png", "banner_escala": 3.2, "figura": ("feliz.png", 0.85)},
-    # Sukone Tei (4 dic. 2026): no está en el motor ni en Diva-a-Render; su ilustración (la elegida por GyroP, sin fondo
-    # con rembg isnet-anime) está en el repo: assets/bots/fuentes/tei.png (ver FUENTES_REPO).
-    "tei": {"avatar": ("tei.png", 0.51, 0.137, 0.40), "banner": "tei.png", "banner_escala": 2.6, "figura": ("tei.png", 1.0)},
+    # Sukone Tei: antes su ilustración (assets/bots/fuentes/tei.png, 4 dic.); desde el 11 dic., su módulo en F2nd.
+    "tei": {"avatar": ("orgullosa.png", 0.50, 0.10, 0.70, True), "banner": "picara.png", "banner_escala": 2.6, "figura": ("picara.png", 0.62)},
 }
 # Navidad 2026 (12 nov.): renders de Diva-a-Render (busto 2048, trajes Santa del juego o cabezas sobre ellos).
 # Carpeta relativa a DIVA_DIR y codigo del personaje del juego que nombra los PNG (<codigo>_<reaccion>.png).
@@ -117,12 +118,16 @@ def with_glow(img, color, radius=18):
 
 
 # Personajes cuya imagen vive en el repo y no en el motor.
-FUENTES_REPO = {"tei": os.path.join(ROOT, "assets/bots/fuentes/tei.png")}
+FUENTES_REPO = {}
+# Carpeta del repo con una imagen por pose (renders F2nd de los módulos UTAU, 11 dic. 2026).
+FUENTES_DIR = {cid: os.path.join(ROOT, "assets/bots/fuentes", cid) for cid in ("defoko", "momo", "tei")}
 
 
 def source(cid, name):
     if cid in FUENTES_REPO:
         return FUENTES_REPO[cid]
+    if cid in FUENTES_DIR and cid not in NAVIDAD_ON:
+        return os.path.join(FUENTES_DIR[cid], name)
     if cid in NAVIDAD_ON:
         folder = NAVIDAD[cid]
         return os.path.join(DIVA, folder, f"{os.path.basename(folder)}_{name}.png")
@@ -150,12 +155,18 @@ def keep_renders(cid):
 
 
 def make_avatar(cid, palette):
-    name, cx, cy, side = spec_of(cid)["avatar"]
+    name, cx, cy, side, *libre = spec_of(cid)["avatar"]
     img = visible(Image.open(source(cid, name)).convert("RGBA"))
     w, h = img.size
     s = int(min(w, h) * side)
     left = max(0, min(w - s, int(cx * w - s / 2)))
     top = max(0, min(h - s, int(cy * h - s / 2)))
+    if libre:  # 5.º valor True: centrado en la cabeza (franja de arriba de la silueta, sin los brazos levantados)
+        # y el recorte puede salirse de la imagen (aire sobre la cabeza en los cuerpos enteros).
+        band = img.getchannel("A").crop((0, int(h * 0.04), w, int(h * 0.10))).point(lambda v: 255 if v > 128 else 0)
+        cols = [x for x in range(w) if band.crop((x, 0, x + 1, band.height)).getbbox()]
+        hx = (cols[0] + cols[-1]) / 2 if cols else cx * w
+        left, top = int(hx - s / 2), int(cy * h - s / 2)
     face = img.crop((left, top, left + s, top + s)).resize((AVATAR, AVATAR), Image.LANCZOS)
     inner = tuple((a + b) // 2 for a, b in zip(hex_rgb(palette[1]), hex_rgb(palette[2])))
     bg = radial((AVATAR, AVATAR), inner, hex_rgb(palette[0])).convert("RGBA")

@@ -182,12 +182,12 @@ export class CarrerasDiscord {
     const owner = this.d.owners.has(i.user.id);
     const staff = owner || !!(await this.d.isStaff?.(i.user.id));
     if (i.options.getBoolean("cancelar")) {
-      if (!staff) return void (await reply("Cancelar carreras es solo de GyroP y los Mods. 🥖"));
+      if (!staff) return void (await reply("Cancelar carreras es solo de GyroP y los admins. 🥖"));
       const res = this.s.cancel();
       if (!res) return void (await reply("No hay ninguna carrera en curso."));
       this.stop();
       this.stopped = false;
-      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${owner ? "GyroP" : "Un Mod"} canceló esta carrera: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
+      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${owner ? "GyroP" : "Un admin"} canceló esta carrera: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
       this.banner = null;
       const total = res.devueltos.reduce((a, b) => a + b.cantidad, 0);
       return void (await reply(`🚫 Carrera cancelada: devolví ${fmt(total)} Shaulitas (${res.devueltos.length} boletos).`));
@@ -203,7 +203,7 @@ export class CarrerasDiscord {
     }
     // Membresías (PLAN §2): 1 a 3 carreras al día, siempre con corredores al azar.
     const l = this.d.lanzar;
-    if (!l) return void (await reply("¡Eso solo lo usan GyroP y los Mods! 🥖"));
+    if (!l) return void (await reply("¡Eso solo lo usan GyroP y los admins! 🥖"));
     const n = await l.nivel(i.user.id);
     const day = dayKey(new Date(), this.d.timeZone);
     const via = viaLanzamiento(l, n, 0, i.user.id, "carrera", day, weekStart(day));

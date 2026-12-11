@@ -18,6 +18,7 @@ import {
   ecosFor,
   levelBonus,
   missionSobre,
+  missionSobreRaro,
   membershipBadges,
   priceOf,
   rollSobre,
@@ -221,13 +222,16 @@ export class CoinService {
       for (let i = days - 1; i >= 0; i--) {
         const day = addDays(today, -i);
         const act = this.activity(userId, day);
-        // Todas las misiones de la ruleta del día: 1 sobre gratis (una vez por día).
+        // Misiones de la ruleta del día (una vez por día; monedas_dia.sobre: 1 = el común, 2 = el raro): con
+        // misionesParaSobre, 1 sobre común; con todas, además 1 raro (GyroP, 10 dic. 2026).
         if (missionSobre(this.d.settings, act)) {
           this.d.db.prepare("INSERT OR IGNORE INTO monedas_dia (user_id, day, ganadas) VALUES (?, ?, 0)").run(userId, day);
-          if (this.d.db.prepare("UPDATE monedas_dia SET sobre = 1 WHERE user_id = ? AND day = ? AND sobre = 0").run(userId, day).changes > 0) {
+          if (this.d.db.prepare("UPDATE monedas_dia SET sobre = sobre | 1 WHERE user_id = ? AND day = ? AND (sobre & 1) = 0").run(userId, day).changes > 0) {
             this.row(userId);
             this.d.db.prepare("UPDATE monedero SET gratis = gratis + 1 WHERE user_id = ?").run(userId);
           }
+          if (missionSobreRaro(this.d.settings, act) && this.d.db.prepare("UPDATE monedas_dia SET sobre = sobre | 2 WHERE user_id = ? AND day = ? AND (sobre & 2) = 0").run(userId, day).changes > 0)
+            this.giveSobres(userId, "raro", 1);
         }
         const target = dayEarnings(this.settingsDia(userId, day, today), act);
         const prev = (this.d.db.prepare("SELECT ganadas FROM monedas_dia WHERE user_id = ? AND day = ?").get(userId, day) as { ganadas: number } | undefined)?.ganadas;
@@ -302,8 +306,12 @@ export class CoinService {
 
   private give(userId: string, objetoId: string, origen: string): boolean {
     const nuevo = this.d.db.prepare("INSERT OR IGNORE INTO inventario (user_id, objeto_id, origen, at) VALUES (?, ?, ?, ?)").run(userId, objetoId, origen, this.now()).changes > 0;
-    // Primera vez que lo tiene (Envidia de los 7 pecados): no cambia si lo entrega y lo recupera.
-    if (nuevo) this.d.db.prepare("INSERT OR IGNORE INTO objetos_historial (user_id, objeto_id, at) VALUES (?, ?, ?)").run(userId, objetoId, this.now());
+    if (nuevo) {
+      // Primera vez que lo tiene en la vida: no cambia si lo entrega y lo recupera.
+      this.d.db.prepare("INSERT OR IGNORE INTO objetos_historial (user_id, objeto_id, at) VALUES (?, ?, ?)").run(userId, objetoId, this.now());
+      // Cada llegada (Envidia de los 7 pecados, 10 dic. 2026: cuenta lo que llega en la semana, aunque ya lo hubiera tenido).
+      this.d.db.prepare("INSERT INTO objetos_llegadas (user_id, objeto_id, origen, at) VALUES (?, ?, ?, ?)").run(userId, objetoId, origen, this.now());
+    }
     return nuevo;
   }
 
@@ -590,13 +598,13 @@ export class CoinService {
    * Insignias de membresía (pedido de GyroP, 31 oct. 2026): la de cada rol de Ko-fi que tenga, para siempre (aunque
    * después deje la membresía). Si tiene un lugar libre, se la pone. Devuelve las que recibió ahora.
    */
-  membershipBadges(userId: string, roleNames: string[]): Objeto[] {
+  membershipBadges(userId: string, roleNames: string[], maxInsignias = 3): Objeto[] {
     const nuevas = membershipBadges(this.d.settings, roleNames)
       .filter((id) => this.byId.has(id))
       .filter((id) => this.give(userId, id, "membresía"));
     if (!nuevas.length) return [];
     const puestas = [...this.equipped(userId).entries()].filter(([k]) => k.startsWith("insignia")).map(([, o]) => o.id);
-    if (puestas.length < 3) this.equip(userId, "insignia", [...puestas, ...nuevas].slice(0, 3));
+    if (puestas.length < maxInsignias) this.equip(userId, "insignia", [...puestas, ...nuevas].slice(0, maxInsignias), maxInsignias);
     return nuevas.map((id) => this.byId.get(id)!);
   }
 

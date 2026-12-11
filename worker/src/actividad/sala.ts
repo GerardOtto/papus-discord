@@ -6,6 +6,7 @@ import { Sala, SIN_BODA, type BodaSala, type SalaDeps } from "./juego";
 import { identificar } from "./identidad";
 import { xpDeAcierto, type Perfil } from "./perfil";
 import type { Pedido, Pool, TipoConsumible } from "./tipos";
+import nivelesConfig from "../../../config/niveles.json";
 
 export interface SalaEnv {
   DB: D1Database;
@@ -15,6 +16,8 @@ export interface SalaEnv {
 }
 
 const POOL = poolJson as unknown as Pool;
+/** XP fuera de Papus (config/niveles.json, 10 dic. 2026): la sala la muestra ya multiplicada. */
+const FACTOR_AFUERA = (nivelesConfig as { multiplicadorAfuera?: number }).multiplicadorAfuera ?? 0.5;
 
 export class SalaTrivia implements DurableObject {
   private readonly sala: Sala;
@@ -22,6 +25,10 @@ export class SalaTrivia implements DurableObject {
   private readonly perfiles = new Map<string, Perfil>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private canal: string | null = null;
+  /** Trivia del celular abierto fuera de Papus (lo pone la API del celular, nunca la página). */
+  private afuera = false;
+  /** Deja entrar a quien no es de Papus, como invitado-<id>, sin guardar nada (celular en modo invitado). */
+  private invitados = false;
   private partida = "";
   private faseAnterior = "sala";
   private readonly deps: SalaDeps;
@@ -35,7 +42,7 @@ export class SalaTrivia implements DurableObject {
       xp: (papu, racha) => {
         const p = this.perfiles.get(papu);
         if (!p) return null;
-        const xp = xpDeAcierto(p, racha, POOL.racha);
+        const xp = Math.round(xpDeAcierto(p, racha, POOL.racha) * (this.afuera ? FACTOR_AFUERA : 1));
         p.tope -= xp;
         return xp;
       },
@@ -49,7 +56,12 @@ export class SalaTrivia implements DurableObject {
     const canal = url.searchParams.get("canal");
     if (canal && /^\d{5,25}$/.test(canal)) this.canal = canal;
     // Trivia del celular (sala privada de un Papu): con los consumibles de la trivia (23 nov. 2026).
-    if ((url.searchParams.get("instancia") ?? "").startsWith("celular-")) this.deps.consumibles = true;
+    if ((url.searchParams.get("instancia") ?? "").startsWith("celular-")) {
+      this.deps.consumibles = true;
+      // Solo la API del celular arma este pedido (worker/src/celular/api.ts): la página no llega directo aquí.
+      if (url.searchParams.get("afuera") === "1") this.afuera = true;
+      if (url.searchParams.get("invitados") === "1") this.invitados = true;
+    }
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     server.accept();
     this.sockets.set(server, null);
@@ -82,12 +94,15 @@ export class SalaTrivia implements DurableObject {
       if (m.t !== "hola") return;
       const p = await identificar(m, this.env, "Esta trivia es del servidor de los Papus: entra al servidor para jugar. 🧠");
       if (!p) return this.enviar(ws, { error: "No pude comprobar quién eres. Cierra y vuelve a abrir la Actividad." });
-      if ("motivo" in p) return this.enviar(ws, { error: p.motivo });
-      const res = this.sala.unir(p);
+      if ("motivo" in p && !(this.invitados && p.usuario)) return this.enviar(ws, { error: p.motivo });
+      const quien = "motivo" in p ? { ...p.usuario!, id: `invitado-${p.usuario!.id}` } : p;
+      const res = this.sala.unir(quien);
       if (!res.ok) return this.enviar(ws, { error: res.motivo });
-      this.sockets.set(ws, p.id);
-      await this.pedirPerfil(p.id);
-      await this.leerConsumibles([p.id]);
+      this.sockets.set(ws, quien.id);
+      if (!quien.id.startsWith("invitado-")) {
+        await this.pedirPerfil(quien.id);
+        await this.leerConsumibles([quien.id]);
+      }
       return this.despues();
     }
     let aviso: string | undefined;
@@ -174,11 +189,12 @@ export class SalaTrivia implements DurableObject {
       this.state.waitUntil(this.leerConsumibles(this.sala.ids()).catch(() => {}));
     }
     this.faseAnterior = fase;
-    const aciertos = this.sala.sacarAciertos();
+    // Los invitados no guardan nada (plan del 10 dic. 2026).
+    const aciertos = this.sala.sacarAciertos().filter((a) => !a.papu.startsWith("invitado-"));
     if (aciertos.length) {
       const now = Date.now();
       const stmt = this.env.DB.prepare("INSERT INTO actividad_aciertos (partida, papu_id, pregunta, dificultad, racha, xp_mostrada, canal, creado_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-      this.state.waitUntil(this.env.DB.batch(aciertos.map((a) => stmt.bind(this.partida, a.papu, a.pregunta, a.dificultad, a.racha, a.xp, this.canal, now))).then(() => undefined, (e) => console.error("actividad: aciertos a D1", e)));
+      this.state.waitUntil(this.env.DB.batch(aciertos.map((a) => stmt.bind(this.partida, a.papu, a.pregunta, a.dificultad, a.racha, a.xp, this.afuera ? "afuera" : this.canal, now))).then(() => undefined, (e) => console.error("actividad: aciertos a D1", e)));
     }
     for (const [ws, id] of this.sockets) if (id) this.enviar(ws, { vista: this.sala.vista(id) });
     if (this.timer) clearTimeout(this.timer);

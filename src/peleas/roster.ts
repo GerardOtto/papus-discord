@@ -1,15 +1,15 @@
 // Roster para armar peleas (GyroP, 2 dic. 2026): como la pantalla de «elige a tu luchador» de un juego de pelea. Con
 // /pelea sin luchadores, quien puede elegir recibe un mensaje privado con una cuadrícula de caras (imagen) y un botón por
 // cara; cada toque llena el siguiente lugar (P1 y P2, los dos equipos del 2vs2, o el jefe y su equipo en la raid) y
-// tocar a uno ya elegido lo saca. Son 20 por página (4 filas de 5 botones; la quinta fila es para moverse y lanzar), así
-// que caben todos, a diferencia del autocompletar de Discord (25 opciones). Lo que quede vacío sale al azar.
+// tocar a uno ya elegido lo saca. Son 15 por página (3 filas de 5 botones; las dos últimas filas son para 🎲 Aleatorio,
+// 🎲 Rellenar con aleatorios, deshacer, moverse y lanzar; 8 dic. 2026), así que caben todos, a diferencia del autocompletar de Discord (25 opciones). Lo que quede vacío sale al azar.
 // Funciones puras: el estado vive en memoria en src/discord/roster.ts.
 import type { FighterId } from "./rules";
 
 export type ModoRoster = "1vs1" | "2vs2" | "jefe";
 
-/** Caras por página: 4 filas de 5 botones (Discord da 5 filas de 5; la última es la de los controles). */
-export const POR_PAGINA = 20;
+/** Caras por página: 3 filas de 5 botones (Discord da 5 filas de 5; las dos últimas son las de los controles). */
+export const POR_PAGINA = 15;
 
 export interface Lugar {
   /** Lo que se muestra en la imagen: «P1», «Equipo 1», «Jefe»… */
@@ -83,6 +83,29 @@ export function tocar(r: Roster, id: FighterId, luchadores: readonly FighterId[]
   r.orden.push(k);
   // Al pasar del jefe a su equipo cambia la lista: desde la primera página.
   if (r.lugares[k]!.jefe) r.pagina = 0;
+  return null;
+}
+
+/**
+ * 🎲 Aleatorio: llena el lugar que toca con alguien al azar entre los que se pueden elegir ahí (sin repetir a los ya
+ * elegidos). Devuelve el motivo si no se puede.
+ */
+export function aleatorio(r: Roster, luchadores: readonly FighterId[], jefes: readonly FighterId[], rnd: () => number = Math.random): string | null {
+  const k = lugarActivo(r);
+  if (k < 0) return "Ya están todos los lugares: toca a uno para sacarlo o lanza la pelea.";
+  const ya = new Set(r.lugares.map((x) => x.elegido).filter(Boolean));
+  const libres = opciones(r, luchadores, jefes).filter((x) => !ya.has(x));
+  if (!libres.length) return "No queda nadie para ese lugar.";
+  return tocar(r, libres[Math.floor(rnd() * libres.length)]!, luchadores, jefes);
+}
+
+/** 🎲 Rellenar con aleatorios: llena al azar todos los lugares vacíos (los ya elegidos se quedan). */
+export function rellenar(r: Roster, luchadores: readonly FighterId[], jefes: readonly FighterId[], rnd: () => number = Math.random): string | null {
+  if (lugarActivo(r) < 0) return "Ya están todos los lugares: toca a uno para sacarlo o lanza la pelea.";
+  while (lugarActivo(r) >= 0) {
+    const error = aleatorio(r, luchadores, jefes, rnd);
+    if (error) return error;
+  }
   return null;
 }
 

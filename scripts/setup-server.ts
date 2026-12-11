@@ -28,6 +28,9 @@ const ADMIN = 1n << 3n;
 /** Kick, ban, admin, gestionar canales/servidor/mensajes/apodos/roles/webhooks/expresiones/eventos/hilos, mencionar a todos, moderar. */
 // 43 = crear expresiones (emojis y stickers) y 44 = crear eventos: Discord los da a todos por defecto; solo GyroP.
 const MENTION_EVERYONE = 1n << 17n;
+const MODERATE_MEMBERS = 1n << 40n;
+const VIEW_AUDIT_LOG = 1n << 7n;
+const ADMINISTRATOR = 1n << 3n;
 const DANGEROUS = [1, 2, 3, 4, 5, 13, 17, 27, 28, 29, 30, 33, 34, 40, 43, 44].reduce((a, b) => a | (1n << BigInt(b)), 0n);
 const ops: string[] = [];
 const log = (s: string) => (ops.push(s), console.log(`${APPLY ? "✔" : "•"} ${s}`));
@@ -81,15 +84,21 @@ if (APPLY) roles = await api<ApiRole[]>(() => rest.get(Routes.guildRoles(G)));
 // (Discord los trae por defecto). Los roles de los bots no se tocan.
 // Excepcion (decision de GyroP): el rol Vocaloids si puede mencionar a @everyone; aparte de el, solo GyroP (dueño).
 const vocaloidsKey = nameKey(layout.rolesExtra.find((r) => r.bots)!.rol);
+// Equipo (8 dic. 2026, src/moderation/staff.ts): 🛡️ Mod y 👑 Admin silencian con el timeout de Discord (Moderar
+// miembros); 👑 Admin es Administrador de Discord (GyroP, 8 dic. 2026): ve todo, ignora el modo lento, todas las facultades.
+const staffKeys = new Map(layout.rolesExtra.filter((r) => r.mod || r.admin).map((r) => [nameKey(r.rol), r.admin ? ADMINISTRATOR | MODERATE_MEMBERS | VIEW_AUDIT_LOG : MODERATE_MEMBERS]));
 for (const r of roles.filter((x) => !x.managed && (x.id === G || wantRoles.some((w) => nameKey(w.rol) === nameKey(x.name))))) {
   const p = BigInt(r.permissions);
   const esVocaloids = nameKey(r.name) === vocaloidsKey;
-  const quitar = esVocaloids ? DANGEROUS & ~MENTION_EVERYONE : DANGEROUS;
-  const want = (p & ~quitar) | (esVocaloids ? MENTION_EVERYONE : 0n);
+  const staff = staffKeys.get(nameKey(r.name)) ?? 0n;
+  const quitar = (esVocaloids ? DANGEROUS & ~MENTION_EVERYONE : DANGEROUS) & ~staff;
+  const want = (p & ~quitar) | (esVocaloids ? MENTION_EVERYONE : 0n) | staff;
   if (want !== p) {
     log(esVocaloids
       ? `rol "${r.name}": puede mencionar a @everyone (y sin otros permisos peligrosos)`
-      : `quitar permisos peligrosos a "${r.name}" (mencionar a @everyone, administrar, moderar o crear emojis, stickers y eventos)`);
+      : staff
+        ? `rol "${r.name}": ${staff & ADMINISTRATOR ? "Administrador (todo el servidor, como GyroP)" : "moderar miembros (timeouts)"}, sin otros permisos peligrosos`
+        : `quitar permisos peligrosos a "${r.name}" (mencionar a @everyone, administrar, moderar o crear emojis, stickers y eventos)`);
     if (APPLY) await rest.patch(Routes.guildRole(G, r.id), { body: { permissions: String(want) } });
   }
 }
@@ -109,6 +118,14 @@ const roleIds: RoleIds = {
     return m ? placeholder(m.rol) : undefined;
   })(),
   extra: Object.fromEntries(layout.rolesExtra.map((r) => [nameKey(r.rol), placeholder(r.rol)])),
+  admin: (() => {
+    const a = layout.rolesExtra.find((r) => r.admin);
+    return a ? placeholder(a.rol) : undefined;
+  })(),
+  mod: (() => {
+    const m = layout.rolesExtra.find((r) => r.mod);
+    return m ? placeholder(m.rol) : undefined;
+  })(),
 };
 
 if (!SOLO) {
@@ -175,18 +192,23 @@ for (const spec of layout.rolesExtra.filter((r) => r.sobreNiveles)) {
     }
   }
 }
-// 🛡️ Mod justo debajo de Vocaloids: su grupo sale sobre los niveles (y sobre 💙 Esposa de Kaito). Neru queda arriba.
+// 👑 Admin y 🛡️ Mod justo debajo de Vocaloids (Admin arriba: un Mod no puede silenciar a un admin): su grupo sale sobre
+// los niveles (y sobre 💙 Esposa de Kaito). Neru queda arriba.
 // (Un PATCH suelto con la posicion a veces no lo mueve; blockBelow manda el orden completo.)
 const modSpec = layout.rolesExtra.find((r) => r.mod);
+const adminSpec = layout.rolesExtra.find((r) => r.admin);
 {
   const mod = modSpec ? byName(modSpec.rol) : undefined;
+  const admin = adminSpec ? byName(adminSpec.rol) : undefined;
   const voc2 = byName(botRole.rol);
-  if (modSpec && voc2 && (!mod || mod.position !== voc2.position - 1)) {
-    log(`poner "${modSpec.rol}" justo debajo de "${voc2.name}" (su grupo sale sobre los niveles)`);
+  const bloque = [admin, mod].filter((r): r is ApiRole => !!r);
+  const enOrden = bloque.every((r, k) => r.position === voc2!.position - 1 - k);
+  if (modSpec && voc2 && (!mod || !enOrden)) {
+    log(`poner ${[adminSpec, modSpec].filter(Boolean).map((r) => `"${r!.rol}"`).join(" y ")} justo debajo de "${voc2.name}" (su grupo sale sobre los niveles)`);
     const tetoUserId = tetoUser.id;
     const tetoTop = roles.find((r) => r.managed && r.tags?.bot_id === tetoUserId)?.position ?? 0;
-    if (APPLY && mod) {
-      await rest.patch(Routes.guildRoles(G), { body: blockBelow(roles, voc2.id, [mod.id], tetoTop) });
+    if (APPLY && bloque.length) {
+      await rest.patch(Routes.guildRoles(G), { body: blockBelow(roles, voc2.id, bloque.map((r) => r.id), tetoTop) });
       roles = await api<ApiRole[]>(() => rest.get(Routes.guildRoles(G)));
     }
   }
@@ -222,7 +244,7 @@ const modSpec = layout.rolesExtra.find((r) => r.mod);
 
   // Insignias: primero las que van separadas en la lista (Papu de honor), luego el resto (Fundador, Papu).
   const badges = layout.rolesExtra
-    .filter((r) => !r.bots && !r.botsCharla && !r.musica && !r.sobreNiveles && !r.mod)
+    .filter((r) => !r.bots && !r.botsCharla && !r.musica && !r.sobreNiveles && !r.mod && !r.admin)
     .sort((a, b) => Number(b.separado) - Number(a.separado))
     .map((r) => r.rol);
   const anchor = byName(layout.niveles[0]!.rol);

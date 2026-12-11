@@ -35,7 +35,6 @@ import { dayKey } from "../time";
 import type { AceptarFail, Falta, IntercambioService, Oferta } from "../intercambios/service";
 import type { LevelService } from "../levels/service";
 import { logError, type LogFn } from "../log";
-import { CONSUMIBLES } from "../mercado/rules";
 import type { MercadoService } from "../mercado/service";
 import type { Phrases } from "../phrases/catalog";
 import { channelKey, CHANNELS, findTextChannel } from "./channels";
@@ -85,6 +84,8 @@ export interface IntercambiosDiscordDeps {
   mercado: MercadoService | null;
   phrases: Phrases;
   owners: ReadonlySet<string>;
+  /** GyroP o un 👑 Admin (src/moderation/staff.ts): los comandos de GyroP. Sin esto, solo GyroP. */
+  isStaff?: (userId: string) => Promise<boolean>;
   clients: Partial<Record<BotId, Client>>;
   guild: () => Guild;
   sendable: (bot: BotId, channelId: string) => Promise<SendableChannels>;
@@ -129,7 +130,7 @@ export class IntercambiosDiscord {
       return o ? { nombre: o.nombre } : null;
     },
     consumible: (id: string) => {
-      const o = this.d.mercado?.byId.get(id);
+      const o = this.d.mercado?.cambiables().find((x) => x.id === id);
       return o ? { nombre: o.nombre, emoji: o.emoji } : null;
     },
   };
@@ -337,7 +338,7 @@ export class IntercambiosDiscord {
   private nombreDe(kind: string): string {
     if ((CANTIDADES as readonly string[]).includes(kind)) return NOMBRE_CANTIDAD[kind as Cantidad];
     if (kind.startsWith("sobre:")) return SOBRE[kind.slice(6) as TipoSobre];
-    if (kind.startsWith("c=")) return `usos de ${this.d.mercado?.byId.get(kind.slice(2))?.nombre ?? "ese consumible"}`;
+    if (kind.startsWith("c=")) return `usos de ${this.d.mercado?.cambiables().find((x) => x.id === kind.slice(2))?.nombre ?? "ese consumible"}`;
     return kind;
   }
 
@@ -409,7 +410,8 @@ export class IntercambiosDiscord {
   private consumibleScreen(userId: string, lado: Lado): Screen {
     const b = this.borrador(userId);
     const dueño = lado === "da" ? userId : b.para;
-    const list = (this.d.mercado?.settings.objetos ?? []).filter((o) => CONSUMIBLES.includes(o.efecto));
+    // Consumibles del mercado negro y las cajitas de Navidad (10 dic. 2026).
+    const list = this.d.mercado?.cambiables() ?? [];
     if (!list.length) return this.builderScreen(userId, "No hay consumibles del mercado negro.\n");
     return {
       content: `**${lado === "da" ? "📤 ¿Qué consumible entregas?" : "📥 ¿Qué consumible pides?"}** Después eliges cuántos usos.`,
@@ -508,7 +510,7 @@ export class IntercambiosDiscord {
         return true;
       }
       case "ret": {
-        const o = this.s.retirar(id, userId, this.d.owners.has(userId));
+        const o = this.s.retirar(id, userId, this.d.owners.has(userId) || !!(await this.d.isStaff?.(userId)));
         if (!o) return void (await i.reply({ content: "Solo quien hizo la oferta puede retirarla (y tiene que estar abierta).", ...priv })), true;
         await i.deferUpdate();
         await this.cerrarAnuncio(o, o.de === userId ? "🗑️ La **retiró** quien la hizo." : "🗑️ La **retiró** GyroP.");
@@ -686,8 +688,7 @@ export class IntercambiosDiscord {
       niveles: Math.max(0, this.d.levels.level(userId).level - 1),
       sobres: { comun: this.d.coins.sobresGratis(userId, "comun"), raro: this.d.coins.sobresGratis(userId, "raro"), legendario: this.d.coins.sobresGratis(userId, "legendario") },
       objetos: this.d.coins.catalog.filter((o) => objetoCambiable(o) && owned.has(o.id)).map((o) => ({ id: o.id, nombre: o.nombre, tipo: TIPO_NOMBRE[o.tipo], rareza: RAREZA_NOMBRE[o.rareza] })),
-      consumibles: (this.d.mercado?.settings.objetos ?? [])
-        .filter((o) => CONSUMIBLES.includes(o.efecto))
+      consumibles: (this.d.mercado?.cambiables() ?? [])
         .map((o) => ({ id: o.id, nombre: o.nombre, emoji: o.emoji, usos: this.d.mercado!.usos(userId, o.id) }))
         .filter((c) => c.usos > 0),
     };
@@ -768,7 +769,7 @@ export class IntercambiosDiscord {
       return "La rechazaste.";
     }
     if (accion === "retirar") {
-      const o = this.s.retirar(id, userId, this.d.owners.has(userId));
+      const o = this.s.retirar(id, userId, this.d.owners.has(userId) || !!(await this.d.isStaff?.(userId)));
       if (!o) throw noSePuede("Solo quien hizo la oferta puede retirarla (y tiene que estar abierta).");
       await this.cerrarAnuncio(o, "🗑️ La **retiró** quien la hizo.").catch((e) => logError("retiro", e));
       return "La retiraste.";

@@ -672,6 +672,111 @@ const MIGRATIONS: string[] = [
      message_id  TEXT,
      creada      INTEGER NOT NULL
    );`,
+  // 44: renovación en su canal y abandono (GyroP, 6 dic. 2026; src/bodas/renovacion.ts, src/bodas/service.ts).
+  // sala_message_id = el mensaje de Teto en #renovación-de-votos (el del botón); channel_id/message_id siguen siendo la
+  // propuesta de la Vocaloid en #general. ultimo_trato = último @ o respuesta del Papu a su espos@ (las bodas que ya
+  // corrían empiezan a contar desde ahora); abandono = cuándo lo dejó por ignorarl@; aviso_abandono = cuándo le avisó.
+  `ALTER TABLE bodas_renovaciones ADD COLUMN sala_message_id TEXT;
+   ALTER TABLE bodas_renovaciones ADD COLUMN reabierta INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE bodas ADD COLUMN ultimo_trato INTEGER;
+   ALTER TABLE bodas ADD COLUMN abandono INTEGER;
+   ALTER TABLE bodas ADD COLUMN aviso_abandono INTEGER;
+   UPDATE bodas SET ultimo_trato = CAST(strftime('%s', 'now') AS INTEGER) * 1000 WHERE divorcio IS NULL AND fin > CAST(strftime('%s', 'now') AS INTEGER) * 1000;`,
+  // 45: postulaciones a Mod (idea de los Papus, 8 dic. 2026; src/postulaciones/). respuestas = JSON {id de pregunta:
+  // texto}; estado pendiente | aceptada | rechazada | retirada; message_id = el mensaje en #moderación con los botones.
+  `CREATE TABLE postulaciones_mod (
+     id           INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id      TEXT NOT NULL,
+     nombre       TEXT NOT NULL,
+     respuestas   TEXT NOT NULL,
+     nivel        INTEGER NOT NULL,
+     estado       TEXT NOT NULL,
+     creada       INTEGER NOT NULL,
+     decidida     INTEGER,
+     decidida_por TEXT,
+     channel_id   TEXT,
+     message_id   TEXT
+   );
+   CREATE INDEX postulaciones_mod_user ON postulaciones_mod (user_id);`,
+  // 46: Bento de Tei y Anillo de Margarita (ideas de kaffardlc, 8 dic. 2026; src/bodas/renovacion.ts): 1 = ya usó su
+  // segunda pregunta / se le gastó el anillo (10 h más) en esta renovación (uno de cada uno por renovación).
+  `ALTER TABLE bodas_renovaciones ADD COLUMN bento INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE bodas_renovaciones ADD COLUMN anillo INTEGER NOT NULL DEFAULT 0;`,
+  // 47: Papus fuera del servidor (plan del 10 dic. 2026; src/afuera/service.ts). afuera_premios = el premio de Némesis
+  // de quien no es de Papus y le ganó a un Papu (uno por persona en toda la vida; se paga al entrar). afuera_referidos =
+  // el último Papu que jugó con esa persona afuera (gana el premio por traerla si es su primera entrada).
+  // afuera_entradas = quién ya entró alguna vez a Papus desde que existe esto (para que salir y volver no cuente).
+  `CREATE TABLE afuera_premios (
+     user_id    TEXT PRIMARY KEY,
+     monto      INTEGER NOT NULL,
+     rival      TEXT NOT NULL,
+     ganado_at  INTEGER NOT NULL,
+     pagado_at  INTEGER
+   );
+   CREATE TABLE afuera_referidos (
+     user_id    TEXT PRIMARY KEY,
+     referidor  TEXT NOT NULL,
+     via        TEXT NOT NULL,
+     at         INTEGER NOT NULL,
+     pagado_at  INTEGER
+   );
+   CREATE TABLE afuera_entradas (
+     user_id    TEXT PRIMARY KEY,
+     at         INTEGER NOT NULL
+   );`,
+  // Envidia de los 7 pecados (GyroP, 10 dic. 2026): cada vez que un objeto llega a la colección de un Papu (también si
+  // ya lo tuvo antes y lo había entregado). La Envidia cuenta los objetos distintos que le llegaron en su semana.
+  `CREATE TABLE objetos_llegadas (
+     user_id   TEXT NOT NULL,
+     objeto_id TEXT NOT NULL,
+     origen    TEXT NOT NULL,
+     at        INTEGER NOT NULL
+   );
+   CREATE INDEX objetos_llegadas_at ON objetos_llegadas (at);`,
+  // Cajitas sorpresa de Navidad (GyroP, 10 dic. 2026; src/navidad/). cajas: las que tiene cada Papu por tamaño (propias =
+  // ganadas por él; recibidas = regaladas o por intercambio, que no cuentan para el premio secreto de regalar).
+  // cajas_registro: todo lo que pasa (gana, abre, regala, recibe, fabrica, intercambio, bono, vence); cuenta = 1 en los
+  // regalos que suman para el premio secreto. navidad_sueltas: los regalos bajo el árbol y el de Nochebuena.
+  `CREATE TABLE cajas (
+     user_id   TEXT NOT NULL,
+     tamano    TEXT NOT NULL,
+     propias   INTEGER NOT NULL DEFAULT 0,
+     recibidas INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (user_id, tamano)
+   );
+   CREATE TABLE cajas_registro (
+     id      INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id TEXT NOT NULL,
+     tamano  TEXT NOT NULL,
+     accion  TEXT NOT NULL,
+     n       INTEGER NOT NULL DEFAULT 1,
+     otro    TEXT,
+     origen  TEXT,
+     cuenta  INTEGER NOT NULL DEFAULT 0,
+     detalle TEXT,
+     at      INTEGER NOT NULL
+   );
+   CREATE INDEX cajas_registro_papu ON cajas_registro (user_id, accion);
+   CREATE TABLE navidad_sueltas (
+     id        INTEGER PRIMARY KEY AUTOINCREMENT,
+     tipo      TEXT NOT NULL,
+     bot       TEXT NOT NULL,
+     canal     TEXT NOT NULL,
+     mensaje   TEXT,
+     caja      TEXT NOT NULL,
+     creada_at INTEGER NOT NULL,
+     vence_at  INTEGER NOT NULL,
+     ganador   TEXT,
+     tomada_at INTEGER,
+     cerrada   INTEGER NOT NULL DEFAULT 0
+   );
+   CREATE TABLE navidad_tomas (
+     suelta  INTEGER NOT NULL,
+     user_id TEXT NOT NULL,
+     caja    TEXT NOT NULL,
+     at      INTEGER NOT NULL,
+     PRIMARY KEY (suelta, user_id)
+   );`,
 ];
 
 export type Db = DatabaseSync;

@@ -6,6 +6,7 @@
 //                                          juegos del celular, solo su página; las partidas en curso no notan el cambio)
 // Necesita en .env: CLOUDFLARE_DEPLOY_TOKEN (permisos: Workers Scripts Edit, D1 Edit, Workers subdominio) y
 // CLOUDFLARE_ACCOUNT_ID. Los tokens de Discord van como secretos del worker (nunca en el repo ni en registros).
+import { armarEditorTarjeta } from "./tarjeta-editor";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -106,6 +107,8 @@ rmSync(mini, { recursive: true, force: true });
 mkdirSync(mini, { recursive: true });
 cpSync(path.join(ROOT, "assets/coleccion/miniaturas"), mini, { recursive: true });
 console.log("✔ miniaturas de la tienda para /tarjeta/");
+// El editor dibuja la tarjeta en el navegador (plan del 10 dic. 2026): dibujo.js, el arte y el catálogo.
+await armarEditorTarjeta();
 if (CON_MUNDO) {
   const mun = spawnSync("npm", ["run", "-s", "mundo"], { cwd: ROOT, shell: true, encoding: "utf8" });
   if (mun.status !== 0) throw new Error(`npm run mundo falló:

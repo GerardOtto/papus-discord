@@ -29,8 +29,17 @@ export interface Prefs {
 
 export interface Perfil {
   shaulitas: number | null;
-  /** Tarjeta de nivel (data URL PNG) o null mientras Neru la dibuja. */
+  /** Tarjeta de nivel (data URL PNG) o null mientras Neru la dibuja. Respaldo si el teléfono no puede dibujarla. */
   tarjeta: string | null;
+  /** Lo necesario para dibujarla en el teléfono, animada (10 dic. 2026); null si la VM aún no lo dejó. */
+  dibujo: DibujoTarjeta | null;
+}
+
+/** Datos del dibujo de la tarjeta (los de /tarjeta/dibujo.js: `DatosDibujo` y lo que lleva puesto). */
+export interface DibujoTarjeta {
+  datos: unknown;
+  equipado: unknown;
+  maxInsignias: number;
 }
 
 export interface EstadoVocaloidle {
@@ -62,6 +71,11 @@ export interface EstadoSilueta {
 
 export interface Inicio {
   papu: { id: string; nombre: string; avatar: string };
+  /**
+   * Dónde se abrió (plan del 10 dic. 2026): fuera de Papus la XP vale ×0,5 y las apps de la economía van con candado;
+   * un invitado (no es de Papus) solo juega, sin guardar nada, y ve la invitación.
+   */
+  contexto: { afuera: boolean; invitado: boolean; invitacion: string | null; instalar: string | null };
   prefs: Prefs;
   perfil: Perfil;
   vocaloidle: { numero: number; resuelto: boolean; jugado: boolean };

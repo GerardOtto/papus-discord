@@ -77,6 +77,10 @@ FREE_FROM_LIBRARY = {
 }
 
 
+# Descartados por GyroP (11 dic. 2026: los borró a mano del servidor; feos y nadie los usaba): no se suben nunca.
+DESCARTADOS = {"dato_curioso", "historias_vocaloid", "nuevo_video", "papu_papu", "proximo_video", "sabias_que"}
+
+
 def library():
     """Nombre del emoji -> archivo, para todo el catálogo de stickers del motor (sin las capturas de chat)."""
     data = json.load(open(os.path.join(ENGINE, "config", "assets.json"), encoding="utf-8"))
@@ -96,7 +100,7 @@ def library():
         while name in out:
             name = f"{name[:30]}_2"
         out[name] = a["path"]
-    return out
+    return {k: v for k, v in out.items() if k not in DESCARTADOS}
 
 # Combos: se arman como en los stickers y se encajan en el cuadrado.
 COMBOS = {

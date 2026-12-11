@@ -43,6 +43,8 @@ export interface SorteoDiscordDeps {
   online: readonly BotId[];
   /** GyroP: el unico que sortea, y nunca entra en la ruleta. */
   owners: ReadonlySet<string>;
+  /** GyroP o un 👑 Admin (src/moderation/staff.ts): los comandos de GyroP. Sin esto, solo GyroP. */
+  isStaff?: (userId: string) => Promise<boolean>;
   guild: () => Guild;
   sendable: (bot: BotId, channelId: string) => Promise<SendableChannels>;
   report: (text: string) => Promise<void>;
@@ -75,8 +77,8 @@ export class SorteoDiscord {
   // ───────────────────────── comando ─────────────────────────
 
   async sorteo(i: ChatInputCommandInteraction): Promise<void> {
-    if (!this.d.owners.has(i.user.id)) {
-      await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral });
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) {
+      await i.reply({ content: "¡Eso solo lo usan GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral });
       return;
     }
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -104,8 +106,8 @@ export class SorteoDiscord {
   async button(i: ButtonInteraction): Promise<boolean> {
     if (!i.customId.startsWith(PREFIX)) return false;
     const [, action, drawId] = i.customId.split(":") as [string, string, string];
-    if (!this.d.owners.has(i.user.id)) {
-      await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral });
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) {
+      await i.reply({ content: "¡Eso solo lo usan GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral });
       return true;
     }
     if (!this.s.get(drawId)) {
@@ -136,8 +138,8 @@ export class SorteoDiscord {
   async userSelect(i: UserSelectMenuInteraction): Promise<boolean> {
     if (!i.customId.startsWith(PREFIX)) return false;
     const drawId = i.customId.split(":")[2]!;
-    if (!this.d.owners.has(i.user.id)) {
-      await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral });
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) {
+      await i.reply({ content: "¡Eso solo lo usan GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral });
       return true;
     }
     const member = await this.d.guild().members.fetch(i.values[0]!).catch(() => null);

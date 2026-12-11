@@ -22,6 +22,7 @@ import { BOT_IDS, type BotId } from "../config";
 import { kvGet, kvSet, type Db } from "../db/database";
 import { logError, type LogFn } from "../log";
 import { renderCard, renderCardAny, type CardData, type CardEquip } from "../levels/card";
+import { avatarConCache, conCache } from "../levels/card-cache";
 import { podiumBots, renderRanking, renderRankingTablero, renderTriviaRanking, RANKING_TOP, type RankingRow, type SidePanel, type SideRow, type TableroColumna } from "../levels/ranking";
 import { cambioDePuesto, conPuestos, EdicionesRanking } from "../levels/ediciones";
 import type { Dificultad } from "../trivia/rules";
@@ -373,13 +374,32 @@ export class LevelsDiscord {
   /** Tarjeta con lo equipado (o con `equip`, para probar un objeto antes de comprarlo): GIF si algo se mueve. */
   async card(userId: string, equip?: CardEquip): Promise<{ data: Buffer; gif: boolean }> {
     const e = equip ?? (await this.d.equipment?.(userId).catch((err) => (logError("objetos de la tarjeta", err), {} as CardEquip))) ?? {};
-    return renderCardAny(await this.cardData(userId), e);
+    const d = await this.cardData(userId);
+    // El formato va en la clave: un mismo equipo puede salir GIF (algo se mueve) o PNG.
+    const gif = !!e.animado;
+    const data = await conCache(d, e, "any", gif ? "gif" : "png", async () => (await renderCardAny(d, e)).data);
+    return { data, gif };
+  }
+
+  /**
+   * Tarjeta «vitrina» para mostrar fuera de Papus (plan del 10 dic. 2026): sin lo que cambia a cada rato (cuota,
+   * multiplicador, rendimiento del día), la barra de XP en pasos de 10 % y el puesto del ranking publicado (el de las
+   * 12:00). Así solo cambia con lo que se presume y casi siempre sale del caché. GIF si algo se mueve.
+   */
+  async cardVitrina(userId: string, now = new Date()): Promise<{ data: Buffer; gif: boolean }> {
+    const e = (await this.d.equipment?.(userId).catch((err) => (logError("objetos de la tarjeta", err), {} as CardEquip))) ?? {};
+    const d = datosVitrina(await this.cardData(userId), this.ediciones.anterior("nivel", dayKey(new Date(now.getTime() + 86_400_000), this.d.timeZone))?.get(userId) ?? null);
+    const gif = !!e.animado;
+    const data = await conCache(d, e, "vitrina", gif ? "gif" : "png", async () => (await renderCardAny(d, e)).data);
+    return { data, gif };
   }
 
   /** Tarjeta fija (PNG, primer cuadro si algo se mueve): la del celular de Neru (PLAN §3.15). */
   async cardPng(userId: string): Promise<Buffer> {
     const e = (await this.d.equipment?.(userId).catch((err) => (logError("objetos de la tarjeta", err), {} as CardEquip))) ?? {};
-    return renderCard(await this.cardData(userId), { ...e, animado: false });
+    const d = await this.cardData(userId);
+    const fija = { ...e, animado: false };
+    return conCache(d, fija, "png", "png", () => renderCard(d, fija));
   }
 
   async cardData(userId: string): Promise<CardData> {
@@ -387,7 +407,7 @@ export class LevelsDiscord {
     const mb = await guild.members.fetch(userId).catch(() => null);
     const user = mb?.user ?? (await guild.client.users.fetch(userId));
     const snap = this.d.levels.snapshot(userId);
-    const avatar = await fetchAvatar((mb ?? user).displayAvatarURL({ extension: "png", size: 256 }));
+    const avatar = await avatarConCache((mb ?? user).displayAvatarURL({ extension: "png", size: 256 }), fetchAvatar);
     const position = this.standings().find((st) => st.userId === userId)?.position ?? snap.position;
     const q = this.d.quota;
     const limit = q.limitFor(userId);
@@ -610,7 +630,7 @@ export class LevelsDiscord {
 
   /** /publicar-ranking (solo GyroP): Teto lo publica en el canal donde se usa, para todos. */
   async publicarRanking(i: ChatInputCommandInteraction): Promise<void> {
-    if (!this.d.owners.has(i.user.id)) return void (await i.reply({ content: "¡Eso solo lo usa GyroP! Tú puedes verlo con /ranking. 🥖", flags: MessageFlags.Ephemeral }));
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) return void (await i.reply({ content: "¡Eso solo lo usan GyroP y los admins! Tú puedes verlo con /ranking. 🥖", flags: MessageFlags.Ephemeral }));
     await i.deferReply({ flags: MessageFlags.Ephemeral });
     const png = await this.rankingImage(null, new Date(), await this.d.presentador?.().catch(() => null), true);
     if (!png) return void (await i.editReply("Todavía nadie tiene nivel: no hay ranking que publicar."));
@@ -699,7 +719,7 @@ export class LevelsDiscord {
     // pueden seguir aprobando o rechazando.
     if (kind === "tarjeta" && (action === "ok" || action === "no") && userId) {
       const staff = this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id));
-      if (!staff) return void (await i.reply({ content: "eso lo deciden gyrop y los mods. 📱", flags: MessageFlags.Ephemeral })), true;
+      if (!staff) return void (await i.reply({ content: "eso lo deciden gyrop y los admins. 📱", flags: MessageFlags.Ephemeral })), true;
       const pending = path.join(this.cardsDir, `pendiente-${userId}.png`);
       if (!existsSync(pending)) return void (await i.update({ content: `${i.message.content}\n(ya no hay imagen pendiente)`, components: [] })), true;
       const original = path.join(this.cardsDir, `pendiente-${userId}.orig`);
@@ -723,7 +743,7 @@ export class LevelsDiscord {
 
   /** /evento de GyroP: Miku lo anuncia en #general. */
   async evento(i: ChatInputCommandInteraction): Promise<void> {
-    if (!this.d.owners.has(i.user.id)) return void (await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral }));
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) return void (await i.reply({ content: "¡Eso solo lo usan GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral }));
     const mult = i.options.getNumber("multiplicador", true);
     if (mult <= 0) {
       this.d.levels.endEvent();
@@ -762,6 +782,19 @@ export class LevelsDiscord {
 }
 
 const fmtMult = (n: number) => String(n).replace(".", ",");
+
+/** Los datos de la tarjeta sin lo que cambia a cada rato (tarjeta «vitrina», ver cardVitrina). */
+export function datosVitrina(d: CardData, puestoPublicado: number | null): CardData {
+  const pasos = d.needed > 0 ? Math.floor((d.into / d.needed) * 10) : 0;
+  return {
+    ...d,
+    quota: null,
+    multiplier: 1,
+    rendimiento: undefined,
+    into: Math.round((pasos / 10) * d.needed),
+    position: puestoPublicado ?? d.position,
+  };
+}
 
 async function fetchAvatar(url: string): Promise<Buffer | null> {
   return fetch(url)

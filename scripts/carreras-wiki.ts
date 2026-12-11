@@ -100,9 +100,26 @@ const color = engine.character("teto").color;
 
 const messages = [
   { key: "guia", embeds: [{ title: guia.title, description: link(guia.description), color, footer: { text: "Teto ・ ¡arre, arre, Burreros! 🥖" } }] },
-  { key: "vocaloids", embeds: [{ title: "🎤 Corredores: los Vocaloids del servidor", description: vocaloids.map(ficha).join("\n"), color: engine.character("miku").color }] },
-  { key: "invitados", embeds: [{ title: "🌟 Corredores: los invitados", description: invitados.map(ficha).join("\n"), color: engine.character("neru").color }] },
+  // Discord admite 4096 caracteres por recuadro: con Tei (4 dic. 2026) los Vocaloids ya no caben en uno, así que el
+  // grupo se parte en varios recuadros del mismo mensaje (se sigue editando el mismo mensaje del foro).
+  { key: "vocaloids", embeds: recuadros("🎤 Corredores: los Vocaloids del servidor", vocaloids, engine.character("miku").color) },
+  { key: "invitados", embeds: recuadros("🌟 Corredores: los invitados", invitados, engine.character("neru").color) },
 ];
+
+/** Reparte las fichas en recuadros de hasta 4.000 caracteres sin partir una ficha; el título va solo en el primero. */
+function recuadros(title: string, grupo: string[], c: number) {
+  const out: string[] = [];
+  let cur = "";
+  for (const f of grupo.map(ficha)) {
+    const next = cur ? `${cur}\n${f}` : f;
+    if (next.length > 4000 && cur) {
+      out.push(cur);
+      cur = f;
+    } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out.map((description, i) => ({ ...(i === 0 ? { title } : {}), description, color: c }));
+}
 // En el foro #📚・guías (pedido de GyroP, 16 nov. 2026): en el canal se perdían hacia arriba con cada banner.
 await publicarWikiForo({ rest, db, guildId: config.guildId, clave: "fichas-carreras", titulo: "📖 Fichas de las carreras", etiquetas: ["🎮 Juegos"], mensajes: messages, apply: APPLY });
 await borrarWikiCanal(rest, db, "carreras-wiki", messages.map((m) => m.key), APPLY);

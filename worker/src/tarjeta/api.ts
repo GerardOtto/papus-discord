@@ -3,14 +3,17 @@
 // puente:
 //   bot  -> POST /tarjeta/api/sesion       (clave)  crea una sesión con lo que el Papu tiene y le da un enlace privado
 //   web  -> GET  /tarjeta/api/s/<token>             lo que tiene y lleva puesto
-//   web  -> POST /tarjeta/api/s/<token>/pedido      «vista previa» o «guardar» con lo elegido
+//   web  -> POST /tarjeta/api/s/<token>/pedido      «guardar» con lo elegido (la vista previa la dibuja la página
+//                                                   con worker/tarjeta/cliente/dibujo.ts; plan del 10 dic. 2026)
 //   bot  -> GET  /tarjeta/api/pendientes   (clave)  toma los pedidos (los valida: solo lo que de verdad tiene)
-//   bot  -> POST /tarjeta/api/resultado    (clave)  la tarjeta dibujada (y, al guardar, lo que quedó puesto)
+//   bot  -> POST /tarjeta/api/resultado    (clave)  lo que quedó puesto
 //   web  -> GET  /tarjeta/api/s/<token>/pedido/<id>[/imagen]  el resultado
+//   web  -> POST /tarjeta/api/s/<token>/presets     guardar o borrar uno de sus 3 pre-sets (presets.ts; solo D1)
 // El enlace dura 30 minutos y no pide iniciar sesión: el token (aleatorio, 32 bytes) es la llave. Nada de lo que manda
 // la página se aplica sin que el bot compruebe que el Papu tiene cada objeto.
 import type { Sql } from "../../../src/cloud/sql";
-import { PAGINA } from "./pagina";
+import { EDITOR_CSS, EDITOR_JS, PAGINA } from "./pagina";
+import { listarPresets, pedidoPresets } from "./presets";
 
 export interface TarjetaDeps {
   sql: Sql;
@@ -20,7 +23,7 @@ export interface TarjetaDeps {
 }
 
 export const SESION_MIN = 30;
-/** Pedidos por sesión (vista previa + guardar): de sobra para elegir con calma, sin dejar que alguien inunde la cola. */
+/** Pedidos de guardar por sesión: de sobra para elegir con calma, sin dejar que alguien inunde la cola. */
 export const MAX_PEDIDOS = 60;
 const RANURAS = ["fondo", "borde", "barra", "nombre", "aro", "titulo"] as const;
 
@@ -51,7 +54,7 @@ export function leerEleccion(raw: unknown): Eleccion | null {
     else return null;
   }
   if (r.insignias !== undefined) {
-    if (!Array.isArray(r.insignias) || r.insignias.length > 3 || !r.insignias.every((x) => typeof x === "string" && ID.test(x))) return null;
+    if (!Array.isArray(r.insignias) || r.insignias.length > 4 || !r.insignias.every((x) => typeof x === "string" && ID.test(x))) return null;
     out.insignias = [...new Set(r.insignias as string[])];
   }
   return out;
@@ -78,6 +81,12 @@ export async function tarjeta(request: Request, d: TarjetaDeps): Promise<Respons
   const p = url.pathname.replace(/\/+$/, "");
   if (request.method === "GET" && (p === "/tarjeta" || p === "/tarjeta/index.html")) {
     return new Response(PAGINA, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+  }
+  if (request.method === "GET" && (p === "/tarjeta/editor.css" || p === "/tarjeta/editor.js")) {
+    const css = p.endsWith(".css");
+    return new Response(css ? EDITOR_CSS : EDITOR_JS, {
+      headers: { "content-type": css ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8", "cache-control": "no-store" },
+    });
   }
 
   // ── lado del bot (con la clave) ──
@@ -120,17 +129,26 @@ export async function tarjeta(request: Request, d: TarjetaDeps): Promise<Respons
   }
 
   // ── lado de la página (con el token del enlace) ──
-  const m = /^\/tarjeta\/api\/s\/([A-Za-z0-9_-]{20,64})(?:\/pedido(?:\/(\d+)(\/imagen)?)?)?$/.exec(p);
+  const m = /^\/tarjeta\/api\/s\/([A-Za-z0-9_-]{20,64})(?:\/pedido(?:\/(\d+)(\/imagen)?)?|\/presets)?$/.exec(p);
   if (!m) return json({ error: "no encontrado" }, 404);
   const [, tok, pedidoId, imagen] = m;
   const ses = await d.sql.get<{ papu_id: string; datos: string; vence_at: number }>("SELECT papu_id, datos, vence_at FROM tarjeta_sesiones WHERE token = ?", tok);
   if (!ses || ses.vence_at < now) return json({ error: "El enlace venció. Pide otro con /tienda → Mi tarjeta." }, 410);
 
-  if (!pedidoId && !p.endsWith("/pedido") && request.method === "GET") return json({ ...(JSON.parse(ses.datos) as object), vence_at: ses.vence_at });
+  if (p.endsWith("/presets")) {
+    if (request.method !== "POST") return json({ error: "no encontrado" }, 404);
+    const r = await pedidoPresets(d.sql, ses.papu_id, await request.json().catch(() => null), now);
+    return json(r.data, r.status);
+  }
+
+  if (!pedidoId && !p.endsWith("/pedido") && request.method === "GET") {
+    return json({ ...(JSON.parse(ses.datos) as object), presets: await listarPresets(d.sql, ses.papu_id), vence_at: ses.vence_at });
+  }
 
   if (p.endsWith("/pedido") && request.method === "POST") {
     const body = (await request.json().catch(() => null)) as { tipo?: string; eleccion?: unknown } | null;
-    const tipo = body?.tipo === "guardar" ? "guardar" : body?.tipo === "vista" ? "vista" : null;
+    if (body?.tipo === "vista") return json({ error: "Recarga la página: la vista previa ahora se dibuja sola." }, 400);
+    const tipo = body?.tipo === "guardar" ? "guardar" : null;
     const eleccion = leerEleccion(body?.eleccion);
     if (!tipo || !eleccion) return json({ error: "Pedido inválido" }, 400);
     const n = await d.sql.get<{ n: number; abiertos: number }>(

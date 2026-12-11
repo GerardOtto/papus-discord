@@ -97,5 +97,6 @@ export async function toCardEquip(equipped: Map<string, Objeto>, fundador: numbe
   }
   if (e.insignias) e.insignias = e.insignias.filter((x) => x !== undefined);
   e.animado = animado;
+  e.firma = [...[...equipped].map(([ranura, o]) => `${ranura}=${o.id}`).sort(), `fundador=${fundador ?? ""}`].join("|");
   return e;
 }

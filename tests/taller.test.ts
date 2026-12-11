@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadMembresiaSettings } from "../src/membresias/rules";
-import { puedeAportar, TallerService } from "../src/taller/service";
+import { invitadosPorTemporada, puedeAportar, TallerService } from "../src/taller/service";
 import { memDb } from "./helpers";
 
 const N = loadMembresiaSettings().niveles;
@@ -19,6 +19,12 @@ describe("taller de los Papus", () => {
     expect(puedeAportar(N, nivel("celular"), "consumible")).toBe(false);
     expect(puedeAportar(N, nivel("triple-baka"), "consumible")).toBe(true);
     expect(puedeAportar(N, nivel("triple-baka"), "pregunta")).toBe(true);
+  });
+
+  it("luchadores invitados por temporada: Celular 1, Triple Baka 2 (GyroP, 8 dic. 2026)", () => {
+    expect(invitadosPorTemporada(null)).toBe(0);
+    expect(invitadosPorTemporada(nivel("celular"))).toBe(1);
+    expect(invitadosPorTemporada(nivel("triple-baka"))).toBe(2);
   });
 
   it("queda pendiente, se resuelve una sola vez y lo aprobado se lista", () => {

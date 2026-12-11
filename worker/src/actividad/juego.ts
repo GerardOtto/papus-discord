@@ -493,6 +493,7 @@ export class Sala {
         dificultad: q.dificultad,
         tipo: q.tipo,
         texto: q.texto,
+        ...(q.credito ? { credito: q.credito } : {}),
         opciones: r.opciones,
         ...(q.media ? { media: { tipo: q.media.tipo, url: `${this.d.mediaBase ?? "media/"}${q.media.archivo}` } } : {}),
         segundos: r.segundos,
