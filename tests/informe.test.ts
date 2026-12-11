@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loadModerationSettings, RuleSet } from "../src/moderation/rules";
-import { informeChannelFor, informeFileName, loadInformeSettings, renderInforme, type InformeMessage, type InformeSettings } from "../src/review/informe";
+import { describeReadError, informeChannelFor, informeFileName, isMissingAccess, loadInformeSettings, renderInforme, type InformeMessage, type InformeSettings } from "../src/review/informe";
 
 const settings: InformeSettings = {
   horas: 8,
@@ -67,6 +67,26 @@ describe("informe de canales", () => {
   it("dice qué canales no pudo leer Neru", () => {
     const out = renderInforme({ messages: [], settings, bots, owners, rules: new RuleSet(loadModerationSettings()), unreadable: ["moderacion"], title: "I", timeZone: "America/Santiago" });
     expect(out).toContain("Sin acceso para Neru: #moderacion.");
+  });
+
+  it("separa la falta de permisos de los demás errores al leer", () => {
+    expect(isMissingAccess(Object.assign(new Error("Missing Access"), { status: 403 }))).toBe(true);
+    expect(isMissingAccess(Object.assign(new Error("Internal Server Error"), { status: 500 }))).toBe(false);
+    expect(isMissingAccess(new TypeError("fetch failed"))).toBe(false);
+    expect(describeReadError(Object.assign(new Error("Internal\nServer Error"), { status: 500 }))).toBe("500: Internal Server Error");
+    expect(describeReadError(new TypeError("fetch failed"))).toBe("fetch failed");
+    const out = renderInforme({
+      messages: [],
+      settings,
+      bots,
+      owners,
+      rules: new RuleSet(loadModerationSettings()),
+      failed: new Map([['registro-bots › hilo "error en /trivia"', "fetch failed"]]),
+      title: "I",
+      timeZone: "America/Santiago",
+    });
+    expect(out).toContain('Error al leer (no es falta de permisos; lo de ahí puede estar incompleto): #registro-bots › hilo "error en /trivia" (fetch failed).');
+    expect(out).not.toContain("Sin acceso para Neru");
   });
 
   it("nombra el archivo con la fecha y hora de Chile", () => {

@@ -12,9 +12,10 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, wri
 import path from "node:path";
 import { REST, Routes } from "discord.js";
 import { loadConfig, loadDotEnv } from "../src/config";
+import { channelKey } from "../src/discord/channels";
 import { EngineReader } from "../src/engine/reader";
 import { loadModerationSettings, RuleSet } from "../src/moderation/rules";
-import { informeChannelFor, informeFileName, loadInformeSettings, renderInforme, type InformeMessage } from "../src/review/informe";
+import { describeReadError, informeChannelFor, informeFileName, isMissingAccess, loadInformeSettings, renderInforme, type InformeMessage } from "../src/review/informe";
 
 loadDotEnv();
 const config = loadConfig();
@@ -76,6 +77,8 @@ const threads = ((await rest.get(Routes.guildActiveThreads(G))) as { threads: Ch
 const messages: InformeMessage[] = [];
 const userNames = new Map<string, string>();
 const unreadable = new Set<string>();
+/** Canal o hilo -> error que no es falta de permisos (red, Discord caído…): el informe quedó incompleto ahí. */
+const failed = new Map<string, string>();
 for (const ch of [...channels, ...threads]) {
   const key = informeChannelFor(ch, parentNames, settings);
   if (!key) continue;
@@ -109,8 +112,14 @@ for (const ch of [...channels, ...threads]) {
       if (page.length < 100 || !oldest || Date.parse(oldest.timestamp) < since) break;
       before = oldest.id;
     }
-  } catch {
-    unreadable.add(key); // canal que Neru no puede leer
+  } catch (err) {
+    // Solo un 403 de Discord es falta de permisos; cualquier otro error se informa como tal para no esconderlo.
+    if (isMissingAccess(err)) unreadable.add(key);
+    else {
+      const where = channelKey(ch.name) === key ? key : `${key} › hilo "${ch.name}"`;
+      failed.set(where, describeReadError(err));
+      console.error(`✖ no se pudo leer #${where}: ${describeReadError(err)}`);
+    }
   }
 }
 
@@ -128,11 +137,14 @@ writeFileSync(
     rules: new RuleSet(loadModerationSettings()),
     userNames,
     unreadable: [...unreadable],
+    failed,
     title: `Informe de canales (últimas ${Math.round(hours * 10) / 10} h)`,
     timeZone: tz,
   }),
 );
-console.log(`✔ ${messages.length} mensajes de ${settings.canales.length} canales${unreadable.size ? ` (sin acceso: ${[...unreadable].join(", ")})` : ""}`);
+console.log(
+  `✔ ${messages.length} mensajes de ${settings.canales.length} canales${unreadable.size ? ` (sin acceso: ${[...unreadable].join(", ")})` : ""}${failed.size ? ` (con error: ${[...failed.keys()].join(", ")})` : ""}`,
+);
 console.log(`✔ informe: ${out}`);
 
 // En el servidor el disco es chico: data/informes guarda solo los últimos 14 días (el repo privado, igual).

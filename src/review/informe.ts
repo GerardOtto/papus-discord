@@ -56,6 +56,8 @@ export interface InformeInput {
   userNames?: ReadonlyMap<string, string>;
   /** Canales del informe que Neru no pudo leer. */
   unreadable?: string[];
+  /** Canal o hilo -> error al leerlo que no es falta de permisos (red, Discord caído…). */
+  failed?: ReadonlyMap<string, string>;
   title: string;
   timeZone: string;
 }
@@ -80,6 +82,9 @@ export function renderInforme(input: InformeInput): string {
 
   const lines = [`# ${input.title}`, "", `${input.messages.length} mensajes. ⚠️ = las reglas fijas de moderación lo marcarían (${flagged.length}).`];
   if (input.unreadable?.length) lines.push(`Sin acceso para Neru: ${input.unreadable.map((c) => `#${c}`).join(", ")}.`);
+  if (input.failed?.size) {
+    lines.push(`Error al leer (no es falta de permisos; lo de ahí puede estar incompleto): ${[...input.failed].map(([c, e]) => `#${c} (${e})`).join(", ")}.`);
+  }
   if (flagged.length) {
     lines.push("", "## ⚠️ Para revisar primero");
     for (const f of flagged) {
@@ -118,4 +123,16 @@ export function informeFileName(now: Date, timeZone: string): string {
       .map((x) => [x.type, x.value]),
   );
   return `informe-${p.year}-${p.month}-${p.day}-${p.hour}${p.minute}.md`;
+}
+
+/** ¿El error es de Discord por falta de permisos (403: Missing Access o Missing Permissions)? */
+export function isMissingAccess(err: unknown): boolean {
+  return typeof err === "object" && err !== null && (err as { status?: unknown }).status === 403;
+}
+
+/** Texto corto del error para el informe (sin pilas ni saltos de línea). */
+export function describeReadError(err: unknown): string {
+  const status = typeof err === "object" && err !== null ? (err as { status?: unknown }).status : undefined;
+  const text = (err instanceof Error ? err.message : String(err)).replace(/\s+/g, " ").trim().slice(0, 160);
+  return typeof status === "number" ? `${status}: ${text}` : text || "error desconocido";
 }
