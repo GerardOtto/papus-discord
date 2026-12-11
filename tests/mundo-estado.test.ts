@@ -12,7 +12,7 @@ const AHORA = 1_800_000_000_000;
 
 function deps(over: Partial<EstadoDeps> = {}): EstadoDeps {
   return {
-    ultimaBoda: () => ({ bot: "teto", userId: "111", name: "Ana", startedAt: AHORA - 3_600_000, endsAt: AHORA + 3_600_000, divorcedAt: null }),
+    ultimaBoda: () => ({ bot: "teto", userId: "111", name: "Ana", startedAt: AHORA - 3_600_000, endsAt: AHORA + 3_600_000, divorcedAt: null, racha: 1 }),
     pelea: () => ({ a: "miku", b: "godzilla", cuotas: [1.8, 2.1], estado: "abierta", cierraAt: AHORA + 300_000, ganador: null }),
     mercado: () => ({ abierto: false, apertura: { abre: AHORA + 7_200_000, cierra: AHORA + 10_800_000 } }),
     ranking: () => [1, 2, 3, 4].map((i) => ({ userId: `u${i}`, level: 50 - i, prestige: 0, rank: { nombre: "Estrella" } })),

@@ -1,3 +1,4 @@
+import { BOT_IDS } from "../src/config";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,7 +13,8 @@ import { memDb, seededRng } from "./helpers";
 
 const TZ = "America/Santiago";
 const LS = loadLevelSettings();
-const S = loadTriviaSettings();
+// Estas pruebas revisan los límites de XP de la trivia; la config real los tiene apagados (sinLimite, 23 nov. 2026).
+const S = (() => { const s = loadTriviaSettings(); s.limites.sinLimite = false; return s; })();
 const NOON = Date.parse("2026-10-26T12:00:00-03:00");
 const ALL = loadQuestions(S, { rnd: seededRng(1) });
 
@@ -34,6 +36,16 @@ function right(t: TriviaService, user: string) {
   const s = t.active(user)!;
   return s.question.kind === "opciones" ? t.answerOption(user, s.nonce, s.correct) : t.answerText(user, s.nonce, "teto");
 }
+
+describe("preguntas con crédito (Triple Baka de Nyrex, 11 dic. 2026)", () => {
+  it("las de Mango son de Nyrex: al menos 5, y el crédito llega a la pregunta", () => {
+    const mango = ALL.filter((q) => q.id.startsWith("mango-"));
+    expect(mango.length).toBeGreaterThanOrEqual(5);
+    for (const q of mango) expect(q.credit, q.id).toBe("Nyrex");
+    expect(ALL.find((q) => q.id === "mango-reels-comenta")!.answer).toContain("tetolovers");
+    expect(ALL.filter((q) => q.credit && !q.id.startsWith("mango-"))).toEqual([]);
+  });
+});
 
 describe("contenido de la trivia", () => {
   it("hay mas de 500 preguntas, sin ids repetidos", () => {
@@ -63,8 +75,8 @@ describe("contenido de la trivia", () => {
     expect(Object.values(S.dificultades).map((d) => d.premio)).toEqual(["comun", "raro", "legendario"]);
   });
 
-  it("hay siluetas de los 15 Vocaloids y preguntas de audio en el manifiesto", () => {
-    expect(ALL.filter((x) => x.image).length).toBe(15 * S.siluetas.length);
+  it("hay siluetas de todos los Vocaloids y preguntas de audio en el manifiesto", () => {
+    expect(ALL.filter((x) => x.image).length).toBe(BOT_IDS.length * S.siluetas.length);
     expect(loadAudioClips().length).toBeGreaterThan(50);
   });
 
@@ -332,6 +344,22 @@ describe("partidas", () => {
     at(NOON);
     expect(t.dailyAvg("p")).toBe(1000);
     expect(t.correctToday("p")).toBe(0);
+  });
+
+  it("sin límite (config real desde el 23 nov. 2026): todas las partidas dan XP y no hay tope", () => {
+    S.limites.sinLimite = true;
+    try {
+      const { t } = setup([q("a"), q("b"), q("c"), q("d"), q("e")]);
+      for (let n = 1; n <= S.limites.partidasConXp + 3; n++) {
+        const { info, shown } = t.start("p", "c", "facil");
+        expect(info).toMatchObject({ run: n, withXp: true });
+        expect(info.capLeft).toBeGreaterThan(1e12);
+        t.answerOption("p", shown.nonce, (shown.correct + 1) % 4);
+      }
+      expect(loadTriviaSettings().limites.sinLimite).toBe(true);
+    } finally {
+      S.limites.sinLimite = false;
+    }
   });
 
   it("solo las primeras partidas del dia dan XP; despues se juega por la racha", () => {

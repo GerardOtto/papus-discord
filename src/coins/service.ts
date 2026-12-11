@@ -2,7 +2,9 @@
 // objetos equipados, insignias de membresía y paquete de fundadores. Una sola moneda desde el 13 nov. 2026 (se ganan
 // jugando; ya no se venden): en la base vive en la columna `ganadas` del monedero (la de `compradas` quedó en 0 con la
 // migración de la moneda única, 13 nov. 2026). Todo el estado vive en SQLite (migración 10). Sin Discord: src/discord/tienda.ts es el menú del canal.
-import { transaction, type Db } from "../db/database";
+import { objetosPorVocaloid, supremoId, supremosPendientes } from "./supremo";
+import type { BodaPort } from "../bodas/beneficios";
+import { kvGet, kvSet, transaction, type Db } from "../db/database";
 import type { LevelChange } from "../levels/service";
 import { reinicioDe } from "../mercado/reinicios";
 import { dayKey } from "../time";
@@ -10,12 +12,13 @@ import { enTema, nombreTema, temasDe, type Tema } from "./temas";
 import {
   activityCoins,
   availableOn,
-  RAREZAS_REGALO,
+  esRegalo,
   addDays,
   dayEarnings,
   ecosFor,
   levelBonus,
   missionSobre,
+  missionSobreRaro,
   membershipBadges,
   priceOf,
   rollSobre,
@@ -134,17 +137,37 @@ export class CoinService {
     return this.d.db.prepare("SELECT * FROM monedero WHERE user_id = ?").get(userId) as unknown as WalletRow;
   }
 
-  private add(userId: string, bolsillo: Bolsillo, cantidad: number, motivo: string): void {
+  private add(userId: string, bolsillo: Bolsillo, cantidad: number, motivo: string, sinBono = false): void {
     if (!cantidad) return;
     this.row(userId);
+    // Boda con Kaito (1 dic. 2026): +5 % de lo que gana. No en devoluciones, intercambios ni lo que se mueve a mano.
+    if (bolsillo === "monedas" && cantidad > 0 && !sinBono && !/devoluci|intercambio|oferta/i.test(motivo)) {
+      const extra = Math.floor(cantidad * (this.boda?.valor(userId, "kaito", "extra") ?? 0));
+      if (extra > 0) this.add(userId, bolsillo, extra, "boda con Kaito (+5 %)", true);
+    }
     const col = COLUMNA[bolsillo];
     this.d.db.prepare(`UPDATE monedero SET ${col} = MAX(0, ${col} + ?) WHERE user_id = ?`).run(cantidad, userId);
     this.d.db.prepare("INSERT INTO movimientos (user_id, bolsillo, cantidad, motivo, at) VALUES (?, ?, ?, ?, ?)").run(userId, col, cantidad, motivo, this.now());
-    if (bolsillo === "monedas" && cantidad > 0) this.onGain?.(userId, cantidad, motivo);
+    if (bolsillo === "monedas" && cantidad > 0) {
+      // Embargo de la pensión (src/bodas/pension.ts): Neru se queda con una parte mientras debe algo vencido.
+      const r = Math.min(cantidad, this.retener?.(userId, cantidad, motivo) ?? 0);
+      if (r > 0) {
+        this.d.db.prepare(`UPDATE monedero SET ${col} = MAX(0, ${col} - ?) WHERE user_id = ?`).run(r, userId);
+        this.d.db.prepare("INSERT INTO movimientos (user_id, bolsillo, cantidad, motivo, at) VALUES (?, ?, ?, ?, ?)").run(userId, col, -r, "embargo de pensión", this.now());
+      }
+      if (cantidad > r) this.onGain?.(userId, cantidad - r, motivo);
+    }
   }
 
   /** Entraron Shaulitas (el anfitrión de los 7 pecados las comenta, src/pecados/comentarista.ts). No debe lanzar. */
   onGain?: (userId: string, cantidad: number, motivo: string) => void;
+  /**
+   * Embargo de la pensión por divorcio (1 dic. 2026): cuánto de lo que entra se retiene (lo cobra la pensión, no
+   * vuelve a pasar por aquí). No debe lanzar.
+   */
+  retener?: (userId: string, cantidad: number, motivo: string) => number;
+  /** Beneficios de boda (1 dic. 2026): Kaito +5 % y Adachi Rei +25 % al tope de actividad. */
+  boda?: BodaPort;
 
   wallet(userId: string): Wallet {
     const r = this.row(userId);
@@ -199,15 +222,18 @@ export class CoinService {
       for (let i = days - 1; i >= 0; i--) {
         const day = addDays(today, -i);
         const act = this.activity(userId, day);
-        // Todas las misiones de la ruleta del día: 1 sobre gratis (una vez por día).
+        // Misiones de la ruleta del día (una vez por día; monedas_dia.sobre: 1 = el común, 2 = el raro): con
+        // misionesParaSobre, 1 sobre común; con todas, además 1 raro (GyroP, 10 dic. 2026).
         if (missionSobre(this.d.settings, act)) {
           this.d.db.prepare("INSERT OR IGNORE INTO monedas_dia (user_id, day, ganadas) VALUES (?, ?, 0)").run(userId, day);
-          if (this.d.db.prepare("UPDATE monedas_dia SET sobre = 1 WHERE user_id = ? AND day = ? AND sobre = 0").run(userId, day).changes > 0) {
+          if (this.d.db.prepare("UPDATE monedas_dia SET sobre = sobre | 1 WHERE user_id = ? AND day = ? AND (sobre & 1) = 0").run(userId, day).changes > 0) {
             this.row(userId);
             this.d.db.prepare("UPDATE monedero SET gratis = gratis + 1 WHERE user_id = ?").run(userId);
           }
+          if (missionSobreRaro(this.d.settings, act) && this.d.db.prepare("UPDATE monedas_dia SET sobre = sobre | 2 WHERE user_id = ? AND day = ? AND (sobre & 2) = 0").run(userId, day).changes > 0)
+            this.giveSobres(userId, "raro", 1);
         }
-        const target = dayEarnings(this.d.settings, act);
+        const target = dayEarnings(this.settingsDia(userId, day, today), act);
         const prev = (this.d.db.prepare("SELECT ganadas FROM monedas_dia WHERE user_id = ? AND day = ?").get(userId, day) as { ganadas: number } | undefined)?.ganadas;
         if (prev === undefined && target === 0) continue;
         const delta = target - (prev ?? 0);
@@ -217,6 +243,20 @@ export class CoinService {
       }
       this.weeklySobre(userId, today);
     });
+  }
+
+  /**
+   * Boda con Adachi Rei: +25 % al tope de actividad ese día. Se anota el día (kv) para que al recalcularlo después de la
+   * boda no se le quite lo ganado.
+   */
+  private settingsDia(userId: string, day: string, today: string): CoinSettings {
+    const key = `coins:adachirei:${day}:${userId}`;
+    let extra = Number(kvGet(this.d.db, key) ?? 0);
+    const ahora = day === today ? (this.boda?.valor(userId, "adachirei", "extra") ?? 0) : 0;
+    if (ahora > extra) kvSet(this.d.db, key, String((extra = ahora)));
+    if (!extra) return this.d.settings;
+    const g = this.d.settings.ganar;
+    return { ...this.d.settings, ganar: { ...g, topeActividad: Math.round(g.topeActividad * (1 + extra)) } };
   }
 
   /** El lunes: 1 sobre gratis si la semana pasada participó al menos `diasMinimos` días. */
@@ -240,12 +280,39 @@ export class CoinService {
 
   // ───────────────────────── objetos ─────────────────────────
 
+  /** Ranking de Shaulitas (23 nov. 2026): las que tiene cada Papu ahora, de más a menos. */
+  topMonedas(limit = 200): { userId: string; n: number }[] {
+    return this.d.db.prepare("SELECT user_id AS userId, ganadas AS n FROM monedero WHERE ganadas > 0 ORDER BY ganadas DESC LIMIT ?").all(limit) as { userId: string; n: number }[];
+  }
+
+  /**
+   * Ranking de colección (23 nov. 2026): cuántos objetos de la tarjeta tiene cada Papu de los que se pueden conseguir
+   * (sin los regalos: fundador, membresía, contrabando, prestigio y exclusivos), de más a menos.
+   */
+  topColeccion(limit = 200): { userId: string; n: number; total: number }[] {
+    const valen = new Set(this.d.catalog.filter((o) => !esRegalo(o)).map((o) => o.id));
+    const por = new Map<string, number>();
+    for (const r of this.d.db.prepare("SELECT user_id, objeto_id FROM inventario").all() as { user_id: string; objeto_id: string }[])
+      if (valen.has(r.objeto_id)) por.set(r.user_id, (por.get(r.user_id) ?? 0) + 1);
+    return [...por.entries()]
+      .map(([userId, n]) => ({ userId, n, total: valen.size }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, limit);
+  }
+
   owned(userId: string): Set<string> {
     return new Set((this.d.db.prepare("SELECT objeto_id FROM inventario WHERE user_id = ?").all(userId) as { objeto_id: string }[]).map((r) => r.objeto_id));
   }
 
   private give(userId: string, objetoId: string, origen: string): boolean {
-    return this.d.db.prepare("INSERT OR IGNORE INTO inventario (user_id, objeto_id, origen, at) VALUES (?, ?, ?, ?)").run(userId, objetoId, origen, this.now()).changes > 0;
+    const nuevo = this.d.db.prepare("INSERT OR IGNORE INTO inventario (user_id, objeto_id, origen, at) VALUES (?, ?, ?, ?)").run(userId, objetoId, origen, this.now()).changes > 0;
+    if (nuevo) {
+      // Primera vez que lo tiene en la vida: no cambia si lo entrega y lo recupera.
+      this.d.db.prepare("INSERT OR IGNORE INTO objetos_historial (user_id, objeto_id, at) VALUES (?, ?, ?)").run(userId, objetoId, this.now());
+      // Cada llegada (Envidia de los 7 pecados, 10 dic. 2026: cuenta lo que llega en la semana, aunque ya lo hubiera tenido).
+      this.d.db.prepare("INSERT INTO objetos_llegadas (user_id, objeto_id, origen, at) VALUES (?, ?, ?, ?)").run(userId, objetoId, origen, this.now());
+    }
+    return nuevo;
   }
 
   /** Vitrina abierta hoy (null fuera de la temporada). */
@@ -261,7 +328,8 @@ export class CoinService {
     if (!this.vitrina()?.objetos.includes(o.id)) return { ok: false, motivo: "Ese objeto ya no está en la vitrina." };
     return transaction(this.d.db, () => {
       if (this.owned(userId).has(o.id)) return { ok: false as const, motivo: "Ya lo tienes." };
-      const pago = conDescuento(precio, descuento);
+      // Boda con Momo (1 dic. 2026): su descuento se suma al de la membresía.
+      const pago = conDescuento(precio, descuento + (this.boda?.valor(userId, "momo", "descuento") ?? 0));
       if (this.row(userId).ganadas < pago) return { ok: false as const, motivo: "no_alcanza" };
       this.add(userId, "monedas", -pago, `compra ${o.id}`);
       this.give(userId, o.id, "tienda");
@@ -285,6 +353,23 @@ export class CoinService {
     const a = this.activity(userId, day);
     return { xp: a.xp, actividad: activityCoins(this.d.settings, a) };
   }
+
+  /**
+   * «Fan supremo» (23 nov. 2026): entrega las insignias que le correspondan por tener todos los objetos de un Vocaloid.
+   * Devuelve los Vocaloids nuevos (vacío si no hay ninguno).
+   */
+  revisarSupremos(userId: string): string[] {
+    this.porVocaloid ??= objetosPorVocaloid(this.d.catalog);
+    const nuevos = supremosPendientes(this.porVocaloid, this.owned(userId));
+    return nuevos.filter((p) => this.give(userId, supremoId(p), "fan supremo"));
+  }
+
+  /** Papus con algo en el inventario (para revisar los «Fan supremo»). */
+  conInventario(): string[] {
+    return (this.d.db.prepare("SELECT DISTINCT user_id FROM inventario").all() as { user_id: string }[]).map((r) => r.user_id);
+  }
+
+  private porVocaloid: Map<string, string[]> | null = null;
 
   /** Da un objeto (adornos del mercado negro). Devuelve false si ya lo tenía. */
   grant(userId: string, objetoId: string, origen: string): boolean {
@@ -343,7 +428,7 @@ export class CoinService {
    * ganan jugando o con Shaulitas), sin regalos, contrabando ni limitados fuera de su fecha.
    */
   poolTematico(tema: string, day = this.day()): Objeto[] {
-    return this.d.catalog.filter((o) => /^t\d+$/.test(o.temporada) && !RAREZAS_REGALO.includes(o.rareza) && availableOn(o, day) && enTema(o, tema));
+    return this.d.catalog.filter((o) => /^t\d+$/.test(o.temporada) && !esRegalo(o) && availableOn(o, day) && enTema(o, tema));
   }
 
   /** Temas que se ofrecen para un sobre temático (con al menos `tematico.minimo` objetos). */
@@ -469,7 +554,7 @@ export class CoinService {
     return transaction(this.d.db, () => {
       if (this.row(fromId).ganadas < cantidad) return false;
       this.add(fromId, "monedas", -cantidad, motivo);
-      this.add(toId, "monedas", cantidad, motivo);
+      this.add(toId, "monedas", cantidad, motivo, true);
       return true;
     });
   }
@@ -513,13 +598,13 @@ export class CoinService {
    * Insignias de membresía (pedido de GyroP, 31 oct. 2026): la de cada rol de Ko-fi que tenga, para siempre (aunque
    * después deje la membresía). Si tiene un lugar libre, se la pone. Devuelve las que recibió ahora.
    */
-  membershipBadges(userId: string, roleNames: string[]): Objeto[] {
+  membershipBadges(userId: string, roleNames: string[], maxInsignias = 3): Objeto[] {
     const nuevas = membershipBadges(this.d.settings, roleNames)
       .filter((id) => this.byId.has(id))
       .filter((id) => this.give(userId, id, "membresía"));
     if (!nuevas.length) return [];
     const puestas = [...this.equipped(userId).entries()].filter(([k]) => k.startsWith("insignia")).map(([, o]) => o.id);
-    if (puestas.length < 3) this.equip(userId, "insignia", [...puestas, ...nuevas].slice(0, 3));
+    if (puestas.length < maxInsignias) this.equip(userId, "insignia", [...puestas, ...nuevas].slice(0, maxInsignias), maxInsignias);
     return nuevas.map((id) => this.byId.get(id)!);
   }
 

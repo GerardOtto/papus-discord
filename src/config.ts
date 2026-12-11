@@ -6,7 +6,7 @@ import path from "node:path";
 export const CORE_BOT_IDS = ["teto", "miku", "luka", "neru"] as const;
 /** Vocaloids solo para conversar (sin tareas): se conectan solo si su token esta en .env.
  *  Ids como en el motor (lore.json y characters.json de ../Proyecto1): Adachi Rei es "adachirei" (token DISCORD_TOKEN_ADACHIREI). */
-export const CHAT_BOT_IDS = ["gakupo", "kaito", "flower", "ia", "haku", "gumi", "rin", "len", "meiko", "adachirei", "ruko"] as const;
+export const CHAT_BOT_IDS = ["gakupo", "kaito", "flower", "ia", "haku", "gumi", "rin", "len", "meiko", "adachirei", "ruko", "defoko", "momo", "kanon", "anon", "tei"] as const;
 export const BOT_IDS = [...CORE_BOT_IDS, ...CHAT_BOT_IDS] as const;
 export type CoreBotId = (typeof CORE_BOT_IDS)[number];
 export type ChatBotId = (typeof CHAT_BOT_IDS)[number];

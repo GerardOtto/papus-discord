@@ -1,11 +1,12 @@
 // Arma la peticion al LLM: instrucciones comunes + ficha de cada personaje mencionado (personalidad de
 // content/personajes y datos del motor) + ultimos mensajes del canal + el mensaje del Papu.
 // Una sola llamada para varios @ (PLAN §5): el modelo devuelve un JSON con la respuesta de cada uno.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { BOT_IDS, type BotId } from "../config";
 import { formatVideosForPrompt, type VideoEntry } from "../catalog/videos";
 import type { CharacterInfo } from "../engine/reader";
+import { notasDisparadas } from "./disparadores";
 import type { ChatRequest } from "./provider";
 
 export interface HistoryLine {
@@ -52,12 +53,27 @@ const VARIETY_HEADING = /^## Variedad\s*$/m;
 
 export class PersonaLibrary {
   private readonly cache = new Map<string, { text: string; variety: string[] }>();
-  constructor(private readonly dir = CONTENT_DIR) {}
+  /**
+   * `evento`: ¿ese bot habla hoy con su personaje de los 7 pecados? (src/pecados/rules.ts conPersonaje). Si sí, usa su
+   * personalidad de evento (content/personajes/pecados/<bot>.md, con las reglas del papel de pecados/_comun.md).
+   */
+  constructor(
+    private readonly dir = CONTENT_DIR,
+    private readonly evento: (bot: BotId) => boolean = () => false,
+  ) {}
+
+  /** Archivo de personalidad que usa hoy (relativo a la carpeta, sin .md). */
+  private file(name: "comun" | BotId): string {
+    if (name !== "comun" && this.evento(name) && existsSync(path.join(this.dir, "pecados", `${name}.md`))) return `pecados/${name}`;
+    return name;
+  }
 
   private load(name: "comun" | BotId) {
-    let entry = this.cache.get(name);
+    const file = this.file(name);
+    let entry = this.cache.get(file);
     if (!entry) {
-      const raw = readFileSync(path.join(this.dir, `${name}.md`), "utf8");
+      let raw = readFileSync(path.join(this.dir, `${file}.md`), "utf8");
+      if (file.startsWith("pecados/")) raw = `${readFileSync(path.join(this.dir, "pecados", "_comun.md"), "utf8").trim()}\n\n${raw}`;
       const [text, variety = ""] = raw.split(VARIETY_HEADING);
       entry = {
         text: text!.trim(),
@@ -66,7 +82,7 @@ export class PersonaLibrary {
           .map((l) => l.replace(/^\s*-\s*/, "").trim())
           .filter(Boolean),
       };
-      this.cache.set(name, entry);
+      this.cache.set(file, entry);
     }
     return entry;
   }
@@ -253,9 +269,13 @@ export function buildRequest(
 
   // Lo que cambia en cada peticion.
   const now: string[] = [];
+  // Disparadores de personalidad (src/llm/disparadores.ts): el modo yandere de Tei, por reglas fijas.
+  const triggered = notasDisparadas(input.message, ids);
   for (const c of input.characters) {
     const note = input.notes?.[c.id];
     if (note) now.push(`Solo para ${c.displayName}: ${note}`);
+    const disp = triggered[c.id];
+    if (disp) now.push(`Solo para ${c.displayName}: ${disp}`);
     const extra = relevantFacts(
       [...c.shared, ...c.community],
       input.message,

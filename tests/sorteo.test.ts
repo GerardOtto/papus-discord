@@ -119,7 +119,7 @@ describe("servicio del sorteo", () => {
 
   it("los niveles no pasan del maximo; con texto, el texto es el nombre y se entrega solo", () => {
     const { s, levels } = setup();
-    levels.bonus("u0", xpToReach(LS, LS.curva.maximo - 1), NOON);
+    levels.bonus("u0", xpToReach(LS, LS.curva.maximo - 1), NOON, true); // preparación: sin el rendimiento del día
     const draw = s.start(papus(2), "canal", { texto: "Campeón del karaoke", niveles: 5 })!;
     expect(draw.prize).toMatchObject({ tipo: "fijo", nombre: "Campeón del karaoke" });
     expect(s.confirm(draw.id)!.levelAfter).toBe(LS.curva.maximo);

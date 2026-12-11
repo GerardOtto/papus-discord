@@ -23,7 +23,9 @@ import { stripNickTag } from "../levels/rules";
 import { logError, type LogFn } from "../log";
 import type { MarcoMembresia } from "../membresias/marco";
 import { avatarPng, bannerImage, shotGif, shotGifMs, turnImage, type Jugador } from "../nemesis/images";
-import { apuestaCasa, chanceAt, chancePorMinuto, enVentana, reparto } from "../nemesis/rules";
+import { bannerDuelo, bannerRuletaAlt, bannerSoborno, bannerTriviaDuelo } from "../nemesis/juegos-banners";
+import { EMOJI_JUEGO, EMOJI_MANO, marcadorTrivia, NOMBRE_JUEGO, type Juego, type Mano, type PreguntaDuelo } from "../nemesis/juegos";
+import { apuestaCasa, chanceAt, chancePorMinuto, enVentana, limitesApuesta, reparto } from "../nemesis/rules";
 import type { Disparo, Duelo, NemesisService } from "../nemesis/service";
 import { resultGif } from "../peleas/images";
 import type { Phrases } from "../phrases/catalog";
@@ -39,6 +41,8 @@ export interface NemesisDiscordDeps {
   /** Ambiente casual (PLAN §3.13): un Vocaloid comenta el resultado en #general. */
   ambient?: (e: AmbientEvent) => void;
   svc: NemesisService;
+  /** Preguntas para el duelo de trivia (del banco de /trivia). */
+  preguntasDuelo?: (n: number) => PreguntaDuelo[];
   phrases: Phrases;
   /** GyroP: cancela la ruleta en curso. */
   owners: ReadonlySet<string>;
@@ -65,7 +69,7 @@ export class NemesisDiscord {
   private turnTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
   /** Mesa de la partida en curso, lo que ya pasó (una línea por disparo) y los avatares. */
-  private mesa: { id: string; msg: Message; lines: string[]; jugadores: [Jugador, Jugador] } | null = null;
+  private mesa: { id: string; msg: Message; lines: string[]; jugadores: [Jugador, Jugador]; previos?: Message[] } | null = null;
   /** Hay un disparo en pantalla (no se acepta otro hasta el turno siguiente). */
   private busy = false;
   /** Último mensaje de cada Papu (para los desafíos de los Vocaloids: "activo recientemente"). En memoria. */
@@ -176,11 +180,19 @@ export class NemesisDiscord {
     const jugadores = await Promise.all([this.jugador(x.retador), this.jugador(x.rival)]);
     const { tajada, premio } = reparto(this.s.settings, x.apuesta);
     const membresia = x.casa ? undefined : this.d.membresia?.(this.d.guild().members.cache.get(x.retador)?.roles.cache.map((r) => r.name) ?? []);
-    const png = await bannerImage({ retador: jugadores[0], rival: jugadores[1], apuesta: x.apuesta, premio, tajada, recamaras: this.s.settings.recamaras, membresia });
+    // Duelo, soborno y trivia: los banners que eligió GyroP (23 nov. 2026; src/nemesis/juegos-banners.ts).
+    // Banners alternativos (GyroP, 23 nov. 2026): solo si el retador o el rival tiene membresía.
+    const conMembresia = !!membresia || (!!this.d.membresia?.(this.d.guild().members.cache.get(x.rival)?.roles.cache.map((r) => r.name) ?? []));
+    const png =
+      x.juego === "ruleta"
+        ? conMembresia
+          ? await bannerRuletaAlt({ retador: jugadores[0], rival: jugadores[1], apuesta: x.apuesta, premio, recamaras: this.s.settings.recamaras })
+          : await bannerImage({ retador: jugadores[0], rival: jugadores[1], apuesta: x.apuesta, premio, tajada, recamaras: this.s.settings.recamaras, membresia })
+        : await this.bannerJuego(x, jugadores, conMembresia).catch((e) => (logError("banner de Némesis", e), null));
     const ch = await this.send(x, channelId);
     const msg = await ch.send({
       content: this.challengeText(x),
-      files: [new AttachmentBuilder(png, { name: "ruleta-de-nemesis.png" })],
+      files: png ? [new AttachmentBuilder(png, { name: `${x.juego === "ruleta" ? "ruleta-de-nemesis" : x.juego}.png` })] : [],
       components: [this.challengeButtons(x)],
       allowedMentions: { users: [x.rival] },
     });
@@ -206,19 +218,21 @@ export class NemesisDiscord {
   async nemesis(i: ChatInputCommandInteraction): Promise<void> {
     if (i.options.getBoolean("cancelar")) return this.cancel(i);
     const rival = i.options.getUser("rival");
-    const apuesta = i.options.getInteger("apuesta");
-    const { minima, maxima } = this.s.settings.apuesta;
+    const juego = (i.options.getString("juego") ?? "ruleta") as Juego;
+    const apuesta = juego === "soborno" ? 0 : i.options.getInteger("apuesta");
+    const { minima, maxima } = limitesApuesta(this.s.settings, juego);
     if (!rival || apuesta === null) {
-      return void (await i.reply({ content: `Elige a tu \`rival\` y cuánto pone cada uno en \`apuesta\` (de ${minima} a ${fmt(maxima)} Shaulitas). 🔫`, flags: MessageFlags.Ephemeral }));
+      const falta = juego === "soborno" ? "Elige a tu `rival` (en el soborno no hay apuesta fija: cada uno elige en secreto cuánto le pasa a Gallerian)." : `Elige a tu \`rival\` y cuánto pone cada uno en \`apuesta\` (de ${minima} a ${fmt(maxima)} Shaulitas).`;
+      return void (await i.reply({ content: `${falta} ${EMOJI_JUEGO[juego]}`, flags: MessageFlags.Ephemeral }));
     }
-    if (rival.bot) return void (await i.reply({ content: "Los Vocaloids no juegan a la ruleta. Desafía a un Papu. 🔫", flags: MessageFlags.Ephemeral }));
+    if (rival.bot) return void (await i.reply({ content: "Los Vocaloids no aceptan desafíos con /nemesis. Desafía a un Papu. 🔫", flags: MessageFlags.Ephemeral }));
     const member = await this.d.guild().members.fetch(rival.id).catch(() => null);
     if (!member) return void (await i.reply({ content: "Ese Papu no está en el servidor.", flags: MessageFlags.Ephemeral }));
     // En el canal donde se usa el comando (pedido de GyroP, 12 nov. 2026); si Teto no puede escribir ahí, en #casino.
     const here = await this.d.sendable(i.channelId).then(() => ({ id: i.channelId }), () => null);
     const channel = here ?? findTextChannel(this.d.guild(), this.s.settings.canal, this.s.settings.respaldo);
     if (!channel) return void (await i.reply({ content: "No puedo escribir en este canal. Usa el comando en otro. 🙈", flags: MessageFlags.Ephemeral }));
-    const res = this.s.challenge(i.user.id, rival.id, apuesta, channel.id);
+    const res = this.s.challenge(i.user.id, rival.id, apuesta, channel.id, juego);
     if (!res.ok) return void (await i.reply({ content: `❌ ${res.motivo}`, flags: MessageFlags.Ephemeral }));
     await i.deferReply({ flags: MessageFlags.Ephemeral });
     const x = res.duelo;
@@ -230,22 +244,27 @@ export class NemesisDiscord {
       await i.editReply("No pude publicar el desafío. Te devolví tu apuesta. 🙏");
       throw e;
     }
-    await i.editReply(`🔫 ¡Desafío enviado en <#${channel.id}>! Puse tus ${fmt(x.apuesta)} Shaulitas en la mesa: si <@${x.rival}> no acepta, te las devuelvo.`);
-    this.d.log(`🔫 Ruleta de Némesis: ${i.user.username} desafía a ${rival.username} por ${x.apuesta}`);
+    await i.editReply(
+      x.juego === "soborno"
+        ? `⚖️ ¡Desafío enviado en <#${channel.id}>! Si <@${x.rival}> acepta, cada uno le pasa su soborno a Gallerian en secreto.`
+        : `${EMOJI_JUEGO[x.juego]} ¡Desafío enviado en <#${channel.id}>! Puse tus ${fmt(x.apuesta)} Shaulitas en la mesa: si <@${x.rival}> no acepta, te las devuelvo.`,
+    );
+    this.d.log(`${EMOJI_JUEGO[x.juego]} ${NOMBRE_JUEGO[x.juego]}: ${i.user.username} desafía a ${rival.username} por ${x.apuesta}`);
   }
 
   private async cancel(i: ChatInputCommandInteraction): Promise<void> {
     const owner = this.d.owners.has(i.user.id);
-    if (!owner && !(await this.d.isStaff?.(i.user.id))) return void (await i.reply({ content: "¡Cancelarla solo lo hacen GyroP y los Mods! 🥖", flags: MessageFlags.Ephemeral }));
+    if (!owner && !(await this.d.isStaff?.(i.user.id))) return void (await i.reply({ content: "¡Cancelarla solo lo hacen GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral }));
     const res = this.s.cancel();
     if (!res) return void (await i.reply({ content: "No hay ninguna Ruleta de Némesis en curso.", flags: MessageFlags.Ephemeral }));
     this.clearTimers();
     this.mesa = null;
-    await this.annotate(res.duelo, `🚫 ${owner ? "GyroP" : "Un Mod"} canceló esta ruleta: le devolví a cada uno lo que puso.`);
+    await this.annotate(res.duelo, `🚫 ${owner ? "GyroP" : "Un admin"} canceló esta ruleta: le devolví a cada uno lo que puso.`);
     await i.reply({ content: `🚫 Ruleta cancelada: devolví ${fmt(res.devuelto)} Shaulitas.`, flags: MessageFlags.Ephemeral });
   }
 
   private challengeText(x: Duelo): string {
+    if (x.juego !== "ruleta") return this.retoJuegoText(x);
     const { tajada, premio } = reparto(this.s.settings, x.apuesta);
     const reto = this.d.phrases.pick("nemesis", "nemesis_reto", { de: `<@${x.retador}>`, papu: `<@${x.rival}>`, monedas: fmt(x.apuesta) });
     if (x.casa) {
@@ -270,7 +289,7 @@ export class NemesisDiscord {
 
   private challengeButtons(x: Duelo): ActionRowBuilder<ButtonBuilder> {
     return new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(`${PREFIX}ok:${x.id}`).setLabel("Aceptar el desafío").setEmoji("🔫").setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId(`${PREFIX}ok:${x.id}`).setLabel("Aceptar el desafío").setEmoji(EMOJI_JUEGO[x.juego]).setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(`${PREFIX}no:${x.id}`).setLabel("Rechazar").setStyle(ButtonStyle.Secondary),
     );
   }
@@ -309,12 +328,19 @@ export class NemesisDiscord {
     if (!i.customId.startsWith(PREFIX)) return false;
     const [, action, id, turno] = i.customId.split(":") as [string, string, string, string | undefined];
     if (action === "ok") {
-      const res = this.s.accept(id, i.user.id);
+      const juego = this.s.get(id)?.juego;
+      const preguntas = juego === "trivia" ? (this.d.preguntasDuelo?.(this.s.settings.juegos.trivia.preguntas) ?? []) : [];
+      const res = this.s.accept(id, i.user.id, preguntas);
       if (!res.ok) return void (await i.reply({ content: `❌ ${res.motivo}`, flags: MessageFlags.Ephemeral })), true;
       if (this.expireTimer) clearTimeout(this.expireTimer);
       this.expireTimer = null;
-      await i.update({ content: `${i.message.content}\n\n✅ <@${i.user.id}> aceptó. Némesis carga el revólver… 🔫`.slice(0, 2000), components: [], allowedMentions: { parse: [] } });
-      await this.open(res.duelo).catch((e) => logError("ruleta de Némesis (mesa)", e));
+      const sigue = res.duelo.juego === "ruleta" ? "Némesis carga el revólver… 🔫" : res.duelo.juego === "soborno" ? "Gallerian se acomoda la toga… ⚖️" : "Némesis prepara la mesa… " + EMOJI_JUEGO[res.duelo.juego];
+      await i.update({ content: `${i.message.content}\n\n✅ <@${i.user.id}> aceptó. ${sigue}`.slice(0, 2000), components: [], allowedMentions: { parse: [] } });
+      await (res.duelo.juego === "ruleta" ? this.open(res.duelo) : this.openJuego(res.duelo)).catch((e) => logError("Némesis (mesa)", e));
+      return true;
+    }
+    if (action === "e" && turno !== undefined) {
+      await this.botonJuego(i, id, Number(turno), i.customId.split(":")[4] ?? "");
       return true;
     }
     if (action === "no") {
@@ -338,6 +364,229 @@ export class NemesisDiscord {
     }
     return false;
   }
+
+  // ───────────────────────── cachipún, soborno y trivia (23 nov. 2026) ─────────────────────────
+
+  /** Banner del desafío de un juego nuevo; el alternativo (soborno B, duelo C) solo con un Papu de membresía. */
+  private bannerJuego(x: Duelo, jugadores: Jugador[], alt: boolean): Promise<Buffer> {
+    const o = { retador: jugadores[0]!, rival: jugadores[1]!, apuesta: x.apuesta };
+    const j = this.s.settings.juegos;
+    if (x.juego === "soborno") return bannerSoborno({ ...o, valor: j.soborno.valor, maximo: j.soborno.maximo }, alt ? "b" : "a");
+    if (x.juego === "cachipun") return bannerDuelo(o, alt ? "c" : "a");
+    return bannerTriviaDuelo({ ...o, preguntas: j.trivia.preguntas, segundos: j.trivia.segundos });
+  }
+
+  private retoJuegoText(x: Duelo): string {
+    const j = this.s.settings.juegos;
+    const { tajada, premio } = reparto(this.s.settings, x.apuesta);
+    const como: Record<Exclude<Juego, "ruleta">, string> = {
+      cachipun: `💰 Cada uno pone **${fmt(x.apuesta)}** Shaulitas. Piedra, papel o tijera en secreto (${j.cachipun.eleccionSegundos} s por ronda); si empatan, otra ronda (hasta ${j.cachipun.maxRondas}; si siguen empatados, se devuelve todo). El que gane se lleva **${fmt(premio)}** (Némesis cobra ${fmt(tajada)}).`,
+      soborno: `⚖️ Gallerian juzga el caso y gana **el que le pase el soborno más alto**. Cada uno elige en secreto un número del **1 al ${j.soborno.maximo}** (cada punto vale ${j.soborno.valor} Shaulitas, se paga al elegir). El ganador recupera el suyo y se lleva el del otro (Gallerian cobra el ${Math.round(this.s.settings.tajada * 100)} %). **Si empatan, Gallerian se queda con los dos.**`,
+      trivia: `🧠 Cada uno pone **${fmt(x.apuesta)}** Shaulitas. ${j.trivia.preguntas} preguntas iguales para los dos (${j.trivia.segundos} s cada una): gana el que acierte más; con los mismos aciertos, el más rápido. Se lleva **${fmt(premio)}** (Némesis cobra ${fmt(tajada)}).`,
+    };
+    return [
+      `${EMOJI_JUEGO[x.juego]} <@${x.rival}>, te desafían al **${NOMBRE_JUEGO[x.juego]}**.`,
+      como[x.juego as Exclude<Juego, "ruleta">],
+      `⏳ Tienes hasta <t:${unix(x.venceAt)}:R> para aceptar.`,
+    ].join("\n");
+  }
+
+  private rondaSegundos(x: Duelo): number {
+    const j = this.s.settings.juegos;
+    return x.juego === "cachipun" ? j.cachipun.eleccionSegundos : x.juego === "soborno" ? j.soborno.eleccionSegundos : j.trivia.segundos;
+  }
+
+  private juegoHeader(x: Duelo): string {
+    const pozo = x.juego === "soborno" ? "" : ` · 🪙 ${fmt(x.apuesta)} cada uno`;
+    return `${EMOJI_JUEGO[x.juego]} **${NOMBRE_JUEGO[x.juego]}** · <@${x.retador}> vs <@${x.rival}>${pozo}`;
+  }
+
+  /** Quién ya eligió en la ronda en curso (sin decir qué). */
+  private eligio(x: Duelo): [boolean, boolean] {
+    const d = x.datos!;
+    const r = x.turno;
+    if (x.juego === "cachipun") return [!!d.manos![r]![0], !!d.manos![r]![1]];
+    if (x.juego === "soborno") return [d.sobornos![0] !== null, d.sobornos![1] !== null];
+    return [!!d.resp![r]![0], !!d.resp![r]![1]];
+  }
+
+  private juegoText(x: Duelo, lines: string[]): string {
+    const limite = unix((x.datos?.inicio ?? Date.now()) + this.rondaSegundos(x) * 1000);
+    const [a, b] = this.eligio(x);
+    const estado = `${a ? "✅" : "⏳"} <@${x.retador}> · ${b ? "✅" : "⏳"} <@${x.rival}>`;
+    let pide: string;
+    if (x.juego === "cachipun") pide = `👉 **Ronda ${x.turno + 1}**: elijan en secreto <t:${limite}:R> (si no, Némesis elige por ti).`;
+    else if (x.juego === "soborno") pide = `👉 Pásenle a Gallerian su soborno en secreto <t:${limite}:R> (si no, anota el mínimo). 1 = ${this.s.settings.juegos.soborno.valor} Shaulitas.`;
+    else {
+      // Como la trivia normal (GyroP, 23 nov. 2026): arriba los dos Papus y el tiempo; abajo la pregunta en negrita y
+      // las opciones como botones con su texto.
+      const p = x.datos!.preguntas![x.turno]!;
+      return [this.juegoHeader(x), estado, `⏳ Tiempo: <t:${limite}:R>`, ...(lines.length ? ["", ...lines] : []), "", `🧠 **Trivia Vocaloid** · Pregunta ${x.turno + 1} de ${x.datos!.preguntas!.length}`, "", `**${p.texto}**`, ...(p.credito ? [`-# 💡 Pregunta de ${p.credito}`] : [])].join("\n").slice(0, 2000);
+    }
+    return [this.juegoHeader(x), ...lines, pide, estado].join("\n").slice(0, 2000);
+  }
+
+  private juegoBotones(x: Duelo): ActionRowBuilder<ButtonBuilder>[] {
+    const b = (valor: string | number, label: string, emoji?: string) => {
+      const btn = new ButtonBuilder().setCustomId(`${PREFIX}e:${x.id}:${x.turno}:${valor}`).setLabel(label).setStyle(ButtonStyle.Secondary);
+      return emoji ? btn.setEmoji(emoji) : btn;
+    };
+    if (x.juego === "cachipun") return [new ActionRowBuilder<ButtonBuilder>().addComponents(b("piedra", "Piedra", EMOJI_MANO.piedra), b("papel", "Papel", EMOJI_MANO.papel), b("tijera", "Tijera", EMOJI_MANO.tijera))];
+    if (x.juego === "soborno") {
+      const max = this.s.settings.juegos.soborno.maximo;
+      const nums = Array.from({ length: max }, (_, k) => k + 1);
+      const rows: ActionRowBuilder<ButtonBuilder>[] = [];
+      for (let k = 0; k < nums.length; k += 5) rows.push(new ActionRowBuilder<ButtonBuilder>().addComponents(nums.slice(k, k + 5).map((n) => b(n, String(n)))));
+      return rows;
+    }
+    const p = x.datos!.preguntas![x.turno]!;
+    // Una fila por opción, con su texto y la letra (como /trivia).
+    return p.opciones.map((o, k) => new ActionRowBuilder<ButtonBuilder>().addComponents(b(k, o.slice(0, 80), ["🇦", "🇧", "🇨", "🇩"][k])));
+  }
+
+  /** Imagen o audio de la pregunta del duelo de trivia (los dos ven el mismo archivo). */
+  private juegoArchivos(x: Duelo): AttachmentBuilder[] {
+    if (x.juego !== "trivia" || !x.datos?.preguntas) return [];
+    const p = x.datos.preguntas[x.turno];
+    if (p?.picture) return [new AttachmentBuilder(p.picture, { name: `trivia${p.picture.slice(p.picture.lastIndexOf("."))}` })];
+    if (p?.audio) return [new AttachmentBuilder(p.audio, { name: "fragmento.mp3" })];
+    return [];
+  }
+
+  /** Abre la mesa de un juego nuevo: la primera ronda con sus botones. */
+  private async openJuego(x: Duelo): Promise<void> {
+    if (!x.canal) return;
+    const jugadores = (await Promise.all([this.jugador(x.retador), this.jugador(x.rival)])) as [Jugador, Jugador];
+    const ch = await this.send(x, x.canal);
+    const msg = await ch.send({ content: this.juegoText(x, []), components: this.juegoBotones(x), files: this.juegoArchivos(x), allowedMentions: { users: [x.retador, x.rival] } });
+    this.s.setMesa(x.id, msg.id);
+    this.mesa = { id: x.id, msg, lines: [], jugadores };
+    this.armRonda(x);
+  }
+
+  private armRonda(x: Duelo): void {
+    if (this.turnTimer) clearTimeout(this.turnTimer);
+    const espera = Math.max(1000, (x.datos?.inicio ?? Date.now()) + this.rondaSegundos(x) * 1000 - Date.now());
+    this.turnTimer = setTimeout(() => {
+      this.turnTimer = null;
+      if (this.stopped) return;
+      const res = this.s.timeout(x.id, x.turno);
+      if (res.ok) void this.revelar(res.duelo).catch((e) => logError("Némesis (tiempo agotado)", e));
+    }, espera);
+  }
+
+  private async botonJuego(i: ButtonInteraction, id: string, ronda: number, valor: string): Promise<void> {
+    const res = this.s.elegir(id, ronda, i.user.id, valor);
+    if (!res.ok) return void (await i.reply({ content: `❌ ${res.motivo}`, flags: MessageFlags.Ephemeral }));
+    const x = res.duelo;
+    const dijo = x.juego === "cachipun" ? `${EMOJI_MANO[valor as Mano]} ${valor}` : x.juego === "soborno" ? `${valor} (${fmt(Number(valor) * this.s.settings.juegos.soborno.valor)} Shaulitas, ya pagadas)` : `la ${"ABCD"[Number(valor)]}`;
+    await i.reply({ content: `🤫 Elegiste ${dijo}. Nadie más lo ve.`, flags: MessageFlags.Ephemeral });
+    if (res.completa) return this.revelar(x);
+    const m = this.mesa;
+    if (m && m.id === x.id) await m.msg.edit({ content: this.juegoText(x, m.lines), components: this.juegoBotones(x), allowedMentions: { parse: [] } }).catch(() => {});
+  }
+
+  /** Muestra lo que eligió cada uno en la ronda que se acaba de resolver y sigue (o termina). */
+  private async revelar(x: Duelo): Promise<void> {
+    const m = this.mesa;
+    if (!m || m.id !== x.id || !x.datos) return;
+    if (this.turnTimer) clearTimeout(this.turnTimer);
+    this.turnTimer = null;
+    const d = x.datos;
+    const r = x.estado === "jugando" ? x.turno - 1 : x.turno;
+    const auto = (j: 0 | 1) => (d.auto?.[j] ? " ⌛" : "");
+    const [A, B] = [`<@${x.retador}>`, `<@${x.rival}>`];
+    if (x.juego === "cachipun") {
+      const [a, b] = d.manos![r]! as [Mano, Mano];
+      const quien = x.estado === "jugando" ? "empate, ¡otra ronda!" : x.ganador ? `gana <@${x.ganador}>` : "empate otra vez: se acabaron las rondas";
+      m.lines.push(`**${r + 1}.** ${A} ${EMOJI_MANO[a]}${auto(0)} vs ${EMOJI_MANO[b]}${auto(1)} ${B} → ${quien}`);
+    } else if (x.juego === "soborno") {
+      const v = this.s.settings.juegos.soborno.valor;
+      const [a, b] = d.sobornos! as [number, number];
+      m.lines.push(`⚖️ ${A} le pasó **${a}** (${fmt(a * v)})${auto(0)} · ${B} le pasó **${b}** (${fmt(b * v)})${auto(1)}`);
+    } else {
+      const p = d.preguntas![r]!;
+      const marca = (j: 0 | 1) => {
+        const q = d.resp![r]![j]!;
+        return q.op === p.correcta ? `✅ ${(q.ms / 1000).toFixed(1)} s` : q.op < 0 ? "⌛" : "❌";
+      };
+      m.lines.push(`**${r + 1}.** ${p.opciones[p.correcta]} · ${A} ${marca(0)} · ${B} ${marca(1)}`);
+    }
+    if (x.estado === "jugando") {
+      if (x.juego === "cachipun" || x.juego === "trivia") {
+        // Empate en el duelo y pregunta siguiente de la trivia (GyroP, 23 nov. 2026): la ronda nueva va en un mensaje
+        // NUEVO que etiqueta a los dos; editar el anterior no se notaba y los Papus no volvían a elegir. El viejo queda
+        // con su resultado y sin botones.
+        const aviso = x.juego === "trivia" ? `➡️ <@${x.retador}> <@${x.rival}>, ¡siguiente pregunta!` : `🔁 ¡Empate! <@${x.retador}> <@${x.rival}>, elijan otra vez.`;
+        await m.msg.edit({ content: [this.juegoHeader(x), ...m.lines].join("\n").slice(0, 2000), components: [], allowedMentions: { parse: [] } }).catch(() => {});
+        const ch = x.canal ? await this.send(x, x.canal).catch(() => null) : null;
+        const nuevo = await ch
+          ?.send({ content: `${aviso}\n${this.juegoText(x, m.lines)}`.slice(0, 2000), components: this.juegoBotones(x), files: this.juegoArchivos(x), allowedMentions: { users: [x.retador, x.rival] } })
+          .catch((e) => (logError("Némesis (ronda nueva)", e), null));
+        if (nuevo) {
+          // El de la ronda anterior se borra al terminar el duelo (no llenar el canal, GyroP 23 nov. 2026).
+          (m.previos ??= []).push(m.msg);
+          m.msg = nuevo;
+          this.s.setMesa(x.id, nuevo.id);
+        }
+      } else await m.msg.edit({ content: this.juegoText(x, m.lines), components: this.juegoBotones(x), allowedMentions: { parse: [] } }).catch((e) => logError("Némesis (ronda)", e));
+      this.armRonda(x);
+      return;
+    }
+    this.mesa = null;
+    // Queda solo el último mensaje, con el resumen de todas las rondas, y el del ganador.
+    await m.msg.edit({ content: [this.juegoHeader(x), ...m.lines].join("\n").slice(0, 2000), components: [], attachments: [], allowedMentions: { parse: [] } }).catch(() => {});
+    for (const viejo of m.previos ?? []) await viejo.delete().catch(() => {});
+    await this.finalJuego(x, m.jugadores);
+  }
+
+  private async finalJuego(x: Duelo, jugadores: [Jugador, Jugador]): Promise<void> {
+    if (!x.canal) return;
+    const ch = await this.send(x, x.canal);
+    const ids = [x.retador, x.rival] as const;
+    const nombre = NOMBRE_JUEGO[x.juego];
+    if (!x.ganador) {
+      const texto =
+        x.juego === "soborno"
+          ? `⚖️ ¡Empate! Gallerian sonríe y **se queda con los dos sobornos** (${fmt(x.tajada ?? 0)} Shaulitas). El juez nunca pierde.`
+          : `🤝 ¡Empate en el ${nombre}! Le devolví a cada uno sus ${fmt(x.apuesta)} Shaulitas.`;
+      await ch.send({ content: `${texto}\n-# ¿Revancha? \`/nemesis\``, allowedMentions: { parse: [] } });
+      await this.d.report(`${EMOJI_JUEGO[x.juego]} ${nombre}: <@${ids[0]}> vs <@${ids[1]}> terminó en empate${x.juego === "soborno" ? ` (Gallerian se quedó con ${fmt(x.tajada ?? 0)})` : " (devuelto)"}.`);
+      return;
+    }
+    const gana = x.ganador === x.retador ? 0 : 1;
+    const pierde = (1 - gana) as 0 | 1;
+    const premio = x.premio ?? 0;
+    const tajada = x.tajada ?? 0;
+    let detalle: string;
+    if (x.juego === "soborno") {
+      const c = x.datos?.cobrado ?? [0, 0];
+      detalle = `⚖️ Gallerian falla a favor de <@${ids[gana]}>: recupera sus ${fmt(c[gana])} y se lleva ${fmt(premio - c[gana])} del soborno de <@${ids[pierde]}>, que pierde ${fmt(c[pierde])}. Gallerian cobra ${fmt(tajada)}.`;
+    } else if (x.juego === "trivia") {
+      const sc = marcadorTrivia(x.datos!.preguntas!, x.datos!.resp!);
+      detalle = `🧠 ${sc[0].aciertos} a ${sc[1].aciertos}${sc[0].aciertos === sc[1].aciertos ? " (desempate por rapidez)" : ""}. <@${ids[gana]}> recupera sus ${fmt(x.apuesta)} y gana ${fmt(premio - x.apuesta)}. Némesis cobra ${fmt(tajada)}.`;
+    } else detalle = `🪙 <@${ids[gana]}> recupera sus ${fmt(x.apuesta)} y gana ${fmt(premio - x.apuesta)} de <@${ids[pierde]}>. Némesis cobra ${fmt(tajada)}.`;
+    const gif = await resultGif({
+      winner: { name: jugadores[gana].name, color: "#4dff7a", avatar: await avatarPng(jugadores[gana]) },
+      loser: { name: jugadores[pierde].name, color: "#8a8a96", avatar: await avatarPng(jugadores[pierde]) },
+      subtitle: `ganó el ${nombre}`,
+      seed: Date.now() % 1_000_000,
+    }).catch(() => null);
+    await ch.send({
+      content: [`🏆 ¡<@${ids[gana]}> gana el **${nombre}**!`, detalle, "-# ¿Te atreves? Desafía a otro Papu con `/nemesis`."].join("\n"),
+      files: gif ? [new AttachmentBuilder(gif, { name: "ganador.gif" })] : [],
+      allowedMentions: { parse: [] },
+    });
+    await this.d.report(`${EMOJI_JUEGO[x.juego]} ${nombre}: <@${ids[gana]}> le ganó a <@${ids[pierde]}> · pagado ${fmt(premio)} · tajada ${fmt(tajada)}.`);
+    this.d.log(`${EMOJI_JUEGO[x.juego]} ${nombre}: ganó ${jugadores[gana].name}`);
+    this.d.ambient?.({
+      tipo: "nemesis",
+      situacion: `En el ${nombre} (un juego de mentira con Shaulitas), ${jugadores[gana].name} le ganó a ${jugadores[pierde].name}.`,
+      bots: [],
+      comenta: "otro",
+    });
+  }
+
 
   // ───────────────────────── la mesa ─────────────────────────
 

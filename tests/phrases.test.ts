@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { BOT_IDS } from "../src/config";
-import { EXTRA_PHRASE_BOTS, loadPhraseFile, Phrases, REQUIRED_FIELDS, REQUIRED_GROUPS } from "../src/phrases/catalog";
+import { EXTRA_PHRASE_BOTS, loadPhraseFile, Phrases, rangoFrases, REQUIRED_FIELDS, REQUIRED_GROUPS } from "../src/phrases/catalog";
 import { DeckStore } from "../src/phrases/deck";
 import { memDb, seededRng } from "./helpers";
 
-const KNOWN_FIELDS = new Set(["papu", "papus", "tema", "ganador", "video", "fecha", "texto", "n", "motivo", "canal", "nivel", "niveles", "votaciones", "rango", "premio", "mision", "racha", "xp", "monedas", "objeto", "rareza", "proxima", "cierra", "de", "redes", "vocaloid", "precio"]);
+const KNOWN_FIELDS = new Set(["papu", "papus", "tema", "ganador", "video", "fecha", "texto", "n", "motivo", "canal", "nivel", "niveles", "votaciones", "rango", "premio", "mision", "racha", "xp", "monedas", "objeto", "rareza", "proxima", "cierra", "de", "redes", "vocaloid", "precio", "puntos", "comida", "acreedora", "ex", "mod", "caja", "grande", "chica"]);
 
 describe.each([...BOT_IDS, ...EXTRA_PHRASE_BOTS])("frases de %s", (bot) => {
   const groups = loadPhraseFile(bot);
 
-  it("tiene todos los grupos obligatorios con 30 a 40 frases", () => {
+  it("tiene todos los grupos obligatorios con 30 a 40 frases (salvo las excepciones de los 7 pecados)", () => {
     for (const g of REQUIRED_GROUPS[bot]) {
+      const [min, max] = rangoFrases(bot, g);
       expect(groups[g], `${bot}.${g}`).toBeDefined();
-      expect(groups[g]!.length, `${bot}.${g}`).toBeGreaterThanOrEqual(30);
-      expect(groups[g]!.length, `${bot}.${g}`).toBeLessThanOrEqual(40);
+      expect(groups[g]!.length, `${bot}.${g}`).toBeGreaterThanOrEqual(min);
+      expect(groups[g]!.length, `${bot}.${g}`).toBeLessThanOrEqual(max);
     }
   });
 

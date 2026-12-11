@@ -13,6 +13,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 const REFRESCO_MS = 10 * 60_000;
 const AVISO_KEY = "cumple:aviso";
 const INSIGNIA_KEY = "cumple:insignia";
+const ESTILO_KEY = "cumple:estilo";
 
 export interface CumpleSettings {
   activo: boolean;
@@ -70,6 +71,10 @@ export class CumpleService {
 
   get settings(): CumpleSettings {
     return this.d.settings;
+  }
+
+  get timeZone(): string {
+    return this.d.timeZone;
   }
 
   /** Vuelve a leer los cumpleaños de los Papus de D1 (como mucho cada 10 min, salvo `forzar`). */
@@ -143,6 +148,14 @@ export class CumpleService {
     if (hour < s.hora || kvGet(this.d.db, AVISO_KEY) === day) return false;
     kvSet(this.d.db, AVISO_KEY, day);
     return true;
+  }
+
+  /** Estilo del próximo banner de cumpleaños (rotan: 0, 1, 2, 0…; 7 dic. 2026). */
+  siguienteEstilo(estilos: number): number {
+    const prev = Number(kvGet(this.d.db, ESTILO_KEY) ?? "-1");
+    const next = (Number.isFinite(prev) ? prev + 1 : 0) % estilos;
+    kvSet(this.d.db, ESTILO_KEY, String(next));
+    return next;
   }
 
   /** Papus de cumpleaños hoy a los que aún no se les revisó la insignia (una vez al día por Papu). */

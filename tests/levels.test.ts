@@ -17,17 +17,60 @@ import {
   voiceXp,
   wordCount,
   xpToReach,
+  xpCurvaContinua,
+  xpConRendimiento,
+  xpTramo,
+  factorRendimiento,
   type LevelSettings,
 } from "../src/levels/rules";
 import { LevelService } from "../src/levels/service";
+import { LevelStore } from "../src/levels/store";
 import { StrikeStore } from "../src/moderation/strikes";
 import { Quota } from "../src/quota/quota";
 import { memDb } from "./helpers";
+import { dayKey } from "../src/time";
+import { kvGet } from "../src/db/database";
 
 const TZ = "America/Santiago";
 const S = loadLevelSettings();
 // 21 de octubre de 2026, 12:00 en Chile (miercoles).
 const NOON = new Date("2026-10-21T15:00:00Z");
+
+describe("curva continua entre prestigios (23 nov. 2026)", () => {
+  const gap = (l: number, p: number) => xpToReach(S, l + 1, p) - xpToReach(S, l, p);
+  it("el prestigio 0 no cambia y el 1→2 del prestigio 1 cuesta más que el 98→99 del 0", () => {
+    expect(xpToReach(S, 2, 0)).toBe(43);
+    expect(gap(1, 1)).toBeGreaterThan(gap(98, 0));
+    expect(gap(1, 2)).toBeGreaterThan(gap(98, 1));
+    expect(xpToReach(S, 1, 3)).toBe(0);
+    expect(levelFor(S, xpToReach(S, 52, 1), 1)).toBe(52);
+    expect(levelFor(S, xpToReach(S, 52, 0), 1)).toBeLessThan(52);
+  });
+
+  it("la conversión conserva nivel y avance; el prestigio 0 queda igual", () => {
+    const old = xpToReach(S, 52) + Math.floor(gap(52, 0) / 2);
+    const nueva = xpCurvaContinua(S, old, 1);
+    const p = progress(S, nueva, 1);
+    expect(p.level).toBe(52);
+    expect(p.into / p.needed).toBeCloseTo(0.5, 2);
+    expect(xpCurvaContinua(S, 1234, 0)).toBe(1234);
+  });
+
+  it("el servicio convierte una sola vez a los prestigiados", () => {
+    const db = memDb();
+    const store = new LevelStore(db);
+    store.raiseTo("p", 10);
+    store.prestige("p");
+    store.raiseTo("p", xpToReach(S, 52));
+    store.raiseTo("cero", xpToReach(S, 30));
+    const mk = () => new LevelService({ db, settings: S, timeZone: "America/Santiago", unranked: () => false });
+    expect(mk().level("p")).toEqual({ level: 52, prestige: 1 });
+    expect(mk().level("cero")).toEqual({ level: 30, prestige: 0 });
+    const xp = store.get("p").xp;
+    mk();
+    expect(store.get("p").xp).toBe(xp);
+  });
+});
 
 describe("curva de niveles", () => {
   it("empieza en 1, el 2 pide 43 XP y el maximo es 99", () => {
@@ -173,6 +216,95 @@ describe("apodo con nivel", () => {
     const n = nickWithLevel("a".repeat(40), 99, 12);
     expect([...n].length).toBe(32);
     expect(n.endsWith(" 🌟12✦99")).toBe(true);
+  });
+});
+
+describe("rendimiento decreciente del día (23 nov. 2026)", () => {
+  const R: LevelSettings = { ...S, rendimientoDiario: { tramos: [{ hasta: 3000, factor: 1 }, { hasta: 8000, factor: 0.6 }, { hasta: 20000, factor: 0.3 }, { factor: 0.1 }] } };
+
+  it("el casual no lo nota y el tryhard sube mucho menos", () => {
+    expect(xpConRendimiento(R, 2000)).toBe(2000);
+    expect(xpConRendimiento(R, 8000)).toBe(6000);
+    expect(xpConRendimiento(R, 20000)).toBe(9600);
+    expect(xpConRendimiento(R, 175000)).toBe(25100);
+    expect(factorRendimiento(R, 0)).toBe(1);
+    expect(factorRendimiento(R, 9000)).toBe(0.3);
+    expect(factorRendimiento(R, 1e6)).toBe(0.1);
+  });
+
+  it("de a poco da lo mismo que de una vez (sin error de redondeo)", () => {
+    let bruta = 0, total = 0;
+    for (let i = 0; i < 5000; i++) (total += xpTramo(R, bruta, 7)), (bruta += 7);
+    expect(total).toBe(Math.round(xpConRendimiento(R, bruta)));
+  });
+
+  it("sin tramos vale entera", () => {
+    expect(xpConRendimiento({ ...S, rendimientoDiario: undefined }, 50000)).toBe(50000);
+  });
+
+  it("el servicio aplica el tramo, después la membresía, y el sorteo no pasa por él", () => {
+    const lv = new LevelService({ db: memDb(), settings: R, timeZone: TZ });
+    const t = NOON.getTime();
+    expect(lv.grant("a", 2500, t).xp).toBe(2500);
+    expect(lv.grant("a", 1000, t).xp).toBe(500 + 300);
+    expect(lv.grant("a", 1000, t, true).xp).toBe(1000);
+    expect(lv.store.bruta("a", dayKey(new Date(t), TZ))).toBe(3500);
+    lv.membershipBoost = () => 2;
+    expect(lv.grant("b", 4000, t).xp).toBe((3000 + 600) * 2);
+  });
+
+  it("la XP de afuera (×0,5) va al final: después del tramo y de la membresía (10 dic. 2026)", () => {
+    const lv = new LevelService({ db: memDb(), settings: { ...R, multiplicadorAfuera: 0.5 }, timeZone: TZ });
+    const t = NOON.getTime();
+    expect(lv.factorAfuera).toBe(0.5);
+    lv.membershipBoost = () => 2;
+    expect(lv.grant("a", 4000, t, false, lv.factorAfuera).xp).toBe((3000 + 600) * 2 * 0.5);
+    // El tramo cuenta la XP bruta entera (el ×0,5 no la abarata).
+    expect(lv.store.bruta("a", dayKey(new Date(t), TZ))).toBe(4000);
+  });
+
+  it("solo los juegos pasan por él: mensajes y voz dan su XP entera y no cuentan para los tramos (25 nov. 2026)", () => {
+    const lv = new LevelService({ db: memDb(), settings: R, timeZone: TZ });
+    let t = NOON.getTime();
+    const day = dayKey(new Date(t), TZ);
+    lv.grant("a", 9000, t); // juego: ya pasó al tramo ×0,3
+    const antes = lv.store.get("a").xp;
+    let ganada = 0;
+    for (let i = 0; i < 5; i++) ganada += lv.onMessage("a", `mensaje numero ${i} con varias palabras aqui`, (t += 70_000)).base;
+    expect(ganada).toBeGreaterThan(0);
+    expect(lv.store.get("a").xp - antes).toBe(ganada); // entera, aunque el juego ya lo tenga en ×0,3
+    expect(lv.store.bruta("a", day)).toBe(9000); // no suma a los tramos
+    expect(lv.grant("a", 1000, t).xp).toBe(300); // el juego sigue en su tramo
+  });
+
+  it("recalcula una vez lo ganado hoy antes del parche, respetando la membresía", () => {
+    const db = memDb();
+    const now = Date.now();
+    const day = dayKey(new Date(now), TZ);
+    const viejo = new LevelStore(db);
+    viejo.add("tryhard", 30000, day);
+    viejo.add("casual", 1500, day);
+    viejo.add("socio", 20000, day); // con membresía ×2: 10.000 brutos
+    viejo.add("antes", 30000, "2026-11-22"); // antes de la trivia sin límite: no se toca
+    const lv = new LevelService({ db, settings: R, timeZone: TZ });
+    lv.membershipBoost = (id) => (id === "socio" ? 2 : 1);
+    lv.grant("tryhard", 1000, now); // entre el arranque y el recalculo: ya va con su tramo (×0,1)
+    expect(lv.store.get("tryhard").xp).toBe(30100);
+    const { changes, subidos } = lv.recalcularRendimiento();
+    expect(subidos.tryhard).toBe(levelFor(R, 30100) - levelFor(R, 100));
+    expect(subidos.antes).toBeUndefined();
+    expect(lv.store.get("tryhard").xp).toBe(10600 + 100);
+    expect(lv.store.get("casual").xp).toBe(1500);
+    expect(lv.store.get("antes").xp).toBe(30000);
+    expect(lv.store.get("socio").xp).toBe((3000 + 3000 + 600) * 2);
+    expect(lv.store.bruta("tryhard", day)).toBe(31000);
+    expect(changes.find((c) => c.userId === "tryhard")!.to).toBeLessThan(changes.find((c) => c.userId === "tryhard")!.from);
+    expect(lv.recalcularRendimiento().changes).toEqual([]);
+    expect(JSON.parse(kvGet(db, "niveles:rendimiento-recalculo")!).hecho).toBe(true);
+    // Un reinicio después no vuelve a recalcular.
+    const otra = new LevelService({ db, settings: R, timeZone: TZ });
+    expect(otra.recalcularRendimiento().changes).toEqual([]);
+    expect(otra.store.get("tryhard").xp).toBe(10700);
   });
 });
 
@@ -339,6 +471,24 @@ describe("LevelService", () => {
     expect(lv.multiplier(NOON)).toBe(2);
     lv.endEvent();
     expect(lv.multiplier(NOON)).toBe(1);
+  });
+
+  it("el /evento multiplica la XP de todas las fuentes, sin contar doble en los mensajes", () => {
+    const t = NOON.getTime();
+    const sin = make();
+    const con = make();
+    con.startEvent(2, 1, t);
+    // XP de regalo (cajitas, bodas, ruleta…) y de juegos.
+    expect(con.grant("a", 100, t, true).xp).toBe(2 * sin.grant("a", 100, t, true).xp);
+    expect(con.grant("b", 100, t).xp).toBe(2 * sin.grant("b", 100, t).xp);
+    // Mensajes: el ×2 viene una sola vez (por multiplier()).
+    const texto = "un mensaje con algunas palabras para ganar XP";
+    const base = sin.onMessage("c", texto, t).base;
+    expect(con.onMessage("c", texto, t).base).toBe(base * 2);
+    expect(con.store.get("c").xp).toBe(base * 2);
+    // Terminado el evento, vuelve a la normal.
+    con.endEvent();
+    expect(con.grant("d", 100, t, true).xp).toBe(100);
   });
 
   it("el calculo inicial marca veteranos y fija la XP", () => {

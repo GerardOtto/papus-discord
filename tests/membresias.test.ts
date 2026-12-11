@@ -155,7 +155,8 @@ describe("sobres temáticos elegibles (nada pagado es azar)", () => {
     const s = m.pendientes("u").find((x) => x.clase === "mitico")!;
     const r = m.elegirTema("u", s.id, "todo");
     if ("ok" in r) throw new Error(r.motivo);
-    const miticasArte = CAT.filter((o) => o.rareza === "mitica" && o.origen !== "render");
+    // Sin los premios de evento (títulos del 2.º lugar de los 7 pecados): solo se ganan ahí.
+    const miticasArte = CAT.filter((o) => o.rareza === "mitica" && o.origen !== "render" && !o.premio);
     expect(r.opciones!.length).toBe(miticasArte.length);
     expect(m.elegir("u", s.id, [r.opciones![0]!]).ok).toBe(true);
   });

@@ -6,20 +6,33 @@ import path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
-export type Rareza = "comun" | "rara" | "epica" | "legendaria" | "mitica" | "fundador" | "membresia" | "contrabando" | "prestigio" | "exclusivo";
+export type Rareza = "comun" | "rara" | "epica" | "legendaria" | "mitica" | "fundador" | "membresia" | "contrabando" | "prestigio" | "exclusivo" | "milenario";
 export const RAREZAS_SOBRE = ["comun", "rara", "epica", "legendaria", "mitica"] as const;
 export type RarezaSobre = (typeof RAREZAS_SOBRE)[number];
 export type Tipo = "fondo" | "borde" | "barra" | "nombre" | "aro" | "insignia" | "titulo";
 export const TIPOS: Tipo[] = ["fondo", "borde", "barra", "nombre", "aro", "insignia", "titulo"];
 export const TIPO_NOMBRE: Record<Tipo, string> = { fondo: "Fondo", borde: "Borde", barra: "Barra de XP", nombre: "Efecto de nombre", aro: "Aro de avatar", insignia: "Insignia", titulo: "Título" };
-export const RAREZA_NOMBRE: Record<Rareza, string> = { comun: "Común", rara: "Rara", epica: "Épica", legendaria: "Legendaria", mitica: "Mítica", fundador: "Fundador", membresia: "Membresía", contrabando: "Contrabando", prestigio: "Prestigio", exclusivo: "Exclusivo" };
-export const RAREZA_COLOR: Record<Rareza, string> = { comun: "#C9CED6", rara: "#39C5BB", epica: "#B36BFF", legendaria: "#FFC83D", mitica: "#FF5FA2", fundador: "#F6E7B0", membresia: "#FF8FB1", contrabando: "#8FE36B", prestigio: "#FFD86B", exclusivo: "#FF3B5C" };
-export const ORDEN: Record<Rareza, number> = { comun: 0, rara: 1, epica: 2, legendaria: 3, mitica: 4, fundador: 5, membresia: 5, contrabando: 5, prestigio: 5, exclusivo: 5 };
+export const RAREZA_NOMBRE: Record<Rareza, string> = { comun: "Común", rara: "Rara", epica: "Épica", legendaria: "Legendaria", mitica: "Mítica", fundador: "Fundador", membresia: "Membresía", contrabando: "Contrabando", prestigio: "Prestigio", exclusivo: "Exclusivo", milenario: "Milenario" };
+export const RAREZA_COLOR: Record<Rareza, string> = { comun: "#C9CED6", rara: "#39C5BB", epica: "#B36BFF", legendaria: "#FFC83D", mitica: "#FF5FA2", fundador: "#F6E7B0", membresia: "#FF8FB1", contrabando: "#8FE36B", prestigio: "#FFD86B", exclusivo: "#FF3B5C", milenario: "#6B0F1F" };
+export const ORDEN: Record<Rareza, number> = { comun: 0, rara: 1, epica: 2, legendaria: 3, mitica: 4, fundador: 5, membresia: 5, contrabando: 5, prestigio: 5, exclusivo: 5, milenario: 6 };
 /**
  * Rarezas que no se venden en la tienda, no salen en sobres ni se fabrican: se regalan (fundadores, insignias de
  * membresía) o se compran en el mercado negro (contrabando, config/mercado.json).
  */
-export const RAREZAS_REGALO: readonly Rareza[] = ["fundador", "membresia", "contrabando", "prestigio", "exclusivo"];
+export const RAREZAS_REGALO: readonly Rareza[] = ["fundador", "membresia", "contrabando", "prestigio", "exclusivo", "milenario"];
+/**
+ * Milenario (GyroP, 25 nov. 2026): premios únicos de los eventos (1.er lugar de cada pecado). Nunca se crean otros: no se
+ * venden, no salen en sobres ni se fabrican; sí se intercambian. Etiqueta rojo vino con borde dorado; el título brilla en
+ * carmesí y oro (MILENARIO).
+ */
+export const MILENARIO = ["#E0283F", "#FF5A4E", "#FFB347", "#FFE9A8", "#FFB347", "#FF5A4E"] as const;
+export const MILENARIO_BORDE = "#FFCF5A";
+
+/**
+ * ¿Solo se regala? (no se vende, no sale en sobres ni en sobres de membresía o de prestigio, no se fabrica): las rarezas
+ * de regalo y los premios de evento (`premio`, aunque sean de otra rareza, como los títulos míticos del 2.º lugar).
+ */
+export const esRegalo = (o: Objeto): boolean => RAREZAS_REGALO.includes(o.rareza) || !!o.premio;
 
 export interface Objeto {
   id: string;
@@ -61,6 +74,8 @@ export interface Objeto {
   personajes?: string[];
   /** Temas del objeto: navidad, siete-pecados, musica (sobres temáticos). */
   temas?: string[];
+  /** Premio de un evento (ej. "pecados:avaricia:1"): solo se gana ahí; nunca sale en sobres ni se vende (esRegalo). */
+  premio?: string;
 }
 
 export interface CoinSettings {
@@ -75,6 +90,10 @@ export interface CoinSettings {
     semanal: { diasMinimos: number };
     /** 1 sobre gratis cada día que complete todas las misiones de la ruleta. */
     porMisiones: boolean;
+    /** Misiones cumplidas que pide el sobre diario (sin él, todas). */
+    misionesParaSobre?: number;
+    /** Con todas las misiones del día, además 1 sobre raro. */
+    raroPorTodas?: boolean;
     /** Clases de sobre: cuántos objetos, la rareza mínima garantizada y su precio en Shaulitas (sin precio, solo se regala). */
     tipos?: Partial<Record<TipoSobre, { nombre: string; objetos?: [number, number][]; minimo?: RarezaSobre; precio?: number }>>;
     /** Sobre temático (al azar dentro de un tema, con renders): precio en Shaulitas, Ecos para volver temático uno regalado y objetos mínimos por tema. */
@@ -186,7 +205,12 @@ export function dayEarnings(s: CoinSettings, a: DayActivity): number {
 
 /** ¿Ese día completó todas las misiones de la ruleta (sin machetazo)? Da 1 sobre gratis. */
 export function missionSobre(s: CoinSettings, a: DayActivity): boolean {
-  return s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= a.misionesTotal;
+  return s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= Math.min(a.misionesTotal, s.sobre.misionesParaSobre ?? a.misionesTotal);
+}
+
+/** Todas las misiones de la ruleta del día: además del común, 1 sobre raro (GyroP, 10 dic. 2026; sobre.raroPorTodas). */
+export function missionSobreRaro(s: CoinSettings, a: DayActivity): boolean {
+  return !!s.sobre.raroPorTodas && s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= a.misionesTotal;
 }
 
 /** Bono por subir de nivel: por cada nivel, más el rango nuevo. */
@@ -231,7 +255,7 @@ export function temporadasActivas(s: CoinSettings, day?: string): string[] {
 
 export function sobrePool(catalog: Objeto[], temporada: string | readonly string[], day: string): Objeto[] {
   const en = typeof temporada === "string" ? [temporada] : temporada;
-  return catalog.filter((o) => en.includes(o.temporada) && !RAREZAS_REGALO.includes(o.rareza) && availableOn(o, day));
+  return catalog.filter((o) => en.includes(o.temporada) && !esRegalo(o) && availableOn(o, day));
 }
 
 /** Clases de sobre: el común (el de siempre), el raro y el legendario (con una rareza mínima asegurada; también premios de la trivia). */
@@ -289,7 +313,7 @@ export function ecosFor(s: CoinSettings, r: Rareza): number {
 
 /** Precio en la tienda (y costo de fabricarlo en Ecos). null = no se vende ni se fabrica (míticas y regalos). */
 export function priceOf(s: CoinSettings, o: Objeto): number | null {
-  return o.rareza === "mitica" || RAREZAS_REGALO.includes(o.rareza) ? null : s.precios[o.rareza as keyof CoinSettings["precios"]];
+  return o.rareza === "mitica" || esRegalo(o) ? null : s.precios[o.rareza as keyof CoinSettings["precios"]];
 }
 
 // ───────────────────────── vitrinas ─────────────────────────

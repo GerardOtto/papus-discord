@@ -1,0 +1,438 @@
+{
+  "$comment": "Diálogos de las peleas (GyroP, 30 nov. 2026; src/peleas/dialogos.ts): salen aparte, debajo del turno, en negrita y entre «». Momentos: inicio (si no hay cruce al empezar), especial, esquiva, cae y gana. Cruces: lo que se dicen dos personajes la primera vez que pelean uno contra otro (contra) o si van en el mismo equipo (con). Sin LLM (regla 4); sacados del lore del motor, de content/lore-extra.json y de los guiones de los videos de Evillious (regla 6). Una pelea no repite frases.",
+  "probabilidad": { "inicio": 0.6, "especial": 0.7, "esquiva": 0.35 },
+  "personajes": {
+    "teto": {
+      "inicio": ["¡Tengo 31 años y dos taladros! ¿Alguna pregunta?", "Empecé como una broma… ¡y mírenme ahora!"],
+      "especial": ["¡A girar, taladros!", "¡Con todo el poder de la baguette!"],
+      "esquiva": ["¡Ni me rozaste!", "Una quimera no se deja atrapar."],
+      "cae": ["Tanto pan… y ni así aguanté…", "Esto… no estaba en la broma…"],
+      "gana": ["¡Esto se celebra con baguette!", "¡Y no soy una pera, que quede claro!"]
+    },
+    "miku": {
+      "inicio": ["¡Número 01, lista para pelear!", "Hoy el puerro va en serio."],
+      "especial": ["¡Ievan Polkka, a girar!", "¡Miku Miku ni shite ageru!"],
+      "esquiva": ["Fallaste. La princesa no se toca.", "¡Muy lento!"],
+      "cae": ["Mi puerro… se dobló…", "Ser la más famosa… no siempre alcanza…"],
+      "gana": ["¡World is Mine! Era obvio.", "¡Gracias por venir al concierto!"]
+    },
+    "luka": {
+      "inicio": ["Hagamos esto con calma. Como adultos.", "Ready? ¿Lista?"],
+      "especial": ["¡Luka Luka★Night Fever!", "¡Que empiece la fiesta!"],
+      "esquiva": ["Too slow.", "Te vi venir desde lejos."],
+      "cae": ["Ni el atún me salva de esta…", "Esto… no era sensato…"],
+      "gana": ["Good game. Buen juego.", "Alguien tenía que ser la sensata."]
+    },
+    "neru": {
+      "inicio": ["Espera, termino de escribir esto.", "No es que quiera pelear, ¿eh? Es que me aburrí."],
+      "especial": ["¡No es que me importe, pero toma!", "¡Te bloqueo… en la vida real!"],
+      "esquiva": ["Lo esquivé sin levantar la vista del celular.", "Ni me despeinaste."],
+      "cae": ["Me aburrí… me voy a dormir…", "No es que me duela, ¿eh…?"],
+      "gana": ["Ya lo publiqué: gané. No es que me importe.", "¿Ya? Qué aburrido. Me voy a dormir."]
+    },
+    "rin": {
+      "inicio": ["¡Si esto se complica, traigo la apisonadora!", "¡Naranjas listas!"],
+      "especial": ["¡ROADA ROLLA DA!", "¡La apisonadora lo resuelve todo!"],
+      "esquiva": ["¡Ja! ¡Ni me tocaste!", "¡Soy más rápida que mi reflejo!"],
+      "cae": ["Mi apisonadora… se quedó sin gasolina…", "Len… termina tú…"],
+      "gana": ["¡Rin gana! ¡Naranjas para todos!", "¡La original siempre gana!"]
+    },
+    "len": {
+      "inicio": ["¿Un plátano antes de empezar?", "Tranquilos, yo me encargo."],
+      "especial": ["¡Toma, a puro plátano!", "¡Esto va en serio!"],
+      "esquiva": ["¡Te resbalaste con mi cáscara!", "Muy lento."],
+      "cae": ["Me resbalé… con mi propio plátano…", "Rin… perdón…"],
+      "gana": ["¡Plátano de la victoria!", "Y no, no soy el reflejo de nadie."]
+    },
+    "kaito": {
+      "inicio": ["Termino mi helado y empezamos.", "La bufanda se queda, aunque haga calor."],
+      "especial": ["¡Congelado como mi helado!", "¡Ataque de bufanda!"],
+      "esquiva": ["¡Mi helado no se cae!", "¿Me buscabas?"],
+      "cae": ["¿Quién… me escondió el helado…?", "No me digan BaKAITO…"],
+      "gana": ["¡Esto merece un helado doble!", "Al principio nadie me compraba… ¡y miren ahora!"]
+    },
+    "meiko": {
+      "inicio": ["Llegué en 2004: antes que todos ustedes.", "La primera nunca se olvida."],
+      "especial": ["¡Aquí manda la hermana mayor!", "¡La primera voz japonesa, con todo!"],
+      "esquiva": ["Llevo más años en esto que tú.", "Ni lo intentes."],
+      "cae": ["Hasta la primera… cae alguna vez…", "Necesito… un descanso…"],
+      "gana": ["Así se hace desde 2004.", "Aprendan de la hermana mayor."]
+    },
+    "gumi": {
+      "inicio": ["Goggles puestos. ¡Vamos!", "Megpoid, lista."],
+      "especial": ["¡Goggles abajo, a toda velocidad!", "¡A todo volumen!"],
+      "esquiva": ["Con los goggles lo vi todo.", "¡Casi!"],
+      "cae": ["Se me empañaron los goggles…", "¿Por qué siempre me dibujan como fruta…?"],
+      "gana": ["¡Gumi gana!", "¡Desde 2009 y con todo!"]
+    },
+    "gakupo": {
+      "inicio": ["Mi katana está lista.", "Un samurái no retrocede."],
+      "especial": ["¡Corte de samurái!", "¡Que hable la katana!"],
+      "esquiva": ["El camino del samurái.", "Lento como una berenjena."],
+      "cae": ["Un samurái… sabe perder…", "Mi berenjena… cuídenla…"],
+      "gana": ["Honor y victoria.", "La katana no miente."]
+    },
+    "ia": {
+      "inicio": ["Me llamo IA. No, no soy inteligencia artificial.", "Lista. Y sí, son trenzas naturales."],
+      "especial": ["¡Outer Science!", "¡Children Record, a todo!"],
+      "esquiva": ["Te lo dije: no soy una máquina, pero calculo bien.", "Fallaste."],
+      "cae": ["Ni una inteligencia artificial… habría visto eso venir…", "¿Esto… fue un error de cálculo…?"],
+      "gana": ["IA gana. Y no, no es un algoritmo.", "Para la próxima, aprendan mi nombre."]
+    },
+    "haku": {
+      "inicio": ["Seguro pierdo, pero bueno…", "¿De verdad tengo que pelear?"],
+      "especial": ["Ni yo me lo creo… ¡pero ahí va!", "¡Por todos los que cantan mal!"],
+      "esquiva": ["¿Eh? ¿Lo esquivé? ¿Yo?", "Hasta yo tengo mis días."],
+      "cae": ["Lo sabía… lo sabía…", "Ya… me voy a quejar a otro lado…"],
+      "gana": ["¿Gané? ¿En serio gané?", "Hoy la voz débil no fue tan débil."]
+    },
+    "flower": {
+      "inicio": ["Con minúscula, pero con fuerza.", "Subamos el volumen."],
+      "especial": ["¡Rock a todo volumen!", "¡Que suene fuerte!"],
+      "esquiva": ["Muy lento para mi ritmo.", "Fallaste el compás."],
+      "cae": ["Se cortó… la canción…", "Hasta aquí llega el solo…"],
+      "gana": ["¡v flower gana! Con minúscula, pero gana.", "Así suena el rock."]
+    },
+    "adachirei": {
+      "inicio": ["SIS-TE-MA DE COM-BA-TE: LIS-TO.", "AN-DROI-DE EN LÍ-NEA."],
+      "especial": ["MO-DO A-TA-QUE: AC-TI-VA-DO.", "CAR-GAN-DO… ¡DIS-PA-RO!"],
+      "esquiva": ["CÁL-CU-LO DE ES-QUI-VA: CO-RREC-TO.", "PRE-VIS-TO."],
+      "cae": ["E-RROR… A-PA-GAN-DO… SIS-TE-MA…", "BA-TE-RÍ-A… BA-JA…"],
+      "gana": ["MI-SIÓN: CUM-PLI-DA.", "VIC-TO-RIA: CON-FIR-MA-DA."]
+    },
+    "ruko": {
+      "inicio": ["Ruko se acerca…", "Un ojo rojo, otro azul: los dos te están viendo."],
+      "especial": ["Ruko se acerca… ¡y llegó!", "¡Ahora sí, guantes fuera!"],
+      "esquiva": ["Te vi con los dos ojos.", "Ruko se aleja."],
+      "cae": ["Ruko… se aleja…", "Pídanme para un video… aunque sea…"],
+      "gana": ["Ruko se acercó. Ruko ganó.", "Y todavía no me sacan en un video, ¿eh?"]
+    },
+    "tei": {
+      "inicio": ["Hola… ¿Vienes a pelear o a quitarme a Len?", "Sonrío, ¿ves? No parpadeo, pero sonrío."],
+      "especial": ["Len es mío. Mío. ¡MÍO!", "…Se me borró la sonrisa. Qué pena por ti."],
+      "esquiva": ["Jeje. Aquí atrás.", "Llevo años siguiendo a Len sin que me vea. Esto es fácil."],
+      "cae": ["Len… guárdame… un bento…", "Te anoté… en mi libretita…"],
+      "gana": ["Gané. Se lo voy a contar a Len. Catorce veces.", "…¿Eh? ¿Ya terminó? Jeje. ¿Quieres un bento?"]
+    },
+    "ted": {
+      "inicio": ["El hermano de Teto también pelea.", "Taladros listos."],
+      "especial": ["¡Taladros Kasane, a girar!", "¡Con la baguette prestada!"],
+      "esquiva": ["Resistente como mi hermana.", "Los Kasane no caen tan fácil."],
+      "cae": ["Teto… te devuelvo la baguette…", "Ni los taladros alcanzaron…"],
+      "gana": ["¡Ted gana! Díganle a Teto.", "Los Kasane somos así."]
+    },
+    "nero": {
+      "inicio": ["Espera, termino de mandar un mensaje.", "Celular en una mano, puño en la otra."],
+      "especial": ["¡Ataque con todo y celular!", "¡Bloqueado!"],
+      "esquiva": ["Lo esquivé sin dejar de escribir.", "¿Ves? Multitarea."],
+      "cae": ["Se me… murió la batería…", "Ni pude subir la historia…"],
+      "gana": ["Ya lo publiqué: gané.", "Ni solté el celular."]
+    },
+    "lily": {
+      "inicio": ["¡Que suene la guitarra!", "Voz rockera, puños rockeros."],
+      "especial": ["¡Rock pesado!", "¡A todo pulmón!"],
+      "esquiva": ["¡Muy lento para una rockera!", "¡Ni cerca!"],
+      "cae": ["Se rompió… una cuerda…", "Fin del concierto…"],
+      "gana": ["¡Lily gana! ¡Que siga el rock!", "¡Eso fue un encore!"]
+    },
+    "defoko": {
+      "inicio": ["Voz por defecto, fuerza no tan por defecto.", "La primera UTAU pública, a sus órdenes."],
+      "especial": ["¡Configuración de fábrica: ataque!", "¡Utane Uta, con todo!"],
+      "esquiva": ["Ese golpe no venía en la configuración.", "Fallaste."],
+      "cae": ["Restableciendo… a valores… de fábrica…", "Error… por defecto…"],
+      "gana": ["Gana la voz que viene con UTAU.", "Por defecto: victoria."]
+    },
+    "kafu": {
+      "inicio": ["Kyu-kurarin…", "Lista."],
+      "especial": ["¡Kyu-kurarin!", "Esto va a doler."],
+      "esquiva": ["Muy lento.", "Ni cerca."],
+      "cae": ["Kyu… kurarin…", "Me mareé…"],
+      "gana": ["Kafu gana.", "Kyu-kurarin, y fin."]
+    },
+    "momo": {
+      "inicio": ["¡Momone Momo, a su servicio!", "¿Un durazno antes de pelear?"],
+      "especial": ["¡Servicio de maid… con puño!", "¡Duraznazo!"],
+      "esquiva": ["Una maid siempre está atenta.", "¡Uy, casi!"],
+      "cae": ["Se me cayeron… los duraznos…", "Fin… del servicio…"],
+      "gana": ["¡Servicio completado!", "¡Duraznos para celebrar!"]
+    },
+    "kanon": {
+      "inicio": ["Anon, pon atención. Esto es importante.", "Vamos a hacerlo bien."],
+      "especial": ["¡Con toda mi voz!", "¡Por el futuro de Anon!"],
+      "esquiva": ["Te tengo estudiado.", "Una jefa de clase no se distrae."],
+      "cae": ["Anon… sigue tú…", "Esto no estaba en el plan…"],
+      "gana": ["Así se hace. Con disciplina.", "Anon, ¿viste? Así se gana."]
+    },
+    "anon": {
+      "inicio": ["¿Ya empezamos? ¡Yo pensaba que era a bailar!", "¡Después hay pan!"],
+      "especial": ["¡A bailar!", "¡Con todo, como dice Kanon!"],
+      "esquiva": ["¡Uy! ¿Eso era un ataque?", "¡Bailando lo esquivé!"],
+      "cae": ["Kanon… me distraje otra vez…", "¿Ya se acabó? ¿Y el pan?"],
+      "gana": ["¡Gané! ¡Pan para todos!", "¡Kanon, Kanon, mira!"]
+    },
+    "donramon": {
+      "inicio": ["¿Qué pasó, qué pasó? ¡Vamos, ahí!", "Y no vengo a hablar de la renta, ¿eh?"],
+      "especial": ["¡Toma, para que no te quedes con las ganas!", "¡Coscorrón de la vecindad!"],
+      "esquiva": ["Si me escapo de la renta, me escapo de esto.", "¡Ni me tocaste!"],
+      "cae": ["Mejor me voy… antes de que llegue el Señor Barriga…", "No me simpatizas…"],
+      "gana": ["¡Ahí está, para que aprendan!", "¡Y la renta la pago la otra semana!"]
+    },
+    "mango": {
+      "inicio": ["Sea serio ve: hoy toca pelear.", "Poco serio ve, pero aquí estoy."],
+      "especial": ["¡Sea serio ve!", "¡Los números del día dicen que pierdes!"],
+      "esquiva": ["Poco serio ve.", "Mi palabra es la ley: no me tocas."],
+      "cae": ["Poco serio ve…", "See you in the next reel, tetolovers…"],
+      "gana": ["See you in the next reel, tetolovers.", "Sea serio ve: ganó Mango."]
+    },
+    "godzilla": {
+      "inicio": ["¡GRRRAAAAWR!"],
+      "especial": ["¡GRRRAAAAAAAAWR!", "¡GRAAAWR! (le brillan las aletas)"],
+      "esquiva": ["…grr."],
+      "cae": ["Grrr… aaawr…"],
+      "gana": ["¡GRRRAAAAAAAWR! (saluda como en Gigantic Girl)"]
+    },
+    "shaula": {
+      "inicio": ["¿Tú eres mi Maestro? ¿No? Entonces peleamos.", "¡Maestro, mire cómo peleo!"],
+      "especial": ["¡Por el Maestro!", "¡Esto es lo que aprendí cuidando la Torre!"],
+      "esquiva": ["La guardiana de la Torre no cae tan fácil.", "¡Muy lento!"],
+      "cae": ["Maestro… perdón…", "Volveré… a esperar en la Torre…"],
+      "gana": ["¡Maestro! ¿Vio? ¡Gané!", "La guardiana de la Torre gana otra vez."]
+    },
+    "pina": {
+      "inicio": ["…"],
+      "especial": ["…(¡CRUNCH!)"],
+      "esquiva": ["…"],
+      "cae": ["…(se le cae una hoja de la corona)"],
+      "gana": ["…(la corona brilla, orgullosa)"]
+    },
+    "meowl": {
+      "inicio": ["Good evening. Procedamos con elegancia.", "Un caballero siempre pelea con sombrero."],
+      "especial": ["Very splendid!", "Jolly good!"],
+      "esquiva": ["Como gato, como búho, como caballero.", "Indeed."],
+      "cae": ["Cheerio… se me cayó el monóculo…", "Qué… poco elegante…"],
+      "gana": ["Very splendid indeed.", "Una victoria muy británica."]
+    },
+    "goku": {
+      "inicio": ["¡Hola, soy Goku! ¡Esto se pone interesante!", "Mi cuerpo se mueve solo…"],
+      "especial": ["¡Ka… me… ha… me… HAAA!", "¡Esto todavía no es todo mi poder!"],
+      "esquiva": ["No lo pensé: mi cuerpo se movió solo.", "Ni lo vi venir… y aun así lo esquivé."],
+      "cae": ["Je… son muy fuertes…", "Ya no puedo… sostener el Ultra Instinto…"],
+      "gana": ["¡Qué buena pelea! ¡Hay que repetirla!", "¡Tengo hambre! ¿Alguien trae comida?"]
+    },
+    "banica": {
+      "inicio": ["Vamos… come sin dejar nada.", "Crecí y fui la mejor gourmet del imperio."],
+      "especial": ["¡Come! ¡Que no quede nada!", "¡Delicioso! Este veneno azul es la mejor especia."],
+      "esquiva": ["¿Veneno? A mí ya nada me hace daño."],
+      "cae": ["Todavía… tengo hambre…", "La comida normal… ya me aburre…"],
+      "gana": ["Todavía tengo hambre. ¿Quién sigue?", "Ya no queda nadie… pero todavía queda algo que comer."]
+    },
+    "venomania": {
+      "inicio": ["Dieciocho mujeres desaparecieron en este reino… y todas viven en mi sótano.", "Hoy otra dama hermosa viene a verme."],
+      "especial": ["Mi sangre… se volvió morada.", "Ya no soy humano… y no me importa."],
+      "esquiva": ["Mírame a los ojos… y fallarás.", "Ven a mis brazos… ¿bailamos?"],
+      "cae": ["Todas se van… Mi sangre morada se derrama.", "Aún no te he dicho… que te amo…"],
+      "gana": ["Yo no secuestro a nadie. Soy un dios que les da el amor que quieren.", "Desde hoy, tú también vivirás aquí."]
+    },
+    "shrek": {
+      "inicio": ["¿Qué hacen en mi pantano?", "Los ogros son como las cebollas: tenemos capas."],
+      "especial": ["¡FUERA DE MI PANTANO!", "¡Les voy a enseñar lo que es un ogro!"],
+      "esquiva": ["Ni el lodo me hace más lento.", "Je. Capas."],
+      "cae": ["Mejor… me regreso a mi pantano…", "Hasta un ogro… se cansa…"],
+      "gana": ["Y ahora, ¡fuera de mi pantano!", "Les dije: tengo capas."]
+    },
+    "gallerian": {
+      "inicio": ["Se abre la sesión. Aquí no importa la justicia… importa cuánto puedes pagar.", "Siguiente acusado."],
+      "especial": ["Declaro al acusado… ¡culpable!", "En el infierno, el mejor abogado es el dinero."],
+      "esquiva": ["Un juez no se ensucia las manos.", "Ese golpe no estaba en el expediente."],
+      "cae": ["¿Mi fortuna? Jamás…", "Prefiero caer… hasta el fondo del infierno."],
+      "gana": ["Los malos ríen, los buenos lloran. Así funciona mi tribunal.", "Se cierra la sesión. Siguiente acusado."]
+    },
+    "riliane": {
+      "inicio": ["¡Ahora, arrodíllense!", "¿Me hablas a mí? Primero una reverencia."],
+      "especial": ["Oh, ya es la hora de la merienda.", "Tengo oro, tengo vestidos y tengo razón. Siempre."],
+      "esquiva": ["¿Tocar a la princesa? Ni lo sueñes.", "Josephine, ¡vámonos!"],
+      "cae": ["Esa parte… no se cuenta en la corte.", "¡Len! ¿Dónde está Len?"],
+      "gana": ["Tengo oro, tengo vestidos y tengo razón. Siempre.", "Bien. Ahora sí: la hora de la merienda."]
+    },
+    "nemesis": {
+      "inicio": ["Objetivo localizado. Esperando órdenes.", "Código: Ocho."],
+      "especial": ["Hombre pecador, arrepiéntete.", "Cuando hablo, escucha."],
+      "esquiva": ["Misión clasificada.", "No hablo mucho."],
+      "cae": ["Misión… clasificada…", "Solo quería… que me miraran…"],
+      "gana": ["Objetivo cumplido.", "Hombre pecador, arrepiéntete. …Es broma. A medias."]
+    },
+    "kayo": {
+      "inicio": ["Vamos, empecemos a coser.", "Mucho gusto. …Ah, ¿ya nos conocíamos?"],
+      "especial": ["Esto hay que zurcirlo.", "Las tijeras rojas guardan secretos."],
+      "esquiva": ["Con calma, por favor.", "Qué bonito lo que tienes… pero no me toca."],
+      "cae": ["Mi esposo… nunca vuelve a casa…", "Las dos hojas de unas tijeras… no sirven separadas…"],
+      "gana": ["¿No soy hermosa? Dímelo con calma.", "Listo. Ya terminé de coser."]
+    },
+    "margarita": {
+      "inicio": ["Vamos, duerme…", "Te traje un regalo…"],
+      "especial": ["Es un regalo para dormir.", "Vamos, duerme… la pelea seguirá aquí mañana."],
+      "esquiva": ["Mmm… ¿me hablabas?", "No soy una muñeca de adorno. Solo me gusta estar quieta."],
+      "cae": ["Por fin… a dormir…", "Ah, perdón… me quedé dormida…"],
+      "gana": ["Ya todos duermen. Qué tranquilo.", "Te tengo un regalo. Es un bostezo. Contagioso."]
+    },
+    "ado": {
+      "inicio": ["¡Usseewa!", "Nadie ha visto mi cara… y hoy tampoco la van a ver."],
+      "especial": ["¡Que tiemble el Estadio Nacional!", "¡Usseewa, usseewa, usseewa!"],
+      "esquiva": ["¿Me buscabas? Solo ves mi silueta.", "Ni en Silent Hill me atraparon."],
+      "cae": ["Qué molesto… perder así…", "Mi voz… todavía no se rinde…"],
+      "gana": ["¡Usseewa! Y ahora, a seguir con el concierto.", "Grité sin perder la voz. Eso es técnica."]
+    },
+    "abo": {
+      "inicio": ["¡Gyaru!", "…(empieza a girar)", "…(te mira con la misma cara de siempre)"],
+      "especial": ["Shake yo booty, shake yo booty…", "…(gira, gira y gira)"],
+      "esquiva": ["¡Gyaru!", "…(sigue girando)"],
+      "cae": ["…(deja de girar)", "…gyaru…"],
+      "gana": ["¡Gyaru! (gira en señal de victoria)", "…(hace shake yo booty sobre la tornamesa)"]
+    },
+    "gyrop": {
+      "inicio": ["¡Papus! Hoy pelea el P.", "Nunca me ven… pero hoy sí me van a sentir."],
+      "especial": ["¿Y si borro el server?", "Esto no está en las notas del parche."],
+      "esquiva": ["Me desconecté justo a tiempo.", "Ups, estaba sincronizando datos."],
+      "cae": ["Mañana… sale un parche…", "Bueno… nada pagado es azar…"],
+      "gana": ["Gracias, Papus. Esto va a las notas del parche.", "Y ahora, ¡a renderizar el próximo video!"]
+    }
+  },
+  "cruces": [
+    { "a": "miku", "b": "teto",
+      "contra": [
+        [{ "dice": "teto", "texto": "¡Esta vez no me vas a hipnotizar, Miku!" }, { "dice": "miku", "texto": "Eso mismo dijiste en Mesmerizer…" }],
+        [{ "dice": "teto", "texto": "¡Empecé como una broma para ser la nueva tú!" }, { "dice": "miku", "texto": "Y mira: ahora hasta peleamos." }]
+      ],
+      "con": [[{ "dice": "miku", "texto": "¡El dúo de Mesmerizer otra vez juntas!" }, { "dice": "teto", "texto": "Esta vez la hipnotizada no soy yo." }]] },
+    { "a": "miku", "b": "neru",
+      "contra": [[{ "dice": "neru", "texto": "Espera, estoy escribiendo que te voy a ganar." }, { "dice": "miku", "texto": "¿Ni para pelear sueltas el celular?" }]],
+      "con": [[{ "dice": "miku", "texto": "¡Solo falta Teto para el Triple Baka!" }, { "dice": "neru", "texto": "Baka, baka… ya, ya, peleemos." }]] },
+    { "a": "teto", "b": "neru",
+      "contra": [[{ "dice": "neru", "texto": "¿Otra baguette, Teto? ¿En serio?" }, { "dice": "teto", "texto": "¡Es para darte con ella!" }]],
+      "con": [[{ "dice": "neru", "texto": "Si pierdes, no es por el pan, ¿eh?" }, { "dice": "teto", "texto": "¡Deja el celular y pelea!" }]] },
+    { "a": "miku", "b": "luka",
+      "contra": [[{ "dice": "luka", "texto": "¿Esto también cuenta como dueto?" }, { "dice": "miku", "texto": "Uno muy magnético." }]],
+      "con": [[{ "dice": "miku", "texto": "¡Puerro y atún: Negitoro!" }, { "dice": "luka", "texto": "Como en magnet, pero a golpes." }]] },
+    { "a": "rin", "b": "len",
+      "contra": [
+        [{ "dice": "rin", "texto": "¡Hoy se decide quién es el reflejo de quién!" }, { "dice": "len", "texto": "Obvio que tú eres mi reflejo." }],
+        [{ "dice": "len", "texto": "Ni Crypton sabe si somos gemelos." }, { "dice": "rin", "texto": "¡Pero yo sé quién va a ganar!" }]
+      ],
+      "con": [[{ "dice": "rin", "texto": "¡Espejo contra el mundo!" }, { "dice": "len", "texto": "Yo pongo los plátanos, tú la apisonadora." }]] },
+    { "a": "kaito", "b": "rin",
+      "contra": [[{ "dice": "rin", "texto": "Kaito, ¿y tu helado?" }, { "dice": "kaito", "texto": "¡¿Quién lo escondió?!" }]] },
+    { "a": "kaito", "b": "meiko",
+      "contra": [[{ "dice": "meiko", "texto": "Llegué dos años antes que tú, Kaito." }, { "dice": "kaito", "texto": "Y yo tengo helado. Estamos a mano." }]],
+      "con": [[{ "dice": "meiko", "texto": "Los mayores de Crypton, juntos otra vez." }, { "dice": "kaito", "texto": "Tú pones la experiencia, yo pongo el helado." }]] },
+    { "a": "kaito", "b": "miku",
+      "contra": [[{ "dice": "kaito", "texto": "Como hermano mayor, no me la pondré fácil… digo, no te la pondré fácil." }, { "dice": "miku", "texto": "BaKAITO." }]] },
+    { "a": "kaito", "b": "pina",
+      "contra": [[{ "dice": "kaito", "texto": "Una piña… ¿Se puede hacer helado de piña? Ya no sé a quién apoyar." }, { "dice": "pina", "texto": "…" }]] },
+    { "a": "neru", "b": "haku",
+      "contra": [[{ "dice": "haku", "texto": "Neru, ¿por lo menos vas a soltar el celular?" }, { "dice": "neru", "texto": "No. Y aun así te gano." }]],
+      "con": [[{ "dice": "neru", "texto": "Las derivadas al poder." }, { "dice": "haku", "texto": "Seguro perdemos… pero juntas." }]] },
+    { "a": "neru", "b": "nero",
+      "contra": [[{ "dice": "nero", "texto": "¿Me copiaste el celular?" }, { "dice": "neru", "texto": "Tú me copiaste a mí. Hasta el nombre." }]],
+      "con": [[{ "dice": "neru", "texto": "Dos celulares, cero atención." }, { "dice": "nero", "texto": "Mándame la estrategia por mensaje." }]] },
+    { "a": "teto", "b": "ted",
+      "contra": [[{ "dice": "ted", "texto": "¡Devuélveme la baguette, Teto!" }, { "dice": "teto", "texto": "¡Era prestada, y ya me la comí!" }]],
+      "con": [[{ "dice": "teto", "texto": "¡Hermanos Kasane, taladros listos!" }, { "dice": "ted", "texto": "Tú pones el pan, yo pongo la resistencia." }]] },
+    { "a": "teto", "b": "defoko",
+      "contra": [[{ "dice": "defoko", "texto": "Yo vengo por defecto con UTAU, Teto." }, { "dice": "teto", "texto": "¡Y yo soy la más famosa de UTAU!" }]],
+      "con": [[{ "dice": "defoko", "texto": "Las primeras UTAU, juntas." }, { "dice": "teto", "texto": "¡Solo falta Momo!" }]] },
+    { "a": "teto", "b": "momo",
+      "contra": [[{ "dice": "momo", "texto": "¿Un durazno, Teto?" }, { "dice": "teto", "texto": "¡Prefiero pan francés!" }]],
+      "con": [[{ "dice": "momo", "texto": "¡Las chicas originales de UTAU!" }, { "dice": "teto", "texto": "¡Taladros y duraznos!" }]] },
+    { "a": "defoko", "b": "momo",
+      "con": [[{ "dice": "momo", "texto": "¡Defoko, como en los viejos tiempos de UTAU!" }, { "dice": "defoko", "texto": "Configuración clásica: activada." }]] },
+    { "a": "tei", "b": "len",
+      "contra": [[{ "dice": "tei", "texto": "Len… si te gano, ¿te casas conmigo?" }, { "dice": "len", "texto": "¡¿Qué?! ¡No apostamos eso!" }]],
+      "con": [[{ "dice": "tei", "texto": "Len y yo en el mismo equipo. Es el destino." }, { "dice": "len", "texto": "Es el sorteo, Tei." }]] },
+    { "a": "tei", "b": "rin",
+      "contra": [[{ "dice": "tei", "texto": "Rin, cuñada… tenemos que hablar de tu hermano." }, { "dice": "rin", "texto": "¡No te le acerques!" }]],
+      "con": [[{ "dice": "tei", "texto": "Juntas por Len, cuñada." }, { "dice": "rin", "texto": "No soy tu cuñada." }]] },
+    { "a": "tei", "b": "miku",
+      "contra": [[{ "dice": "tei", "texto": "Miku… cantaste con Len, ¿verdad? Lo anoté." }, { "dice": "miku", "texto": "¡Era un dueto, Tei!" }]] },
+    { "a": "teto", "b": "tei",
+      "con": [[{ "dice": "teto", "texto": "¡Las VIPPERLOID unidas!" }, { "dice": "tei", "texto": "Unidas. Y si gano, el bento es para Len." }]] },
+    { "a": "ruko", "b": "tei",
+      "contra": [[{ "dice": "ruko", "texto": "Ruko se acerca, Tei." }, { "dice": "tei", "texto": "Yo también sé acercarme sin que me vean." }]] },
+    { "a": "teto", "b": "ruko",
+      "contra": [[{ "dice": "ruko", "texto": "Ruko se acerca, Teto." }, { "dice": "teto", "texto": "¡Las UTAU no nos asustamos!" }]] },
+    { "a": "kanon", "b": "anon",
+      "contra": [[{ "dice": "kanon", "texto": "Anon, ¿estás poniendo atención?" }, { "dice": "anon", "texto": "¡Sí! ¿A qué?" }]],
+      "con": [[{ "dice": "anon", "texto": "¡Las gemelas juntas! ¿Después vamos por pan?" }, { "dice": "kanon", "texto": "Primero ganamos. Después, pan." }]] },
+    { "a": "gakupo", "b": "gumi",
+      "contra": [[{ "dice": "gumi", "texto": "Somos de la misma empresa, Gakupo." }, { "dice": "gakupo", "texto": "En la batalla no hay empresas." }]],
+      "con": [[{ "dice": "gakupo", "texto": "Internet Co., en formación." }, { "dice": "gumi", "texto": "¡Katana y goggles!" }]] },
+    { "a": "ia", "b": "adachirei",
+      "contra": [[{ "dice": "adachirei", "texto": "I-DEN-TI-FI-CA-DA: IN-TE-LI-GEN-CIA AR-TI-FI-CIAL." }, { "dice": "ia", "texto": "¡Que no soy una IA! Tú sí eres robot." }]],
+      "con": [[{ "dice": "ia", "texto": "La que no es robot y la que sí." }, { "dice": "adachirei", "texto": "A-LIAN-ZA: CON-FIR-MA-DA." }]] },
+    { "a": "godzilla", "b": "miku",
+      "contra": [[{ "dice": "miku", "texto": "¡Godzilla! ¿Te acuerdas de Gigantic Girl?" }, { "dice": "godzilla", "texto": "¡GRRAWR! (saluda)" }]],
+      "con": [[{ "dice": "miku", "texto": "¡Como en Gigantic Girl!" }, { "dice": "godzilla", "texto": "¡GRRRAAAWR!" }]] },
+    { "a": "gakupo", "b": "venomania",
+      "contra": [[{ "dice": "venomania", "texto": "¿Tú otra vez? Tienes mi misma voz." }, { "dice": "gakupo", "texto": "Y tú tienes mi misma cara, duque." }]] },
+    { "a": "meiko", "b": "banica",
+      "contra": [[{ "dice": "banica", "texto": "Tienes mi misma voz… ¿a qué sabrá?" }, { "dice": "meiko", "texto": "¡Ni se te ocurra comerme!" }]] },
+    { "a": "kaito", "b": "banica",
+      "contra": [[{ "dice": "kaito", "texto": "¿No me reconoces, Banica? Soy Carlos… tu antiguo prometido." }, { "dice": "banica", "texto": "Solo reconozco lo que se puede comer." }]] },
+    { "a": "len", "b": "banica",
+      "contra": [[{ "dice": "len", "texto": "El menú de hoy, señora. Sopa de hongos venenosos." }, { "dice": "banica", "texto": "¡Delicioso! Sírveme dos." }]] },
+    { "a": "rin", "b": "banica",
+      "contra": [[{ "dice": "rin", "texto": "¡Y de postre, insectos vivos!" }, { "dice": "banica", "texto": "Mmm… pero mejor tú." }]] },
+    { "a": "kaito", "b": "venomania",
+      "contra": [[{ "dice": "kaito", "texto": "Soy Karchess, conde de Marlon. Vengo por mi reina." }, { "dice": "venomania", "texto": "Qué disfraz tan magnífico…" }]] },
+    { "a": "gumi", "b": "venomania",
+      "contra": [[{ "dice": "gumi", "texto": "¡No te me acerques con esa cara tan fea!" }, { "dice": "venomania", "texto": "Todos se reían de mi rostro… hasta tú." }]] },
+    { "a": "kaito", "b": "gallerian",
+      "contra": [[{ "dice": "gallerian", "texto": "Qué extraño… tu voz me parece familiar." }, { "dice": "kaito", "texto": "Es que es la misma, juez." }]] },
+    { "a": "gumi", "b": "gallerian",
+      "contra": [[{ "dice": "gumi", "texto": "Juez Marlon. Soy la Número Ocho. Vengo a cobrarle su corrupción." }, { "dice": "gallerian", "texto": "¿Mi fortuna? Jamás." }]] },
+    { "a": "miku", "b": "gallerian",
+      "contra": [[{ "dice": "miku", "texto": "Papá… ¿por qué lloran los inocentes?" }, { "dice": "gallerian", "texto": "Los malos ríen, los buenos lloran, hija. Así funciona mi tribunal." }]] },
+    { "a": "len", "b": "gallerian",
+      "contra": [[{ "dice": "len", "texto": "Gallerian, fuimos compañeros de cuarto. Sálvame en el juicio." }, { "dice": "gallerian", "texto": "Depende de cuánto puedas pagar." }]] },
+    { "a": "gakupo", "b": "gallerian",
+      "contra": [[{ "dice": "gakupo", "texto": "¡Yo no maté a esa mujer! ¡Solo quieren la espada de mi familia!" }, { "dice": "gallerian", "texto": "La espada se queda como evidencia." }]] },
+    { "a": "teto", "b": "shrek",
+      "contra": [[{ "dice": "shrek", "texto": "¿Qué haces en mi pantano, pera?" }, { "dice": "teto", "texto": "¡YO NO SOY UNA PERA!" }]] },
+    { "a": "rin", "b": "shrek",
+      "contra": [[{ "dice": "shrek", "texto": "¡Fuera de mi pantano!" }, { "dice": "rin", "texto": "¡Fuera tú! ¡Traigo apisonadora!" }]] },
+    { "a": "teto", "b": "goku",
+      "contra": [[{ "dice": "goku", "texto": "¡Hola! ¿Tú también tienes hambre?" }, { "dice": "teto", "texto": "¡Ni se te ocurra tocar mi baguette!" }]] },
+    { "a": "rin", "b": "riliane",
+      "contra": [[{ "dice": "riliane", "texto": "¿Quién eres tú y por qué tienes mi cara?" }, { "dice": "rin", "texto": "¡Yo pregunté primero, princesa!" }]] },
+    { "a": "len", "b": "riliane",
+      "contra": [[{ "dice": "riliane", "texto": "Len, encárgate de este equipo… de felicitarlo, quise decir." }, { "dice": "len", "texto": "Como ordene, princesa." }]] },
+    { "a": "kaito", "b": "riliane",
+      "contra": [[{ "dice": "kaito", "texto": "Buenas tardes, princesa." }, { "dice": "riliane", "texto": "¡N-no me mires así! ¡Arrodíllate! …No, mejor no." }]] },
+    { "a": "gumi", "b": "nemesis",
+      "contra": [[{ "dice": "nemesis", "texto": "Tienes mi voz. Objetivo localizado." }, { "dice": "gumi", "texto": "¡Y tú tienes mi zanahoria! Devuélvemela." }]] },
+    { "a": "luka", "b": "kayo",
+      "contra": [[{ "dice": "kayo", "texto": "Qué bonito lo que tienes, Papu. Me pregunto cómo me quedaría a mí." }, { "dice": "luka", "texto": "El atún no se presta." }]] },
+    { "a": "len", "b": "kayo",
+      "contra": [[{ "dice": "kayo", "texto": "Mucho gusto… ¿ya nos conocíamos?" }, { "dice": "len", "texto": "Es la tercera vez que me lo pregunta, señora." }]] },
+    { "a": "miku", "b": "margarita",
+      "contra": [[{ "dice": "margarita", "texto": "Te pareces a mí… ¿tú también tienes sueño?" }, { "dice": "miku", "texto": "¡No! ¡Tengo un puerro y muchas ganas de pelear!" }]] },
+    { "a": "haku", "b": "margarita",
+      "contra": [[{ "dice": "margarita", "texto": "Te traje un regalo. Es un bostezo." }, { "dice": "haku", "texto": "Por fin alguien me entiende…" }]] },
+    { "a": "ado", "b": "miku",
+      "contra": [[{ "dice": "ado", "texto": "Crecí escuchándote… y ahora me toca pelear contigo." }, { "dice": "miku", "texto": "Prefiero cantar contigo, como en Sakura Biyori and Time Machine." }]] },
+    { "a": "ado", "b": "teto",
+      "contra": [[{ "dice": "teto", "texto": "¡Yo también quiero un dueto contigo!" }, { "dice": "ado", "texto": "Primero aprende a gritar." }]] },
+    { "a": "ado", "b": "abo",
+      "contra": [[{ "dice": "ado", "texto": "¿Abo? ¿Tú también contra mí?" }, { "dice": "abo", "texto": "¡Gyaru!" }]] },
+    { "a": "abo", "b": "pina",
+      "contra": [[{ "dice": "abo", "texto": "…(gira)" }, { "dice": "pina", "texto": "…" }]],
+      "con": [[{ "dice": "pina", "texto": "…" }, { "dice": "abo", "texto": "…(gira a su lado)" }]] },
+    { "a": "gyrop", "b": "teto",
+      "contra": [[{ "dice": "teto", "texto": "¿Tú? ¿Contra mí? ¡Si yo soy la cara del canal!" }, { "dice": "gyrop", "texto": "Y yo el P que nadie ve." }]] },
+    { "a": "gyrop", "b": "neru",
+      "contra": [[{ "dice": "gyrop", "texto": "Neru, ¿no eras la que moderaba?" }, { "dice": "neru", "texto": "Modero. Por eso te pego." }]] },
+    { "a": "gyrop", "b": "mango",
+      "contra": [[{ "dice": "mango", "texto": "Sea serio ve, GyroP." }, { "dice": "gyrop", "texto": "Los veo en el siguiente reel, Mango." }]] },
+    { "a": "donramon", "b": "mango",
+      "contra": [[{ "dice": "mango", "texto": "Sea serio ve, Don Ramón." }, { "dice": "donramon", "texto": "¡Serio el que me cobra la renta!" }]] }
+  ]
+}

@@ -192,6 +192,7 @@ async function subir(opts: { restart: boolean }): Promise<void> {
     say("· reiniciando los bots del servidor (se despiden y vuelven)…");
     await remote("sudo systemctl restart papus");
   } else if (!active) say("· los bots del servidor siguen apagados (se encienden con: nube trasladar)");
+  else if (!opts.restart && changed.length) say("· código subido SIN reiniciar: corre el de antes hasta «nube reiniciar»");
 }
 
 // ---------- trasladar y volver ----------
@@ -365,7 +366,8 @@ async function main(): Promise<void> {
   switch (cmd) {
     case "conectar": return conectar(args);
     case "preparar": return preparar(flag("--sin-local"));
-    case "subir": return subir({ restart: true });
+    // --sin-reiniciar (2 dic. 2026): sube el código y deja el reinicio para un momento sin partidas (nube reiniciar).
+    case "subir": return subir({ restart: !flag("--sin-reiniciar") });
     case "sincronizar": return sincronizar();
     case "probar": return void (await remote(`cd ~/papus/app && node --disable-warning=ExperimentalWarning --import tsx scripts/check.ts${flag("--llm") ? " --llm" : ""}`));
     case "trasladar": return trasladar(flag("--si"), flag("--simulacro"));

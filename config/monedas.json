@@ -14,6 +14,10 @@
     "garantiaLegendaria": 40,
     "semanal": { "diasMinimos": 3 },
     "porMisiones": true,
+    "$misionesParaSobre": "Misiones cumplidas que pide el sobre diario (10 dic. 2026: la ruleta pasó de 3 a 6-7 misiones; antes eran todas, que eran 3). Sin el campo, todas.",
+    "misionesParaSobre": 3,
+    "$raroPorTodas": "Con TODAS las misiones del día, además del común, 1 sobre raro (GyroP, 10 dic. 2026).",
+    "raroPorTodas": true,
     "$tipos": "Clases de sobre (pedido de GyroP, 31 oct. 2026). El común es el de siempre (también sale en la ruleta). El raro y el legendario son además los premios de la trivia (media y difícil; la fácil da uno común). objetos = [cantidad, peso] (si falta, el del común); minimo = rareza que trae seguro al menos un objeto; precio = ganadas para comprarlo (el común usa sobre.precio; sin precio, solo se regala). Desde el 8 nov. 2026 (pedido de GyroP) el raro y el legendario también se venden, solo con ganadas, con precios según lo que gana un Papu al día (datos del 28 oct. al 8 nov.: un Papu activo gana 125 al día sin apostar, el 10 % más activo 215-245 y el máximo ~425; una apuesta ganada paga hasta ~760 en el 10 % mejor, así que el mejor día posible ronda las 1.000). Común 200 ≈ 1 día de un Papu activo; raro 500 ≈ 2-3 días del 10 % más activo (trae ~733 a precio de tienda, Épica segura); legendario 1.200 ≈ 5-6 días, más que el mejor día con apuestas (no se compra uno diario) y más que un objeto Legendario de la tienda (700), porque trae uno al azar y 4 objetos más (~1.198 a precio de tienda).",
     "tipos": {
       "comun": { "nombre": "Sobre común" },

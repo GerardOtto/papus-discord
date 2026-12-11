@@ -131,7 +131,7 @@ describe("worker: interacciones", () => {
     const h = w.handle("miku", cmd("pedido", "ana", []));
     expect(h.response).toEqual({ type: 5, data: { flags: 64 } });
     await h.work!();
-    expect(JSON.stringify(discord.edits[0])).toContain("Eso solo lo usa GyroP");
+    expect(JSON.stringify(discord.edits[0])).toContain("Eso solo lo usan GyroP y los admins");
   });
 
   it("verifica la firma Ed25519 de Discord", async () => {
@@ -536,7 +536,7 @@ describe("worker: tope de tiempo de los comandos", () => {
     const { w, discord } = setup();
     discord.editFails = true;
     await w.handle("miku", cmd("pedido", "ana", [])).work!();
-    expect(JSON.stringify(discord.followUps[0])).toContain("Eso solo lo usa GyroP");
+    expect(JSON.stringify(discord.followUps[0])).toContain("Eso solo lo usan GyroP y los admins");
     expect(JSON.stringify(discord.followUps[0])).toContain('"flags":64');
   });
 });

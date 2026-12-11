@@ -36,8 +36,8 @@ const dir = path.join(ROOT, "assets/peleas/luchadores");
 mkdirSync(dir, { recursive: true });
 writeFileSync(path.join(dir, `${id}.png`), Buffer.from(await res.arrayBuffer()));
 
-// Estadísticas en el promedio de todos los luchadores (redondeadas).
-const todos = Object.values(doc.luchadores);
+// Estadísticas en el promedio de todos los luchadores (redondeadas; sin los jefes propios de la raid).
+const todos = Object.values(doc.luchadores).filter((l) => l.grupo !== "jefe");
 const prom = (k: "vida" | "ataque" | "defensa" | "agilidad") => Math.round(todos.reduce((a, l) => a + l[k], 0) / todos.length);
 doc.luchadores[id] = {
   nombre,

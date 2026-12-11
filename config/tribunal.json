@@ -1,0 +1,15 @@
+{
+  "$comment": "El Tribunal de Gallerian (versión B elegida por GyroP, 23 nov. 2026; src/tribunal/, src/discord/tribunal.ts). Kaito (de Gallerian) abre un juicio en #casino: durante 'minutos', cada Papu le pasa un soborno secreto de Shaulitas ganadas (de soborno.minimo a soborno.maximo; se cobra al darlo, uno por Papu). Al cerrar, Gallerian sospecha del soborno más alto (lo pierde) y falla a favor del segundo más alto, que se lleva el bote menos la 'tajada' (repartido si empatan). Si todos dieron lo mismo, el juez se queda con todo; con menos de 'minimoPapus', se devuelve todo. Sin XP ni cuota (regla 1). Automático: hasta 'porDia' juicios entre las horas 'desde' y 'hasta' (zona de la cuota), separados por 'esperaMinutos'; GyroP y los Mods lo abren a mano con /tribunal.",
+  "activo": true,
+  "canal": "casino",
+  "respaldo": "general",
+  "bot": "kaito",
+  "porDia": 2,
+  "desde": 14,
+  "hasta": 23,
+  "esperaMinutos": 180,
+  "minutos": 3,
+  "soborno": { "minimo": 10, "maximo": 1000 },
+  "tajada": 0.2,
+  "minimoPapus": 2
+}

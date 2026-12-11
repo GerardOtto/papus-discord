@@ -9,6 +9,7 @@ import {
   dayEarnings,
   levelBonus,
   missionSobre,
+  missionSobreRaro,
   loadCatalog,
   loadCoinSettings,
   membershipBadges,
@@ -66,6 +67,13 @@ describe("ganar", () => {
     expect(missionSobre(S, { ...idle, misiones: 2, misionesTotal: 3 })).toBe(false);
     expect(missionSobre(S, { ...idle, misiones: 3, misionesTotal: 3, castigo: true })).toBe(false);
     expect(missionSobre(S, idle)).toBe(false);
+  });
+
+  it("con 3 misiones de 6, el sobre común; con todas, además un raro (10 dic. 2026)", () => {
+    expect(missionSobre(S, { ...idle, misiones: 3, misionesTotal: 6 })).toBe(true);
+    expect(missionSobreRaro(S, { ...idle, misiones: 3, misionesTotal: 6 })).toBe(false);
+    expect(missionSobreRaro(S, { ...idle, misiones: 6, misionesTotal: 6 })).toBe(true);
+    expect(missionSobreRaro(S, { ...idle, misiones: 6, misionesTotal: 6, castigo: true })).toBe(false);
   });
 
   it("bono por nivel y rango nuevo; bajar no da nada", () => {
@@ -484,10 +492,12 @@ describe("premio por ideas (GyroP, 18 nov. 2026)", () => {
     const p = loadPremiosIdeas();
     expect(p.porIdea).toBe(100);
     const pina = p.rondas["2026-11-18"]!.find((x) => x.nombre.includes("Piña"))!;
+    // Piña tiene ideas en varias rondas (18 y 23 nov.): cada ronda paga lo suyo, una sola vez.
+    const total = Object.values(p.rondas).flat().filter((x) => x.id === pina.id).reduce((t, x) => t + 100 * x.ideas.length, 0);
     const pagos = pagarPremiosIdeas(db, coins, p);
-    expect(pagos.find((x) => x.id === pina.id)?.monto).toBe(100 * pina.ideas.length);
-    expect(coins.wallet(pina.id).monedas).toBe(100 * pina.ideas.length);
+    expect(pagos.filter((x) => x.id === pina.id).reduce((t, x) => t + x.monto, 0)).toBe(total);
+    expect(coins.wallet(pina.id).monedas).toBe(total);
     expect(pagarPremiosIdeas(db, coins, p)).toEqual([]);
-    expect(coins.wallet(pina.id).monedas).toBe(100 * pina.ideas.length);
+    expect(coins.wallet(pina.id).monedas).toBe(total);
   });
 });

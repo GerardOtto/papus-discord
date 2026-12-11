@@ -1,0 +1,138 @@
+{
+  "$comment": "Cajitas sorpresa de Navidad (GyroP, 10 dic. 2026; src/navidad/). Se ganan solo jugando, del 'ganar.desde' al 'ganar.hasta' (días de Chile, inclusive); nunca se venden ni vienen con la membresía (regla 1: nada pagado es azar). Todas se regalan gratis (/cajas → Regalar) y se pueden intercambiar (/intercambio). Se abren y se regalan hasta 'vencen' (inclusive); después se borran sin abrir.",
+  "activo": true,
+  "ganar": { "desde": "2026-12-20", "hasta": "2026-12-25" },
+  "vencen": "2027-01-01",
+
+  "$cajas": "Cada caja da 'premios' sorteos de su tabla (pueden repetirse). tipo: xp (porcentaje de lo que pide su nivel actual, mínimo xpMinima), monedas (Shaulitas), sobre (tipo comun/raro/legendario, valor = cuántos), cuota (mensajes extra de hoy con los Vocaloids; con la cuota llena se vuelven XP), tirada (tiradas de la ruleta de hoy), consumible (id de config/mercado.json, valor = usos) y carbon (no da nada: cuenta para la lista de niños malos; GyroP, 11 dic. 2026). peso = probabilidad relativa.",
+  "xpMinima": 15,
+  "cajas": {
+    "pequena": {
+      "nombre": "Cajita pequeña", "emoji": "🎁", "premios": 1,
+      "tabla": [
+        { "tipo": "xp", "porcentaje": 0.1, "peso": 25 },
+        { "tipo": "monedas", "valor": 50, "peso": 25 },
+        { "tipo": "cuota", "valor": 2, "peso": 15 },
+        { "tipo": "sobre", "sobre": "comun", "valor": 1, "peso": 15 },
+        { "tipo": "tirada", "valor": 1, "peso": 10 },
+        { "tipo": "consumible", "id": "zanahoria-gumi", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "celular-neru", "valor": 1, "peso": 5 },
+        { "tipo": "carbon", "peso": 12 }
+      ]
+    },
+    "mediana": {
+      "nombre": "Caja mediana", "emoji": "🎀", "premios": 2,
+      "tabla": [
+        { "tipo": "xp", "porcentaje": 0.2, "peso": 25 },
+        { "tipo": "monedas", "valor": 100, "peso": 25 },
+        { "tipo": "cuota", "valor": 3, "peso": 10 },
+        { "tipo": "sobre", "sobre": "comun", "valor": 1, "peso": 15 },
+        { "tipo": "sobre", "sobre": "raro", "valor": 1, "peso": 5 },
+        { "tipo": "tirada", "valor": 1, "peso": 10 },
+        { "tipo": "consumible", "id": "helado-kaito", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "baguette-teto", "valor": 1, "peso": 5 },
+        { "tipo": "carbon", "peso": 8 }
+      ]
+    },
+    "grande": {
+      "nombre": "Caja grande", "emoji": "🎄", "premios": 3,
+      "tabla": [
+        { "tipo": "xp", "porcentaje": 0.3, "peso": 20 },
+        { "tipo": "monedas", "valor": 200, "peso": 20 },
+        { "tipo": "cuota", "valor": 5, "peso": 10 },
+        { "tipo": "sobre", "sobre": "raro", "valor": 1, "peso": 20 },
+        { "tipo": "sobre", "sobre": "legendario", "valor": 1, "peso": 5 },
+        { "tipo": "tirada", "valor": 2, "peso": 10 },
+        { "tipo": "consumible", "id": "atun-luka", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "regalo-rin-len", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "doble-helado-kaito", "valor": 1, "peso": 5 },
+        { "tipo": "carbon", "peso": 6 }
+      ]
+    },
+    "legendaria": {
+      "nombre": "Caja legendaria", "emoji": "🌟", "premios": 4,
+      "tabla": [
+        { "tipo": "xp", "porcentaje": 0.5, "peso": 20 },
+        { "tipo": "monedas", "valor": 400, "peso": 20 },
+        { "tipo": "sobre", "sobre": "raro", "valor": 2, "peso": 15 },
+        { "tipo": "sobre", "sobre": "legendario", "valor": 1, "peso": 20 },
+        { "tipo": "tirada", "valor": 3, "peso": 10 },
+        { "tipo": "consumible", "id": "luna-ia", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "pc-adachi-rei", "valor": 1, "peso": 5 },
+        { "tipo": "consumible", "id": "anillo-margarita", "valor": 1, "peso": 5 },
+        { "tipo": "carbon", "peso": 4 }
+      ]
+    }
+  },
+
+  "$carbon": "Carbón de las cajitas (GyroP, 11 dic. 2026): la primera vez que a un Papu le sale, recibe la insignia (el carbón de Minecraft, el ítem que suelta el mineral); el título lo tiene un solo Papu, el que más carbón sacó (si otro lo supera, pasa a él; en empate se queda con quien lo tenía). /cajas muestra la lista de niños malos.",
+  "carbon": { "insignia": "insignia-carbon", "titulo": "titulo-ninos-malos" },
+
+  "$fabricar": "/cajas → Fabricar: 'necesita' cajas de un tamaño se vuelven 1 del tamaño 'da'. La legendaria no se fabrica.",
+  "fabricar": {
+    "pequena": { "necesita": 3, "da": "mediana" },
+    "mediana": { "necesita": 3, "da": "grande" }
+  },
+
+  "$regalos": "SECRETO (GyroP: que regalar no sea por codicia; no anunciarlo ni ponerlo en guías). Cada 'cada' cajas regaladas que cuentan, el Papu recibe una caja al azar de 'premio'. Cuentan solo las cajas que ganó él (no las que le regalaron o le llegaron por intercambio, ni las fabricadas con ellas). A cualquier Papu del servidor (GyroP, 10 dic. 2026: sin mínimo de nivel ni de días).",
+  "regalos": {
+    "cada": 3,
+    "premio": [
+      { "caja": "grande", "peso": 80 },
+      { "caja": "legendaria", "peso": 20 }
+    ]
+  },
+
+  "$misiones": "Cada misión de la ruleta cumplida en Navidad da también esta caja.",
+  "misiones": { "caja": "pequena" },
+
+  "$raid": "Quien acierta la apuesta de la raid de jefe en Navidad (cobra más de lo que apostó en esa raid) recibe esta caja.",
+  "raid": { "caja": "mediana" },
+
+  "$sueltas": "Regalos bajo el árbol: 'porDia' veces al día, a horas al azar entre 'desde' y 'hasta' (horas de 'zona'), un Vocaloid de 'bots' deja una caja en un canal al azar de 'canales' (peso = cuántas veces más que los demás). El primer Papu que toca el botón se la lleva; si nadie la toma en 'minutos', se va. Cada Papu se lleva como mucho 'maxPorPapuDia' al día (cuentan también las que sueltan GyroP y los mods); el tope se reinicia a medianoche de Chile (GyroP, 11 dic. 2026: era la de 'zona'). 'reinicioTope' (fecha ISO, opcional) = solo cuentan las cajas tomadas desde ese momento: sirve para reiniciar el tope de todos a mano. 'aleatorio' = pesos de la opción «Aleatorio» de /cajas soltar (sin el campo, los de 'cajas').",
+  "sueltas": {
+    "porDia": 20,
+    "desde": 9,
+    "hasta": 24,
+    "zona": "America/Mexico_City",
+    "minutos": 30,
+    "maxPorPapuDia": 5,
+    "reinicioTope": "2026-12-11T00:12:40-03:00",
+    "aleatorio": [
+      { "caja": "pequena", "peso": 55 },
+      { "caja": "mediana", "peso": 30 },
+      { "caja": "grande", "peso": 12 },
+      { "caja": "legendaria", "peso": 3 }
+    ],
+    "cajas": [
+      { "caja": "pequena", "peso": 70 },
+      { "caja": "mediana", "peso": 25 },
+      { "caja": "grande", "peso": 5 }
+    ],
+    "canales": [
+      { "canal": "general", "peso": 4 },
+      { "canal": "casino", "peso": 1 },
+      { "canal": "trivia", "peso": 1 },
+      { "canal": "comandos-de-bots", "peso": 1 },
+      { "canal": "charla-vocaloid", "peso": 1 },
+      { "canal": "gaming", "peso": 1 },
+      { "canal": "habla-con-los-vocaloids", "peso": 1 },
+      { "canal": "multimedia", "peso": 1 }
+    ],
+    "bots": ["teto", "miku", "luka", "neru", "gakupo", "kaito", "flower", "ia", "haku", "gumi", "rin", "len", "meiko", "adachirei", "ruko"]
+  },
+
+  "$anuncio": "Publicación en el foro #novedades al empezar el evento (una sola vez; si el bot está apagado a esa hora, sale al prender). Sin el premio secreto de regalar.",
+  "anuncio": {"momento": "2026-12-20T00:00:00-03:00", "bot": "miku", "canal": "novedades", "titulo": "🎄 ¡Llegaron las cajitas de Navidad!", "etiquetas": ["Novedad", "Temporada"], "texto": "🎄 **¡Llegaron las cajitas de Navidad!** Del **20 al 25 de diciembre** los Vocaloids reparten cajitas sorpresa por todo el servidor. 🎁\n\n**🎁 Cuatro tamaños**\n> ・ 🎁 pequeña, 🎀 mediana, 🎄 grande y 🌟 legendaria\n> ・ al abrirlas salen premios al azar: XP, Shaulitas, sobres, mensajes extra con los Vocaloids, tiradas de la ruleta y consumibles del mercado negro\n> ・ mientras más grande, más premios trae\n> ・ ojo: también puede salir **carbón** 🪨. El primero trae la insignia de carbón, y quien junte más es el **#1 en la lista de niños malos** (míralo en /cajas)\n\n**🎄 Cómo se consiguen**\n> ・ **regalos bajo el árbol**: muchas veces al día un Vocaloid deja una caja en algún canal. ¡El primero que toque el botón se la lleva! (hasta 5 al día por Papu)\n> ・ cada **misión de /ruleta** que cumplas te da una 🎁\n> ・ acierta tu apuesta en la **raid de jefe** y te llevas una 🎀\n> ・ **Nochebuena**: a las 00:00 del 25 (hora de México) Teto reparte en #general. Los 10 primeros se llevan una 🎄 y todos los demás, una 🎁\n> ・ junta 3 iguales y fabrica una más grande\n\n**💝 Regálalas**\n> ・ con **/cajas** las abres, las fabricas o se las **regalas** a otro Papu, gratis y sin pedir nada a cambio\n> ・ también puedes cambiarlas en **/intercambio**\n> ・ la Navidad es para compartir: ¡regálense mucho! 🎅\n\n**🎰 La ruleta creció**\n> ・ misiones nuevas: 10 aciertos en la trivia, apostar en una pelea, raid o carrera, hablar 3 veces con los Vocaloids y, en Navidad, regalar una cajita\n> ・ con 3 misiones sigue tu sobre común del día; con **todas**, además un **sobre raro**\n> ・ tus giros ya no llenan el canal: el GIF nuevo reemplaza al anterior y arriba se juntan tus premios del día\n\n⏳ Las cajitas se ganan hasta el 25 de diciembre y se abren hasta el **1 de enero**. Lo que no abras, se va. ¡Feliz Navidad, Papus! ✨"},
+
+  "$nochebuena": "A la medianoche de Navidad (hora de México), Teto reparte en #general: los 'primeros' Papus que tocan el botón se llevan 'cajaPrimeros'; los demás que lo toquen en 'minutos', 'cajaResto'. Una por Papu.",
+  "nochebuena": {
+    "momento": "2026-12-25T00:00:00-06:00",
+    "canal": "general",
+    "bot": "teto",
+    "primeros": 10,
+    "cajaPrimeros": "grande",
+    "cajaResto": "pequena",
+    "minutos": 60
+  }
+}

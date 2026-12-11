@@ -28,6 +28,13 @@ export interface LevelSettings {
   /** Ventana de XP multiplicada desde la salida de cada video del calendario. */
   estrenos?: { multiplicador: number; horas: number };
   eventos: XpEvent[];
+  /**
+   * Rendimiento decreciente del día (23 nov. 2026): tramos de XP bruta del día ('hasta', el último sin tope) con su
+   * factor. Ver xpConRendimiento.
+   */
+  rendimientoDiario?: { tramos: { hasta?: number; factor: number }[] };
+  /** XP ganada fuera de Papus (app de Teto instalada en la cuenta; GyroP, 10 dic. 2026): este factor, al final, sin tope. */
+  multiplicadorAfuera?: number;
 }
 
 /** Ventana de XP multiplicada: /evento de GyroP o el estreno de un video. */
@@ -52,27 +59,42 @@ export function loadLevelSettings(file = path.join(path.resolve(import.meta.dirn
 
 // ───────────────────────── curva ─────────────────────────
 
-/** XP total para llegar al nivel `level` (el 1 es gratis). */
-export function xpToReach(s: LevelSettings, level: number): number {
+/** XP total para llegar al nivel `level` (el 1 es gratis) dentro de un prestigio. Desde el 23 nov. 2026 (GyroP) la
+ * curva NO se reinicia al prestigiar: el prestigio p sigue donde terminó el anterior, como si el nivel fuera
+ * p × (máximo − 1) + nivel. Así, del 1 al 2 en el prestigio 1 cuesta más que del 98 al 99 en el 0. La XP guardada
+ * sigue siendo la del prestigio actual (empieza en 0 al prestigiar). */
+export function xpToReach(s: LevelSettings, level: number, prestige = 0): number {
   if (level <= 1) return 0;
-  return Math.round(s.curva.base * Math.pow(level - 1, s.curva.exponente));
+  const off = Math.max(0, prestige) * (s.curva.maximo - 1);
+  const at = (n: number) => Math.round(s.curva.base * Math.pow(n, s.curva.exponente));
+  return at(off + level - 1) - (off > 0 ? at(off) : 0);
 }
 
-export function levelFor(s: LevelSettings, xp: number): number {
+export function levelFor(s: LevelSettings, xp: number, prestige = 0): number {
   let level = 1;
-  while (level < s.curva.maximo && xp >= xpToReach(s, level + 1)) level++;
+  while (level < s.curva.maximo && xp >= xpToReach(s, level + 1, prestige)) level++;
   return level;
 }
 
 /** Avance dentro del nivel actual (para la barra de la tarjeta). En el maximo, la barra va llena. */
-export function progress(s: LevelSettings, xp: number): { level: number; into: number; needed: number } {
-  const level = levelFor(s, xp);
+export function progress(s: LevelSettings, xp: number, prestige = 0): { level: number; into: number; needed: number } {
+  const level = levelFor(s, xp, prestige);
   if (level >= s.curva.maximo) return { level, into: 1, needed: 1 };
-  const from = xpToReach(s, level);
-  return { level, into: xp - from, needed: xpToReach(s, level + 1) - from };
+  const from = xpToReach(s, level, prestige);
+  return { level, into: xp - from, needed: xpToReach(s, level + 1, prestige) - from };
 }
 
-/** Rango de un nivel: indice en la lista (para notar el cambio), nombre y estilo de la insignia. */
+/** XP equivalente en la curva continua: mismo nivel y misma fracción de la barra que con la curva vieja (que se
+ * reiniciaba en cada prestigio). Conversión única de los Papus que ya prestigiaron (decisión de GyroP, 23 nov. 2026). */
+export function xpCurvaContinua(s: LevelSettings, xpVieja: number, prestige: number): number {
+  if (prestige <= 0) return xpVieja;
+  const p = progress(s, xpVieja, 0);
+  if (p.level >= s.curva.maximo) return xpToReach(s, s.curva.maximo, prestige) + Math.max(0, xpVieja - xpToReach(s, s.curva.maximo, 0));
+  const from = xpToReach(s, p.level, prestige);
+  const need = xpToReach(s, p.level + 1, prestige) - from;
+  return from + Math.floor((p.into / p.needed) * need);
+}
+
 export function rankFor(s: LevelSettings, level: number): { index: number; nombre: string; estilo: number } {
   let index = 0;
   s.rangos.forEach((r, i) => {
@@ -80,6 +102,39 @@ export function rankFor(s: LevelSettings, level: number): { index: number; nombr
   });
   const r = s.rangos[index]!;
   return { index, nombre: r.nombre, estilo: r.estilo };
+}
+
+// ───────────────────────── rendimiento del día ─────────────────────────
+
+/**
+ * XP que vale de verdad lo ganado en un día (parche del 23 nov. 2026, GyroP: los Papus subían muy rápido). `bruta` =
+ * XP que habría ganado ese día sin el rendimiento (antes de la membresía); cada tramo de `rendimientoDiario` la
+ * multiplica por su factor, como el impuesto por tramos. Sin tramos, vale entera.
+ */
+export function xpConRendimiento(s: LevelSettings, bruta: number): number {
+  const tramos = s.rendimientoDiario?.tramos;
+  if (!tramos?.length || bruta <= 0) return Math.max(0, bruta);
+  let total = 0;
+  let desde = 0;
+  for (const t of tramos) {
+    const hasta = t.hasta ?? Infinity;
+    if (bruta <= desde) break;
+    total += (Math.min(bruta, hasta) - desde) * t.factor;
+    desde = hasta;
+  }
+  return total;
+}
+
+/** Lo que vale `amount` XP bruta si ya lleva `bruta` en el día (diferencia de totales redondeados: no acumula error). */
+export function xpTramo(s: LevelSettings, bruta: number, amount: number): number {
+  if (amount <= 0) return 0;
+  return Math.round(xpConRendimiento(s, bruta + amount)) - Math.round(xpConRendimiento(s, bruta));
+}
+
+/** Factor que tiene ahora (el del tramo en que va), para mostrarlo en la tarjeta o en un aviso. */
+export function factorRendimiento(s: LevelSettings, bruta: number): number {
+  for (const t of s.rendimientoDiario?.tramos ?? []) if (t.hasta === undefined || bruta < t.hasta) return t.factor;
+  return 1;
 }
 
 // ───────────────────────── XP por mensaje ─────────────────────────

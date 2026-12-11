@@ -38,11 +38,18 @@
       "$comment": "Los Vocaloids que solo conversan (Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei y Ruko; decisión de GyroP, 20 oct. 2026). Sin color ni permisos propios (ven y escriben en todos los canales por los permisos de cada canal, regla 2). npm run servidor lo deja como el ÚLTIMO rol separado, para que su grupo salga al final de la lista de miembros, justo encima de En línea."
     },
     {
+      "rol": "👑 Admin",
+      "color": "#F5B942",
+      "separado": true,
+      "admin": true,
+      "$comment": "GyroP y Yukina (8 dic. 2026): todos los comandos que eran solo de GyroP (lanzar, perdonar, sorteos, eventos, postulaciones…) y ven #moderación, #registro-bots y #revisión-de-mods. NO es dueño: sin cuota ilimitada ni exenciones de juego (regla 1). Permisos de Discord: Administrador (decisión de GyroP, 8 dic. 2026): ven todos los canales, ignoran el modo lento y tienen todas las facultades, también expulsar y banear. Va justo encima de 🛡️ Mod. Rol, permisos y canales: npm run staff."
+    },
+    {
       "rol": "🛡️ Mod",
       "color": "#E5484D",
       "separado": true,
       "mod": true,
-      "$comment": "Papus elegidos por GyroP (lo da a mano) que pueden dar machetazos y advertencias con Neru: /machetazo, /advertir, /machetazos y el clic derecho 'Machetazo (Neru)' / 'Advertir (Neru)' (decisión de GyroP, 21 oct. 2026; machetazos desde el 28 oct.). Desde el 8 nov. 2026 también /perdonar (no a sí mismo), /pelea, /boda y aprobar fondos de tarjeta en #moderación. Sin permisos propios de Discord: el silencio lo aplica siempre Neru y todo queda en #moderación con el nombre del Mod. Un Mod no puede sancionar a otro Mod ni a GyroP. npm run servidor lo deja justo debajo de Vocaloids (su grupo sale sobre los niveles) y siempre debajo de Neru. Para que vean los comandos: Ajustes del servidor → Integraciones → Neru → permitir el rol en /strike, /advertir, /strikes y los dos del clic derecho."
+      "$comment": "Papus que entraron por /postular (postulaciones a Mod, 8 dic. 2026; GyroP o un admin acepta y Teto da el rol). SOLO moderación explícita: /machetazo, /advertir, /machetazos y el clic derecho 'Machetazo (Neru)' / 'Advertir (Neru)', y silenciar con el timeout de Discord (permiso Moderar miembros). No lanzan peleas, bodas, carreras ni adivinanzas, no perdonan ni aprueban nada y no ven #moderación (quién sanciona) ni el registro de auditoría. Sus machetazos, advertencias y silencios llegan a #moderación (no lo ven) para GyroP y los admins; ellos escriben sus reportes en #revisión-de-mods (src/moderation/staff.ts). No sancionan a otro Mod ni a un admin. Rol y permisos: npm run staff."
     },
     {
       "rol": "⭐ Fundador",
@@ -114,7 +121,12 @@
     "len": "🎨 Rin y Len",
     "meiko": "🎨 Meiko",
     "adachirei": "🎨 Adachi Rei",
-    "ruko": "🎨 Ruko"
+    "ruko": "🎨 Ruko",
+    "defoko": "🎨 Defoko",
+    "momo": "🎨 Momone Momo",
+    "kanon": "🎨 Kanon",
+    "anon": "🎨 Anon",
+    "tei": "🎨 Tei"
   },
   "coloresPapu": {
     "canal": "tus-roles",
@@ -147,6 +159,10 @@
       {
         "rol": "🎨 Meiko",
         "color": "#E0383E"
+      },
+      {
+        "rol": "🎨 Tei",
+        "color": "#C4123A"
       },
       {
         "rol": "🎨 Meito",
@@ -388,6 +404,14 @@
           "escriben": false,
           "comentan": true,
           "tema": "Una publicación por novedad: parches, funciones nuevas, temporadas, estrenos y noticias (filtra con las etiquetas). Siempre iguales para todos, paguen o no. Tus dudas, en los comentarios de cada una."
+        },
+        {
+          "nombre": "✌️・presentaciones",
+          "tipo": "foro",
+          "manual": true,
+          "escriben": true,
+          "$comment": "Foro desde el 4 dic. 2026 (GyroP): cada Papu abre su publicación y los saludos van dentro. Lo creó scripts/presentaciones-foro.ts; las 8 traídas del canal viejo las publica el Vocaloid del color del Papu.",
+          "tema": "¡Bienvenido, Papu! Abre una publicación con tu nombre y preséntate: copia una plantilla de «📌 Plantillas» y comparte solo lo que quieras (nada es obligatorio). Para saludar a alguien, responde dentro de su publicación. La charla general va en #general."
         }
       ]
     },
@@ -473,6 +497,12 @@
           "escriben": true,
           "lento": 3,
           "tema": "Charla general de los Papus."
+        },
+        {
+          "nombre": "💍・renovación-de-votos",
+          "manual": true,
+          "escriben": false,
+          "$comment": "Lo crea Teto (src/discord/bodas.ts, 6 dic. 2026): oculto, todos lo ven (solo lectura) mientras alguien puede renovar sus votos. manual: el --apply no le toca los permisos."
         },
         {
           "nombre": "🎤・charla-vocaloid",
@@ -581,7 +611,7 @@
           "nombre": "✍️・taller-de-papus",
           "leen": "🐟 Atún",
           "escriben": true,
-          "tema": "Escribe preguntas de trivia y adivinanzas de boda con /aportar (🐟 Atún y más); desde 🥖 Baguette, la frase del especial de un luchador. Lo aprobado sale con tu nombre."
+          "tema": "/aportar: preguntas de trivia y adivinanzas de boda (🐟 Atún+), frase del especial de un luchador (🥖 Baguette+), luchador invitado (📱 Celular+: 1 por temporada; 💥 Triple Baka: 2, puedes ser tú) y consumible del mercado negro (💥 Triple Baka). 💥 Triple Baka: pídele aquí a GyroP tu video del mes (tema libre), tu tarjeta de agradecimiento y tu objeto de la temporada. Lo aprobado sale con tu nombre."
         },
         {
           "nombre": "👀・adelantos",
@@ -661,7 +691,13 @@
         {
           "nombre": "🛡️・moderación",
           "escriben": false,
-          "tema": "Registro de Neru y alertas de AutoMod."
+          "tema": "Registro de Neru y alertas de AutoMod. Solo GyroP y los 👑 Admin."
+        },
+        {
+          "nombre": "🔍・revisión-de-mods",
+          "leen": "equipo",
+          "escriben": true,
+          "tema": "Los 🛡️ Mod le cuentan aquí a GyroP bugs o comportamientos. Lo lee todo el equipo."
         },
         {
           "nombre": "📋・registro-bots",
@@ -706,6 +742,12 @@
         },
         {
           "nombre": "🎨・fanart-de-los-papus",
+          "manual": true,
+          "escriben": false,
+          "archivado": true
+        },
+        {
+          "nombre": "✌️・presentaciones-antiguas",
           "manual": true,
           "escriben": false,
           "archivado": true

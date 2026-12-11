@@ -5,7 +5,7 @@ import type { Casilla, Giro, Mision, Resultado, RuletaEstado, RuletaGiro } from 
 import type { MissionId } from "../ruleta/rules";
 import type { RouletteService, RouletteStatus, SpinResult } from "../ruleta/service";
 
-const ICONO: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙" };
+const ICONO: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙", trivia: "🧠", apuesta: "🎲", charla: "🎤", regalo: "🎁" };
 
 /** "75/120 min" -> 75 y 120 (la mision de subir de nivel: 0 o 1 de 1). */
 function avance(a: string, hecha: boolean): { actual: number; meta: number } {
@@ -19,8 +19,10 @@ export function ruletaEstado(r: RouletteService, userId: string, st: RouletteSta
   const atun = r.atun?.usos(userId) ?? 0;
   const extras = [
     st.vozReducida ? "🎤 Micrófono de Meiko activo: hoy la misión de voz pide menos." : "",
+    st.bodaTiradas ? `❤️ Boda con Teto: +${st.bodaTiradas} ${st.bodaTiradas === 1 ? "tirada" : "tiradas"} hoy.` : "",
+    st.bodaLen ? "🍌 Boda con Len: las misiones piden solo el 75 %." : "",
     st.guardadas ? `💾 Disquete de Adachi Rei: ${st.guardadas} ${st.guardadas === 1 ? "tirada guardada" : "tiradas guardadas"} de días anteriores.` : "",
-    st.regaladas ? `🍊🍌 Hoy te regalaron ${st.regaladas} ${st.regaladas === 1 ? "tirada" : "tiradas"} (Rin y Len).` : "",
+    st.regaladas - st.bodaTiradas ? `🍊🍌 Hoy te regalaron ${st.regaladas - st.bodaTiradas} ${st.regaladas - st.bodaTiradas === 1 ? "tirada" : "tiradas"} (Rin y Len).` : "",
     // En la plaza se gira directo: elegir el premio con el Atun se hace en Discord.
     atun > 0 ? `🐟 Tienes el Atún de Luka (${atun} ${atun === 1 ? "uso" : "usos"}): para descartar un premio, gira con /ruleta en Discord.` : "",
   ].filter(Boolean);

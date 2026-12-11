@@ -248,6 +248,13 @@
     "texto": "¡Ustedes tienen las mejores ideas! Aquí puedes:\n\n> 💡 **proponer temas** para las próximas votaciones\n> 🎙️ **votar quién presenta** los episodios\n> 🖼️ **elegir miniaturas** entre las opciones de GyroP\n\n**Para que tu propuesta llegue a la votación**\n> ・ un tema por mensaje, con una frase de por qué te interesa\n> ・ reacciona a las propuestas que te gusten ♡\n> ・ que sea del mundo Vocaloid o de la comunidad\n\n¿O sea que yo podría presentar todos los episodios? ¡Voten bien, Papus! (｡•̀ᴗ-)✧",
     "pie": "Miku ・ ¡Dale!"
   },
+  "taller-de-papus": {
+    "bot": "teto",
+    "reaccion": "riendo",
+    "titulo": "✍️ ¡Taller de los Papus!",
+    "texto": "Aquí los Papus con membresía le ponen su toque al servidor ✨ Lo aprobado sale **con tu nombre**.\n\n**📝 Con `/aportar`** (lo revisan GyroP y los Mods, y yo te aviso por privado):\n> 🐟 **Atún y más**: preguntas de trivia y adivinanzas de boda (¡y tú también las juegas!)\n> 🥖 **Baguette y más**: la frase del especial de un luchador del 1vs1\n> 📱 **Celular y más**: proponer un luchador invitado de peleas y raids (uno por temporada; Triple Baka, dos)\n> 💥 **Triple Baka**: proponer un consumible para el mercado negro de Neru\n\n**💥 Triple Baka: escríbele aquí a GyroP** (un mensaje en este canal, mencionándolo):\n> 🎬 **Tu video personalizado del mes**: ¡tema completamente libre! Uno cada 30 días (no se acumulan). Cuéntale tu idea y qué quieres que hagan los Vocaloids.\n> ⚔️ **Tus 2 luchadores invitados** de peleas y raids: los que tú quieras (¡puedes ser tú mismo!). Propónlos con `/aportar luchador`; si eres tú, agrega tu color (por ejemplo #9B6CFF) y sales con tu foto de perfil.\n> 🙏 **Tu tarjeta de agradecimiento**: cómo quieres que salga tu nombre dentro de un video.\n> 🎨 **Tu objeto de la temporada**: tu idea para un objeto de arte que GyroP diseña contigo y sale «diseñado por @tú».\n\n> 🔒 Tu Gmail para {boveda} o {archivo-lost-media} **nunca aquí**: mándaselo a GyroP por privado.\n\n¡A crear, Papus! 🥖",
+    "pie": "Teto ・ ¡teto-teetoo!"
+  },
   "adelantos": {
     "bot": "miku",
     "reaccion": "presumido",

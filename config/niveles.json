@@ -9,6 +9,17 @@
     { "hasta": 20, "xp": 10 },
     { "xp": 14 }
   ],
+  "$rendimientoDiario": "Parche del 23 nov. 2026 (GyroP: los Papus subían muy rápido con la trivia sin límite). Desde el 25 nov. 2026 (GyroP) solo la XP de los juegos (trivia y juegos del celular) pasa por tramos, como un impuesto; los mensajes, las respuestas de los bots, los minutos en voz, las bodas y la ruleta dan su XP entera y no cuentan para los tramos: los primeros 'hasta' XP brutos del día valen ×factor, los siguientes ×el factor del tramo que sigue, etc. (el último no tiene tope). Se cuenta antes de la membresía, que se aplica después entera. No pasan por aquí los premios del sorteo de GyroP ni los intercambios. Se reinicia a medianoche (hora de Chile). Con datos del 12-22 nov.: 9 de cada 10 Papus no pasan de 4.000 XP en un día normal.",
+  "rendimientoDiario": {
+    "tramos": [
+      { "hasta": 3000, "factor": 1 },
+      { "hasta": 8000, "factor": 0.6 },
+      { "hasta": 20000, "factor": 0.3 },
+      { "factor": 0.1 }
+    ]
+  },
+  "$multiplicadorAfuera": "XP ganada fuera de Papus con la app de Teto instalada en la cuenta (trivia, juegos y retos del celular, peleas amistosas; decisión de GyroP, 10 dic. 2026): vale este factor, aplicado al final (después del rendimiento diario y de la membresía), sin tope diario. Las Shaulitas y los premios fijos no se tocan.",
+  "multiplicadorAfuera": 0.5,
   "$esperaSegundos": "Entre dos mensajes que dan XP. Sin tope diario (decisión de GyroP).",
   "esperaSegundos": 2,
   "$repetidos": "Un mensaje igual a uno de los últimos N del mismo Papu no da XP.",

@@ -173,6 +173,18 @@ describe("¡Adivina, Papu! (servicio)", () => {
     expect(pagos[0]![0]).toBe("u2");
   });
 
+  it("boda con Meiko (1 dic. 2026): +2 intentos y +25 % del pozo, solo para su espos@", async () => {
+    const { svc, pagos, advance } = setup();
+    svc.boda = { espos: () => null, apuestaEspos: () => 0, valor: (u, bot, clave) => (u === "u1" && bot === "meiko" ? ({ intentos: 2, pozo: 0.25 } as Record<string, number>)[clave] ?? null : null) };
+    expect(svc.intentosDe("u1")).toBe(5);
+    expect(svc.intentosDe("u2")).toBe(3);
+    await svc.soltar({ channelId: "gen" });
+    for (const t of ["brújula", "termómetro", "balanza", "aguja"]) expect(await svc.onMessage(msg(t))).toBe(true);
+    advance(7_500);
+    expect(await svc.onMessage(msg("reloj"))).toBe(true);
+    expect(pagos).toEqual([["u1", 125]]);
+  });
+
   it("en otro canal no cuenta", async () => {
     const { svc, pagos } = setup();
     await svc.soltar({ channelId: "gen" });

@@ -2,6 +2,7 @@
 // rachas. La partida en curso vive en memoria (dura segundos por pregunta; tras un reinicio se pierde, pero la XP ya
 // ganada queda); lo demas en SQLite (xp_dia.trivia, trivia_vistas, trivia_partidas). Sin Discord: src/discord/trivia.ts
 // muestra las preguntas, los botones y el resultado.
+import type { BodaPort } from "../bodas/beneficios";
 import { kvGet, kvSet, transaction, type Db } from "../db/database";
 import type { LevelChange, LevelService } from "../levels/service";
 import { reinicioDe } from "../mercado/reinicios";
@@ -40,6 +41,10 @@ export interface Shown {
   streak: number;
   /** Opciones borradas por el Celular de Neru (indices en `options`). */
   hidden?: number[];
+  /** La opción incorrecta que borró Luka (beneficio de boda, 1 dic. 2026). */
+  luka?: number;
+  /** Segundos de más por la boda con flower (preguntas de audio). */
+  flower?: number;
 }
 
 /**
@@ -71,6 +76,9 @@ export interface RunInfo {
   resetsAt: number;
   /** XP que le costo empezar esta partida (las de despues de la 15 del dia; 0 en las demas). */
   cost: number;
+  /** Fuera de Papus (XP ×0,5) y de visita (no es de Papus: nada se guarda). */
+  afuera?: boolean;
+  visita?: boolean;
 }
 
 interface Session {
@@ -91,6 +99,19 @@ interface Session {
   guitar: boolean;
   /** Zanahoria de Gumi: tema elegido para la siguiente pregunta (y en que pregunta se eligio). */
   carrot: { pos: number; topic: string } | null;
+  /** Boda con Kanon: ya salvó la racha en esta partida / la pausa actual es la de Kanon. */
+  kanon?: boolean;
+  kanonPause?: boolean;
+  /** Fuera de Papus (app de Teto en la cuenta; 10 dic. 2026): la XP vale ×multiplicadorAfuera. */
+  afuera?: boolean;
+  /** No es de Papus: juega igual pero no se guarda nada; `xp` es lo que le habría dado en Papus. */
+  visita?: boolean;
+}
+
+/** Dónde se juega: fuera de Papus (XP ×0,5) y si quien juega no es de Papus (no se guarda nada). */
+export interface ModoPartida {
+  afuera?: boolean;
+  visita?: boolean;
 }
 
 export interface RunSummary {
@@ -106,6 +127,10 @@ export interface RunSummary {
   best: number;
   /** ¿Es su nueva mejor racha? */
   record: boolean;
+  /** Fuera de Papus: el resultado va por la interacción (Teto no está en ese canal). */
+  afuera?: boolean;
+  /** No es de Papus: nada se guardó y `xp` es lo que le habría dado en Papus. */
+  visita?: boolean;
 }
 
 export type AnswerResult =
@@ -122,7 +147,7 @@ export type AnswerResult =
    * decida (revive o giveUp con `nonce`). `vidas` = veces que aun puede seguir en esta partida; `usos` = usos de la
    * Baguette que le quedan; `gasta` = seguir ahora gasta un uso (la primera vez en la partida).
    */
-  | { kind: "salvable"; reason: "error" | "tiempo"; question: Question; picked: string | null; nonce: string; deadline: number; vidas: number; usos: number; gasta: boolean; streak: number }
+  | { kind: "salvable"; reason: "error" | "tiempo"; question: Question; picked: string | null; nonce: string; deadline: number; vidas: number; usos: number; gasta: boolean; streak: number; kanon?: boolean }
   /** Boton o respuesta de una pregunta que ya paso (o de una partida que ya no existe). */
   | { kind: "vieja" };
 
@@ -158,6 +183,16 @@ export class TriviaService {
     this.now = d.now ?? Date.now;
     this.rnd = d.rnd ?? Math.random;
     this.byId = new Map(d.questions.map((q) => [q.id, q]));
+  }
+
+  /** Ranking de la trivia (23 nov. 2026): aciertos de cada Papu en una dificultad, de más a menos. */
+  topAciertos(level: Dificultad, limit = 200): { userId: string; n: number }[] {
+    return this.d.db.prepare("SELECT user_id AS userId, aciertos AS n FROM trivia_hitos WHERE dificultad = ? AND aciertos > 0 ORDER BY aciertos DESC LIMIT ?").all(level, limit) as { userId: string; n: number }[];
+  }
+
+  /** Todas las preguntas (el duelo de trivia de /nemesis saca las suyas de aquí). */
+  banco(): readonly Question[] {
+    return this.d.questions;
   }
 
   get settings(): TriviaSettings {
@@ -220,6 +255,9 @@ export class TriviaService {
   }
 
   /** Conecta los consumibles del mercado negro (se crea despues de la trivia: necesita contar sus partidas). */
+  /** Beneficios de boda (1 dic. 2026): Luka, flower y Kanon. */
+  boda?: BodaPort;
+
   useConsumables(c: { baguette?: TriviaServiceDeps["baguette"]; celular?: ConsumablePort; guitarra?: ConsumablePort; zanahoria?: ConsumablePort }): void {
     this.d.guitarra = c.guitarra;
     this.d.zanahoria = c.zanahoria;
@@ -245,13 +283,14 @@ export class TriviaService {
 
   /** XP que aun puede ganar hoy en la trivia (el tope vuelve a empezar tras el PC de Adachi Rei). */
   private capLeft(userId: string, t = this.now()): number {
+    if (this.d.settings.limites.sinLimite) return Number.MAX_SAFE_INTEGER;
     const xp = this.xpToday(userId, t) - reinicioDe(this.d.db, userId, this.day(t)).triviaXp;
-    return Math.max(0, dailyCap(this.d.settings, this.d.levels.settings, this.d.levels.store.get(userId).xp, this.d.levels.multiplier(new Date(t))) - xp);
+    return Math.max(0, dailyCap(this.d.settings, this.d.levels.settings, this.d.levels.store.get(userId).xp, this.d.levels.multiplier(new Date(t)), this.d.levels.store.get(userId).prestige) - xp);
   }
 
   /** XP que le costaria empezar ahora otra partida (0 si aun no pasa de las gratis del dia). */
   nextCost(userId: string, t = this.now()): number {
-    return runCost(this.d.settings, this.d.levels.settings, this.d.levels.store.get(userId).xp, this.runsCounted(userId, t) + 1);
+    return runCost(this.d.settings, this.d.levels.settings, this.d.levels.store.get(userId).xp, this.runsCounted(userId, t) + 1, this.d.levels.store.get(userId).prestige);
   }
 
   /** Cuando vuelven las partidas gratis (medianoche, hora de Chile). */
@@ -264,19 +303,21 @@ export class TriviaService {
    * la 15 del dia), se cobra aqui: quien la muestra debe pedir confirmacion antes con `nextCost`. `change` = si el
    * cobro lo bajo de nivel.
    */
-  start(userId: string, channelId: string, level: Dificultad): { shown: Shown; busy: boolean; info: RunInfo; level: Dificultad; change: LevelChange | null } {
+  start(userId: string, channelId: string, level: Dificultad, modo: ModoPartida = {}): { shown: Shown; busy: boolean; info: RunInfo; level: Dificultad; change: LevelChange | null } {
     this.reap(userId);
     const current = this.sessions.get(userId);
     if (current) return { shown: current.shown, busy: true, info: current.info, level: current.level, change: null };
     const t = this.now();
-    const run = this.runsCounted(userId, t) + 1;
-    const cost = this.nextCost(userId, t);
-    const info: RunInfo = { run, withXp: run <= this.d.settings.limites.partidasConXp, capLeft: this.capLeft(userId, t), resetsAt: this.resetsAt(t), cost };
-    const seen = new Set((this.d.db.prepare("SELECT pregunta FROM trivia_vistas WHERE user_id = ?").all(userId) as { pregunta: string }[]).map((r) => r.pregunta));
-    const order = playOrder(this.d.questions.filter((q) => q.level === level), seen, this.rnd, this.passed(userId));
+    const visita = !!modo.visita;
+    // La visita (no es de Papus) no paga ni guarda nada: cada partida es como la primera.
+    const run = visita ? 1 : this.runsCounted(userId, t) + 1;
+    const cost = visita ? 0 : this.nextCost(userId, t);
+    const info: RunInfo = { run, withXp: visita || !!this.d.settings.limites.sinLimite || run <= this.d.settings.limites.partidasConXp, capLeft: visita ? Infinity : this.capLeft(userId, t), resetsAt: this.resetsAt(t), cost, ...(modo.afuera || visita ? { afuera: true } : {}), ...(visita ? { visita: true } : {}) };
+    const seen = visita ? new Set<string>() : new Set((this.d.db.prepare("SELECT pregunta FROM trivia_vistas WHERE user_id = ?").all(userId) as { pregunta: string }[]).map((r) => r.pregunta));
+    const order = playOrder(this.d.questions.filter((q) => q.level === level), seen, this.rnd, visita ? new Set<string>() : this.passed(userId));
     if (!order.length) throw new Error(`trivia: no hay preguntas de dificultad ${level}`);
     const change = cost > 0 ? this.d.levels.penalize(userId, cost, t) : null;
-    const s: Session = { userId, level, info, channelId, order, pos: 0, streak: 0, xp: 0, shown: null as unknown as Shown, revives: 0, baguette: false, pause: null, guitar: false, carrot: null };
+    const s: Session = { userId, level, info, channelId, order, pos: 0, streak: 0, xp: 0, shown: null as unknown as Shown, revives: 0, baguette: false, pause: null, guitar: false, carrot: null, afuera: !!modo.afuera || visita, visita };
     s.shown = this.show(s);
     this.sessions.set(userId, s);
     return { shown: s.shown, busy: false, info, level, change };
@@ -285,8 +326,23 @@ export class TriviaService {
   private show(s: Session): Shown {
     const question = this.byId.get(s.order[s.pos]!)!;
     const { options, correct } = question.kind === "opciones" ? shuffledOptions(question, this.rnd) : { options: [], correct: -1 };
-    this.d.db.prepare("INSERT INTO trivia_vistas (user_id, pregunta) VALUES (?, ?) ON CONFLICT DO NOTHING").run(s.userId, question.id);
-    return { question, number: s.pos + 1, options, correct, nonce: this.nonce(), deadline: this.now() + timerFor(this.d.settings, question) * 1000, streak: s.streak };
+    if (!s.visita) this.d.db.prepare("INSERT INTO trivia_vistas (user_id, pregunta) VALUES (?, ?) ON CONFLICT DO NOTHING").run(s.userId, question.id);
+    // Beneficios de boda (1 dic. 2026): Luka borra una incorrecta y flower da segundos de más en las de audio.
+    const quita = question.kind === "opciones" && options.length >= 3 ? (this.boda?.valor(s.userId, "luka", "quita") ?? 0) : 0;
+    const wrong = options.map((_, k) => k).filter((k) => k !== correct);
+    const luka = quita > 0 ? wrong[Math.floor(this.rnd() * wrong.length)] : undefined;
+    const flower = question.audio ? (this.boda?.valor(s.userId, "flower", "segundos") ?? 0) : 0;
+    return {
+      question,
+      number: s.pos + 1,
+      options,
+      correct,
+      nonce: this.nonce(),
+      deadline: this.now() + (timerFor(this.d.settings, question) + flower) * 1000,
+      streak: s.streak,
+      ...(luka !== undefined ? { luka } : {}),
+      ...(flower ? { flower } : {}),
+    };
   }
 
   private nonce(): string {
@@ -334,7 +390,16 @@ export class TriviaService {
     if (this.now() > s.shown.deadline) return this.salvage(s, "tiempo", question, picked) ?? { kind: "tiempo", question, picked, end: this.finish(s, "tiempo") };
     if (!ok) return this.salvage(s, "error", question, picked) ?? { kind: "fallo", question, picked, end: this.finish(s, "error") };
     s.streak++;
-    const { xp, change } = s.info.withXp ? this.award(s.userId, s.streak, s.guitar ? 2 : 1) : (this.count(s.userId), { xp: 0, change: null });
+    if (s.visita) {
+      // No es de Papus: nada se guarda; se suma lo que le habría dado en Papus (la XP de un Papu nuevo).
+      s.xp += this.xpDeVisita(s.streak);
+      s.pos++;
+      const base = { kind: "acierto" as const, question, xp: 0, streak: s.streak, change: null, completed: null, secret: false, milestone: null };
+      if (s.pos >= s.order.length) return { ...base, info: s.info, next: null, end: this.finish(s, "perfecta") };
+      s.shown = this.show(s);
+      return { ...base, info: s.info, next: s.shown, end: null };
+    }
+    const { xp, change } = s.info.withXp ? this.award(s.userId, s.streak, s.guitar ? 2 : 1, s.afuera) : (this.count(s.userId), { xp: 0, change: null });
     s.xp += xp;
     s.info = { ...s.info, capLeft: s.info.withXp ? this.capLeft(s.userId) : s.info.capLeft };
     const { completed, secret } = this.pass(s.userId, question);
@@ -353,6 +418,12 @@ export class TriviaService {
    * gasto uno en esta partida), la partida queda en pausa para que decida. Si no, null (la partida termina).
    */
   private salvage(s: Session, reason: "error" | "tiempo", question: Question, picked: string | null): AnswerResult | null {
+    // Boda con Kanon (1 dic. 2026): una vez por partida salva la racha, sin gastar nada.
+    if (!s.kanon && this.boda?.valor(s.userId, "kanon", "salva")) {
+      s.kanonPause = true;
+      s.pause = { nonce: this.nonce(), deadline: this.now() + (this.d.baguette?.espera ?? 10) * 1000, reason, question, picked };
+      return { kind: "salvable", reason, question, picked, nonce: s.pause.nonce, deadline: s.pause.deadline, vidas: 1, usos: 0, gasta: false, streak: s.streak, kanon: true };
+    }
     const b = this.d.baguette;
     if (!b || s.revives >= b.vidas) return null;
     const usos = b.usos(s.userId);
@@ -381,6 +452,16 @@ export class TriviaService {
     const s = this.paused(userId, nonce);
     if (!s) return { kind: "vieja" };
     if (this.now() > s.pause!.deadline + STALE_MS) return this.end(s);
+    if (s.kanonPause) {
+      // La salvada de Kanon: no gasta la Baguette ni cuenta como una de sus vidas.
+      s.kanon = true;
+      s.kanonPause = false;
+      s.pos++;
+      if (s.pos >= s.order.length) return this.end(s);
+      s.pause = null;
+      s.shown = this.show(s);
+      return { kind: "sigue", next: s.shown, info: s.info, vidas: (this.d.baguette?.vidas ?? 0) - s.revives, gasto: false };
+    }
     const gasto = !s.baguette;
     if (gasto && !this.d.baguette?.consume(userId)) return this.end(s);
     s.baguette = true;
@@ -452,6 +533,27 @@ export class TriviaService {
     return { ok: true, shown: s.shown, info: s.info };
   }
 
+  /**
+   * Consumibles para la Trivia del celular (Actividad, 23 nov. 2026): usos de cada uno y, de la Baguette, cuántas veces
+   * se puede seguir por partida y cuántos segundos hay para decidir.
+   */
+  consumiblesActividad(userId: string): { celular: number; guitarra: number; zanahoria: number; baguette: number; vidas: number; espera: number } {
+    return {
+      celular: this.d.celular?.usos(userId) ?? 0,
+      guitarra: this.d.guitarra?.usos(userId) ?? 0,
+      zanahoria: this.d.zanahoria?.usos(userId) ?? 0,
+      baguette: this.d.baguette?.usos(userId) ?? 0,
+      vidas: this.d.baguette?.vidas ?? 0,
+      espera: this.d.baguette?.espera ?? 10,
+    };
+  }
+
+  /** Gasta un uso que la Trivia del celular ya usó (false si ya no le quedaba: lo gastó en otra parte a la vez). */
+  consumirActividad(userId: string, tipo: string): boolean {
+    const port = ({ celular: this.d.celular, guitarra: this.d.guitarra, zanahoria: this.d.zanahoria, baguette: this.d.baguette } as Record<string, ConsumablePort | undefined>)[tipo];
+    return !!port?.consume(userId);
+  }
+
   /** Usos que le quedan de la Baguette de Teto (0 sin mercado). */
   baguetteUsos(userId: string): number {
     return this.d.baguette?.usos(userId) ?? 0;
@@ -477,12 +579,13 @@ export class TriviaService {
     const shown = s.shown;
     if (shown.question.kind !== "opciones" || shown.options.length < 4 || shown.hidden?.length) return { ok: false, motivo: "no_aplica" };
     if (!this.d.celular?.consume(userId)) return { ok: false, motivo: "sin_usos" };
-    const wrong = shown.options.map((_, k) => k).filter((k) => k !== shown.correct);
+    const wrong = shown.options.map((_, k) => k).filter((k) => k !== shown.correct && k !== shown.luka);
     for (let k = wrong.length - 1; k > 0; k--) {
       const j = Math.floor(this.rnd() * (k + 1));
       [wrong[k], wrong[j]] = [wrong[j]!, wrong[k]!];
     }
-    shown.hidden = wrong.slice(0, 2).sort((a, b) => a - b);
+    // Siempre queda al menos una incorrecta (con la de Luka ya borrada, borra una sola).
+    shown.hidden = wrong.slice(0, Math.min(2, wrong.length - 1)).sort((a, b) => a - b);
     return { ok: true, shown, info: s.info };
   }
 
@@ -626,7 +729,7 @@ export class TriviaService {
     const saved = kvGet(this.d.db, key);
     if (saved) return JSON.parse(saved) as { id: number; withXp: boolean };
     const t = this.now();
-    const withXp = this.runsCounted(userId, t) + 1 <= this.d.settings.limites.partidasConXp;
+    const withXp = !!this.d.settings.limites.sinLimite || this.runsCounted(userId, t) + 1 <= this.d.settings.limites.partidasConXp;
     const id = Number(this.d.db.prepare("INSERT INTO trivia_partidas (user_id, day, racha, xp, fin, at) VALUES (?, ?, 0, 0, 'actividad', ?)").run(userId, this.day(t), t).lastInsertRowid);
     kvSet(this.d.db, key, JSON.stringify({ id, withXp }));
     return { id, withXp };
@@ -637,10 +740,11 @@ export class TriviaService {
    * racha de esa partida, solo en las partidas del dia con XP y con el mismo tope), pregunta superada (sobre al completar
    * una dificultad y el secreto), hitos de aciertos y mejor racha.
    */
-  answerShared(userId: string, partida: string, questionId: string, streak: number): { xp: number; change: LevelChange | null; completed: Dificultad | null; secret: boolean; milestone: Milestone | null } {
+  answerShared(userId: string, partida: string, questionId: string, streak: number, factor = 1, afuera = false): { xp: number; change: LevelChange | null; completed: Dificultad | null; secret: boolean; milestone: Milestone | null } {
     const run = this.sharedRun(userId, partida);
     const s = Math.max(1, Math.floor(streak));
-    const { xp, change } = run.withXp ? this.award(userId, s) : (this.count(userId), { xp: 0, change: null });
+    // factor 2 = la Guitarra de flower sonaba en la Trivia del celular (23 nov. 2026).
+    const { xp, change } = run.withXp ? this.award(userId, s, factor, afuera) : (this.count(userId), { xp: 0, change: null });
     this.d.db.prepare("UPDATE trivia_partidas SET racha = MAX(racha, ?), xp = xp + ? WHERE id = ?").run(s, xp, run.id);
     const q = this.byId.get(questionId);
     if (!q) return { xp, change, completed: null, secret: false, milestone: null };
@@ -657,9 +761,10 @@ export class TriviaService {
   sharedProfile(userId: string, partida: string | null = null, t = this.now()): { base: number; tope: number } {
     if (!this.d.levels.canEarn(userId, t)) return { base: 0, tope: 0 };
     const saved = partida ? kvGet(this.d.db, `actividad_partida:${partida}:${userId}`) : null;
-    const withXp = saved ? (JSON.parse(saved) as { withXp: boolean }).withXp : this.runsCounted(userId, t) + 1 <= this.d.settings.limites.partidasConXp;
+    const withXp = saved ? (JSON.parse(saved) as { withXp: boolean }).withXp : !!this.d.settings.limites.sinLimite || this.runsCounted(userId, t) + 1 <= this.d.settings.limites.partidasConXp;
     const base = answerXp(this.d.settings, this.d.levels.settings, {
       xp: this.d.levels.store.get(userId).xp,
+      prestige: this.d.levels.store.get(userId).prestige,
       dailyAvg: this.dailyAvg(userId, t),
       streak: 1,
       multiplier: this.d.levels.multiplier(new Date(t)),
@@ -672,32 +777,35 @@ export class TriviaService {
    * misma formula (racha 1, con el evento), APARTE del tope del dia de la trivia (decision de GyroP, 17 nov. 2026). Con 2
    * o mas machetazos no da XP.
    */
-  dailyGameXp(userId: string, aciertos: number, t = this.now()): { xp: number; change: LevelChange | null } {
+  dailyGameXp(userId: string, aciertos: number, t = this.now(), afuera = false): { xp: number; change: LevelChange | null } {
     if (aciertos <= 0 || !this.d.levels.canEarn(userId, t)) return { xp: 0, change: null };
     const base = answerXp(this.d.settings, this.d.levels.settings, {
       xp: this.d.levels.store.get(userId).xp,
+      prestige: this.d.levels.store.get(userId).prestige,
       dailyAvg: this.dailyAvg(userId, t),
       streak: 1,
       multiplier: this.d.levels.multiplier(new Date(t)),
     });
-    const xp = base * Math.floor(aciertos);
-    return { xp, change: this.d.levels.bonus(userId, xp, t) };
+    return this.d.levels.grant(userId, base * Math.floor(aciertos), t, false, afuera ? this.d.levels.factorAfuera : 1);
   }
 
   /** XP del acierto, recortada a lo que le queda del tope del dia (0 si ya llego). */
   /** `factor` = 2 con la Guitarra de flower (siempre dentro del tope del dia). */
-  private award(userId: string, streak: number, factor = 1): { xp: number; change: LevelChange | null } {
+  /** `afuera`: fuera de Papus (app de Teto en la cuenta) la XP vale ×multiplicadorAfuera, al final (10 dic. 2026). */
+  private award(userId: string, streak: number, factor = 1, afuera = false): { xp: number; change: LevelChange | null } {
     const t = this.now();
     return transaction(this.d.db, () => {
       const full = answerXp(this.d.settings, this.d.levels.settings, {
         xp: this.d.levels.store.get(userId).xp,
+        prestige: this.d.levels.store.get(userId).prestige,
         dailyAvg: this.dailyAvg(userId, t),
         streak,
         multiplier: this.d.levels.multiplier(new Date(t)),
       });
       // Con 2 o mas machetazos de Neru, el acierto cuenta pero no da XP.
-      const xp = this.d.levels.canEarn(userId, t) ? Math.min(full * factor, this.capLeft(userId, t)) : 0;
-      const change = this.d.levels.bonus(userId, xp, t);
+      const pedida = this.d.levels.canEarn(userId, t) ? Math.min(full * factor, this.capLeft(userId, t)) : 0;
+      // Con el rendimiento del día (config/niveles.json) vale menos mientras más XP lleva hoy: se muestra la real.
+      const { xp, change } = this.d.levels.grant(userId, pedida, t, false, afuera ? this.d.levels.factorAfuera : 1);
       this.d.db
         .prepare("INSERT INTO xp_dia (user_id, day, trivia, trivia_aciertos) VALUES (?, ?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET trivia = trivia + excluded.trivia, trivia_aciertos = trivia_aciertos + 1")
         .run(userId, this.day(t), xp);
@@ -719,9 +827,16 @@ export class TriviaService {
 
   private finish(s: Session, reason: EndReason): RunSummary {
     this.sessions.delete(s.userId);
+    const modo = { ...(s.afuera ? { afuera: true } : {}), ...(s.visita ? { visita: true } : {}) };
+    if (s.visita) return { userId: s.userId, level: s.level, channelId: s.channelId, streak: s.streak, xp: s.xp, withXp: true, reason, best: s.streak, record: false, ...modo };
     const before = this.best(s.userId);
-    this.d.db.prepare("INSERT INTO trivia_partidas (user_id, day, racha, xp, fin, at) VALUES (?, ?, ?, ?, ?, ?)").run(s.userId, this.day(), s.streak, s.xp, reason, this.now());
-    return { userId: s.userId, level: s.level, channelId: s.channelId, streak: s.streak, xp: s.xp, withXp: s.info.withXp, reason, best: Math.max(before, s.streak), record: s.streak > before && s.streak > 0 };
+    this.d.db.prepare("INSERT INTO trivia_partidas (user_id, day, racha, xp, fin, at, dificultad) VALUES (?, ?, ?, ?, ?, ?, ?)").run(s.userId, this.day(), s.streak, s.xp, reason, this.now(), s.level);
+    return { userId: s.userId, level: s.level, channelId: s.channelId, streak: s.streak, xp: s.xp, withXp: s.info.withXp, reason, best: Math.max(before, s.streak), record: s.streak > before && s.streak > 0, ...modo };
+  }
+
+  /** XP que le habría dado el acierto a un Papu nuevo en Papus (para mostrársela a quien no es de Papus). */
+  private xpDeVisita(streak: number): number {
+    return answerXp(this.d.settings, this.d.levels.settings, { xp: 0, prestige: 0, dailyAvg: 0, streak, multiplier: this.d.levels.multiplier(new Date(this.now())) });
   }
 
   /** Mejores rachas del servidor (para el resultado publico). */

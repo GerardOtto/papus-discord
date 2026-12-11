@@ -1,0 +1,2163 @@
+{
+  "$comment": "Trivia de la saga Evillious (mothy) sobre NUESTROS videos del canal. Fuentes: guiones de ../Proyecto1/projects/<episodio>/script.md (La hija del mal caps. 1-6 y epílogo Regret Message, La hija del mal historia completa, Heartbeat Clocktower, La hija del blanco anuncio y caps. 1-2, Judgment of Corruption, Conchita, Venomania, Enbizaka, Nemesis y Gift); música de ../Proyecto1/assets/music (desde en segundos de la canción original; tempo 0.791 en saga_regret_original_x0791); imágenes: cuadros de b-rolls (assets/broll/*.mp4, recortados sin barras) y renders de assets/characters sobre fondos de assets/backgrounds, guardadas en assets/trivia/imagenes/evil-<n>.jpg. Ids con prefijo evil-. Los clips los recorta npm run trivia:audio (hay que sumar este archivo a su lista).",
+  "$videos": [
+    "La hija del mal, capítulo 1: La princesa de Lucifenia",
+    "La hija del mal, capítulo 2: Celos",
+    "La hija del mal, capítulo 3: El sirviente",
+    "La hija del mal, capítulo 4: La revolución",
+    "La hija del mal, capítulo 5: El intercambio",
+    "La hija del mal, capítulo 6: La hora de la merienda",
+    "La hija del mal, epílogo: Regret Message",
+    "Heartbeat Clocktower, el corazón del reloj",
+    "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+    "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+    "La hija del blanco: anuncio (cumpleaños de Haku)",
+    "Judgment of Corruption, el juez de la avaricia",
+    "Conchita, la duquesa que se comió el mundo",
+    "La locura del duque Venomania",
+    "La sastre de Enbizaka, unas tijeras y tres mujeres",
+    "Número Ocho, el cañón de Nemesis",
+    "Gift, la princesa que traía el sueño",
+    "La hija del mal y el sirviente del mal: la historia completa",
+    "La hija del mal",
+    "La hija del blanco"
+  ],
+  "preguntas": [
+    {
+      "id": "evil-dialogo-1",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Tengo oro, vestidos y muebles de lujo. ¡Y mi caballo se llama Josephine!\n—Su alteza, el pueblo ya no puede pagar los impuestos.",
+      "respuesta": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+      "otras": [
+        "La hija del mal, capítulo 2: Celos",
+        "Número Ocho, el cañón de Nemesis",
+        "Heartbeat Clocktower, el corazón del reloj"
+      ],
+      "dato": "Era el capítulo 1 de La hija del mal: la princesa de catorce años y su caballo Josephine.",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-dialogo-2",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Oye… ¿por qué tienes mi misma cara?\n—Pura casualidad, su alteza.",
+      "respuesta": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+      "otras": [
+        "La hija del mal, epílogo: Regret Message",
+        "Heartbeat Clocktower, el corazón del reloj",
+        "La hija del blanco: anuncio (cumpleaños de Haku)"
+      ],
+      "dato": "Era el capítulo 1: el sirviente y la princesa se parecen porque son gemelos, aunque ella todavía no lo sabe.",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-dialogo-3",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Princesa de Lucifenia, es un honor. Soy Kaito, el príncipe del país azul.\n—El honor es mío.",
+      "respuesta": "La hija del mal, capítulo 2: Celos",
+      "otras": [
+        "La hija del mal, capítulo 3: El sirviente",
+        "La hija del blanco: anuncio (cumpleaños de Haku)",
+        "Número Ocho, el cañón de Nemesis"
+      ],
+      "dato": "Era el capítulo 2, «Celos»: el día que la princesa conoce al príncipe del país azul.",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-dialogo-4",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Un país entero… por un corazón roto?\n—¿Dudas de mí?\n—Eres mi sirviente.\n—Obedece.",
+      "respuesta": "La hija del mal, capítulo 2: Celos",
+      "otras": [
+        "La hija del mal, capítulo 1: La princesa de Lucifenia",
+        "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+        "La hija del blanco: anuncio (cumpleaños de Haku)"
+      ],
+      "dato": "Era el capítulo 2, «Celos»: la princesa ordena destruir el país verde.",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-dialogo-5",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Sirviente? Aquí no hay sirvientes, solo amigos.",
+      "respuesta": "La hija del mal, capítulo 3: El sirviente",
+      "otras": [
+        "La hija del mal, capítulo 5: El intercambio",
+        "Número Ocho, el cañón de Nemesis",
+        "La locura del duque Venomania"
+      ],
+      "dato": "Era el capítulo 3, «El sirviente»: la chica del país verde recibe al sirviente.",
+      "video": "La hija del mal, capítulo 3: El sirviente"
+    },
+    {
+      "id": "evil-dialogo-6",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Por qué tienes un cuchillo?\n—Perdóname. Es una orden de mi princesa.",
+      "respuesta": "La hija del mal, capítulo 3: El sirviente",
+      "otras": [
+        "La hija del mal, capítulo 2: Celos",
+        "Gift, la princesa que traía el sueño",
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+      ],
+      "dato": "Era el capítulo 3, «El sirviente».",
+      "video": "La hija del mal, capítulo 3: El sirviente"
+    },
+    {
+      "id": "evil-dialogo-7",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿El pueblo no tiene pan? ¡Que coman brioche!",
+      "respuesta": "La hija del mal, capítulo 3: El sirviente",
+      "otras": [
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "Conchita, la duquesa que se comió el mundo",
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+      ],
+      "dato": "Era el capítulo 3, «El sirviente»: la princesa vuelve a su merienda.",
+      "video": "La hija del mal, capítulo 3: El sirviente"
+    },
+    {
+      "id": "evil-dialogo-8",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Qué es ese ruido? ¡Me interrumpen la merienda!\n—¡Su alteza, es el pueblo! ¡Vienen por usted!",
+      "respuesta": "La hija del mal, capítulo 4: La revolución",
+      "otras": [
+        "La hija del mal, capítulo 2: Celos",
+        "Conchita, la duquesa que se comió el mundo",
+        "Número Ocho, el cañón de Nemesis"
+      ],
+      "dato": "Era el capítulo 4, «La revolución».",
+      "video": "La hija del mal, capítulo 4: La revolución"
+    },
+    {
+      "id": "evil-dialogo-9",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Me llaman la espadachina roja. ¿Quién viene conmigo?",
+      "respuesta": "La hija del mal, capítulo 4: La revolución",
+      "otras": [
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "Conchita, la duquesa que se comió el mundo",
+        "Gift, la princesa que traía el sueño"
+      ],
+      "dato": "Era el capítulo 4, «La revolución»: Meiko lidera al pueblo.",
+      "video": "La hija del mal, capítulo 4: La revolución"
+    },
+    {
+      "id": "evil-dialogo-10",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Hermana… somos gemelos.\n—¿Gemelos?",
+      "respuesta": "La hija del mal, capítulo 5: El intercambio",
+      "otras": [
+        "La hija del mal, capítulo 1: La princesa de Lucifenia",
+        "Conchita, la duquesa que se comió el mundo",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres"
+      ],
+      "dato": "Era el capítulo 5, «El intercambio»: el sirviente le cuenta la verdad a la princesa.",
+      "video": "La hija del mal, capítulo 5: El intercambio"
+    },
+    {
+      "id": "evil-dialogo-11",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Corre, hermana. No mires atrás.",
+      "respuesta": "La hija del mal, capítulo 5: El intercambio",
+      "otras": [
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "Conchita, la duquesa que se comió el mundo",
+        "Heartbeat Clocktower, el corazón del reloj"
+      ],
+      "dato": "Era el capítulo 5, «El intercambio»: los gemelos cambian de ropa.",
+      "video": "La hija del mal, capítulo 5: El intercambio"
+    },
+    {
+      "id": "evil-dialogo-12",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Oh…\n—Es la hora de la merienda.",
+      "respuesta": "La hija del mal, capítulo 6: La hora de la merienda",
+      "otras": [
+        "La hija del mal, capítulo 3: El sirviente",
+        "La hija del blanco: anuncio (cumpleaños de Haku)",
+        "Número Ocho, el cañón de Nemesis"
+      ],
+      "dato": "Era el capítulo 6, «La hora de la merienda»: las últimas palabras.",
+      "video": "La hija del mal, capítulo 6: La hora de la merienda"
+    },
+    {
+      "id": "evil-dialogo-13",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Ven conmigo al convento. ¿Cómo te llamas?\n—Rin… Solo Rin.",
+      "respuesta": "La hija del mal, epílogo: Regret Message",
+      "otras": [
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "Número Ocho, el cañón de Nemesis"
+      ],
+      "dato": "Era el epílogo, Regret Message: Clarith recibe a Rin.",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-dialogo-14",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Escribe tu deseo en un papel, mételo en una botella y suéltala en el mar.",
+      "respuesta": "La hija del mal, epílogo: Regret Message",
+      "otras": [
+        "La hija del mal, capítulo 1: La princesa de Lucifenia",
+        "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+        "Conchita, la duquesa que se comió el mundo"
+      ],
+      "dato": "Era el epílogo, Regret Message: la leyenda del mar.",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-dialogo-15",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Escucha, directora… ese latido… es mi corazón. Te lo regalo.",
+      "respuesta": "Heartbeat Clocktower, el corazón del reloj",
+      "otras": [
+        "La hija del mal, capítulo 1: La princesa de Lucifenia",
+        "Gift, la princesa que traía el sueño",
+        "La hija del mal, capítulo 2: Celos"
+      ],
+      "dato": "Era Heartbeat Clocktower: Gear le regala su corazón a la directora.",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-dialogo-16",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Gear… mis quemaduras aún arden… ¿Papá vendrá hoy?",
+      "respuesta": "Heartbeat Clocktower, el corazón del reloj",
+      "otras": [
+        "La locura del duque Venomania",
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+        "La hija del mal, capítulo 3: El sirviente"
+      ],
+      "dato": "Era Heartbeat Clocktower: la muñeca que no podía caminar.",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-dialogo-17",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Chelsea… ¿quieres venir a cenar a mi casa?\n—¿Cenar con la niña demonio? ¡Ni loca!",
+      "respuesta": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+      "otras": [
+        "La hija del blanco: anuncio (cumpleaños de Haku)",
+        "Gift, la princesa que traía el sueño",
+        "La hija del mal, capítulo 2: Celos"
+      ],
+      "dato": "Era el capítulo 1 de La hija del blanco: Clarith y su pueblo.",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-dialogo-18",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Me llamo Michaela… ¿puedo quedarme contigo?\n—¿Conmigo? Pero… yo soy la niña demonio.",
+      "respuesta": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+      "otras": [
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+        "La hija del mal, capítulo 3: El sirviente",
+        "La hija del mal, capítulo 5: El intercambio"
+      ],
+      "dato": "Era el capítulo 1 de La hija del blanco: así se conocen Clarith y Michaela.",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-dialogo-19",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¡Dilo de una vez! Solo estás conmigo para verte más linda, ¿verdad?",
+      "respuesta": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+      "otras": [
+        "La hija del blanco: anuncio (cumpleaños de Haku)",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "La hija del mal, capítulo 6: La hora de la merienda"
+      ],
+      "dato": "Era el capítulo 2 de La hija del blanco.",
+      "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+    },
+    {
+      "id": "evil-dialogo-20",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Miku y Haku… son novias?",
+      "respuesta": "La hija del blanco: anuncio (cumpleaños de Haku)",
+      "otras": [
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+        "La hija del mal, capítulo 2: Celos",
+        "La hija del mal, capítulo 6: La hora de la merienda"
+      ],
+      "dato": "Era el anuncio de La hija del blanco, en el cumpleaños de Haku.",
+      "video": "La hija del blanco: anuncio (cumpleaños de Haku)"
+    },
+    {
+      "id": "evil-dialogo-21",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Ladrón, asesino o general… si me pagas, te declaro inocente.",
+      "respuesta": "Judgment of Corruption, el juez de la avaricia",
+      "otras": [
+        "La hija del mal, capítulo 3: El sirviente",
+        "Gift, la princesa que traía el sueño",
+        "La hija del mal, capítulo 6: La hora de la merienda"
+      ],
+      "dato": "Era Judgment of Corruption: el juez Gallerian.",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-dialogo-22",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Papá… ¿por qué lloran los inocentes?\n—Los malos ríen, los buenos lloran. Así funciona mi tribunal, hija.",
+      "respuesta": "Judgment of Corruption, el juez de la avaricia",
+      "otras": [
+        "La hija del mal, capítulo 4: La revolución",
+        "La hija del mal, capítulo 3: El sirviente",
+        "La hija del mal, capítulo 1: La princesa de Lucifenia"
+      ],
+      "dato": "Era Judgment of Corruption.",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-dialogo-23",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Mi cocinero me pidió vacaciones…\n—Así que me lo comí.",
+      "respuesta": "Conchita, la duquesa que se comió el mundo",
+      "otras": [
+        "Gift, la princesa que traía el sueño",
+        "La hija del mal, capítulo 3: El sirviente",
+        "Número Ocho, el cañón de Nemesis"
+      ],
+      "dato": "Era Conchita, la duquesa que se comió el mundo.",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-dialogo-24",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Dieciocho mujeres desaparecieron en este reino… y todas viven en mi sótano.",
+      "respuesta": "La locura del duque Venomania",
+      "otras": [
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+        "Heartbeat Clocktower, el corazón del reloj",
+        "La hija del mal, capítulo 4: La revolución"
+      ],
+      "dato": "Era La locura del duque Venomania.",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-dialogo-25",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Mi esposo me engaña con tres mujeres.\n—Así que los maté a todos.",
+      "respuesta": "La sastre de Enbizaka, unas tijeras y tres mujeres",
+      "otras": [
+        "Heartbeat Clocktower, el corazón del reloj",
+        "Número Ocho, el cañón de Nemesis",
+        "La hija del mal, capítulo 3: El sirviente"
+      ],
+      "dato": "Era La sastre de Enbizaka.",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-dialogo-26",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Ese hombre me dio la vida… y esta noche yo se la quito.",
+      "respuesta": "Número Ocho, el cañón de Nemesis",
+      "otras": [
+        "La hija del mal, capítulo 4: La revolución",
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)",
+        "La locura del duque Venomania"
+      ],
+      "dato": "Era Número Ocho, el cañón de Nemesis.",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-dialogo-27",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—Hice dormir a mi esposo… y a todo mi pueblo.\n—¿Quieres dormir tú también?",
+      "respuesta": "Gift, la princesa que traía el sueño",
+      "otras": [
+        "La hija del mal, capítulo 3: El sirviente",
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+      ],
+      "dato": "Era Gift, la princesa que traía el sueño.",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-dialogo-28",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "🎬 ¿De qué video es este diálogo?\n—¿Gift? Qué bonito. En inglés significa “regalo”.\n—Sí… y en alemán significa “veneno”.",
+      "respuesta": "Gift, la princesa que traía el sueño",
+      "otras": [
+        "La hija del mal, capítulo 2: Celos",
+        "La hija del mal, capítulo 6: La hora de la merienda",
+        "Conchita, la duquesa que se comió el mundo"
+      ],
+      "dato": "Era Gift, la princesa que traía el sueño: «Gift» es «veneno» en alemán.",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-1",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cuántos años tiene la princesa de Lucifenia en La hija del mal?",
+      "respuesta": "14",
+      "otras": [
+        "12",
+        "16",
+        "18"
+      ],
+      "dato": "La princesa mandaba a sus solo catorce años.",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-2",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el caballo de la princesa en La hija del mal?",
+      "respuesta": "Josephine",
+      "otras": [
+        "Margarita",
+        "Valentina",
+        "Gumillia"
+      ],
+      "dato": "«¡Y mi caballo se llama Josephine!»",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-3",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cuál es la merienda favorita de la princesa de Lucifenia?",
+      "respuesta": "Brioche",
+      "otras": [
+        "Pastel de fresa",
+        "Pan de muerto",
+        "Galletas"
+      ],
+      "dato": "«Brioche, como siempre, su alteza».",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-4",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿A qué hora suena la campana de la hora de la merienda?",
+      "respuesta": "A las tres de la tarde",
+      "otras": [
+        "A las doce del día",
+        "A las seis de la tarde",
+        "A medianoche"
+      ],
+      "dato": "La ejecución y la merienda eran a las tres de la tarde.",
+      "video": "La hija del mal, capítulo 6: La hora de la merienda"
+    },
+    {
+      "id": "evil-q-5",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Quién cuenta la historia de La hija del mal en nuestra saga?",
+      "respuesta": "Elluka, la hechicera del reino",
+      "otras": [
+        "Clarith, la monja",
+        "Margarita, la princesa",
+        "Gumillia, la aprendiz"
+      ],
+      "dato": "«Soy Elluka, la hechicera del reino».",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-6",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿De qué país viene el príncipe Kaito en La hija del mal?",
+      "respuesta": "Del país azul",
+      "otras": [
+        "Del país verde",
+        "Del país rojo",
+        "Del país blanco"
+      ],
+      "dato": "Kaito es el príncipe del país azul.",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-q-7",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué ordena la princesa por celos?",
+      "respuesta": "Destruir el país verde",
+      "otras": [
+        "Subir los impuestos al triple",
+        "Cerrar el palacio",
+        "Desterrar al príncipe"
+      ],
+      "dato": "«Destruyan el país verde».",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-q-8",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué parentesco tienen la princesa y su sirviente?",
+      "respuesta": "Son hermanos gemelos",
+      "otras": [
+        "Son primos",
+        "Son amigas de la infancia",
+        "Son madre e hijo"
+      ],
+      "dato": "Los adultos los separaron de niños, por su ambición.",
+      "video": "La hija del mal, capítulo 5: El intercambio"
+    },
+    {
+      "id": "evil-q-9",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo le dicen a Meiko cuando lidera la revolución?",
+      "respuesta": "La espadachina roja",
+      "otras": [
+        "La reina negra",
+        "La princesa de hierro",
+        "La bruja carmesí"
+      ],
+      "dato": "«Me llaman la espadachina roja».",
+      "video": "La hija del mal, capítulo 4: La revolución"
+    },
+    {
+      "id": "evil-q-10",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo salva el sirviente a la princesa en el capítulo 5?",
+      "respuesta": "Se viste con su ropa y ocupa su lugar",
+      "otras": [
+        "Abre las puertas del palacio",
+        "Habla con el príncipe",
+        "Pide ayuda a la hechicera"
+      ],
+      "dato": "Los gemelos intercambian sus ropas y ella huye por la ventana.",
+      "video": "La hija del mal, capítulo 5: El intercambio"
+    },
+    {
+      "id": "evil-q-11",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué promete el sirviente a la princesa desde que eran niños?",
+      "respuesta": "Protegerla siempre",
+      "otras": [
+        "Casarla con un príncipe",
+        "Traerle brioche cada día",
+        "Guardar su secreto"
+      ],
+      "dato": "«Yo prometí protegerla siempre».",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-12",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama la monja de pelo blanco que recibe a Rin en el epílogo?",
+      "respuesta": "Clarith",
+      "otras": [
+        "Michaela",
+        "Gumillia",
+        "Elluka"
+      ],
+      "dato": "Clarith, una monja de pelo blanco que su pueblo evitaba.",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-q-13",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué le corta Clarith a Rin en lugar de hacerle daño?",
+      "respuesta": "El pelo",
+      "otras": [
+        "Un mechón de la capa",
+        "Las trenzas del vestido",
+        "La cinta del lazo"
+      ],
+      "dato": "«La princesa murió hoy. Desde ahora, solo eres Rin».",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-q-14",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Cuánto tiempo esperó Rin la respuesta a su mensaje en la botella?",
+      "respuesta": "Más de sesenta años",
+      "otras": [
+        "Diez años",
+        "Treinta años",
+        "Cien años"
+      ],
+      "dato": "Rin esperó la respuesta toda su vida: más de sesenta años.",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-q-15",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué animal era Gumillia antes de ser aprendiz de Elluka?",
+      "respuesta": "Una ardilla",
+      "otras": [
+        "Un gato",
+        "Un zorro",
+        "Un conejo"
+      ],
+      "dato": "Elluka les dijo a la ardilla y al petirrojo: «Ustedes dos serán mis aprendices».",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-16",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué era Michaela antes de volverse humana?",
+      "respuesta": "Un petirrojo, espíritu del bosque",
+      "otras": [
+        "Una niña del pueblo",
+        "Un hada de las flores",
+        "Una muñeca embrujada"
+      ],
+      "dato": "Era un espíritu del bosque que escuchó la oración de Clarith.",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-17",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Cómo llama Clarith al pajarito herido que cura?",
+      "respuesta": "Grüne",
+      "otras": [
+        "Michaela",
+        "Held",
+        "Trauben"
+      ],
+      "dato": "«Te llamaré Grüne».",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-18",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué le da Clarith al pajarito herido?",
+      "respuesta": "Uvas trauben",
+      "otras": [
+        "Manzanas",
+        "Migas de pan",
+        "Cerezas"
+      ],
+      "dato": "Eran «las más dulces del pueblo».",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-19",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué le pide Clarith al Árbol Milenario antes de que muera su madre?",
+      "respuesta": "Una amiga",
+      "otras": [
+        "Una casa nueva",
+        "Pelo verde",
+        "Dinero"
+      ],
+      "dato": "«Árbol Milenario… mándame una amiga, quien sea».",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-20",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Por cuántos años serán humanas Michaela y Gumillia?",
+      "respuesta": "Tres años",
+      "otras": [
+        "Un año",
+        "Siete años",
+        "Diez años"
+      ],
+      "dato": "Held aceptó: «seremos humanas por tres años».",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-21",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué día es el cumpleaños de Haku en nuestro anuncio de La hija del blanco?",
+      "respuesta": "21 de noviembre",
+      "otras": [
+        "4 de noviembre",
+        "17 de octubre",
+        "31 de diciembre"
+      ],
+      "dato": "«Clarith y yo nacimos el mismo día. ¡Veintiuno de noviembre!»",
+      "video": "La hija del blanco: anuncio (cumpleaños de Haku)"
+    },
+    {
+      "id": "evil-q-22",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿De qué color nació el pelo de Clarith en un pueblo donde todos lo tenían verde?",
+      "respuesta": "Blanco",
+      "otras": [
+        "Rojo",
+        "Azul",
+        "Negro"
+      ],
+      "dato": "Por eso la llamaban la niña demonio.",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-23",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿A qué ciudad sueñan irse juntas Clarith y Michaela?",
+      "respuesta": "A la capital",
+      "otras": [
+        "Al país azul",
+        "A Lucifenia",
+        "Al mar"
+      ],
+      "dato": "«Algún día viviremos allá, las dos juntas».",
+      "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+    },
+    {
+      "id": "evil-q-24",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿De qué enfermedad habla Michaela cuando la mamá de Clarith empeora?",
+      "respuesta": "La Gula",
+      "otras": [
+        "La Pereza",
+        "La Ira",
+        "La Envidia"
+      ],
+      "dato": "«La enfermedad de la Gula ya se la llevó».",
+      "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+    },
+    {
+      "id": "evil-q-25",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el personaje de Heartbeat Clocktower que le da su corazón a la directora?",
+      "respuesta": "Gear",
+      "otras": [
+        "Gallerian",
+        "Kaspar",
+        "Carlos"
+      ],
+      "dato": "Gear le regala su corazón y se une a los engranajes de la torre.",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-q-26",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué significa «Gear» y suena como «avaricia» en alemán?",
+      "respuesta": "Engranaje",
+      "otras": [
+        "Reloj",
+        "Corazón",
+        "Torre"
+      ],
+      "dato": "«Su nombre, Gear, significa engranaje y suena como \"avaricia\" en alemán».",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-q-27",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cuántos años después del incendio del juez Marlon pasa Heartbeat Clocktower?",
+      "respuesta": "Siete años",
+      "otras": [
+        "Un año",
+        "Tres años",
+        "Veinte años"
+      ],
+      "dato": "«Siete años después del incendio del juez Marlon».",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-q-28",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué le proyecta Gear cada noche a la directora?",
+      "respuesta": "La película de su papá",
+      "otras": [
+        "Una obra de teatro",
+        "Fotos del pueblo",
+        "Cuentos de hadas"
+      ],
+      "dato": "Gear proyectaba la película del papá de la directora.",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-q-29",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el juez que acepta dinero a cambio de declarar inocente a cualquiera en Judgment of Corruption?",
+      "respuesta": "Gallerian",
+      "otras": [
+        "Kaspar",
+        "Gear",
+        "Karchess"
+      ],
+      "dato": "«Ladrón, asesino o general… si me pagas, te declaro inocente».",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-q-30",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué objeto lleva siempre Gallerian para oír la voz de su hija?",
+      "respuesta": "Una cuchara",
+      "otras": [
+        "Un reloj",
+        "Una espada",
+        "Una copa"
+      ],
+      "dato": "«Lleva siempre esta cuchara. Mientras la tengas contigo, podrás oír su voz».",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-q-31",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cuántos recipientes del pecado hay que reunir para que se cumpla el deseo de Gallerian?",
+      "respuesta": "Siete",
+      "otras": [
+        "Cinco",
+        "Tres",
+        "Doce"
+      ],
+      "dato": "«Si reúnes los siete recipientes del pecado, tu deseo se cumplirá».",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-q-32",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué le quita el juez Gallerian al acusado Nyoze Octo?",
+      "respuesta": "La espada de su familia",
+      "otras": [
+        "La cuchara de su hija",
+        "La copa de Conchita",
+        "El anillo de madera"
+      ],
+      "dato": "La espada del duque Venomania quedó como evidencia.",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-q-33",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llamaba en realidad la duquesa Conchita, según nuestro video?",
+      "respuesta": "Banica",
+      "otras": [
+        "Margarita",
+        "Michelle",
+        "Clarith"
+      ],
+      "dato": "En el video, el cocinero la llama Banica.",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-q-34",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué le ofrece el demonio a Conchita para que pruebe el resto del mundo?",
+      "respuesta": "Una copa",
+      "otras": [
+        "Una espada",
+        "Un anillo",
+        "Un libro de recetas"
+      ],
+      "dato": "El demonio le dijo que solo había probado la mitad del mundo.",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-q-35",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama el cocinero que fue prometido de Banica?",
+      "respuesta": "Carlos",
+      "otras": [
+        "Kaspar",
+        "Gakuga",
+        "Karchess"
+      ],
+      "dato": "«Soy Carlos… tu antiguo prometido».",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-q-36",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cuántas mujeres desaparecieron en el reino del duque Venomania?",
+      "respuesta": "Dieciocho",
+      "otras": [
+        "Siete",
+        "Doce",
+        "Veinticuatro"
+      ],
+      "dato": "«Dieciocho mujeres desaparecieron en este reino».",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-q-37",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿De qué color se vuelve la sangre del duque Venomania al hacer el pacto?",
+      "respuesta": "Morada",
+      "otras": [
+        "Azul",
+        "Verde",
+        "Negra"
+      ],
+      "dato": "«Mi sangre… se volvió morada».",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-q-38",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama la prometida del duque en nuestro video?",
+      "respuesta": "Gumina",
+      "otras": [
+        "Lukana",
+        "Maylis",
+        "Yufina"
+      ],
+      "dato": "«Soy Gumina… tu prometida».",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-q-39",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Quién era en realidad el duque Venomania, según el final de nuestro video?",
+      "respuesta": "Cherubim",
+      "otras": [
+        "Gallerian",
+        "Karchess",
+        "Kaspar"
+      ],
+      "dato": "«Nunca fui Sateriasis… Yo era Cherubim».",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-q-40",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué oficio tiene Kayo en La sastre de Enbizaka?",
+      "respuesta": "Sastre",
+      "otras": [
+        "Cocinera",
+        "Juez",
+        "Hechicera"
+      ],
+      "dato": "Decían que era la mejor sastre de Enbizaka.",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-q-41",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué objeto le quedó a Kayo de su madre?",
+      "respuesta": "Unas tijeras",
+      "otras": [
+        "Un espejo",
+        "Una aguja de oro",
+        "Un abanico"
+      ],
+      "dato": "Decía que sus dos hojas son como un matrimonio.",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-q-42",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llaman el esposo y el hijo de Kayo?",
+      "respuesta": "Gakuga y Ren",
+      "otras": [
+        "Kai y Ren",
+        "Gakuga y Kai",
+        "Ren y Kaspar"
+      ],
+      "dato": "«Sin mi esposo Gakuga y sin mi hijo Ren».",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-q-43",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿De qué colores son las tres prendas que une Kayo en la historia?",
+      "respuesta": "Kimono rojo, obi verde y horquilla amarilla",
+      "otras": [
+        "Kimono azul, obi blanco y horquilla negra",
+        "Kimono rojo, obi azul y horquilla rosa",
+        "Kimono verde, obi amarillo y horquilla roja"
+      ],
+      "dato": "«El kimono rojo, el obi verde, la horquilla amarilla…»",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-q-44",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Cómo se llama el pulpo amigo de Nemesis?",
+      "respuesta": "Ziz-san",
+      "otras": [
+        "Père-san",
+        "Shiro-san",
+        "Tony-san"
+      ],
+      "dato": "«¿Tú también estás solo, pulpito? Te llamaré Ziz-san».",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-q-45",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama la banda secreta de la que Nemesis es la Número Ocho?",
+      "respuesta": "Père Noël",
+      "otras": [
+        "Zeus",
+        "Ziz",
+        "Los Octo"
+      ],
+      "dato": "Père Noël significa «Papá Noel» en francés.",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-q-46",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué número tiene Nemesis dentro de la banda?",
+      "respuesta": "Número Ocho",
+      "otras": [
+        "Número Uno",
+        "Número Siete",
+        "Número Trece"
+      ],
+      "dato": "«Soy la Número Ocho».",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-q-47",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué profesión tiene Shakuson, el que le propone matrimonio a Nemesis?",
+      "respuesta": "Policía",
+      "otras": [
+        "Juez",
+        "Cocinero",
+        "Sastre"
+      ],
+      "dato": "«Me llamo Shakuson, soy policía».",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-q-48",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué significa «Gift» en alemán?",
+      "respuesta": "Veneno",
+      "otras": [
+        "Regalo",
+        "Dormir",
+        "Anillo"
+      ],
+      "dato": "En inglés es «regalo» y en alemán es «veneno».",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-49",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama el esposo de Margarita en Gift?",
+      "respuesta": "Kaspar",
+      "otras": [
+        "Gakuga",
+        "Carlos",
+        "Gallerian"
+      ],
+      "dato": "Kaspar se volvió marqués y se casó con ella por la fortuna de su padre.",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-50",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿De qué material era el anillo que Kaspar le prometió a Margarita de niños?",
+      "respuesta": "Madera",
+      "otras": [
+        "Oro",
+        "Plata",
+        "Cristal"
+      ],
+      "dato": "«Toma este anillo de madera. Cuando crezcamos, serás mi esposa».",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-51",
+      "tema": "evillious",
+      "dificultad": "dificil",
+      "pregunta": "¿Con qué prepara Margarita el regalo para el cumpleaños de Kaspar?",
+      "respuesta": "Mermelada de uva",
+      "otras": [
+        "Pastel de chocolate",
+        "Té de menta",
+        "Pan de brioche"
+      ],
+      "dato": "«Te preparé mermelada de uva».",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-52",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué tiene de raro Margarita desde que nació?",
+      "respuesta": "Nunca ha dormido",
+      "otras": [
+        "No puede hablar",
+        "No puede caminar",
+        "No envejece"
+      ],
+      "dato": "«Desde que nací… nunca he dormido».",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-q-53",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el capítulo 1 de La hija del mal en nuestra serie?",
+      "respuesta": "La princesa de Lucifenia",
+      "otras": [
+        "Celos",
+        "El sirviente",
+        "La revolución"
+      ],
+      "dato": "Capítulo 1: La princesa de Lucifenia.",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-q-54",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama el capítulo 5 de La hija del mal en nuestra serie?",
+      "respuesta": "El intercambio",
+      "otras": [
+        "La revolución",
+        "El sirviente",
+        "Celos"
+      ],
+      "dato": "Capítulo 5: El intercambio.",
+      "video": "La hija del mal, capítulo 5: El intercambio"
+    },
+    {
+      "id": "evil-q-55",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama el capítulo 6 de La hija del mal en nuestra serie?",
+      "respuesta": "La hora de la merienda",
+      "otras": [
+        "El intercambio",
+        "Celos",
+        "La revolución"
+      ],
+      "dato": "Capítulo 6: La hora de la merienda.",
+      "video": "La hija del mal, capítulo 6: La hora de la merienda"
+    },
+    {
+      "id": "evil-q-56",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cuál es el capítulo 2 de La hija del mal?",
+      "respuesta": "Celos",
+      "otras": [
+        "El sirviente",
+        "La revolución",
+        "La hora de la merienda"
+      ],
+      "dato": "Capítulo 2: Celos.",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-q-57",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el epílogo de La hija del mal en nuestra serie?",
+      "respuesta": "Regret Message",
+      "otras": [
+        "Heartbeat Clocktower",
+        "Daughter of White",
+        "Servant of Evil"
+      ],
+      "dato": "El epílogo es «Regret Message».",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-q-58",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Qué serie nueva empezó con el cumpleaños de Haku?",
+      "respuesta": "La hija del blanco",
+      "otras": [
+        "La hija del mal",
+        "Bad ∞ End ∞ Night",
+        "Los siete pecados"
+      ],
+      "dato": "La serie cuenta lo que no se vio en La hija del mal.",
+      "video": "La hija del blanco: anuncio (cumpleaños de Haku)"
+    },
+    {
+      "id": "evil-q-59",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Cómo se llama el capítulo 1 de La hija del blanco en nuestra serie?",
+      "respuesta": "El pájaro que escuchó su oración",
+      "otras": [
+        "Solo te usa para verse más linda",
+        "Se tomó el licor del rey",
+        "Un beso para dormirla"
+      ],
+      "dato": "Capítulo 1: El pájaro que escuchó su oración.",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-q-61",
+      "tema": "evillious",
+      "dificultad": "facil",
+      "pregunta": "¿Cómo se llama el conjunto de canciones y novelas de mothy donde pasan estas historias?",
+      "respuesta": "Las Crónicas de Evillious",
+      "otras": [
+        "Las Crónicas de Lucifenia",
+        "Los Siete Pecados de Mothy",
+        "El Mundo de Elluka"
+      ],
+      "dato": "mothy convirtió la historia en una saga de canciones y novelas.",
+      "video": "La hija del mal y el sirviente del mal: la historia completa"
+    },
+    {
+      "id": "evil-q-62",
+      "tema": "evillious",
+      "dificultad": "medio",
+      "pregunta": "¿Qué personaje pregunta «¡Maestra Elluka! ¿Ya terminó la historia?» al final del epílogo?",
+      "respuesta": "Gumillia",
+      "otras": [
+        "Clarith",
+        "Michaela",
+        "Rin"
+      ],
+      "dato": "Gumillia es la aprendiz de Elluka.",
+      "video": "La hija del mal, epílogo: Regret Message"
+    }
+  ],
+  "clips": [
+    {
+      "id": "evil-clip-clock-1",
+      "dificultad": "medio",
+      "archivo": "evil-clock-1.mp3",
+      "fuente": "assets/music/clocktower.mp3",
+      "desde": 61.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Heartbeat Clocktower",
+      "otras": [
+        "Servant of Evil",
+        "The Muzzle of Nemesis",
+        "The Tailor of Enbizaka"
+      ],
+      "dato": "Era «Heartbeat Clocktower» (mothy, saga Evillious).",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-clip-clock-2",
+      "dificultad": "medio",
+      "archivo": "evil-clock-2.mp3",
+      "fuente": "assets/music/clocktower.mp3",
+      "desde": 125.8,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Heartbeat Clocktower",
+      "otras": [
+        "The Lunacy of Duke Venomania",
+        "Regret Message",
+        "Evil Food Eater Conchita"
+      ],
+      "dato": "Era «Heartbeat Clocktower» (mothy, saga Evillious).",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-clip-clock-3",
+      "dificultad": "dificil",
+      "archivo": "evil-clock-3.mp3",
+      "fuente": "assets/music/clocktower.mp3",
+      "desde": 195.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Heartbeat Clocktower",
+      "otras": [
+        "Bad ∞ End ∞ Night",
+        "Judgment of Corruption",
+        "Tree Maiden"
+      ],
+      "dato": "Era «Heartbeat Clocktower» (mothy, saga Evillious).",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-clip-jud-1",
+      "dificultad": "medio",
+      "archivo": "evil-jud-1.mp3",
+      "fuente": "assets/music/judgment.mp3",
+      "desde": 59.7,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Judgment of Corruption",
+      "otras": [
+        "Evil Food Eater Conchita",
+        "The Tailor of Enbizaka",
+        "Bad ∞ End ∞ Night"
+      ],
+      "dato": "Era «Judgment of Corruption» (mothy, saga Evillious).",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-clip-jud-2",
+      "dificultad": "medio",
+      "archivo": "evil-jud-2.mp3",
+      "fuente": "assets/music/judgment.mp3",
+      "desde": 191,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Judgment of Corruption",
+      "otras": [
+        "Bad ∞ End ∞ Night",
+        "Daughter of White",
+        "The Muzzle of Nemesis"
+      ],
+      "dato": "Era «Judgment of Corruption» (mothy, saga Evillious).",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-clip-jud-3",
+      "dificultad": "dificil",
+      "archivo": "evil-jud-3.mp3",
+      "fuente": "assets/music/judgment.mp3",
+      "desde": 229.6,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Judgment of Corruption",
+      "otras": [
+        "Heartbeat Clocktower",
+        "The Muzzle of Nemesis",
+        "Gift from the Princess who Brought Sleep"
+      ],
+      "dato": "Era «Judgment of Corruption» (mothy, saga Evillious).",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-clip-con-1",
+      "dificultad": "medio",
+      "archivo": "evil-con-1.mp3",
+      "fuente": "assets/music/conchita.mp3",
+      "desde": 44,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Evil Food Eater Conchita",
+      "otras": [
+        "Tree Maiden",
+        "Daughter of Evil",
+        "Daughter of White"
+      ],
+      "dato": "Era «Evil Food Eater Conchita» (mothy, saga Evillious).",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-clip-con-2",
+      "dificultad": "medio",
+      "archivo": "evil-con-2.mp3",
+      "fuente": "assets/music/conchita.mp3",
+      "desde": 89.9,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Evil Food Eater Conchita",
+      "otras": [
+        "Judgment of Corruption",
+        "The Lunacy of Duke Venomania",
+        "The Tailor of Enbizaka"
+      ],
+      "dato": "Era «Evil Food Eater Conchita» (mothy, saga Evillious).",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-clip-con-3",
+      "dificultad": "dificil",
+      "archivo": "evil-con-3.mp3",
+      "fuente": "assets/music/conchita.mp3",
+      "desde": 169.7,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Evil Food Eater Conchita",
+      "otras": [
+        "The Lunacy of Duke Venomania",
+        "Bad ∞ End ∞ Night",
+        "Regret Message"
+      ],
+      "dato": "Era «Evil Food Eater Conchita» (mothy, saga Evillious).",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-clip-ven-1",
+      "dificultad": "medio",
+      "archivo": "evil-ven-1.mp3",
+      "fuente": "assets/music/venomania.mp3",
+      "desde": 49.6,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Lunacy of Duke Venomania",
+      "otras": [
+        "Servant of Evil",
+        "The Muzzle of Nemesis",
+        "Regret Message"
+      ],
+      "dato": "Era «The Lunacy of Duke Venomania» (mothy, saga Evillious).",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-clip-ven-2",
+      "dificultad": "medio",
+      "archivo": "evil-ven-2.mp3",
+      "fuente": "assets/music/venomania.mp3",
+      "desde": 101,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Lunacy of Duke Venomania",
+      "otras": [
+        "Bad ∞ End ∞ Night",
+        "Daughter of Evil",
+        "Tree Maiden"
+      ],
+      "dato": "Era «The Lunacy of Duke Venomania» (mothy, saga Evillious).",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-clip-ven-3",
+      "dificultad": "dificil",
+      "archivo": "evil-ven-3.mp3",
+      "fuente": "assets/music/venomania.mp3",
+      "desde": 157,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Lunacy of Duke Venomania",
+      "otras": [
+        "The Muzzle of Nemesis",
+        "Bad ∞ End ∞ Night",
+        "The Tailor of Enbizaka"
+      ],
+      "dato": "Era «The Lunacy of Duke Venomania» (mothy, saga Evillious).",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-clip-enb-1",
+      "dificultad": "medio",
+      "archivo": "evil-enb-1.mp3",
+      "fuente": "assets/music/enbizaka.mp3",
+      "desde": 75.1,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Tailor of Enbizaka",
+      "otras": [
+        "Gift from the Princess who Brought Sleep",
+        "The Lunacy of Duke Venomania",
+        "Bad ∞ End ∞ Night"
+      ],
+      "dato": "Era «The Tailor of Enbizaka» (mothy, saga Evillious).",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-clip-enb-2",
+      "dificultad": "medio",
+      "archivo": "evil-enb-2.mp3",
+      "fuente": "assets/music/enbizaka.mp3",
+      "desde": 153,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Tailor of Enbizaka",
+      "otras": [
+        "Daughter of White",
+        "Judgment of Corruption",
+        "Daughter of Evil"
+      ],
+      "dato": "Era «The Tailor of Enbizaka» (mothy, saga Evillious).",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-clip-enb-3",
+      "dificultad": "dificil",
+      "archivo": "evil-enb-3.mp3",
+      "fuente": "assets/music/enbizaka.mp3",
+      "desde": 288.7,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Tailor of Enbizaka",
+      "otras": [
+        "The Muzzle of Nemesis",
+        "Bad ∞ End ∞ Night",
+        "Heartbeat Clocktower"
+      ],
+      "dato": "Era «The Tailor of Enbizaka» (mothy, saga Evillious).",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-clip-nem-1",
+      "dificultad": "medio",
+      "archivo": "evil-nem-1.mp3",
+      "fuente": "assets/music/nemesis.mp3",
+      "desde": 60.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Muzzle of Nemesis",
+      "otras": [
+        "Gift from the Princess who Brought Sleep",
+        "Tree Maiden",
+        "Heartbeat Clocktower"
+      ],
+      "dato": "Era «The Muzzle of Nemesis» (mothy, saga Evillious).",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-clip-nem-2",
+      "dificultad": "medio",
+      "archivo": "evil-nem-2.mp3",
+      "fuente": "assets/music/nemesis.mp3",
+      "desde": 123.8,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Muzzle of Nemesis",
+      "otras": [
+        "Judgment of Corruption",
+        "Regret Message",
+        "Gift from the Princess who Brought Sleep"
+      ],
+      "dato": "Era «The Muzzle of Nemesis» (mothy, saga Evillious).",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-clip-nem-3",
+      "dificultad": "dificil",
+      "archivo": "evil-nem-3.mp3",
+      "fuente": "assets/music/nemesis.mp3",
+      "desde": 233.8,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "The Muzzle of Nemesis",
+      "otras": [
+        "The Lunacy of Duke Venomania",
+        "Evil Food Eater Conchita",
+        "Judgment of Corruption"
+      ],
+      "dato": "Era «The Muzzle of Nemesis» (mothy, saga Evillious).",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-clip-gift-1",
+      "dificultad": "medio",
+      "archivo": "evil-gift-1.mp3",
+      "fuente": "assets/music/gift_sleep.mp3",
+      "desde": 62.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Gift from the Princess who Brought Sleep",
+      "otras": [
+        "The Muzzle of Nemesis",
+        "Servant of Evil",
+        "Judgment of Corruption"
+      ],
+      "dato": "Era «Gift from the Princess who Brought Sleep» (mothy, saga Evillious).",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-clip-gift-2",
+      "dificultad": "medio",
+      "archivo": "evil-gift-2.mp3",
+      "fuente": "assets/music/gift_sleep.mp3",
+      "desde": 126.8,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Gift from the Princess who Brought Sleep",
+      "otras": [
+        "Servant of Evil",
+        "Judgment of Corruption",
+        "The Muzzle of Nemesis"
+      ],
+      "dato": "Era «Gift from the Princess who Brought Sleep» (mothy, saga Evillious).",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-clip-gift-3",
+      "dificultad": "dificil",
+      "archivo": "evil-gift-3.mp3",
+      "fuente": "assets/music/gift_sleep.mp3",
+      "desde": 239.7,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Gift from the Princess who Brought Sleep",
+      "otras": [
+        "Bad ∞ End ∞ Night",
+        "The Tailor of Enbizaka",
+        "Heartbeat Clocktower"
+      ],
+      "dato": "Era «Gift from the Princess who Brought Sleep» (mothy, saga Evillious).",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-clip-dow-1",
+      "dificultad": "medio",
+      "archivo": "evil-dow-1.mp3",
+      "fuente": "assets/music/saga_dow_original.mp3",
+      "desde": 105.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Daughter of White",
+      "otras": [
+        "Regret Message",
+        "Servant of Evil",
+        "Bad ∞ End ∞ Night"
+      ],
+      "dato": "Era «Daughter of White» (mothy, saga Evillious).",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-clip-dow-2",
+      "dificultad": "medio",
+      "archivo": "evil-dow-2.mp3",
+      "fuente": "assets/music/saga_dow_original.mp3",
+      "desde": 216.5,
+      "dura": 7,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Daughter of White",
+      "otras": [
+        "Evil Food Eater Conchita",
+        "Heartbeat Clocktower",
+        "The Lunacy of Duke Venomania"
+      ],
+      "dato": "Era «Daughter of White» (mothy, saga Evillious).",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-clip-reg-1",
+      "dificultad": "medio",
+      "archivo": "evil-reg-1.mp3",
+      "fuente": "assets/music/saga_regret_original_x0791.mp3",
+      "desde": 43.5,
+      "dura": 7,
+      "tempo": 0.791,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Regret Message",
+      "otras": [
+        "Heartbeat Clocktower",
+        "Tree Maiden",
+        "Daughter of White"
+      ],
+      "dato": "Era «Regret Message» (mothy, saga Evillious).",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-clip-reg-2",
+      "dificultad": "medio",
+      "archivo": "evil-reg-2.mp3",
+      "fuente": "assets/music/saga_regret_original_x0791.mp3",
+      "desde": 139.3,
+      "dura": 7,
+      "tempo": 0.791,
+      "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+      "respuesta": "Regret Message",
+      "otras": [
+        "Gift from the Princess who Brought Sleep",
+        "The Lunacy of Duke Venomania",
+        "The Muzzle of Nemesis"
+      ],
+      "dato": "Era «Regret Message» (mothy, saga Evillious).",
+      "video": "La hija del mal, epílogo: Regret Message"
+    }
+  ],
+  "imagenes": [
+    {
+      "id": "evil-img-1",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Judgment of Corruption, el juez de la avaricia",
+      "otras": [
+        "La hija del mal",
+        "La hija del blanco",
+        "La locura del duque Venomania"
+      ],
+      "dato": "Era «Judgment of Corruption, el juez de la avaricia».",
+      "archivo": "evil-1.jpg",
+      "fuente": "assets/broll/broll_judg_llamas_azules.mp4",
+      "modo": "normal",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-img-2",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Judgment of Corruption, el juez de la avaricia",
+      "otras": [
+        "La hija del blanco",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "La hija del mal"
+      ],
+      "dato": "Era «Judgment of Corruption, el juez de la avaricia».",
+      "archivo": "evil-2.jpg",
+      "fuente": "assets/broll/broll_judg_mazo.mp4",
+      "modo": "normal",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-img-3",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Judgment of Corruption, el juez de la avaricia",
+      "otras": [
+        "Conchita, la duquesa que se comió el mundo",
+        "La locura del duque Venomania",
+        "Heartbeat Clocktower, el corazón del reloj"
+      ],
+      "dato": "Era «Judgment of Corruption, el juez de la avaricia».",
+      "archivo": "evil-3.jpg",
+      "fuente": "assets/broll/broll_judg_juez_ok.mp4",
+      "modo": "normal",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-img-4",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "La sastre de Enbizaka, unas tijeras y tres mujeres",
+      "otras": [
+        "Gift, la princesa que traía el sueño",
+        "Número Ocho, el cañón de Nemesis",
+        "Heartbeat Clocktower, el corazón del reloj"
+      ],
+      "dato": "Era «La sastre de Enbizaka, unas tijeras y tres mujeres».",
+      "archivo": "evil-4.jpg",
+      "fuente": "assets/broll/broll_enbi_tijeras_luka.mp4",
+      "modo": "normal",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-img-5",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "La sastre de Enbizaka, unas tijeras y tres mujeres",
+      "otras": [
+        "La locura del duque Venomania",
+        "Heartbeat Clocktower, el corazón del reloj",
+        "La hija del blanco"
+      ],
+      "dato": "Era «La sastre de Enbizaka, unas tijeras y tres mujeres».",
+      "archivo": "evil-5.jpg",
+      "fuente": "assets/broll/broll_enbi_hermosa.mp4",
+      "modo": "normal",
+      "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+    },
+    {
+      "id": "evil-img-6",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Conchita, la duquesa que se comió el mundo",
+      "otras": [
+        "La hija del blanco",
+        "Heartbeat Clocktower, el corazón del reloj",
+        "Gift, la princesa que traía el sueño"
+      ],
+      "dato": "Era «Conchita, la duquesa que se comió el mundo».",
+      "archivo": "evil-6.jpg",
+      "fuente": "assets/broll/broll_conch_caliz.mp4",
+      "modo": "normal",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-img-7",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Conchita, la duquesa que se comió el mundo",
+      "otras": [
+        "Heartbeat Clocktower, el corazón del reloj",
+        "La locura del duque Venomania",
+        "La hija del blanco"
+      ],
+      "dato": "Era «Conchita, la duquesa que se comió el mundo».",
+      "archivo": "evil-7.jpg",
+      "fuente": "assets/broll/broll_conch_gemelos.mp4",
+      "modo": "normal",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-img-8",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "La locura del duque Venomania",
+      "otras": [
+        "Judgment of Corruption, el juez de la avaricia",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "La hija del blanco"
+      ],
+      "dato": "Era «La locura del duque Venomania».",
+      "archivo": "evil-8.jpg",
+      "fuente": "assets/broll/broll_veno_corte.mp4",
+      "modo": "normal",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-img-9",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Gift, la princesa que traía el sueño",
+      "otras": [
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "La hija del mal",
+        "Judgment of Corruption, el juez de la avaricia"
+      ],
+      "dato": "Era «Gift, la princesa que traía el sueño».",
+      "archivo": "evil-9.jpg",
+      "fuente": "assets/broll/broll_sleep_boda.mp4",
+      "modo": "normal",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-img-10",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Heartbeat Clocktower, el corazón del reloj",
+      "otras": [
+        "Número Ocho, el cañón de Nemesis",
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "La locura del duque Venomania"
+      ],
+      "dato": "Era «Heartbeat Clocktower, el corazón del reloj».",
+      "archivo": "evil-10.jpg",
+      "fuente": "assets/broll/broll_clock_brazo.mp4",
+      "modo": "normal",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-img-11",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "Heartbeat Clocktower, el corazón del reloj",
+      "otras": [
+        "La hija del blanco",
+        "Conchita, la duquesa que se comió el mundo",
+        "Gift, la princesa que traía el sueño"
+      ],
+      "dato": "Era «Heartbeat Clocktower, el corazón del reloj».",
+      "archivo": "evil-11.jpg",
+      "fuente": "assets/broll/broll_clock_cementerio.mp4",
+      "modo": "normal",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-img-12",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿De qué video es esta escena?",
+      "respuesta": "La hija del blanco",
+      "otras": [
+        "La sastre de Enbizaka, unas tijeras y tres mujeres",
+        "Número Ocho, el cañón de Nemesis",
+        "Conchita, la duquesa que se comió el mundo"
+      ],
+      "dato": "Era «La hija del blanco».",
+      "archivo": "evil-12.jpg",
+      "fuente": "assets/broll/broll_dow_pv_abrazo_ancho.mp4",
+      "modo": "normal",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-img-13",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Elluka, la hechicera",
+      "otras": [
+        "Clarith, la monja",
+        "Margarita, la princesa que traía el sueño",
+        "Conchita, la duquesa"
+      ],
+      "dato": "Era Elluka, la hechicera que cuenta La hija del mal.",
+      "archivo": "evil-13.jpg",
+      "fuente": "assets/characters/lukabruja/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-img-14",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "La princesa de Lucifenia",
+      "otras": [
+        "La directora del teatro",
+        "Clarith, la monja",
+        "La chica del país verde"
+      ],
+      "dato": "Era la princesa de Lucifenia, la «hija del mal».",
+      "archivo": "evil-14.jpg",
+      "fuente": "assets/characters/rinfairy/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-img-15",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "El sirviente de la princesa",
+      "otras": [
+        "El príncipe del país azul",
+        "El juez Gallerian",
+        "Gear, el de la torre del reloj"
+      ],
+      "dato": "Era el sirviente, hermano gemelo de la princesa.",
+      "archivo": "evil-15.jpg",
+      "fuente": "assets/characters/lentricker/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+    },
+    {
+      "id": "evil-img-16",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "La espadachina roja",
+      "otras": [
+        "La duquesa Conchita",
+        "La hechicera Elluka",
+        "La directora del teatro"
+      ],
+      "dato": "Era Meiko, la espadachina roja de la revolución.",
+      "archivo": "evil-16.jpg",
+      "fuente": "assets/characters/meikoblazing/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 4: La revolución"
+    },
+    {
+      "id": "evil-img-17",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "El príncipe del país azul",
+      "otras": [
+        "El sirviente de la princesa",
+        "El juez Gallerian",
+        "El cocinero Carlos"
+      ],
+      "dato": "Era Kaito, el príncipe del país azul.",
+      "archivo": "evil-17.jpg",
+      "fuente": "assets/characters/kaitorequiem/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 2: Celos"
+    },
+    {
+      "id": "evil-img-18",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Clarith, la monja de pelo blanco",
+      "otras": [
+        "Elluka, la hechicera",
+        "Gumina, la prometida del duque",
+        "Margarita, la princesa que traía el sueño"
+      ],
+      "dato": "Era Clarith, la chica de pelo blanco.",
+      "archivo": "evil-18.jpg",
+      "fuente": "assets/characters/hakuclarith/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, epílogo: Regret Message"
+    },
+    {
+      "id": "evil-img-19",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "La chica del país verde",
+      "otras": [
+        "La princesa de Lucifenia",
+        "Margarita, la princesa que traía el sueño",
+        "Elluka, la hechicera"
+      ],
+      "dato": "Era la chica del país verde, la de las manzanas.",
+      "archivo": "evil-19.jpg",
+      "fuente": "assets/characters/mikunoble/neutral.png",
+      "modo": "normal",
+      "video": "La hija del mal, capítulo 3: El sirviente"
+    },
+    {
+      "id": "evil-img-20",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Gallerian, el juez",
+      "otras": [
+        "Gear, el de la torre del reloj",
+        "Carlos, el cocinero",
+        "El príncipe del país azul"
+      ],
+      "dato": "Era Gallerian, el juez de la avaricia.",
+      "archivo": "evil-20.jpg",
+      "fuente": "assets/characters/kaitogallerian/neutral.png",
+      "modo": "normal",
+      "video": "Judgment of Corruption, el juez de la avaricia"
+    },
+    {
+      "id": "evil-img-21",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Nemesis, la Número Ocho",
+      "otras": [
+        "Gumina, la prometida del duque",
+        "Gumillia, la aprendiz de Elluka",
+        "Clarith, la monja"
+      ],
+      "dato": "Era Nemesis, la Número Ocho.",
+      "archivo": "evil-21.jpg",
+      "fuente": "assets/characters/guminemesis/neutral.png",
+      "modo": "normal",
+      "video": "Número Ocho, el cañón de Nemesis"
+    },
+    {
+      "id": "evil-img-22",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "El duque Venomania",
+      "otras": [
+        "El juez Gallerian",
+        "Gakuga, el esposo de Kayo",
+        "Kaspar, el marqués"
+      ],
+      "dato": "Era el duque Venomania.",
+      "archivo": "evil-22.jpg",
+      "fuente": "assets/characters/gakupovenomania/neutral.png",
+      "modo": "normal",
+      "video": "La locura del duque Venomania"
+    },
+    {
+      "id": "evil-img-23",
+      "tema": "imagenes",
+      "dificultad": "facil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Conchita, la duquesa",
+      "otras": [
+        "Margarita, la princesa que traía el sueño",
+        "La espadachina roja",
+        "Elluka, la hechicera"
+      ],
+      "dato": "Era Conchita, la duquesa de la gula.",
+      "archivo": "evil-23.jpg",
+      "fuente": "assets/characters/meikoconchita/neutral.png",
+      "modo": "normal",
+      "video": "Conchita, la duquesa que se comió el mundo"
+    },
+    {
+      "id": "evil-img-24",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Margarita, la princesa que traía el sueño",
+      "otras": [
+        "Michaela, el espíritu del bosque",
+        "La chica del país verde",
+        "La directora del teatro"
+      ],
+      "dato": "Era Margarita, la protagonista de Gift.",
+      "archivo": "evil-24.jpg",
+      "fuente": "assets/characters/mikurosabianca/neutral.png",
+      "modo": "normal",
+      "video": "Gift, la princesa que traía el sueño"
+    },
+    {
+      "id": "evil-img-25",
+      "tema": "imagenes",
+      "dificultad": "medio",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Gear, el de la torre del reloj",
+      "otras": [
+        "Gallerian, el juez",
+        "Kaspar, el marqués",
+        "Carlos, el cocinero"
+      ],
+      "dato": "Era Gear, de Heartbeat Clocktower.",
+      "archivo": "evil-25.jpg",
+      "fuente": "assets/characters/kaitogear/neutral.png",
+      "modo": "normal",
+      "video": "Heartbeat Clocktower, el corazón del reloj"
+    },
+    {
+      "id": "evil-img-26",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Michaela, el espíritu del bosque",
+      "otras": [
+        "Margarita, la princesa que traía el sueño",
+        "Clarith, la monja",
+        "Gumillia, la aprendiz de Elluka"
+      ],
+      "dato": "Era Michaela, el espíritu del bosque que antes era un petirrojo.",
+      "archivo": "evil-26.jpg",
+      "fuente": "assets/characters/mikumichaela/neutral.png",
+      "modo": "normal",
+      "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+    },
+    {
+      "id": "evil-img-27",
+      "tema": "imagenes",
+      "dificultad": "dificil",
+      "pregunta": "🖼️ ¿Quién aparece aquí en nuestros videos de Evillious?",
+      "respuesta": "Gumina, la prometida del duque",
+      "otras": [
+        "Nemesis, la Número Ocho",
+        "Gumillia, la aprendiz de Elluka",
+        "Kayo, la sastre"
+      ],
+      "dato": "Era Gumina, la prometida del duque Venomania.",
+      "archivo": "evil-27.jpg",
+      "fuente": "assets/characters/gumigothic/neutral.png",
+      "modo": "normal",
+      "video": "La locura del duque Venomania"
+    }
+  ]
+}

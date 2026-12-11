@@ -1,13 +1,10 @@
 // Apps del celular de Neru que necesitan los datos del bot (PLAN §3.15). La página deja un pedido en D1
 // (worker/src/celular/api.ts), el puente lo toma (src/celular/puente.ts) y aquí se resuelve con las mismas reglas
 // que los comandos de Discord: la página nunca decide nada, solo pide.
-import { toCardEquip } from "../coins/equip";
 import type { CoinService } from "../coins/service";
-import { aplicar, elegidos, RANURAS_SIMPLES, snapshot, type Eleccion } from "../coins/tarjeta-web";
+import { RANURAS_SIMPLES, type Eleccion } from "../coins/tarjeta-web";
 import { NoSePuede, type PedidoCelular } from "../celular/puente";
-import type { CardData } from "../levels/card";
 import type { LevelStore } from "../levels/store";
-import { dibujarTarjeta } from "./tarjeta-web";
 
 /** Un Papu para elegir (Donar, regalo de Rin y Len, Comercio). */
 export interface PapuElegible {
@@ -46,11 +43,13 @@ export interface AppsCelularDeps {
     celularPublicar(userId: string, b: { para: string | null; da: unknown; pide: unknown; padre: number | null }, noSePuede: (msg: string) => Error): Promise<string>;
     celularResponder(userId: string, id: number, accion: string, noSePuede: (msg: string) => Error): Promise<string>;
   } | null;
+  /** Logros (src/discord/logros.ts; 28 nov. 2026). */
+  logros?: { celularEstado(userId: string): unknown } | null;
   /** Busca Papus del servidor por nombre (sin bots). */
   buscarPapus?: (q: string) => Promise<PapuElegible[]>;
   store: LevelStore;
-  cardData: (userId: string) => Promise<CardData>;
-  founder: (userId: string) => number | null;
+  /** Crea la sesión del editor de la tarjeta (src/discord/tarjeta-web.ts) y devuelve su enlace. */
+  editorTarjeta?: (userId: string, nombre: string) => Promise<string>;
 }
 
 const ID = /^[a-z0-9-]{1,64}$/;
@@ -67,7 +66,7 @@ export function leerEleccion(raw: unknown): Eleccion | null {
     else return null;
   }
   if (r.insignias !== undefined) {
-    if (!Array.isArray(r.insignias) || r.insignias.length > 3 || !r.insignias.every((x) => typeof x === "string" && ID.test(x))) return null;
+    if (!Array.isArray(r.insignias) || r.insignias.length > 4 || !r.insignias.every((x) => typeof x === "string" && ID.test(x))) return null;
     out.insignias = [...new Set(r.insignias as string[])];
   }
   return out;
@@ -84,6 +83,10 @@ export class AppsCelular {
     if (p.app === "tienda") return this.tiendaApp(p);
     if (p.app === "ruleta") return this.ruletaApp(p);
     if (p.app === "comercio") return this.comercioApp(p);
+    if (p.app === "logros") {
+      if (!this.d.logros) throw new NoSePuede("Los logros están apagados por ahora.");
+      return this.d.logros.celularEstado(p.papu);
+    }
     throw new NoSePuede("Esa app todavía no está lista. Muy pronto.");
   }
 
@@ -187,37 +190,13 @@ export class AppsCelular {
   }
 
   // ───────────────────────── Mi tarjeta ─────────────────────────
-
-  private get coins(): CoinService {
-    if (!this.d.coins) throw new NoSePuede("La tienda está cerrada por ahora.");
-    return this.d.coins;
-  }
-
-  private dibujar(userId: string, e: Eleccion): Promise<string> {
-    const { equipo } = elegidos(this.coins, userId, e);
-    return toCardEquip(equipo, this.d.founder(userId)).then((eq) => dibujarTarjeta(this.d.cardData, userId, eq, e.lado));
-  }
+  // Plan del 10 dic. 2026: un solo editor de la tarjeta. El celular abre la página /tarjeta/ dentro de la Actividad
+  // (la vista previa se dibuja en el teléfono); aquí solo se crea su sesión.
 
   private async tarjeta(p: PedidoCelular): Promise<unknown> {
-    const coins = this.coins;
-    if (p.accion === "estado") {
-      const datos = snapshot(coins, p.papu, p.nombre, this.d.store.get(p.papu).card.lado);
-      return { ...datos, imagen: await this.dibujar(p.papu, datos.equipado) };
-    }
-    const e = leerEleccion((p.datos as { eleccion?: unknown } | null)?.eleccion);
-    if (!e) throw new NoSePuede("No entendí qué elegiste. Prueba otra vez.");
-    const nota = (descartados: string[]) => (descartados.length ? ` (${descartados.length} que ya no tienes no se pusieron)` : "");
-    if (p.accion === "vista") {
-      const { equipo, descartados } = elegidos(coins, p.papu, e);
-      const animado = [...equipo.values()].some((o) => o.animado || o.rareza === "mitica");
-      return { imagen: await this.dibujar(p.papu, e), mensaje: `Así se vería${animado ? " (en Discord se mueve)" : ""}.${nota(descartados)}` };
-    }
-    if (p.accion === "guardar") {
-      const { descartados } = aplicar(coins, p.papu, e);
-      this.d.store.setCard(p.papu, { lado: e.lado === "derecha" ? "derecha" : null });
-      const datos = snapshot(coins, p.papu, p.nombre, this.d.store.get(p.papu).card.lado);
-      return { ...datos, imagen: await this.dibujar(p.papu, datos.equipado), mensaje: `¡Guardado! Así sale en /nivel.${nota(descartados)}` };
-    }
-    throw new NoSePuede("No sé hacer eso.");
+    if (p.accion !== "abrir") throw new NoSePuede("Actualiza el celular: Mi tarjeta cambió.");
+    if (!this.d.coins || !this.d.editorTarjeta) throw new NoSePuede("La página de la tarjeta está apagada por ahora.");
+    const url = await this.d.editorTarjeta(p.papu, p.nombre);
+    return { token: new URL(url).searchParams.get("t") };
   }
 }

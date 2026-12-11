@@ -428,6 +428,11 @@ function wrongNames(answer: string, r: () => number): string[] {
   return [...near, ...pick(NAMES, 3 - near.length, r, [answer, ...near])!];
 }
 
+/** Revisión a mano de las emociones (6 dic. 2026, content/trivia-emociones.json): "ok", "quitar" o la emoción que sí se ve. */
+const EMOTION_AUDIT = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(path.join(ROOT, "content/trivia-emociones.json"), "utf8")) as Record<string, string>).filter(([k]) => !k.startsWith("$")),
+);
+
 const pictures: PictureQuestion[] = [];
 const charDir = path.join(engine, "assets/characters");
 const emotionCount = new Map<string, number>();
@@ -453,11 +458,13 @@ else {
         pictures.push({ id: qid, tema: "imagenes", dificultad: MODE_LEVEL[modo], pregunta: text, respuesta: who, otras: wrongNames(who, r), dato: `Era ${who}.`, archivo: `${qid}.webp`, fuente, modo });
       }
       // Que emocion muestra (solo las claras; hasta 10 por personaje y emocion, de la carpeta principal).
-      const emo = EMOTIONS[stem.replace(/^r3d_/, "").replace(/_\d+$/, "")];
+      const eid = `g-emocion-${slug(folder)}-${slug(stem)}`;
+      const revisada = EMOTION_AUDIT[eid];
+      // Solo renders revisados: "ok" = la emoción del nombre; otro texto = la que sí se ve; "quitar" o sin revisar = nada.
+      const emo = !revisada || revisada === "quitar" ? undefined : revisada === "ok" ? EMOTIONS[stem.replace(/^r3d_/, "").replace(/_\d+$/, "")] : revisada;
       const key = `${who}:${emo}`;
       if (emo && BASE.has(folder) && (emotionCount.get(key) ?? 0) < 10) {
         emotionCount.set(key, (emotionCount.get(key) ?? 0) + 1);
-        const eid = `g-emocion-${slug(folder)}-${slug(stem)}`;
         const er = rng(eid);
         pictures.push({
           id: eid, tema: "imagenes", dificultad: "facil",

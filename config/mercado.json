@@ -12,7 +12,7 @@
   },
   "$vitrina": "Objetos a la venta en cada apertura (pedido de GyroP, 9 nov. 2026: tienda rotativa de 5, en un banner con podios y un botón debajo de cada uno). Rotan cada día: en ceil(objetos / vitrina) días salen todos al menos una vez (src/mercado/rules.ts: vitrinaDe). Máximo 5 (una fila de botones de Discord).",
   "vitrina": 5,
-  "$objetos": "efecto: 'atun' (ruleta: descartar el premio y girar otra vez, hasta 'giros' veces en ese giro; cada uso = un giro distinto), 'baguette' (trivia: seguir la partida tras un error o tiempo agotado, hasta 'vidas' veces en una partida; cada uso = una partida distinta; 'espera' = segundos para decidir), 'celular' (trivia: borra dos opciones incorrectas de una pregunta; cada uso = una pregunta), 'seguro' (1vs1: asegura una apuesta; si pierde, se le devuelve completa; si la pelea se cancela, vuelve el uso), 'helado' (el próximo sobre trae 'extra' objetos más; se usa solo al abrirlo), 'microfono' (ese día la misión de voz de la ruleta pide 'vozMinutos'; se activa desde /consumibles), 'regalo' (le da una tirada de la ruleta de hoy a otro Papu; desde /consumibles), 'luna' (por 'dias' días, la XP de los mensajes que contesta un Vocaloid vale el triple; desde /consumibles), 'sake' (pista privada de la adivinanza de boda abierta: palabras y letras), 'zanahoria' (en /trivia elige el tema de la siguiente pregunta), 'doblehelado' (convierte un sobre común regalado en uno raro), 'guitarra' (en /trivia, el resto de esa partida da el doble de XP, con el mismo tope), 'disquete' (para siempre: las tiradas de la ruleta no usadas se guardan para los días siguientes), 'machete' (para siempre: /machetear de Neru, machetazos de mentira; 'espera' = segundos entre uno y otro), 'pc' (reinicia la cuota del día, las tiradas de la ruleta, las partidas con XP y el tope de la trivia y el tope de monedas por actividad, sin quitar nada de lo ganado), 'rol' (rol de adorno para siempre; 'rol' y 'color') y 'objeto' (adorno de la tarjeta de config/objetos.json, rareza 'contrabando'). usos = cuántas veces sirve cada compra (se suman si compras otro). precio = Shaulitas. Precios según lo que gana un Papu (PLAN §3.6: ~125 al día un Papu activo, 215-245 el 10 % más activo, ~1.000 el mejor día con apuestas). Bajados a un tercio el 16 nov. 2026 (estudio de la economía: en una semana ningún Papu compró nada): un consumible chico cuesta ~1 semana de un Papu activo y el PC ~4 meses.",
+  "$objetos": "efecto: 'atun' (ruleta: descartar el premio y girar otra vez, hasta 'giros' veces en ese giro; cada uso = un giro distinto), 'baguette' (trivia: seguir la partida tras un error o tiempo agotado, hasta 'vidas' veces en una partida; cada uso = una partida distinta; 'espera' = segundos para decidir), 'celular' (trivia: borra dos opciones incorrectas de una pregunta; cada uso = una pregunta), 'seguro' (1vs1 y 2vs2: asegura una apuesta; si pierde, se le devuelve completa; en una raid de jefe, un uso asegura todos tus boletos de esa raid y se devuelve cada boleto perdido; si la pelea o la raid se cancela, vuelve el uso), 'helado' (el próximo sobre trae 'extra' objetos más; se usa solo al abrirlo), 'microfono' (ese día la misión de voz de la ruleta pide 'vozMinutos'; se activa desde /consumibles), 'regalo' (le da una tirada de la ruleta de hoy a otro Papu; desde /consumibles), 'luna' (por 'dias' días, la XP de los mensajes que contesta un Vocaloid vale el triple; desde /consumibles), 'sake' (pista privada de la adivinanza de boda abierta: palabras y letras), 'zanahoria' (en /trivia elige el tema de la siguiente pregunta), 'doblehelado' (convierte un sobre común regalado en uno raro), 'guitarra' (en /trivia, el resto de esa partida da el doble de XP, con el mismo tope), 'bento' (renovación de votos: si falla la pregunta o responde tarde, otra pregunta distinta, una vez por renovación; 'espera' = segundos para decidir; idea de kaffardlc, 8 dic. 2026), 'anillo' (renovación de votos: si vence el plazo para tocar «Mostrar la pregunta» sin que aparezca, se gasta solo y suma 'horas' al plazo; uno por renovación; no se activa a mano; otra idea de kaffardlc, 8 dic. 2026; Margarita = la pereza), 'disquete' (para siempre: las tiradas de la ruleta no usadas se guardan para los días siguientes), 'machete' (para siempre: /machetear de Neru, machetazos de mentira; 'espera' = segundos entre uno y otro), 'pc' (reinicia la cuota del día, las tiradas de la ruleta, las partidas con XP y el tope de la trivia y el tope de monedas por actividad, sin quitar nada de lo ganado), 'rol' (rol de adorno para siempre; 'rol' y 'color') y 'objeto' (adorno de la tarjeta de config/objetos.json, rareza 'contrabando'). usos = cuántas veces sirve cada compra (se suman si compras otro). precio = Shaulitas. Precios según lo que gana un Papu (PLAN §3.6: ~125 al día un Papu activo, 215-245 el 10 % más activo, ~1.000 el mejor día con apuestas). Bajados a un tercio el 16 nov. 2026 (estudio de la economía: en una semana ningún Papu compró nada): un consumible chico cuesta ~1 semana de un Papu activo y el PC ~4 meses.",
   "objetos": [
     {
       "id": "atun-luka",
@@ -51,7 +51,7 @@
       "efecto": "seguro",
       "precio": 1300,
       "usos": 5,
-      "descripcion": "En el 1vs1, aseguras tu apuesta: si tu Vocaloid pierde, Gakupo te devuelve todo lo apostado. Un uso por pelea; 5 usos."
+      "descripcion": "En las peleas, aseguras tu apuesta: si tu Vocaloid pierde, Gakupo te devuelve todo lo apostado. En una raid de jefe, cubre todos tus boletos de esa raid. Un uso por pelea o raid; 5 usos."
     },
     {
       "id": "helado-kaito",
@@ -127,6 +127,26 @@
       "precio": 1600,
       "usos": 5,
       "descripcion": "En /trivia, desde que la tocas, los aciertos de esa partida dan el doble de XP (con el mismo tope del día). 5 partidas."
+    },
+    {
+      "id": "bento-tei",
+      "nombre": "Bento de Tei",
+      "emoji": "🍱",
+      "efecto": "bento",
+      "precio": 1500,
+      "usos": 3,
+      "espera": 20,
+      "descripcion": "Si fallas la pregunta para renovar tus votos, Tei te pasa su bento y tu espos@ te hace otra pregunta (una vez por renovación). 3 usos."
+    },
+    {
+      "id": "anillo-margarita",
+      "nombre": "Anillo de Margarita",
+      "emoji": "💍",
+      "efecto": "anillo",
+      "precio": 2000,
+      "usos": 1,
+      "horas": 10,
+      "descripcion": "El anillo de la pereza: si te proponen renovar tus votos y no apareces a tiempo, se gasta solo y tienes 10 h más para renovar. Uno por renovación; 1 uso."
     },
     {
       "id": "pc-adachi-rei",

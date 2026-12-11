@@ -2,7 +2,8 @@
 // Shaulitas, que se ganan jugando), usos y el PC de Adachi Rei. Todo el estado vive en SQLite (migración 16) y en kv (la
 // apertura manual de GyroP). Sin Discord: src/discord/mercado.ts muestra el mercado, /consumibles y el aviso de Neru.
 import type { WeddingService } from "../bodas/service";
-import type { CoinService, Wallet } from "../coins/service";
+import type { BodaPort } from "../bodas/beneficios";
+import { conDescuento, type CoinService, type Wallet } from "../coins/service";
 import { kvDelete, kvGet, kvSet, transaction, type Db } from "../db/database";
 import type { Quota } from "../quota/quota";
 import type { RouletteService } from "../ruleta/service";
@@ -30,6 +31,18 @@ export interface MercadoServiceDeps {
 export interface Consumible {
   objeto: ObjetoMercado;
   usos: number;
+}
+
+/**
+ * Algo que se cambia en /intercambio como un consumible, pero no es del mercado negro (las cajitas de Navidad,
+ * src/navidad/): su dueño dice cuántas tiene y cómo pasarlas.
+ */
+export interface ConsumibleExtra {
+  id: string;
+  nombre: string;
+  emoji: string;
+  usos(userId: string): number;
+  transfer(fromId: string, toId: string, n: number): boolean;
 }
 
 export type CompraFail = "cerrado" | "no_existe" | "no_esta" | "ya_lo_tienes" | "no_alcanza";
@@ -60,6 +73,8 @@ export interface ReinicioPc {
 export class MercadoService {
   private readonly now: () => number;
   readonly byId: Map<string, ObjetoMercado>;
+  /** Beneficio de boda (1 dic. 2026): casado con Neru, descuento en el mercado negro. */
+  boda?: BodaPort;
 
   constructor(private readonly d: MercadoServiceDeps) {
     this.now = d.now ?? Date.now;
@@ -114,7 +129,41 @@ export class MercadoService {
 
   // ───────────────────────── inventario ─────────────────────────
 
+  private readonly extras = new Map<string, ConsumibleExtra>();
+
+  /** Suma algo que se cambia como consumible en /intercambio (cajitas de Navidad). */
+  registrarExtra(e: ConsumibleExtra): void {
+    this.extras.set(e.id, e);
+  }
+
+  /** Lo que se puede cambiar como consumible en /intercambio: los consumibles del mercado y los extras. */
+  cambiables(): { id: string; nombre: string; emoji: string }[] {
+    return [
+      ...this.d.settings.objetos.filter((o) => CONSUMIBLES.includes(o.efecto)).map((o) => ({ id: o.id, nombre: o.nombre, emoji: o.emoji })),
+      ...[...this.extras.values()].map((e) => ({ id: e.id, nombre: e.nombre, emoji: e.emoji })),
+    ];
+  }
+
+  /** ¿Se cambia como consumible en /intercambio? */
+  esCambiable(id: string): boolean {
+    const o = this.byId.get(id);
+    return this.extras.has(id) || (!!o && CONSUMIBLES.includes(o.efecto));
+  }
+
+  /** Premio (cajitas de Navidad): suma usos de un consumible. False si no es un consumible. */
+  darUsos(userId: string, objetoId: string, n: number, detalle: unknown = null): boolean {
+    const o = this.byId.get(objetoId);
+    if (!o || !CONSUMIBLES.includes(o.efecto) || n <= 0) return false;
+    transaction(this.d.db, () => {
+      this.d.db.prepare("INSERT INTO consumibles (user_id, objeto, usos) VALUES (?, ?, ?) ON CONFLICT(user_id, objeto) DO UPDATE SET usos = usos + excluded.usos").run(userId, o.id, n);
+      this.log(userId, o.id, "devolucion", 0, detalle);
+    });
+    return true;
+  }
+
   usos(userId: string, objetoId: string): number {
+    const extra = this.extras.get(objetoId);
+    if (extra) return extra.usos(userId);
     const r = this.d.db.prepare("SELECT usos FROM consumibles WHERE user_id = ? AND objeto = ?").get(userId, objetoId) as { usos: number } | undefined;
     return r?.usos ?? 0;
   }
@@ -164,6 +213,8 @@ export class MercadoService {
 
   /** Intercambio (src/intercambios/): pasa usos de un consumible de un Papu a otro. False si no tiene tantos. */
   transferUsos(fromId: string, toId: string, objetoId: string, n: number): boolean {
+    const extra = this.extras.get(objetoId);
+    if (extra) return n <= 0 || extra.transfer(fromId, toId, n);
     const o = this.byId.get(objetoId);
     if (!o || !CONSUMIBLES.includes(o.efecto)) return false;
     if (n <= 0) return true;
@@ -193,6 +244,11 @@ export class MercadoService {
 
   // ───────────────────────── comprar ─────────────────────────
 
+  /** Lo que paga ese Papu: con la boda con Neru, con su descuento. */
+  precioPara(userId: string, o: ObjetoMercado): number {
+    return conDescuento(o.precio, this.boda?.valor(userId, "neru", "descuento") ?? 0);
+  }
+
   /**
    * Compra en el mercado (solo abierto): se paga con Shaulitas (se ganan jugando; nada pagado da cuota
    * ni XP, regla 1). Consumibles: suma sus usos; adornos: van a la colección; rol: se lo pone Discord.
@@ -205,14 +261,15 @@ export class MercadoService {
     if (!this.vitrina(now).some((x) => x.id === o.id)) return { ok: false, motivo: "no_esta" };
     return transaction(this.d.db, () => {
       if (this.tiene(userId, o)) return { ok: false as const, motivo: "ya_lo_tienes" as const };
-      const wallet = this.d.coins.spend(userId, o.precio, `mercado ${o.id}`);
+      const precio = this.precioPara(userId, o);
+      const wallet = this.d.coins.spend(userId, precio, `mercado ${o.id}`);
       if (!wallet) return { ok: false as const, motivo: "no_alcanza" as const };
       if (CONSUMIBLES.includes(o.efecto))
         this.d.db
           .prepare("INSERT INTO consumibles (user_id, objeto, usos) VALUES (?, ?, ?) ON CONFLICT(user_id, objeto) DO UPDATE SET usos = usos + excluded.usos")
           .run(userId, o.id, o.usos!);
       if (o.efecto === "objeto") this.d.coins.grant(userId, o.objeto!, "mercado");
-      this.log(userId, o.id, "compra", o.precio);
+      this.log(userId, o.id, "compra", precio);
       return { ok: true as const, objeto: o, usos: this.usos(userId, o.id), rol: o.efecto === "rol" ? o.rol! : null, wallet };
     });
   }

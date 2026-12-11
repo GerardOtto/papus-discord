@@ -29,7 +29,9 @@ import { renderLynx } from "../trivia/lince";
 import { DIFICULTADES, type Dificultad } from "../trivia/rules";
 import type { AnswerResult, Milestone, RunInfo, RunSummary, Shown, TriviaService } from "../trivia/service";
 import { channelKey } from "./channels";
+import { ubicarRolDeJuego } from "./roles-color";
 import type { LevelsDiscord } from "./levels";
+import type { Afuera, ModoAfuera } from "./afuera";
 
 const LETTERS = ["🇦", "🇧", "🇨", "🇩"];
 /**
@@ -59,6 +61,11 @@ const CHEER: Record<BotId, string> = {
   meiko: "🎤",
   adachirei: "🤖",
   ruko: "🌓",
+  defoko: "💜",
+  momo: "🍑",
+  kanon: "🖤",
+  anon: "🤍",
+  tei: "💗",
 };
 /** Nombre de cada tema de la trivia (Zanahoria de Gumi). */
 const TEMAS: Record<string, string> = {
@@ -94,7 +101,12 @@ export interface TriviaDiscordDeps {
   sendable: (bot: BotId, channelId: string) => Promise<SendableChannels>;
   report: (text: string) => Promise<void>;
   log: LogFn;
+  /** Fuera de Papus (app de Teto en la cuenta; 10 dic. 2026): XP ×0,5, y quien no es de Papus juega sin guardar nada. */
+  afuera?: Afuera;
 }
+
+/** Algo a donde responder: el canal (en Papus) o la interacción (afuera, donde Teto no está en el canal). */
+type Decir = (p: { content: string; files?: AttachmentBuilder[]; allowedMentions?: { users?: string[]; parse?: [] } }) => Promise<unknown>;
 
 export class TriviaDiscord {
   /** Por Papu: la ultima interaccion (para editar su mensaje privado cuando se acaba el tiempo) y el temporizador. */
@@ -114,6 +126,8 @@ export class TriviaDiscord {
     const castigo = this.t.settings.limites.castigo;
     const free = castigo ? castigo.desdePartida - 1 : Infinity;
     const back = `<t:${Math.ceil(info.resetsAt / 1000)}:R>`;
+    if (info.visita) return "-# 👀 Estás de visita: nada de esta partida se guarda. En Tetociencia, cada acierto te daría XP.";
+    if (this.t.settings.limites.sinLimite) return `-# ⭐ Partida ${info.run} de hoy · la XP de la trivia no tiene límite${info.afuera ? " · fuera de Tetociencia vale ×0,5" : ""}: ¡a jugar! 🎉`;
     if (info.cost > 0) return `-# 💸 Partida ${info.run} de hoy: te costó **${fmt(info.cost)} XP**. Las gratis vuelven ${back}.`;
     if (!info.withXp && info.run > free - 3) return `-# 🎮 Partida ${info.run} de hoy, sin XP. ⚠️ Desde la ${free + 1}, cada partida te quita XP (y el doble cada vez).`;
     if (!info.withXp) return `-# 🎮 Ya jugaste tus ${max} partidas con XP de hoy: esta va por la racha y la diversión. La XP vuelve ${back}.`;
@@ -171,8 +185,9 @@ export class TriviaDiscord {
       `🧠 **Trivia Vocaloid** · ${d.emoji} ${d.nombre} · Pregunta ${s.number}${streak > 0 ? ` · 🔥 Racha: ${streak}` : ""}`,
       "",
       `**${q.text}**`,
+      q.credit ? `-# 💡 Pregunta de ${q.credit}` : "",
       q.kind === "texto" ? "-# Toca el botón y escribe tu respuesta." : "",
-      `⏳ Tiempo: <t:${Math.ceil(s.deadline / 1000)}:R>`,
+      `⏳ Tiempo: <t:${Math.ceil(s.deadline / 1000)}:R>${s.flower ? ` (💜 +${s.flower} s por tu boda con flower)` : ""}`,
       this.limits(info),
       // Mercado negro: Guitarra de flower sonando y tema de la siguiente elegido con la Zanahoria de Gumi.
       ex.guitar ? "-# 🎸 La Guitarra de flower suena: tus aciertos de esta partida dan el doble de XP." : "",
@@ -184,11 +199,13 @@ export class TriviaDiscord {
       q.kind === "opciones"
         ? s.options.map((o, k) => {
             // Las que borró el Celular de Neru quedan tachadas y sin poder tocarse.
-            const gone = s.hidden?.includes(k);
+            // La de Luka (boda, 1 dic. 2026) también.
+            const luka = s.luka === k;
+            const gone = s.hidden?.includes(k) || luka;
             return new ActionRowBuilder<ButtonBuilder>().addComponents(
               new ButtonBuilder()
                 .setCustomId(`trivia:o:${s.nonce}:${k}`)
-                .setLabel(gone ? "📱 borrada por Neru" : o.slice(0, 80))
+                .setLabel(luka ? "🩷 borrada por Luka" : gone ? "📱 borrada por Neru" : o.slice(0, 80))
                 .setEmoji(LETTERS[k]!)
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(!!gone),
@@ -198,7 +215,7 @@ export class TriviaDiscord {
     // Consumibles del mercado negro, en una sola fila (Discord admite 5 filas: 4 opciones + esta).
     const extras: ButtonBuilder[] = [];
     // Celular de Neru: borra dos opciones incorrectas, una vez por pregunta.
-    if (ex.celular && q.kind === "opciones" && s.options.length >= 4 && !s.hidden?.length)
+    if (ex.celular && q.kind === "opciones" && s.options.length - (s.luka !== undefined ? 1 : 0) >= 3 && !s.hidden?.length)
       extras.push(new ButtonBuilder().setCustomId(`trivia:c:${s.nonce}`).setLabel(`Borrar 2 (${ex.celular})`).setEmoji("📱").setStyle(ButtonStyle.Primary));
     // Guitarra de flower: doble XP el resto de la partida (solo en las partidas que dan XP).
     if (ex.guitarra && !ex.guitar && info.withXp) extras.push(new ButtonBuilder().setCustomId(`trivia:g:${s.nonce}`).setLabel(`XP doble (${ex.guitarra})`).setEmoji("🎸").setStyle(ButtonStyle.Primary));
@@ -240,6 +257,19 @@ export class TriviaDiscord {
    */
   private salvageScreen(res: Extract<AnswerResult, { kind: "salvable" }>): Payload {
     const q = res.question;
+    if (res.kanon) {
+      // Boda con Kanon (1 dic. 2026): salva la racha una vez por partida, gratis.
+      const lines = [
+        res.reason === "tiempo" ? `⌛ **¡Se acabó el tiempo!** Era **${q.answer}**.` : `❌ **Incorrecto.** Era **${q.answer}**.`,
+        q.fact ? `-# ${q.fact}` : "",
+        "",
+        `🖤 **Kanon:** «¿En serio, espos@? Concéntrate.» Te salva la racha de **${res.streak}** (una vez por partida, sin gastar nada).`,
+        `⏳ Decide <t:${Math.ceil(res.deadline / 1000)}:R>; si no, la partida termina.`,
+      ].filter((l, k) => l !== "" || k > 1);
+      const go = new ButtonBuilder().setCustomId(`trivia:b:${res.nonce}`).setLabel("Seguir (Kanon)").setEmoji("🖤").setStyle(ButtonStyle.Success);
+      const stop = new ButtonBuilder().setCustomId(`trivia:x:${res.nonce}`).setLabel("Terminar aquí").setEmoji("🏁").setStyle(ButtonStyle.Secondary);
+      return { content: lines.join("\n"), components: [new ActionRowBuilder<ButtonBuilder>().addComponents(go, stop)], files: [], attachments: [] };
+    }
     const usos = res.gasta ? ` Gastas **1 uso** (te quedan ${res.usos}); en esta partida podrás seguir ${res.vidas === 1 ? "esta última vez" : `hasta ${res.vidas} veces`}.` : ` Ya la usaste en esta partida: puedes seguir ${res.vidas === 1 ? "esta última vez" : `${res.vidas} veces más`} sin gastar otro uso.`;
     const content = [
       res.reason === "tiempo" ? `⌛ **¡Se acabó el tiempo!** Era **${q.answer}**.` : `❌ **Incorrecto.** Era **${q.answer}**.`,
@@ -266,16 +296,29 @@ export class TriviaDiscord {
       lines.push(res.kind === "tiempo" ? `⌛ **¡Se acabó el tiempo!** Era **${q.answer}**.` : `❌ **Incorrecto.** Era **${q.answer}**.`);
       if (q.fact) lines.push(`-# ${q.fact}`);
     }
+    const again = new ButtonBuilder().setCustomId(`${AGAIN}${end.level}`).setLabel("Jugar otra vez").setEmoji("🔁").setStyle(ButtonStyle.Success);
+    const menu = new ButtonBuilder().setCustomId(MENU_ID).setLabel("Cambiar dificultad").setEmoji("🧠").setStyle(ButtonStyle.Secondary);
+    const filas = [new ActionRowBuilder<ButtonBuilder>().addComponents(again, menu)];
+    if (end.visita) {
+      // No es de Papus: lo que le habría dado y la invitación privada (como mucho 1 vez al día).
+      lines.push(
+        "",
+        `🏁 Racha final: **${end.streak}**`,
+        end.xp > 0 ? `✨ En Tetociencia esta racha te habría dado **${fmt(end.xp)} XP**, y cada pregunta superada contaría para los sobres de la tienda.` : "✨ En Tetociencia cada acierto te da XP, y las preguntas superadas cuentan para los sobres de la tienda.",
+        "-# Como no eres de Tetociencia, nada de esta partida se guarda. Teto publicó tu resultado en el canal.",
+      );
+      const inv = this.d.afuera?.invitacion(end.userId);
+      if (inv) filas.push(inv);
+      return { content: lines.join("\n"), components: filas, files: [], attachments: [] };
+    }
     lines.push(
       "",
-      `🏁 Racha final: **${end.streak}**${end.xp > 0 ? ` · **+${fmt(end.xp)} XP** en total` : ""}${end.record ? " · 🏆 ¡tu mejor racha!" : ` · tu mejor racha: ${end.best}`}`,
+      `🏁 Racha final: **${end.streak}**${end.xp > 0 ? ` · **+${fmt(end.xp)} XP** en total${end.afuera ? " (fuera de Tetociencia, ×0,5)" : ""}` : ""}${end.record ? " · 🏆 ¡tu mejor racha!" : ` · tu mejor racha: ${end.best}`}`,
       this.counter(end.userId, end.level),
       ...[this.milestoneLine(end.userId, end.level)].filter(Boolean),
       "-# Teto publicó tu resultado en el canal.",
     );
-    const again = new ButtonBuilder().setCustomId(`${AGAIN}${end.level}`).setLabel("Jugar otra vez").setEmoji("🔁").setStyle(ButtonStyle.Success);
-    const menu = new ButtonBuilder().setCustomId(MENU_ID).setLabel("Cambiar dificultad").setEmoji("🧠").setStyle(ButtonStyle.Secondary);
-    return { content: lines.join("\n"), components: [new ActionRowBuilder<ButtonBuilder>().addComponents(again, menu)], files: [], attachments: [] };
+    return { content: lines.join("\n"), components: filas, files: [], attachments: [] };
   }
 
   private correctHeader(res: Extract<AnswerResult, { kind: "acierto" }>): string[] {
@@ -312,7 +355,7 @@ export class TriviaDiscord {
     }
     this.disarm(userId);
     if (l) await l.i.editReply(this.endScreen(res, res.end!)).catch(() => {});
-    await this.publish(res.end!);
+    await this.publish(res.end!, l?.i);
   }
 
   /**
@@ -337,7 +380,8 @@ export class TriviaDiscord {
 
   /** Empieza la partida (cobrando si corresponde) y muestra la primera pregunta. */
   private async begin(i: ChatInputCommandInteraction | ButtonInteraction, level: Dificultad, show: (p: Payload) => Promise<unknown>): Promise<void> {
-    const { shown, busy, info, change } = this.t.start(i.user.id, i.channelId!, level);
+    const modo = await this.modo(i);
+    const { shown, busy, info, change } = this.t.start(i.user.id, i.channelId ?? "dm", level, modo);
     if (busy) {
       const text = `Ya tienes una trivia en curso (pregunta ${shown.number}). Contéstala o espera a que se acabe su tiempo. ⏳`;
       if (i.deferred || i.replied) return void (await i.followUp({ content: text, flags: MessageFlags.Ephemeral }));
@@ -348,7 +392,21 @@ export class TriviaDiscord {
     await show(await this.question(i.user.id, shown, info));
     if (info.cost > 0) this.d.log(`🧠 Trivia: partida ${info.run} de ${i.user.id}, −${info.cost} XP`);
     // El cobro pudo bajarlo de nivel: apodo y rol de honor.
-    if (change) await this.d.levelsDiscord.handle(change, { channelId: i.channelId ?? undefined }).catch((e) => logError("nivel por trivia", e));
+    if (change) await this.d.levelsDiscord.handle(change, { channelId: modo.afuera ? undefined : (i.channelId ?? undefined) }).catch((e) => logError("nivel por trivia", e));
+  }
+
+  /** ¿Afuera? ¿De visita? (en Papus, ninguno de los dos). */
+  private async modo(i: { guildId: string | null; user: { id: string } }): Promise<ModoAfuera> {
+    return this.d.afuera ? this.d.afuera.modo(i) : { afuera: false, visita: false };
+  }
+
+  /** Dónde anunciar: el canal en Papus; afuera, un mensaje de seguimiento de la interacción. */
+  private decir(i: Answerable, channelId: string): Decir {
+    if (this.d.afuera?.esAfuera(i)) return (p) => i.followUp(p);
+    return async (p) => {
+      const ch = await this.d.sendable("teto", channelId).catch(() => null);
+      if (ch) await ch.send(p);
+    };
   }
 
   // ───────────────────────── comandos y botones ─────────────────────────
@@ -503,14 +561,20 @@ export class TriviaDiscord {
       await update(this.endScreen(res, res.end!));
     }
     // La XP del acierto pudo subirlo de nivel: apodo, rol de honor y, si cambia de rango, la frase de Teto.
-    if (res.kind === "acierto" && res.change) await this.d.levelsDiscord.handle(res.change, { channelId: i.channelId ?? undefined }).catch((e) => logError("nivel por trivia", e));
+    const afuera = !!this.d.afuera?.esAfuera(i);
+    if (res.kind === "acierto" && res.change) await this.d.levelsDiscord.handle(res.change, { channelId: afuera ? undefined : (i.channelId ?? undefined) }).catch((e) => logError("nivel por trivia", e));
+    const decir = this.decir(i, i.channelId ?? "");
     // Supero toda una dificultad: su sobre (ya entregado) y, si eran las tres, el secreto.
-    if (res.kind === "acierto" && res.completed && i.channelId) await this.completed(userId, res.completed, i.channelId).catch((e) => logError("premio de la trivia", e));
+    if (res.kind === "acierto" && res.completed && i.channelId) await this.completed(userId, res.completed, decir).catch((e) => logError("premio de la trivia", e));
     // Supero TODAS las preguntas (puede pasar sin completar una dificultad: quien ya tenia los tres sobres y supera las nuevas).
     // Hito de aciertos: su sobre (ya entregado) y el anuncio de Teto.
-    if (res.kind === "acierto" && res.milestone && i.channelId) await this.milestone(userId, res.milestone, i.channelId).catch((e) => logError("hito de la trivia", e));
-    if (res.kind === "acierto" && res.secret && i.channelId) await this.secret(userId, i.channelId).catch((e) => logError("secreto de la trivia", e));
-    if (res.end) await this.publish(res.end);
+    if (res.kind === "acierto" && res.milestone && i.channelId) await this.milestone(userId, res.milestone, decir).catch((e) => logError("hito de la trivia", e));
+    if (res.kind === "acierto" && res.secret && i.channelId) {
+      // Afuera no hay coro de Vocaloids (no están en ese canal): el rol y el mensaje de Teto.
+      if (afuera) await this.secretAfuera(userId, decir).catch((e) => logError("secreto de la trivia (afuera)", e));
+      else await this.secret(userId, i.channelId).catch((e) => logError("secreto de la trivia", e));
+    }
+    if (res.end) await this.publish(res.end, i);
   }
 
   /**
@@ -518,8 +582,12 @@ export class TriviaDiscord {
    * en el canal de la Actividad. Sin canal, solo el rol del secreto y el aviso a GyroP.
    */
   async premioActividad(userId: string, p: { completed: Dificultad | null; secret: boolean; milestone: Milestone | null }, channelId: string | null): Promise<void> {
-    if (p.completed && channelId) await this.completed(userId, p.completed, channelId).catch((e) => logError("premio de la trivia (Actividad)", e));
-    if (p.milestone && channelId) await this.milestone(userId, p.milestone, channelId).catch((e) => logError("hito de la trivia (Actividad)", e));
+    const decir: Decir = async (m) => {
+      const ch = channelId ? await this.d.sendable("teto", channelId).catch(() => null) : null;
+      if (ch) await ch.send(m);
+    };
+    if (p.completed) await this.completed(userId, p.completed, decir).catch((e) => logError("premio de la trivia (Actividad)", e));
+    if (p.milestone) await this.milestone(userId, p.milestone, decir).catch((e) => logError("hito de la trivia (Actividad)", e));
     if (p.secret) {
       if (channelId) await this.secret(userId, channelId).catch((e) => logError("secreto de la trivia (Actividad)", e));
       else await this.giveSecretRole(userId).catch((e) => logError("rol secreto de la trivia (Actividad)", e));
@@ -527,39 +595,41 @@ export class TriviaDiscord {
   }
 
   /** Teto anuncia que el Papu supero todas las preguntas de una dificultad (y se lleva su sobre). */
-  private async completed(userId: string, level: Dificultad, channelId: string): Promise<void> {
+  private async completed(userId: string, level: Dificultad, decir: Decir): Promise<void> {
     const d = this.t.settings.dificultades[level];
-    const ch = await this.d.sendable("teto", channelId).catch(() => null);
-    if (ch) await ch.send({ content: d.mensaje.replaceAll("{papu}", `<@${userId}>`).replaceAll("{n}", fmt(this.t.totalOf(level))), allowedMentions: { users: [userId] } });
+    await decir({ content: d.mensaje.replaceAll("{papu}", `<@${userId}>`).replaceAll("{n}", fmt(this.t.totalOf(level))), allowedMentions: { users: [userId] } }).catch((e) => logError("anuncio del premio de la trivia", e));
     await this.d.report(`🧠 <@${userId}> superó toda la trivia ${d.emoji} ${d.nombre} y ganó un sobre ${d.premio}.`);
   }
 
   /** Teto anuncia el hito de aciertos (pedido de GyroP, 7 nov. 2026) en el canal donde se jugaba. */
-  private async milestone(userId: string, m: Milestone, channelId: string): Promise<void> {
+  private async milestone(userId: string, m: Milestone, decir: Decir): Promise<void> {
     const d = this.t.settings.dificultades[m.level];
-    const ch = await this.d.sendable("teto", channelId).catch(() => null);
-    if (ch && d.hito) await ch.send({ content: d.hito.mensaje.replaceAll("{papu}", `<@${userId}>`).replaceAll("{n}", fmt(m.n)), allowedMentions: { users: [userId] } });
+    if (d.hito) await decir({ content: d.hito.mensaje.replaceAll("{papu}", `<@${userId}>`).replaceAll("{n}", fmt(m.n)), allowedMentions: { users: [userId] } }).catch((e) => logError("anuncio del hito de la trivia", e));
     await this.d.report(`🎁 <@${userId}> llegó a ${fmt(m.n)} aciertos en la trivia ${d.emoji} ${d.nombre} y ganó un ${PREMIO[m.premio]}.`);
   }
 
   // ───────────────────────── resultado ─────────────────────────
 
-  private async publish(end: RunSummary): Promise<void> {
-    const ch = await this.d.sendable("teto", end.channelId).catch(() => null);
-    if (!ch) return void this.d.log(`🧠 Trivia: Teto no puede escribir en el canal ${end.channelId} (racha de ${end.streak})`);
+  /** Resultado público de la partida: en el canal (Papus) o como seguimiento de la interacción (afuera). */
+  private async publish(end: RunSummary, i?: Answerable): Promise<void> {
+    const ch = end.afuera ? null : await this.d.sendable("teto", end.channelId).catch(() => null);
+    const send: Decir | null = end.afuera ? (i ? (p) => i.followUp(p) : null) : ch ? (p) => ch.send(p) : null;
+    if (!send) return void this.d.log(`🧠 Trivia: Teto no puede escribir en el canal ${end.channelId} (racha de ${end.streak})`);
     const papu = `<@${end.userId}>`;
     const text =
       end.streak === 0
         ? this.d.phrases.pick("teto", "trivia_cero", { papu })
-        : end.xp > 0
+        : end.xp > 0 && !end.visita
           ? this.d.phrases.pick("teto", "trivia_racha", { papu, racha: end.streak, xp: fmt(end.xp) })
           : this.d.phrases.pick("teto", "trivia_racha_libre", { papu, racha: end.streak });
     const extra = end.record && end.streak >= 3 ? `\n🏆 ¡Nueva mejor racha de ${papu}!` : "";
     const d = this.t.settings.dificultades[end.level];
     const how = end.reason === "tiempo" ? "se le acabó el tiempo" : end.reason === "error" ? "falló una" : "¡no le quedaban preguntas!";
-    await ch.send({ content: `${text}${extra}\n-# 🧠 /trivia ${d.emoji} ${d.nombre} · ${how} · mejor racha: ${end.best}`, allowedMentions: { users: [end.userId] } });
-    this.d.log(`🧠 Trivia: racha de ${end.streak} (+${end.xp} XP, ${end.reason}) de ${end.userId}`);
-    if (this.d.ambient && end.streak > 0) {
+    // Público y sin invitación (regla de GyroP, 10 dic. 2026: la invitación solo va en privado).
+    const pie = end.visita ? `mejor racha de hoy: ${end.streak}` : `mejor racha: ${end.best}`;
+    await send({ content: `${text}${extra}\n-# 🧠 /trivia ${d.emoji} ${d.nombre} · ${how} · ${pie}`, allowedMentions: { users: [end.userId] } }).catch((e) => logError("resultado de la trivia", e));
+    this.d.log(`🧠 Trivia: racha de ${end.streak} (+${end.xp} XP${end.visita ? " de visita, sin guardar" : end.afuera ? ", afuera" : ""}, ${end.reason}) de ${end.userId}`);
+    if (this.d.ambient && end.streak > 0 && !end.visita) {
       const member = await this.d.guild().members.fetch(end.userId).catch(() => null);
       const name = member ? stripNickTag(member.displayName) : null;
       if (name)
@@ -609,6 +679,16 @@ export class TriviaDiscord {
     await this.d.report(`🐾 <@${userId}> superó las ${fmt(this.t.total)} preguntas de la trivia: ${s.rol} y ${s.sobres.cantidad} sobres ${s.sobres.tipo}.`);
   }
 
+  /** Supero TODAS las preguntas jugando fuera de Papus: el rol (en Papus) y el mensaje de Teto, sin coro. */
+  private async secretAfuera(userId: string, decir: Decir): Promise<void> {
+    const s = this.t.settings.secreto;
+    await this.giveSecretRole(userId).catch((e) => logError("rol secreto de la trivia", e));
+    const gif = await this.diploma(userId).catch((e) => (logError("diploma del Papu Lince", e), null));
+    const fill = (text: string) => text.replaceAll("{papu}", `<@${userId}>`).replaceAll("{n}", fmt(this.t.total)).replaceAll("{rol}", s.rol);
+    await decir({ content: fill(s.mensaje), files: gif ? [new AttachmentBuilder(gif, { name: "papu-lince.gif" })] : [], allowedMentions: { users: [userId] } });
+    await this.d.report(`🐾 <@${userId}> superó las ${fmt(this.t.total)} preguntas de la trivia (fuera de Tetociencia): ${s.rol} y ${s.sobres.cantidad} sobres ${s.sobres.tipo}.`);
+  }
+
   /** Diploma animado (src/trivia/lince.ts) con el apodo y el avatar del Papu. */
   private async diploma(userId: string): Promise<Buffer> {
     const guild = await this.d.clients.teto!.guilds.fetch(this.d.guild().id);
@@ -649,14 +729,10 @@ export class TriviaDiscord {
     const s = this.t.settings.secreto;
     const guild = await this.d.clients.teto!.guilds.fetch(this.d.guild().id);
     let role = guild.roles.cache.find((r) => channelKey(r.name) === channelKey(s.rol));
-    if (!role) {
-      role = await guild.roles.create({ name: s.rol, colors: { primaryColor: parseInt(s.color.slice(1), 16) }, permissions: [], mentionable: false, hoist: false, reason: "Secreto de la trivia: todas las preguntas superadas" });
-      // Lo mas arriba que Teto puede, pero bajo Neru (si no, Neru no podria moderar a quien lo tenga; ver bodas).
-      const neruId = this.d.clients.neru?.user?.id;
-      const neru = neruId ? await guild.members.fetch(neruId).catch(() => null) : null;
-      const ceiling = Math.min(guild.members.me?.roles.highest.position ?? 0, neru?.roles.highest.position ?? Infinity);
-      if (ceiling > 1) await role.setPosition(ceiling - 1).catch((e) => logError("posición del rol secreto", e));
-    }
+    const created = !role;
+    if (!role) role = await guild.roles.create({ name: s.rol, colors: { primaryColor: parseInt(s.color.slice(1), 16) }, permissions: [], mentionable: false, hoist: false, reason: "Secreto de la trivia: todas las preguntas superadas" });
+    // Lo más arriba que Teto puede, bajo Neru (para que pueda moderar) y bajo los 🎨 colores propios de /color.
+    await ubicarRolDeJuego(guild, role, this.d.clients.neru?.user?.id, created, "rol secreto");
     await guild.members.addRole({ user: userId, role: role.id, reason: "Superó todas las preguntas de la trivia (Papu Lince)" });
   }
 }

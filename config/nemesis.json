@@ -18,6 +18,13 @@
   "turnoSegundos": 30,
   "pausaMs": 3500,
 
+  "$juegos": "Desafíos de /nemesis además de la ruleta (GyroP, 23 nov. 2026; src/nemesis/juegos.ts). cachipun: apuesta más baja (idea de Piña), segundos para elegir y rondas como mucho (si siguen empatados, se devuelve todo). soborno: a ciegas, cada uno elige un número de 1 a 'maximo' y cada punto vale 'valor' Shaulitas (se paga al elegir); gana el más alto y se lleva el del otro menos la tajada; si empatan, Gallerian se queda con los dos. trivia: preguntas fáciles o medias de /trivia, iguales para los dos; gana el que acierta más (empate: el más rápido; empate exacto: se devuelve). Los Vocaloids solo desafían a la ruleta.",
+  "juegos": {
+    "cachipun": { "apuesta": { "minima": 10, "maxima": 100 }, "eleccionSegundos": 30, "maxRondas": 5 },
+    "soborno": { "valor": 10, "maximo": 10, "eleccionSegundos": 45 },
+    "trivia": { "preguntas": 5, "segundos": 20 }
+  },
+
   "$bots": "Desafíos de los Vocaloids (pedido de GyroP, 14 nov. 2026): a veces, entre las horas 'desde' y 'hasta' (zona de la cuota), un Vocaloid al azar desafía a un Papu que escribió en los últimos 'activoMinutos' y al que le alcanza la apuesta. Como mucho 'porDia' al día, con 'esperaMinutos' entre uno y otro, y a un mismo Papu una vez cada 'esperaPapuHoras'. Se publica en 'canal' (si no existe, en 'respaldo'). Apuesta: 'apuestaInicial'; cada vez que gana el Vocaloid se multiplica por 'subida' para el siguiente Papu (hasta apuesta.maxima) y cuando pierde vuelve a 'apuestaInicial'. Los rechazos y los que no aceptan no la cambian. La casa no pone Shaulitas: si gana, la apuesta del Papu sale de circulación; si gana el Papu, recibe su apuesta + el 80 % (la tajada sigue). El Vocaloid jala su gatillo solo a los 'botSegundos'.",
   "bots": {
     "activo": true,

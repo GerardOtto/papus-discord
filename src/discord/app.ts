@@ -3,8 +3,12 @@
 // Las 4 chicas tienen tareas; Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei y Ruko solo conversan
 // (se conectan si tienen token).
 import {
+  ActionRowBuilder,
   ActivityType,
   AttachmentBuilder,
+  AuditLogEvent,
+  ButtonBuilder,
+  ButtonStyle,
   ChannelType,
   ThreadAutoArchiveDuration,
   AutoModerationActionType,
@@ -20,7 +24,9 @@ import {
   REST,
   Routes,
   type AutoModerationActionOptions,
+  type ButtonInteraction,
   type ChatInputCommandInteraction,
+  type GuildAuditLogsEntry,
   type MessageContextMenuCommandInteraction,
   type Collection,
   type Guild,
@@ -31,6 +37,7 @@ import {
   type SendableChannels,
 } from "discord.js";
 import { BOT_IDS, type BotId, type Config, type CoreBotId } from "../config";
+import { esAdmin, etiquetaDe, modera, puedeSancionar, quienPerdona, vaARevision, type Rango } from "../moderation/staff";
 import { kvDelete, kvGet, kvSet, type Db } from "../db/database";
 import type { CharacterInfo } from "../engine/reader";
 import { logError, type LogFn } from "../log";
@@ -40,6 +47,7 @@ import type { Phrases } from "../phrases/catalog";
 import type { DeckStore } from "../phrases/deck";
 import type { CalendarService } from "../calendar/service";
 import { emojiMarkup, linkEmojis } from "./emojis";
+import { buscarPapusPorNombre } from "./buscar-papus";
 import { specialRoleColor, type Especiales } from "../services/especiales";
 import { founderWindowOpen, needsFounder, type FounderSettings } from "../services/founders";
 import { GENERAL_CHAT_MS, type ChannelMessage, type CharlaPort, type CharlaTalker, type GeneralChat } from "../services/charla";
@@ -53,25 +61,36 @@ import type { LevelService } from "../levels/service";
 import { stripNickTag } from "../levels/rules";
 import { RuleSet } from "../moderation/rules";
 import { LevelsDiscord } from "./levels";
-import { publicarPecados } from "../pecados/discord";
+import { marcadorPecados, perfilPecados, publicarPecados, type PecadosDeps } from "../pecados/discord";
 import { Comentarista } from "../pecados/comentarista";
+import { Vigia } from "../pecados/vigia";
+import { entregarPremio } from "../pecados/premios";
 import { loadPecados } from "../pecados/rules";
 import { BodasDiscord } from "./bodas";
 import { RuletaDiscord } from "./ruleta";
 import { SorteoDiscord } from "./sorteo";
 import { MercadoDiscord } from "./mercado";
 import { IntercambiosDiscord } from "./intercambios";
+import { NavidadDiscord } from "./navidad";
 import type { IntercambioService } from "../intercambios/service";
 import type { MercadoService } from "../mercado/service";
 import { PeleasDiscord } from "./peleas";
+import { LogrosDiscord } from "./logros";
+import { LogrosService, loadLogrosSettings } from "../logros/service";
 import { CarrerasDiscord } from "./carreras";
 import { NemesisDiscord } from "./nemesis";
+import { TribunalDiscord } from "./tribunal";
+import { loadTribunalSettings, TribunalService } from "../tribunal/service";
+import { PostulacionesDiscord } from "./postulaciones";
+import { loadPostulacionesSettings, PostulacionService } from "../postulaciones/service";
+import { sumarDias, SueldoMods } from "../postulaciones/sueldo";
 import type { NemesisService } from "../nemesis/service";
 import { TiendaDiscord } from "./tienda";
 import { toCardEquip } from "../coins/equip";
 import type { CardEquip } from "../levels/card";
 import { premiarPrestigio } from "../levels/prestigio";
 import { SalonDeLaFama } from "./salon";
+import { preguntasDuelo } from "../nemesis/juegos";
 import { TallerDiscord } from "./taller";
 import { FanartDiscord } from "./fanart";
 import { RedesStore } from "../fanart/redes";
@@ -86,6 +105,7 @@ import { textoDespedida } from "../services/despedidas";
 import { CumpleDiscord } from "./cumple";
 import type { CumpleService } from "../cumpleanos/service";
 import type { AjedrezPuente } from "../ajedrez/puente";
+import type { MemorizePuente } from "../celular/memorize-puente";
 import { pardonedFromLog, type MangoService } from "../services/mango";
 import { DayStats, papuText, serverText } from "../services/estadisticas";
 import type { ActividadTrivia } from "../trivia/actividad";
@@ -99,9 +119,14 @@ import type { TriviaService } from "../trivia/service";
 import type { RouletteService, SpinResult } from "../ruleta/service";
 import type { SorteoService } from "../sorteo/service";
 import type { PeleaService } from "../peleas/service";
+import type { RaidService } from "../peleas/raid-service";
+import type { NavidadService } from "../navidad/service";
 import type { CarreraService } from "../carreras/service";
 import type { Apostador } from "../carreras/images";
 import type { WeddingService } from "../bodas/service";
+import type { PensionService } from "../bodas/pension";
+import type { RenovacionService } from "../bodas/renovacion";
+import type { BeneficiosBoda } from "../bodas/beneficios";
 import type { ModerationSettings } from "../moderation/rules";
 import { isTrivialReply, mentionedBots, type ChatPort, type ConversationService } from "../services/conversation";
 import { pickImage, type ImageAttachment } from "../llm/image";
@@ -111,8 +136,19 @@ import { fillMentions, loadAnuncios, markAnuncio, mentionedUsernames, pendingAnu
 import { planWelcomeCleanup, type WelcomeMessage } from "../services/welcome-cleanup";
 import { dayKey, nextDayStart } from "../time";
 import { CHANNELS, channelKey, chunk, findTextChannel } from "./channels";
-import { commandsFor, contextMenusFor, STRIKE_MENU, WARN_MENU } from "./commands";
-import { TarjetaWeb } from "./tarjeta-web";
+import { commandsFor, contextMenusFor, entradaCelularTeto, globalesTeto, PREGUNTA_TETO, STRIKE_MENU, TETO_GLOBALES, WARN_MENU } from "./commands";
+import { Afuera, SOLO_PAPUS } from "./afuera";
+import { RetarAfuera } from "./retar";
+import { AfueraService, loadAfueraSettings } from "../afuera/service";
+import type { D1Query } from "../cloud/d1";
+
+/** Botón «📱 Abrir el celular» de los avisos de Neru (retos de ajedrez). */
+const CELULAR_BOTON = "celular:abrir";
+/** Botón «👀 Ver partida» del aviso de un reto de ajedrez (2 dic. 2026): `ajedrez:ver:<id de la partida>`. */
+const AJEDREZ_VER = "ajedrez:ver:";
+import { datosDibujo, TarjetaWeb } from "./tarjeta-web";
+import { equipadoActual } from "../coins/tarjeta-web";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /** GIFs de Neru (assets/neru), adjuntos debajo de sus avisos. */
@@ -127,6 +163,9 @@ const NERU_GIFS: Record<NeruGif, string> = {
  */
 export const SAFE_MENTIONS = { parse: ["users"] as const, repliedUser: true };
 
+/** Botones de la revisión de los Mods en #moderación (src/moderation/staff.ts). */
+const REVMOD = "revmod:";
+
 const INTENTS: Record<BotId, GatewayIntentBits[]> = {
   neru: [
     GatewayIntentBits.Guilds,
@@ -135,6 +174,8 @@ const INTENTS: Record<BotId, GatewayIntentBits[]> = {
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.AutoModerationConfiguration,
     GatewayIntentBits.AutoModerationExecution,
+    // Registro de auditoría: los silencios a mano de los 🛡️ Mod van a revisión en #moderación (8 dic. 2026).
+    GatewayIntentBits.GuildModeration,
     // Quien esta en voz con quien: XP por minuto en voz (niveles).
     GatewayIntentBits.GuildVoiceStates,
   ],
@@ -153,6 +194,11 @@ const INTENTS: Record<BotId, GatewayIntentBits[]> = {
   meiko: [GatewayIntentBits.Guilds],
   adachirei: [GatewayIntentBits.Guilds],
   ruko: [GatewayIntentBits.Guilds],
+  defoko: [GatewayIntentBits.Guilds],
+  momo: [GatewayIntentBits.Guilds],
+  kanon: [GatewayIntentBits.Guilds],
+  anon: [GatewayIntentBits.Guilds],
+  tei: [GatewayIntentBits.Guilds],
 };
 
 const STATUS: Record<BotId, string> = {
@@ -171,6 +217,11 @@ const STATUS: Record<BotId, string> = {
   meiko: "🎤 la primera en el escenario",
   adachirei: "🤖 procesando… procesando…",
   ruko: "🌓 acercándose",
+  defoko: "💜 con la configuración por defecto",
+  momo: "🍑 sirviendo té de durazno",
+  kanon: "🖤 revisando la tarea de Anon",
+  anon: "🤍 comiendo pan",
+  tei: "💗 mirando a Len (de lejitos)",
 };
 
 const HISTORY_LINES = 5;
@@ -181,7 +232,7 @@ const HEARTBEAT_MS = 60_000;
 const ACTIVIDAD_MS = 8_000;
 /** Pedidos de las apps del celular de Neru (Mi tarjeta, Tienda…): la página espera la respuesta. */
 const CELULAR_PEDIDOS_MS = 2_000;
-/** El mundo se revisa mas seguido: un @ a un Vocaloid espera respuesta en vivo. */
+/** El mundo se revisa mas seguido: un @ a un Vocaloid espera respuesta en vivo (descontinuado el 9 dic. 2026: main.ts ya no lo conecta). */
 const MUNDO_MS = 3_000;
 const CALENDAR_EVERY_MS = 60 * 60_000;
 const ROLES_SWEEP_MS = 60 * 60_000;
@@ -192,6 +243,8 @@ const FAREWELL_KEY = "farewell";
 export interface AppDeps {
   config: Config;
   db: Db;
+  /** D1 del worker (enlaces de la invitación para el celular fuera de Papus). */
+  d1?: D1Query | null;
   quota: Quota;
   /** Niveles por participacion (src/levels/): XP, cuota por nivel, apodo y tarjeta. */
   levels: LevelService;
@@ -224,8 +277,10 @@ export interface AppDeps {
   founders: FounderSettings | null;
   /** Rol que Teto da a cada Papu al entrar (null = ninguno). */
   everyoneRole: string | null;
-  /** Rol de los Mods (dan machetazos y advertencias con Neru, como GyroP; null = sin Mods). */
+  /** Rol de los Mods (solo moderación: machetazos, advertencias y silencios, con revisión; null = sin Mods). */
   modRole?: string | null;
+  /** Rol 👑 Admin (todos los comandos de GyroP y el registro de moderación; 8 dic. 2026). */
+  adminRole?: string | null;
   /** Rol de adorno de quien GyroP perdono de un machetazo (🔪 Sobreviviente; null = no se da). */
   survivorRole?: { rol: string; color: string } | null;
   /** Mango9374, el que imita a un Papu real (src/services/mango.ts; null = sin token, no se conecta). */
@@ -234,6 +289,12 @@ export interface AppDeps {
   vitrina: Map<string, string>;
   /** Bodas con las Vocaloids (src/bodas/; null = desactivadas). */
   weddings?: WeddingService | null;
+  /** Pensión por divorcio (src/bodas/pension.ts, 1 dic. 2026; null = divorcio gratis). */
+  pensiones?: PensionService | null;
+  /** Renovación de votos (src/bodas/renovacion.ts, 3 dic. 2026). */
+  renovaciones?: RenovacionService | null;
+  /** Beneficios de boda (src/bodas/beneficios.ts, 1 dic. 2026). */
+  beneficios?: BeneficiosBoda | null;
   /** Ruleta de los Papus (src/ruleta/; null = desactivada). */
   roulette?: RouletteService | null;
   /** Trivia de los Papus (src/trivia/; null = desactivada). */
@@ -248,6 +309,10 @@ export interface AppDeps {
   sorteo?: SorteoService | null;
   /** 1vs1 de los Vocaloids con apuestas de Shaulitas (src/peleas/; null = desactivado). */
   peleas?: PeleaService | null;
+  /** Raid de jefe (src/peleas/raid-service.ts; 28 nov. 2026; null = apagada). */
+  raids?: RaidService | null;
+  /** Cajitas sorpresa de Navidad (config/navidad.json, 10 dic. 2026); null = apagadas. */
+  navidad?: NavidadService | null;
   /** Carreras de los Vocaloids con apuestas mutuas (src/carreras/; null = desactivado). PLAN §3.14. */
   carreras?: CarreraService | null;
   /** Ruleta de Némesis: ruleta rusa entre dos Papus con Shaulitas (src/nemesis/; null = desactivada). */
@@ -258,6 +323,8 @@ export interface AppDeps {
   cumple?: CumpleService | null;
   /** Ajedrez del celular: apuestas y avisos de Neru (src/ajedrez/puente.ts; null = sin Cloudflare o sin tienda). */
   ajedrez?: AjedrezPuente | null;
+  /** Retos del Memorize del celular: apuestas y avisos de Neru (src/celular/memorize-puente.ts; 28 nov. 2026). */
+  memorizeRetos?: MemorizePuente | null;
   /** Mercado negro: consumibles con Shaulitas (src/mercado/; null = desactivado). */
   mercado?: MercadoService | null;
   /** Intercambios entre Papus (src/intercambios/; null = desactivados). */
@@ -275,6 +342,10 @@ export class PapusApp {
   readonly clients: Record<BotId, Client>;
   private readonly botByUserId = new Map<string, BotId>();
   private guild!: Guild;
+  /** Papus fuera del servidor: la app de Teto instalada en la cuenta (plan del 10 dic. 2026). */
+  private afuera?: Afuera;
+  /** Ruleta de Némesis amistosa fuera de Papus (/retar). */
+  private retar?: RetarAfuera;
   private ownerId: string | null;
   private conversation!: ConversationService;
   private moderation!: ModerationService;
@@ -283,6 +354,10 @@ export class PapusApp {
   private actividadTimer: ReturnType<typeof setInterval> | null = null;
   private celularTimer: ReturnType<typeof setInterval> | null = null;
   private ajedrezTimer: ReturnType<typeof setInterval> | null = null;
+  private supremoTimer: ReturnType<typeof setInterval> | null = null;
+  /** Logros (28 nov. 2026): /logros y la revisión cada 10 min. */
+  private logros: LogrosDiscord | null = null;
+  private logrosTimer: ReturnType<typeof setInterval> | null = null;
   private celularPedidosTimer: ReturnType<typeof setInterval> | null = null;
   private mundoTimer: ReturnType<typeof setInterval> | null = null;
   private rolesTimer: ReturnType<typeof setInterval> | null = null;
@@ -294,9 +369,18 @@ export class PapusApp {
   private ambientTimer: ReturnType<typeof setInterval> | null = null;
   private adivinanzas: AdivinanzasService | null = null;
   private adivinanzasTimer: ReturnType<typeof setInterval> | null = null;
+  private navidad: NavidadDiscord | null = null;
+  private navidadTimer: ReturnType<typeof setInterval> | null = null;
   private levels!: LevelsDiscord;
   /** Desafío semanal de los 7 pecados (config/pecados.json). */
   private readonly pecados = loadPecados();
+  /** Comentarios de los anfitriones de los 7 pecados (src/pecados/vigia.ts). */
+  private vigia: Vigia | null = null;
+  /** Biografías del evento de los pecados y las de siempre (content/perfiles-pecados.json y content/perfiles.json). */
+  private readonly biosPecados = {
+    evento: JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../content/perfiles-pecados.json"), "utf8")) as Record<string, string>,
+    base: JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../content/perfiles.json"), "utf8")) as Record<string, string>,
+  };
   private bodas: BodasDiscord | null = null;
   private ruleta: RuletaDiscord | null = null;
   private trivia: TriviaDiscord | null = null;
@@ -308,6 +392,12 @@ export class PapusApp {
   /** Emojis de la aplicación de Teto (nombre → "<:x:id>"): las caras de los corredores de las carreras. */
   private appEmojis = new Map<string, string>();
   private nemesis: NemesisDiscord | null = null;
+  private tribunal: TribunalDiscord | null = null;
+  private postulaciones: PostulacionesDiscord | null = null;
+  /** Sueldo semanal de los 🛡️ Mod (config/postulaciones.json `sueldo`). */
+  private sueldoMods: SueldoMods | null = null;
+  /** Insignia de la colección para Mods y admins (config/postulaciones.json `insignia`). */
+  private insigniaMod: string | null = null;
   private tienda: TiendaDiscord | null = null;
   private cumple: CumpleDiscord | null = null;
   /** Taller de los Papus: /aportar (PLAN §2; necesita las membresías). */
@@ -332,11 +422,14 @@ export class PapusApp {
         ? new MangoDiscord({
             service: d.mango,
             token: d.config.mangoToken,
+            guildId: d.config.guildId,
             db: d.db,
             owners: d.owners,
             stats: { papu: (id) => papuText(this.dayStats.papu(id), names), server: () => serverText(this.dayStats.server()) },
             report: (t) => this.report(t),
             log: d.log,
+            casado: (id) => d.weddings?.weddingOf(id)?.bot === "mango",
+            otrosBotones: async (i) => (await this.bodas?.button(i)) ?? false,
           })
         : null;
   }
@@ -358,6 +451,12 @@ export class PapusApp {
     const mangoUp = await this.mango?.start().then(() => true, (e) => (logError("Mango9374", e), false));
 
     this.guild = await this.clients.neru.guilds.fetch(config.guildId);
+    this.afuera = new Afuera({ db: this.d.db, guild: () => this.guild, timeZone: config.quotaTimeZone, tetoAppId: () => this.clients.teto.application?.id ?? null, d1: this.d.d1 });
+    try {
+      this.retar = new RetarAfuera({ service: new AfueraService({ db: this.d.db, settings: loadAfueraSettings() }), afuera: this.afuera, log: this.d.log });
+    } catch (e) {
+      logError("/retar (config/afuera.json)", e);
+    }
     await this.guild.channels.fetch();
     this.ownerId ??= this.guild.ownerId;
     this.d.owners.add(this.guild.ownerId);
@@ -389,14 +488,17 @@ export class PapusApp {
       // Objetos de las Shaulitas en la tarjeta y bono por subir de nivel (PLAN §3.6).
       equipment: this.d.coins ? (userId) => this.cardEquip(userId) : undefined,
       onLevelUp: this.d.coins ? (change) => void this.d.coins!.onLevelChange(change) : undefined,
+      // 10 Shaulitas por nivel subido el 23 nov. (decisión de GyroP al recalcular el rendimiento del día).
+      remunerar: this.d.coins ? (id, n) => void this.d.coins!.adjust(id, "monedas", n * 10, `remuneración: ${n} niveles del 23 nov.`) : undefined,
       membresia: (roles) => marcoDe(this.d.membresias?.nivel(roles)),
       presentador: () => this.presentadorRanking(),
-      despuesDelRanking: (channelId, day) =>
-        publicarPecados(
-          { db: this.d.db, settings: this.pecados, phrases: this.d.phrases, timeZone: config.quotaTimeZone, sendable: (bot, id) => this.sendable(bot, id), report: (t) => this.report(t), log: this.d.log },
-          channelId,
-          day,
-        ),
+      // Ranking ancho y de la trivia (GyroP, 23 nov. 2026).
+      rankings: {
+        monedas: this.d.coins ? () => this.d.coins!.topMonedas() : undefined,
+        coleccion: this.d.coins ? () => this.d.coins!.topColeccion() : undefined,
+        trivia: this.d.trivia ? (l) => this.d.trivia!.topAciertos(l) : undefined,
+      },
+      despuesDelRanking: (channelId, day) => publicarPecados(this.pecadosDeps(), channelId, day),
       premioPrestigio: this.d.coins ? (userId, stars) => premiarPrestigio(this.d.levels.settings, this.d.coins!, this.d.membresias ?? null, userId, stars) : undefined,
       log: this.d.log,
     });
@@ -414,11 +516,30 @@ export class PapusApp {
         log: this.d.log,
       });
       this.d.coins.onGain = (userId, cantidad, motivo) => comentarista.onGain(userId, cantidad, motivo);
+      // Los demás anfitriones comentan lo que pasa en su semana (src/pecados/vigia.ts), con los mismos topes.
+      const coins = this.d.coins;
+      this.vigia = new Vigia({
+        db: this.d.db,
+        settings: this.pecados,
+        phrases: this.d.phrases,
+        timeZone: config.quotaTimeZone,
+        canal: (nombre) => findTextChannel(this.guild, nombre)?.id ?? null,
+        esBot: (userId) => Object.values(this.clients).some((c) => c.user?.id === userId) || this.mango?.client.user?.id === userId,
+        usarTope: (userId) => comentarista.usarTope(userId),
+        objeto: (id) => coins.byId.get(id)?.nombre ?? this.d.mercado?.byId.get(id)?.nombre ?? id,
+        sendable: (bot, channelId) => this.sendable(bot, channelId),
+        log: this.d.log,
+      });
     }
     if (this.d.weddings) {
       this.bodas = new BodasDiscord({
         ambient: (e) => this.ambientEvent(e),
         weddings: this.d.weddings,
+        pensiones: this.d.pensiones ?? null,
+        beneficios: this.d.beneficios ?? null,
+        renovaciones: this.d.renovaciones ?? null,
+        objetoNombre: (id) => this.d.coins?.catalog.find((o) => o.id === id)?.nombre ?? null,
+        monedas: this.d.coins ? (userId, n, motivo) => void this.d.coins!.adjust(userId, "monedas", n, motivo) : undefined,
         levels: this.d.levels,
         levelsDiscord: this.levels,
         quota: this.d.quota,
@@ -430,6 +551,10 @@ export class PapusApp {
         isStaff: (userId) => this.isStaff(userId),
         lanzar: this.lanzarPort(),
         sobreTematico: this.d.coins ? (userId, bot) => this.d.coins!.regalarTematicoDe(userId, bot) : undefined,
+        sake: () => {
+          const o = this.d.mercado?.byEfecto("sake");
+          return o ? { emoji: o.emoji, nombre: o.nombre } : null;
+        },
         clients: mangoUp ? { ...this.clients, mango: this.mango!.client } : this.clients,
         guild: () => this.guild,
         sendable: async (bot, channelId) => {
@@ -470,6 +595,7 @@ export class PapusApp {
         sendable: (bot, channelId) => this.sendable(bot, channelId),
         report: (text) => this.report(text),
         log: this.d.log,
+        afuera: this.afuera,
       });
     }
     if (this.d.sorteo) {
@@ -481,6 +607,7 @@ export class PapusApp {
         characters: this.d.characters,
         online: config.activeBots,
         owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
         guild: () => this.guild,
         sendable: (bot, channelId) => this.sendable(bot, channelId),
         report: (text) => this.report(text),
@@ -501,6 +628,7 @@ export class PapusApp {
         sendable: (bot, channelId) => this.sendable(bot, channelId),
         report: (text) => this.report(text),
         timeZone: config.quotaTimeZone,
+        raids: this.d.raids ?? null,
         // Cara de cada luchador en el marcador (los emojis de las carreras: aplicación de Teto o del servidor).
         cara: (id) => {
           const nombre = this.d.carreras?.settings.corredores[id]?.emoji;
@@ -536,11 +664,48 @@ export class PapusApp {
         log: this.d.log,
       });
     }
+    // Postulaciones a Mod (config/postulaciones.json, 8 dic. 2026): todo lo atiende Neru; el rol lo da Teto.
+    const postuSettings = loadPostulacionesSettings();
+    if (postuSettings.sueldo?.activo && this.d.coins) this.sueldoMods = new SueldoMods({ db: this.d.db, settings: postuSettings.sueldo, timeZone: config.quotaTimeZone });
+    this.insigniaMod = this.d.coins && postuSettings.insignia ? postuSettings.insignia : null;
+    if (postuSettings.activo) {
+      this.postulaciones = new PostulacionesDiscord({
+        service: new PostulacionService({ db: this.d.db, settings: postuSettings }),
+        levels: this.d.levels,
+        machetazos: (userId) => this.d.strikes.active(userId),
+        owners: this.d.owners,
+        isAdmin: (userId) => this.isStaff(userId),
+        enEquipo: async (userId) => (await this.rango(userId)) !== null,
+        modRole: this.d.modRole ?? null,
+        clients: { teto: this.clients.teto, neru: this.clients.neru },
+        guild: () => this.guild,
+        report: (text) => this.report(text),
+        log: this.d.log,
+      });
+    }
+    // Tribunal de Gallerian (config/tribunal.json, 23 nov. 2026): solo con la tienda (Shaulitas).
+    const tribunalSettings = this.d.coins ? loadTribunalSettings() : null;
+    if (this.d.coins && tribunalSettings?.activo) {
+      this.tribunal = new TribunalDiscord({
+        svc: new TribunalService({ db: this.d.db, settings: tribunalSettings, coins: this.d.coins }),
+        phrases: this.d.phrases,
+        guild: () => this.guild,
+        sendable: (channelId, bot) => this.sendable(bot, channelId),
+        botUserId: (bot) => this.clients[bot]?.user?.id,
+        owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
+        timeZone: config.quotaTimeZone,
+        report: (text) => this.report(text),
+        log: this.d.log,
+      });
+    }
     if (this.d.nemesis) {
       this.nemesis = new NemesisDiscord({
         ambient: (e) => this.ambientEvent(e),
         membresia: (roles) => marcoDe(this.d.membresias?.nivel(roles)),
         svc: this.d.nemesis,
+        // Duelo de trivia (23 nov. 2026): las preguntas salen del banco de /trivia.
+        preguntasDuelo: (n) => preguntasDuelo(this.d.trivia?.banco() ?? [], n),
         phrases: this.d.phrases,
         owners: this.d.owners,
         isStaff: (userId) => this.isStaff(userId),
@@ -610,6 +775,7 @@ export class PapusApp {
         phrases: this.d.phrases,
         db: this.d.db,
         owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
         clients: this.clients,
         online: config.activeBots,
         membresias: this.d.membresias!,
@@ -619,6 +785,8 @@ export class PapusApp {
               store: this.d.levels.store,
               cardData: (userId) => this.levels.cardData(userId),
               founder: (userId) => this.d.coins!.founderNumber(userId),
+              tituloPropio: (userId) => this.tituloPropio(userId),
+              maxInsignias: (userId) => this.maxInsignias(userId),
               base: this.d.tarjetaWeb.base,
               clave: this.d.tarjetaWeb.clave,
               log: (msg) => this.d.log(`⚠️ ${msg}`),
@@ -641,6 +809,7 @@ export class PapusApp {
         phrases: this.d.phrases,
         db: this.d.db,
         owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
         clients: this.clients,
         online: config.activeBots,
         guild: () => this.guild,
@@ -648,6 +817,9 @@ export class PapusApp {
         report: (text) => this.report(text),
         log: this.d.log,
       });
+      const mercado = this.mercado;
+      // Micrófono de Meiko y regalo de Rin y Len bajo el GIF de la ruleta (GyroP, 10 dic. 2026).
+      if (this.ruleta) this.ruleta.botonesConsumibles = (userId) => mercado.botonesRuleta(userId);
     }
     if (this.d.intercambios && this.d.coins) {
       this.intercambios = new IntercambiosDiscord({
@@ -658,6 +830,7 @@ export class PapusApp {
         mercado: this.d.mercado ?? null,
         phrases: this.d.phrases,
         owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
         clients: this.clients,
         guild: () => this.guild,
         sendable: (bot, channelId) => this.sendable(bot, channelId),
@@ -666,6 +839,37 @@ export class PapusApp {
         botName: (bot) => this.d.characters[bot].displayName,
         log: this.d.log,
       });
+    }
+    // Cajitas sorpresa de Navidad (10 dic. 2026): /cajas, regalos bajo el árbol, Nochebuena, misiones y raid.
+    if (this.d.navidad) {
+      const nav = new NavidadDiscord({
+        navidad: this.d.navidad,
+        levels: this.d.levels,
+        phrases: this.d.phrases,
+        owners: this.d.owners,
+        guild: () => this.guild,
+        sendable: (bot, channelId) => this.sendable(bot, channelId),
+        activos: () => new Set(this.d.config.activeBots),
+        publicarForo: async (bot, canal, titulo, etiquetas, texto) => {
+          if (!this.d.config.activeBots.includes(bot)) return null;
+          const f = this.guild.channels.cache.find((c) => c.type === ChannelType.GuildForum && channelKey(c.name) === channelKey(canal));
+          const ch = f ? await this.clients[bot].channels.fetch(f.id) : null;
+          if (!ch || ch.type !== ChannelType.GuildForum) return null;
+          const appliedTags = ch.availableTags.filter((t) => etiquetas.includes(t.name)).map((t) => t.id);
+          const th = await ch.threads.create({ name: titulo, appliedTags, message: { content: texto, allowedMentions: { parse: [] } } });
+          return th.id;
+        },
+        // Regalar puede cumplir la misión de la ruleta: Teto avisa ahí mismo.
+        actividad: (userId, channelId) => void this.ruleta?.onActivity(userId, { channelId: channelId ?? undefined }).catch((e) => logError("misiones de ruleta (cajitas)", e)),
+        report: (text) => this.report(text),
+        log: this.d.log,
+      });
+      this.navidad = nav;
+      if (this.ruleta) this.ruleta.cajaPorMisiones = (userId, n) => nav.porMisiones(userId, n);
+      if (this.peleas?.raids) this.peleas.raids.alAcertar = (ids) => nav.porRaid(ids);
+      this.navidadTimer = setInterval(() => {
+        if (!this.stopping) void nav.tick().catch((e) => logError("cajitas de Navidad", e));
+      }, 60_000);
     }
     // Machetazo de Neru: se pierde la XP del dia (queda anotada para devolverla al perdonar).
     this.d.strikes.onAdd = (userId, now) => {
@@ -678,6 +882,8 @@ export class PapusApp {
     };
 
     await this.registerCommands();
+    // Invitaciones permanentes (general y de Némesis) y enlaces para el celular fuera de Papus.
+    void this.afuera?.preparar().catch((e) => logError("invitaciones de afuera", e));
     await this.syncAutoMod();
     this.wireEvents();
     if (mangoUp) void this.mango!.syncProfile(this.guild).catch((e) => logError("perfil de Mango9374", e));
@@ -748,16 +954,30 @@ export class PapusApp {
       celular.onChange = (change) => this.levels.handle(change, {});
       celular.perfil = async (userId) => {
         if (!(await this.guild.members.fetch(userId).catch(() => null))) return null;
-        return { shaulitas: this.d.coins?.wallet(userId).monedas ?? 0, tarjeta: await this.levels.cardPng(userId) };
+        const tarjeta = await this.levels.cardPng(userId);
+        // Para dibujarla animada en el teléfono (10 dic. 2026), con los mismos datos que el editor; si algo falla, solo el PNG.
+        const coins = this.d.coins;
+        const dibujo = coins
+          ? await (async () => ({
+              datos: await datosDibujo(
+                { cardData: (id) => this.levels.cardData(id), founder: (id) => coins.founderNumber(id), tituloPropio: (id) => this.tituloPropio(id) },
+                userId,
+              ),
+              equipado: equipadoActual(coins, userId, this.d.levels.store.get(userId).card.lado),
+              maxInsignias: await this.maxInsignias(userId).catch(() => 3),
+            }))().catch(() => undefined)
+          : undefined;
+        return { shaulitas: coins?.wallet(userId).monedas ?? 0, tarjeta, dibujo };
       };
       const apps = new AppsCelular({
         coins: this.d.coins ?? null,
         store: this.d.levels.store,
-        cardData: (userId) => this.levels.cardData(userId),
-        founder: (userId) => this.d.coins?.founderNumber(userId) ?? null,
+        editorTarjeta: this.tienda ? (userId) => this.tienda!.abrirEditor(userId) : undefined,
         mercado: this.mercado,
         tienda: this.tienda,
         comercio: this.intercambios,
+        // Los logros se arman después (al conectar): se leen en el momento del pedido.
+        logros: { celularEstado: (userId) => (this.logros ? this.logros.celularEstado(userId) : { categorias: [], logros: [], premios: {} }) },
         ruleta: this.ruleta
           ? {
               celularEstado: (userId) => this.ruleta!.celularEstado(userId),
@@ -776,10 +996,7 @@ export class PapusApp {
           },
           donar: (fromId, toId, n) => this.donarDesdeCelular(fromId, toId, n),
         },
-        buscarPapus: async (q) => {
-          const found = await this.guild.members.search({ query: q, limit: 15 }).catch(() => null);
-          return found ? [...found.values()].filter((m) => !m.user.bot).map((m) => ({ id: m.id, nombre: stripNickTag(m.displayName) })) : [];
-        },
+        buscarPapus: (q) => this.buscarPapus(q),
       });
       celular.manejar = (p) => apps.manejar(p);
       // Pedidos de las apps (Mi tarjeta…): vuelta rápida, para que la página no espere.
@@ -803,22 +1020,107 @@ export class PapusApp {
           .finally(() => (busy = false));
       }, ACTIVIDAD_MS);
     }
-    if (this.d.ajedrez) {
-      // Ajedrez (celular de Neru): cada 5 s Neru cobra y paga las apuestas y avisa retos y resultados en #general.
+    if (this.d.coins) {
+      // «Fan supremo» (23 nov. 2026): al arrancar y cada 10 min, la insignia a quien juntó todos los objetos de un
+      // Vocaloid; Teto lo celebra en #general (frase fija). Al arrancar también entrega las que ya correspondían.
+      const coins = this.d.coins;
+      const revisar = async () => {
+        const general = findTextChannel(this.guild, CHANNELS.general);
+        for (const userId of coins.conInventario()) {
+          for (const p of coins.revisarSupremos(userId)) {
+            const vocaloid = (this.d.characters as Record<string, { displayName: string } | undefined>)[p]?.displayName ?? p;
+            this.d.log(`👑 Fan supremo de ${vocaloid}: ${userId}`);
+            if (general)
+              await (await this.sendable("teto", general.id)).send({ content: this.d.phrases.pick("teto", "fan_supremo", { papu: `<@${userId}>`, vocaloid }), allowedMentions: { users: [userId] } });
+          }
+        }
+      };
+      void revisar().catch((e) => logError("fan supremo", e));
+      this.supremoTimer = setInterval(() => void revisar().catch((e) => logError("fan supremo", e)), 10 * 60_000);
+    }
+    // Logros (config/logros.json, 28 nov. 2026): métricas de la base y contadores del celular; premios en Shaulitas.
+    const logrosSettings = loadLogrosSettings();
+    if (logrosSettings.activo) {
+      const members = () => this.guild.members.cache;
+      const servicio = new LogrosService({
+        db: this.d.db,
+        settings: logrosSettings,
+        niveles: () => {
+          const out = new Map<string, { nivel: number; prestigio: number }>();
+          for (const r of this.d.db.prepare("SELECT user_id FROM niveles").all() as { user_id: string }[]) {
+            const l = this.d.levels.level(r.user_id);
+            out.set(r.user_id, { nivel: l.level, prestigio: l.prestige });
+          }
+          return out;
+        },
+        coleccion: this.d.coins ? () => this.d.coins!.topColeccion(100_000) : undefined,
+        shaulitas: this.d.coins ? () => this.d.coins!.topMonedas(100_000) : undefined,
+        pagar: this.d.coins ? (userId, n, motivo) => void this.d.coins!.adjust(userId, "monedas", n, motivo) : undefined,
+        cuenta: (userId) => {
+          const mb = members().get(userId);
+          return !!mb && !mb.user.bot && this.d.levels.ranked(userId);
+        },
+      });
+      this.logros = new LogrosDiscord({
+        logros: servicio,
+        db: this.d.db,
+        guild: () => this.guild,
+        sendable: (bot, channelId) => this.sendable(bot, channelId),
+        report: (text) => this.report(text),
+        papus: () => members().filter((m) => !m.user.bot).size,
+        log: this.d.log,
+      });
+      if (this.d.celular) this.d.celular.onPremio = (userId, juego) => servicio.contar(userId, juego);
+      const logros = this.logros;
+      let ocupadoL = false;
+      const vuelta = () => {
+        if (ocupadoL || this.stopping) return;
+        ocupadoL = true;
+        void logros
+          .revisar()
+          .catch((e) => logError("logros", e))
+          .finally(() => (ocupadoL = false));
+      };
+      // La primera vuelta espera a que esté la caché de miembros (el repaso de la hora la llena).
+      setTimeout(vuelta, 2 * 60_000);
+      this.logrosTimer = setInterval(vuelta, 10 * 60_000);
+    }
+    if (this.d.ajedrez || this.d.memorizeRetos) {
+      // Ajedrez y retos del Memorize (celular de Neru): cada 5 s Neru cobra y paga las apuestas y avisa retos y
+      // resultados en #general.
       const ajedrez = this.d.ajedrez;
+      const memo = this.d.memorizeRetos;
       let ocupadoAj = false;
       this.ajedrezTimer = setInterval(() => {
         if (ocupadoAj || this.stopping) return;
         ocupadoAj = true;
-        void ajedrez
-          .tick()
+        void Promise.all([
+          ajedrez?.tick().catch((e) => (logError("ajedrez", e), [])) ?? [],
+          memo?.tick().catch((e) => (logError("retos del Memorize", e), [])) ?? [],
+        ])
+          .then((l) => l.flat())
           .then(async (avisos) => {
             const general = avisos.length ? findTextChannel(this.guild, CHANNELS.general) : null;
             if (!general) return;
             const ch = await this.sendable("neru", general.id);
-            for (const a of avisos) await ch.send({ content: a.texto, allowedMentions: { users: a.menciones } });
+            for (const a of avisos)
+              await ch.send({
+                content: a.texto,
+                allowedMentions: { users: a.menciones },
+                // Reto: botón que abre el celular (pedido de GyroP, 22 nov. 2026).
+                // Y «Ver partida» para los que quieren mirarla (2 dic. 2026).
+                components:
+                  a.tipo === "reto"
+                    ? [
+                        new ActionRowBuilder<ButtonBuilder>().addComponents(
+                          new ButtonBuilder().setCustomId(CELULAR_BOTON).setStyle(ButtonStyle.Primary).setLabel("Abrir el celular").setEmoji("📱"),
+                          ...("partida" in a && a.partida ? [new ButtonBuilder().setCustomId(`${AJEDREZ_VER}${a.partida}`).setStyle(ButtonStyle.Secondary).setLabel("Ver partida").setEmoji("👀")] : []),
+                        ),
+                      ]
+                    : [],
+              });
           })
-          .catch((e) => logError("ajedrez", e))
+          .catch((e) => logError("avisos del celular", e))
           .finally(() => (ocupadoAj = false));
       }, 5000);
     }
@@ -911,6 +1213,10 @@ export class PapusApp {
     await this.report(`✅ Bots en línea (${[...config.activeBots, ...(mangoUp ? ["mango9374"] : [])].join(", ")}).`);
     // Tienda de Shaulitas: emojis, paquete de fundadores, menu fijado y vitrina del dia.
     void this.tienda?.start().catch((e) => logError("tienda", e));
+    // Insignia «Mod del servidor» a quien ya tenga el rol (8 dic. 2026).
+    void this.todosLosMiembros()
+      .then((ms) => ms.forEach((m) => this.darInsigniaMod(m)))
+      .catch((e) => logError("insignia de Mod", e));
     // 1vs1: lo apostado en una pelea que quedo a medias (reinicio) se devuelve.
     void this.peleas?.start().catch((e) => logError("peleas", e));
     // Carreras: las caras de los corredores (emojis de la aplicación de Teto) y lo apostado en una carrera a medias.
@@ -918,6 +1224,7 @@ export class PapusApp {
       .then(() => this.carreras?.start())
       .catch((e) => logError("carreras", e));
     void this.nemesis?.start().catch((e) => logError("ruleta de Némesis", e));
+    void this.tribunal?.start().catch((e) => logError("Tribunal de Gallerian", e));
     // Mercado negro: rol del aviso y el mensaje de Neru (abre una hora al dia, a una hora sorpresa).
     void this.mercado?.start().catch((e) => logError("mercado negro", e));
     // Intercambios: el canal #centro-de-comercio (con su modo lento) y las ofertas vencidas.
@@ -937,6 +1244,8 @@ export class PapusApp {
     if (this.actividadTimer) clearInterval(this.actividadTimer);
     if (this.celularTimer) clearInterval(this.celularTimer);
     if (this.ajedrezTimer) clearInterval(this.ajedrezTimer);
+    if (this.supremoTimer) clearInterval(this.supremoTimer);
+    if (this.logrosTimer) clearInterval(this.logrosTimer);
     if (this.celularPedidosTimer) clearInterval(this.celularPedidosTimer);
     if (this.mundoTimer) clearInterval(this.mundoTimer);
     if (this.rolesTimer) clearInterval(this.rolesTimer);
@@ -945,9 +1254,11 @@ export class PapusApp {
     if (this.chatTimer) clearInterval(this.chatTimer);
     if (this.ambientTimer) clearInterval(this.ambientTimer);
     if (this.adivinanzasTimer) clearInterval(this.adivinanzasTimer);
+    if (this.navidadTimer) clearInterval(this.navidadTimer);
     this.peleas?.stop();
     this.carreras?.stop();
     this.nemesis?.stop();
+    this.tribunal?.stop();
     await this.farewell().catch((e) => logError("despedida", e));
     this.touchLastSeen();
     await Promise.all([...this.d.config.activeBots.map((id) => this.clients[id].destroy()), this.mango?.stop()]);
@@ -1056,9 +1367,28 @@ export class PapusApp {
     if (!this.stopping) void this.peleas?.tick().catch((e) => logError("pelea automática", e));
     if (!this.stopping) void this.carreras?.tick().catch((e) => logError("carrera automática", e));
     if (!this.stopping) void this.nemesis?.tick().catch((e) => logError("ruleta de Némesis", e));
+    if (!this.stopping) void this.tribunal?.tick().catch((e) => logError("Tribunal de Gallerian", e));
     if (!this.stopping) void this.mercado?.tick().catch((e) => logError("mercado negro", e));
+    if (!this.stopping) void this.pagarSueldos().catch((e) => logError("sueldo de los Mods", e));
     if (!this.stopping) void this.intercambios?.tick().catch((e) => logError("intercambios", e));
     if (!this.stopping) void this.levels.publishDailyRanking().catch((e) => logError("ranking del día", e));
+    if (!this.stopping) void this.marcadorPecados().catch((e) => logError("marcador de los pecados", e));
+    if (!this.stopping) void this.vigia?.tick().catch((e) => logError("comentarios de los pecados", e));
+    if (!this.stopping)
+      void perfilPecados({
+        db: this.d.db,
+        settings: this.pecados,
+        timeZone: this.d.config.quotaTimeZone,
+        bios: this.biosPecados,
+        setPerfil: async (bot, perfil) => {
+          const client = this.clients[bot];
+          if (!client?.user) throw new Error(`${bot} no está conectado`);
+          const png = (file: string) => `data:image/png;base64,${readFileSync(path.resolve(import.meta.dirname, "../..", file)).toString("base64")}`;
+          await client.rest.patch(Routes.user(), { body: { avatar: png(perfil.avatar), ...(perfil.banner ? { banner: png(perfil.banner) } : {}) } });
+          if (perfil.bio) await client.rest.patch(Routes.currentApplication(), { body: { description: perfil.bio } });
+        },
+        log: this.d.log,
+      }).catch((e) => logError("perfil del anfitrión de los pecados", e));
     if (!this.stopping) void this.cumple?.tick().catch((e) => logError("cumpleaños", e));
     if (gap < HEARTBEAT_MS * 3) return;
     this.d.log(`El PC despertó tras ${Math.round(gap / 60_000)} min de suspensión`);
@@ -1097,6 +1427,8 @@ export class PapusApp {
       report: (text) => this.report(text),
     });
     this.clients.teto.on(Events.ThreadCreate, (t, nuevo) => void this.fanart?.onThreadCreate(t, nuevo).catch((e) => logError("fanart nuevo", e)));
+    // Silencios a mano de los 🛡️ Mod (timeout de Discord) → revisión en #moderación. Neru necesita «Ver el registro de auditoría».
+    neru.on(Events.GuildAuditLogEntryCreate, (entry, guild) => void this.onAuditLog(entry, guild).catch((e) => logError("registro de auditoría", e)));
     neru.on(Events.AutoModerationActionExecution, (exec) => {
       if (exec.action.type !== AutoModerationActionType.BlockMessage || exec.guild.id !== this.guild.id) return;
       const ruleName = exec.autoModerationRule?.name ?? "AutoMod";
@@ -1106,7 +1438,10 @@ export class PapusApp {
     });
     this.clients.teto.on(Events.GuildMemberAdd, (member) => {
       if (member.user.bot || member.guild.id !== this.guild.id) return;
-      void this.welcome([member.id]).catch((e) => logError("bienvenida", e));
+      void this.welcome([member.id])
+        .catch((e) => logError("bienvenida", e))
+        .then(() => this.entradaAfuera(member))
+        .catch((e) => logError("premios de afuera al entrar", e));
       void this.grantEveryone([member.id]).catch((e) => logError("rol Papu", e));
     });
     // #despedidas (idea de Flor_fino; GyroP, 18 nov. 2026): Teto avisa quién se fue, con frase fija.
@@ -1121,6 +1456,8 @@ export class PapusApp {
       // Rol de membresia nuevo: su insignia permanente para la tarjeta (pedido de GyroP, 31 oct. 2026).
       if (!member.user.bot && member.guild.id === this.guild.id && member.roles.cache.size > old.roles.cache.size)
         void this.tienda?.membershipBadges(member.id, member.roles.cache.map((r) => r.name)).catch((e) => logError("insignia de membresía", e));
+      // Rol 🛡️ Mod o 👑 Admin nuevo: su insignia «Mod del servidor», para siempre (8 dic. 2026).
+      if (!member.user.bot && member.guild.id === this.guild.id && member.roles.cache.size > old.roles.cache.size) this.darInsigniaMod(member);
       const f = this.d.founders;
       if (!f || member.user.bot || member.guild.id !== this.guild.id || !founderWindowOpen(f, Date.now())) return;
       if (needsFounder(f, member.roles.cache.map((r) => r.name))) void this.grantFounders([member.id]).catch((e) => logError("Fundador", e));
@@ -1129,17 +1466,47 @@ export class PapusApp {
       this.clients[id].on(Events.InteractionCreate, (i) => {
         if (i.isChatInputCommand()) void this.onCommand(id, i).catch((e) => logError(`comando /${i.commandName}`, e));
         else if (i.isAutocomplete() && (i.commandName === "pelea" || i.commandName === "aportar")) void this.peleas?.autocomplete(i).catch((e) => logError("autocompletar /pelea", e));
-        else if (i.isButton())
-          void (async () => (await this.trivia?.button(i)) || (await this.bodas?.button(i)) || (await this.ruleta?.button(i)) || (await this.sorteo?.button(i)) || (await this.peleas?.button(i)) || (await this.carreras?.button(i)) || (await this.nemesis?.button(i)) || (await this.mercado?.button(i)) || (await this.intercambios?.button(i)) || (await this.tienda?.button(i)) || (await this.taller?.button(i)) || (await this.fanart?.button(i)) || (await this.levels.button(i)))().catch((e) => logError(`botón ${i.customId}`, e));
-        else if (i.isUserSelectMenu()) void (async () => (await this.sorteo?.userSelect(i)) || (await this.mercado?.userSelect(i)) || (await this.intercambios?.userSelect(i)))().catch((e) => logError(`menú ${i.customId}`, e));
+        else if (id === "neru" && i.isButton() && i.customId === CELULAR_BOTON)
+          // «📱 Abrir el celular» del aviso de un reto de ajedrez: abre la Actividad de Neru; el celular entra solo al
+          // menú de retos si hay uno recibido sin ver (worker/celular/cliente/main.ts, irAlRetoPendiente).
+          void i.launchActivity().catch(async (e) => {
+            logError("abrir el celular de Neru (botón)", e);
+            await i.reply({ content: "uy, el celular no quiso prender aquí. usa /celular o ábrelo desde 🚀 Actividades. 📱", flags: MessageFlags.Ephemeral }).catch(() => {});
+          });
+        else if (id === "neru" && i.isButton() && i.customId.startsWith(AJEDREZ_VER)) {
+          // «👀 Ver partida»: Neru anota la partida en D1 y abre el celular, que entra directo a ella (o la espera si
+          // todavía no la aceptan). La marca va a la par con la Actividad, que tarda más en cargar.
+          const partida = i.customId.slice(AJEDREZ_VER.length);
+          void Promise.all([
+            this.d.ajedrez?.marcarVer(i.user.id, partida).catch((e) => logError("ajedrez: ver partida", e)),
+            i.launchActivity().catch(async (e) => {
+              logError("abrir el celular de Neru (ver partida)", e);
+              await i.reply({ content: "uy, el celular no quiso prender aquí. usa /celular → ♟️ Ajedrez → 👀 En vivo. 📱", flags: MessageFlags.Ephemeral }).catch(() => {});
+            }),
+          ]);
+        } else if (i.isButton())
+          void (async () => (await this.retar?.button(i)) || (await this.navidad?.button(i)) || (await this.trivia?.button(i)) || (await this.bodas?.button(i)) || (await this.ruleta?.button(i)) || (await this.sorteo?.button(i)) || (await this.peleas?.button(i)) || (await this.carreras?.button(i)) || (await this.nemesis?.button(i)) || (await this.tribunal?.button(i)) || (await this.botonRevision(i)) || (await this.postulaciones?.button(i)) || (await this.mercado?.button(i)) || (await this.intercambios?.button(i)) || (await this.tienda?.button(i)) || (await this.taller?.button(i)) || (await this.fanart?.button(i)) || (await this.levels.button(i)))().catch((e) => logError(`botón ${i.customId}`, e));
+        else if (i.isUserSelectMenu()) void (async () => (await this.navidad?.userSelect(i)) || (await this.sorteo?.userSelect(i)) || (await this.mercado?.userSelect(i)) || (await this.intercambios?.userSelect(i)))().catch((e) => logError(`menú ${i.customId}`, e));
         else if (i.isStringSelectMenu()) void (async () => (await this.mercado?.select(i)) || (await this.intercambios?.select(i)) || (await this.trivia?.select(i)) || (await this.tienda?.select(i)))().catch((e) => logError(`menú ${i.customId}`, e));
-        else if (i.isModalSubmit()) void (async () => (await this.peleas?.modal(i)) || (await this.carreras?.modal(i)) || (await this.trivia?.modal(i)) || (await this.intercambios?.modal(i)) || (await this.tienda?.modal(i)))().catch((e) => logError(`formulario ${i.customId}`, e));
-        else if (id === "neru" && i.isMessageContextMenuCommand() && i.commandName === WARN_MENU)
+        else if (i.isModalSubmit()) void (async () => (await this.postulaciones?.modal(i)) || (await this.tribunal?.modal(i)) || (await this.peleas?.modal(i)) || (await this.carreras?.modal(i)) || (await this.trivia?.modal(i)) || (await this.intercambios?.modal(i)) || (await this.tienda?.modal(i)))().catch((e) => logError(`formulario ${i.customId}`, e));
+        else if (id === "teto" && i.isMessageContextMenuCommand() && i.commandName === PREGUNTA_TETO) {
+          // «Pregúntale a Teto»: solo sobre mensajes propios (plan del 10 dic. 2026).
+          if (i.targetMessage.author.id !== i.user.id)
+            void i.reply({ content: "Solo puedo contestar tus propios mensajes. 🥖", flags: MessageFlags.Ephemeral }).catch(() => {});
+          else void this.tetoHabla(i, i.targetMessage.content).catch((e) => logError("Pregúntale a Teto", e));
+        } else if (id === "neru" && i.isMessageContextMenuCommand() && i.commandName === WARN_MENU)
           void this.warnFromMenu(i).catch((e) => logError("advertir (menú)", e));
         else if (id === "neru" && i.isMessageContextMenuCommand() && i.commandName === STRIKE_MENU)
           void this.strikeFromMenu(i).catch((e) => logError("machetazo (menú)", e));
       });
       this.clients[id].on(Events.Error, (e) => logError(`cliente ${id}`, e));
+      // La app de Teto es pública para que se instale en la cuenta (10 dic. 2026): con eso cualquiera podría meterla
+      // a su servidor. Los bots solo viven en Papus (la VM no da para más): si entran a otro, salen al tiro.
+      this.clients[id].on(Events.GuildCreate, (g) => {
+        if (g.id === this.d.config.guildId) return;
+        this.d.log(`🚪 ${id} fue agregado a otro servidor (${g.name}, ${g.id}): sale`);
+        void g.leave().catch((e) => logError(`salir de ${g.id}`, e));
+      });
     }
   }
 
@@ -1187,6 +1554,8 @@ export class PapusApp {
     const xpBase = await this.levels.onMessage(m.author.id, m.content, ctx).catch((e) => (logError("XP del mensaje", e), 0));
     // Ruleta: el mensaje pudo cumplir la mision de mensajes o la de subir de nivel (Teto avisa).
     void this.ruleta?.onActivity(m.author.id, ctx).catch((e) => logError("misiones de ruleta", e));
+    // Boda con Miku (1 dic. 2026): cada 39 mensajes con XP, 39 Shaulitas.
+    if (xpBase > 0) void this.bodas?.onMensaje(m.author.id, m.channelId, m.id).catch((e) => logError("boda con Miku", e));
 
     // GyroP publico en un canal de nivel: aviso en #vitrina (donde y para quien, nunca que).
     // (Los reportes van por tickets, /reporte: un aviso por ticket, no por mensaje.)
@@ -1213,6 +1582,14 @@ export class PapusApp {
 
     // 2) Menciones a los bots (en orden; responder a un bot cuenta como mencionarlo).
     const bots = mentionedBots(m.content, this.botByUserId, replied?.author.bot ? replied.author.id : null);
+    // Abandono de boda (6 dic. 2026): un @ o una respuesta a su espos@ cuenta como trato (aunque no le quede cuota).
+    const mangoId = this.mango?.userId;
+    const aMango = !!mangoId && (m.mentions.users.has(mangoId) || replied?.author.id === mangoId);
+    try {
+      this.bodas?.trato(m.author.id, aMango ? [...bots, "mango"] : bots);
+    } catch (e) {
+      logError("bodas (trato)", e);
+    }
     // Ambiente casual (PLAN §3.13): una reaccion con emoji o un Vocaloid metiche si lo nombran sin @ (sin cuota).
     void this.ambient
       ?.onMessage({ id: m.id, channelId: m.channelId, channelName: "name" in m.channel ? m.channel.name : "", authorName: this.speakerName(m), text: m.cleanContent, addressed: bots.length > 0 || targetsBot })
@@ -1347,6 +1724,11 @@ export class PapusApp {
   }
 
   private async onCommand(bot: BotId, i: ChatInputCommandInteraction): Promise<void> {
+    // Fuera de Papus (app de Teto en la cuenta): solo los comandos globales de Teto.
+    if (bot === "teto" && i.commandName === "celular") return this.celularTeto(i);
+    if (bot === "teto" && this.afuera?.esAfuera(i)) return this.comandoAfuera(i);
+    if (bot === "teto" && i.commandName === "teto") return this.tetoHabla(i, i.options.getString("mensaje", true));
+    if (bot === "teto" && i.commandName === "retar") return this.retarComando(i);
     if (bot === "teto" && i.commandName === "cuota") {
       const q = this.d.quota;
       const left = q.remaining(i.user.id);
@@ -1394,6 +1776,10 @@ export class PapusApp {
       if (!this.tienda) return void (await i.reply({ content: "La tienda está cerrada por ahora. 🥖", flags: MessageFlags.Ephemeral }));
       return this.tienda.colorPropio(i);
     }
+    if (bot === "teto" && i.commandName === "logros") {
+      if (!this.logros) return void (await i.reply({ content: "Los logros están apagados por ahora. 🏅", flags: MessageFlags.Ephemeral }));
+      return this.logros.command(i);
+    }
     if (bot === "teto" && i.commandName === "pelea") {
       if (!this.peleas) return void (await i.reply({ content: "Las peleas están apagadas por ahora. 🥖", flags: MessageFlags.Ephemeral }));
       return this.peleas.pelea(i);
@@ -1406,6 +1792,10 @@ export class PapusApp {
       if (!this.carreras) return void (await i.reply({ content: "Las carreras están apagadas por ahora. 🏇", flags: MessageFlags.Ephemeral }));
       return this.carreras.carrera(i);
     }
+    if (bot === "teto" && i.commandName === "tribunal") {
+      if (!this.tribunal) return void (await i.reply({ content: "El Tribunal de Gallerian está cerrado por ahora. ⚖️", flags: MessageFlags.Ephemeral }));
+      return this.tribunal.comando(i);
+    }
     if (bot === "teto" && i.commandName === "nemesis") {
       if (!this.nemesis) return void (await i.reply({ content: "La Ruleta de Némesis está cerrada por ahora. 🔫", flags: MessageFlags.Ephemeral }));
       return this.nemesis.nemesis(i);
@@ -1413,6 +1803,17 @@ export class PapusApp {
     if (bot === "teto" && i.commandName === "sorteo") {
       if (!this.sorteo) return void (await i.reply({ content: "El sorteo está apagado por ahora. 🥖", flags: MessageFlags.Ephemeral }));
       return this.sorteo.sorteo(i);
+    }
+    if (bot === "teto" && i.commandName === "cajas") {
+      if (!this.navidad) return void (await i.reply({ content: "Las cajitas de Navidad no están activas. 🎄", flags: MessageFlags.Ephemeral }));
+      // GyroP, los 👑 Admin y los 🛡️ Mod: dejar un regalo aquí ahora.
+      const soltar = i.options.getString("soltar");
+      if (soltar) {
+        if (!modera(await this.rango(i.user.id))) return void (await i.reply({ content: "Eso solo lo hacen GyroP, los admins y los mods. 🎄", flags: MessageFlags.Ephemeral }));
+        const s = await this.navidad.soltar("teto", i.channel && "name" in i.channel ? (i.channel.name ?? "general") : "general", soltar as never);
+        return void (await i.reply({ content: s ? "🎁 Listo, dejé un regalo aquí." : "No pude dejarlo aquí.", flags: MessageFlags.Ephemeral }));
+      }
+      return this.navidad.cajas(i);
     }
     if (bot === "teto" && i.commandName === "consumibles") {
       if (!this.mercado) return void (await i.reply({ content: "El mercado negro está cerrado por ahora. 🕶️", flags: MessageFlags.Ephemeral }));
@@ -1434,7 +1835,7 @@ export class PapusApp {
     if (bot === "teto" && i.commandName === "adivinanza") return this.lanzarAdivinanza(i);
     if (bot === "teto" && i.commandName === "evento") return this.levels.evento(i);
     if (bot === "teto" && i.commandName === "reiniciar-cuota") {
-      if (!this.d.owners.has(i.user.id)) {
+      if (!(await this.isStaff(i.user.id))) {
         await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral });
         return;
       }
@@ -1442,11 +1843,11 @@ export class PapusApp {
       const n = this.d.quota.reset(target?.id ?? null);
       const who = target ? `${target}` : "todos los Papus";
       await i.reply({ content: `¡Listo! Cuota de hoy reiniciada para ${who} (${n} con mensajes usados). ¡teto-teetoo!`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
-      await this.report(`🔄 GyroP reinició la cuota de hoy para ${who} (${n} con mensajes usados).`);
+      await this.report(`🔄 ${this.d.owners.has(i.user.id) ? "GyroP" : `<@${i.user.id}>`} reinició la cuota de hoy para ${who} (${n} con mensajes usados).`);
       return;
     }
     if (bot === "teto" && i.commandName === "charla") {
-      if (!this.d.owners.has(i.user.id)) {
+      if (!(await this.isStaff(i.user.id))) {
         await i.reply({ content: "¡Eso solo lo usa GyroP! 🥖", flags: MessageFlags.Ephemeral });
         return;
       }
@@ -1489,64 +1890,82 @@ export class PapusApp {
       if (!this.mercado) return void (await i.reply({ content: "…el mercado negro está cerrado por ahora. 📱", flags: MessageFlags.Ephemeral }));
       return this.mercado.machetear(i);
     }
+    if (bot === "neru" && (i.commandName === "postular" || i.commandName === "postulaciones")) {
+      if (!this.postulaciones) return void (await i.reply({ content: "Las postulaciones a Mod no están activas. 🛡️", flags: MessageFlags.Ephemeral }));
+      return i.commandName === "postular" ? this.postulaciones.postular(i) : this.postulaciones.admin(i);
+    }
     if (bot === "neru" && i.commandName === "reporte") return this.openTicket(i);
     if (bot === "neru" && i.commandName === "cerrar-ticket") return this.closeTicket(i);
+
     if (bot === "neru" && (i.commandName === "machetazos" || i.commandName === "perdonar")) {
-      // Consultar machetazos y perdonar: GyroP y los Mods (perdonar a Mods desde el 8 nov. 2026, pedido de GyroP).
-      const owner = this.d.owners.has(i.user.id);
-      if (!owner && !(await this.isMod(i.user.id))) {
-        await i.reply({ content: "eso solo lo usan gyrop y los mods. 📱", flags: MessageFlags.Ephemeral });
+      // Consultar machetazos y perdonar: todo el equipo (los 🛡️ Mod perdonan desde el 10 dic. 2026, decisión de GyroP).
+      const rango = await this.rango(i.user.id);
+      if (!modera(rango)) {
+        await i.reply({ content: "eso solo lo usa el equipo de moderación. 📱", flags: MessageFlags.Ephemeral });
         return;
       }
       const target = i.options.getUser("papu", true);
-      // Un Mod no se perdona a si mismo (lo decide GyroP u otro Mod).
-      if (i.commandName === "perdonar" && !owner && target.id === i.user.id) {
-        await i.reply({ content: "a ti mismo no. pídeselo a gyrop o a otro mod. 📱", flags: MessageFlags.Ephemeral });
-        return;
-      }
-      const por = owner ? "GyroP" : `Mod <@${i.user.id}>`;
       if (i.commandName === "machetazos") {
         const m = this.d.strikes.active(target.id);
         const w = this.d.strikes.warnings(target.id);
         const content = `${target} tiene ${m} ${m === 1 ? "machetazo activo" : "machetazos activos"} y ${w} ${w === 1 ? "advertencia" : "advertencias"} (vencen a los 3 días)${this.d.strikes.xpBlocked(target.id) ? ". no gana XP mientras tenga 2 o más" : ""}.`;
         await i.reply({ content, flags: MessageFlags.Ephemeral });
+        return;
+      }
+      // Un admin no se perdona a sí mismo (lo decide GyroP u otro admin).
+      if (rango !== "dueño" && target.id === i.user.id) {
+        await i.reply({ content: "a ti mismo no. pídeselo a gyrop o a otro admin. 📱", flags: MessageFlags.Ephemeral });
+        return;
+      }
+      // Un Mod perdona solo a Papus sin rango (lo del equipo lo deciden GyroP y los admins).
+      if (rango === "mod" && (await this.rango(target.id)) !== null) {
+        await i.reply({ content: "a alguien del equipo lo perdonan gyrop o los admins. 📱", flags: MessageFlags.Ephemeral });
+        return;
+      }
+      const r = await this.forgive(target.id, etiquetaDe(rango!, i.user.id), i.user.username);
+      if (!r.lista) {
+        const content = r.silenced
+          ? `${target} no tiene machetazos ni advertencias, y no pude quitarle el silencio (revisa el rol de Neru). 📱`
+          : `${target} no tiene machetazos, advertencias ni silencio. no hay nada que perdonar. 📱`;
+        await i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+        return;
+      }
+      // En publico, en el canal donde se usa: que todos vean que el castigo se levanto (decision de GyroP, 18 oct. 2026).
+      // Con el nombre de quien perdonó (GyroP, 10 dic. 2026): la mención no avisa, solo avisa al perdonado.
+      await i.reply({ content: this.d.phrases.pick("neru", "perdon", { papu: `<@${target.id}>`, mod: quienPerdona(rango!, i.user.id) }), allowedMentions: { users: [target.id] } });
+    }
+  }
+
+  /**
+   * Perdonar: borra machetazos y advertencias, devuelve la XP que quitaron y levanta el silencio (de Neru, de AutoMod o
+   * manual). Lo anota en #moderación. `lista` = lo perdonado en palabras, o null si no había nada.
+   */
+  private async forgive(targetId: string, por: string, actorName: string): Promise<{ lista: string | null; silenced: boolean }> {
+    const cleared = this.d.strikes.clear(targetId);
+    const n = cleared.machetazos + cleared.advertencias;
+    const xpBack = cleared.xp.length ? await this.levels.onForgive(targetId, cleared.xp) : 0;
+    const member = await this.guild.members.fetch(targetId).catch(() => null);
+    const silenced = !!member?.isCommunicationDisabled();
+    let unsilenced = false;
+    if (silenced && member) {
+      if (member.moderatable) {
+        await member.timeout(null, `Perdonado por ${actorName} (/perdonar)`);
+        unsilenced = true;
       } else {
-        // Perdonar revierte el machetazo: borra machetazos y advertencias, devuelve la XP que quitaron y levanta el silencio.
-        const cleared = this.d.strikes.clear(target.id);
-        const n = cleared.machetazos + cleared.advertencias;
-        const xpBack = cleared.xp.length ? await this.levels.onForgive(target.id, cleared.xp) : 0;
-        // Perdonar tambien levanta el silencio (timeout de Discord) que siga vigente, sea de Neru, de AutoMod o manual.
-        const member = await this.guild.members.fetch(target.id).catch(() => null);
-        const silenced = !!member?.isCommunicationDisabled();
-        let unsilenced = false;
-        if (silenced && member) {
-          if (member.moderatable) {
-            await member.timeout(null, `Perdonado por ${owner ? "GyroP" : `Mod ${i.user.username}`} (/perdonar)`);
-            unsilenced = true;
-          } else {
-            await this.modLog(`⚠️ No pude quitarle el silencio a ${target}: el rol de Neru debe estar más arriba que el suyo.`);
-          }
-        }
-        if (!n && !unsilenced) {
-          const content = silenced
-            ? `${target} no tiene machetazos ni advertencias, y no pude quitarle el silencio (revisa el rol de Neru). 📱`
-            : `${target} no tiene machetazos, advertencias ni silencio. no hay nada que perdonar. 📱`;
-          await i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
-          return;
-        }
-        // En publico, en el canal donde GyroP (o el Mod) lo usa: que todos vean que el castigo se levanto (decision de GyroP, 18 oct. 2026).
-        await i.reply({ content: this.d.phrases.pick("neru", "perdon", { papu: `<@${target.id}>` }), allowedMentions: { users: [target.id] } });
-        const what = [
-          cleared.machetazos ? `${cleared.machetazos} ${cleared.machetazos === 1 ? "machetazo" : "machetazos"}` : "",
-          cleared.advertencias ? `${cleared.advertencias} ${cleared.advertencias === 1 ? "advertencia" : "advertencias"}` : "",
-          unsilenced ? "el silencio" : "",
-        ].filter(Boolean);
-        const list = what.length > 1 ? `${what.slice(0, -1).join(", ")} y ${what.at(-1)}` : what[0];
-        await this.modLog(`🧽 ${por} perdonó ${list} de ${target}${xpBack > 0 ? ` (le devolví ${xpBack} XP)` : ""}.`);
-        // Sobrevivio a un machetazo: rol de adorno para siempre (decision de GyroP, 28 oct. 2026).
-        if (cleared.machetazos) await this.grantSurvivor(target.id).catch((e) => logError("rol Sobreviviente", e));
+        await this.modLog(`⚠️ No pude quitarle el silencio a <@${targetId}>: el rol de Neru debe estar más arriba que el suyo.`);
       }
     }
+    if (!n && !unsilenced) return { lista: null, silenced };
+    const what = [
+      cleared.machetazos ? `${cleared.machetazos} ${cleared.machetazos === 1 ? "machetazo" : "machetazos"}` : "",
+      cleared.advertencias ? `${cleared.advertencias} ${cleared.advertencias === 1 ? "advertencia" : "advertencias"}` : "",
+      unsilenced ? "el silencio" : "",
+    ].filter(Boolean);
+    const lista = what.length > 1 ? `${what.slice(0, -1).join(", ")} y ${what.at(-1)}` : what[0]!;
+    await this.modLog(`🧽 ${por} perdonó ${lista} de <@${targetId}>${xpBack > 0 ? ` (le devolví ${xpBack} XP)` : ""}.`);
+    // Sobrevivio a un machetazo: rol de adorno para siempre (decision de GyroP, 28 oct. 2026).
+    if (cleared.machetazos) await this.grantSurvivor(targetId).catch((e) => logError("rol Sobreviviente", e));
+    return { lista, silenced };
   }
 
   // ───────────────────────── avisos sin castigo ─────────────────────────
@@ -1564,15 +1983,26 @@ export class PapusApp {
     channelId: string,
     extra: { messageId?: string; excerpt?: string; motivo?: string },
   ): Promise<void> {
-    const por = await this.moderator(i, userId, isBot, "…a ese no le puedo llamar la atención. 📱");
-    if (!por) return;
+    const mod = await this.moderator(i, userId, isBot, "…a ese no le puedo llamar la atención. 📱");
+    if (!mod) return;
     await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const r = await this.moderation.warn({ userId, channelId, ...extra, por });
+    const r = await this.moderation.warn({ userId, channelId, ...extra, por: mod.por });
+    const donde = vaARevision(mod.rango) ? "gyrop lo revisa" : "quedó en #moderación";
     await i.editReply(
       r.machetazo
-        ? `listo. era su 3.ª advertencia: machetazo${extra.messageId ? " y mensaje borrado" : ""}, lleva ${r.machetazo.active} activos. quedó en #moderación. 📱`
-        : `listo. advertencia ${r.warnings} de 3. quedó en #moderación. 📱`,
+        ? `listo. era su 3.ª advertencia: machetazo${extra.messageId ? " y mensaje borrado" : ""}, lleva ${r.machetazo.active} activos. ${donde}. 📱`
+        : `listo. advertencia ${r.warnings} de 3. ${donde}. 📱`,
     );
+    if (vaARevision(mod.rango))
+      await this.revisionMod({
+        modId: i.user.id,
+        targetId: userId,
+        channelId,
+        titulo: r.machetazo ? `⚠️🪓 Advertencia (3.ª: machetazo, lleva ${r.machetazo.active})` : `⚠️ Advertencia ${r.warnings} de 3`,
+        motivo: extra.motivo,
+        excerpt: extra.excerpt,
+        perdonar: true,
+      }).catch((e) => logError("revisión de mods", e));
   }
 
   private async strikeFromMenu(i: MessageContextMenuCommandInteraction): Promise<void> {
@@ -1588,51 +2018,212 @@ export class PapusApp {
     channelId: string,
     extra: { messageId?: string; excerpt?: string; motivo?: string },
   ): Promise<void> {
-    const por = await this.moderator(i, userId, isBot, "…a ese no le puedo dar un machetazo. 📱");
-    if (!por) return;
+    const mod = await this.moderator(i, userId, isBot, "…a ese no le puedo dar un machetazo. 📱");
+    if (!mod) return;
     await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const active = await this.moderation.strike({ userId, channelId, ...extra, por });
-    await i.editReply(`listo. machetazo puesto${extra.messageId ? " y mensaje borrado" : ""}, lleva ${active} activos. quedó en #moderación. 📱`);
+    const active = await this.moderation.strike({ userId, channelId, ...extra, por: mod.por });
+    await i.editReply(`listo. machetazo puesto${extra.messageId ? " y mensaje borrado" : ""}, lleva ${active} activos. ${vaARevision(mod.rango) ? "gyrop lo revisa" : "quedó en #moderación"}. 📱`);
+    if (vaARevision(mod.rango))
+      await this.revisionMod({ modId: i.user.id, targetId: userId, channelId, titulo: `🪓 Machetazo (lleva ${active} activos)`, motivo: extra.motivo, excerpt: extra.excerpt, perdonar: true }).catch((e) =>
+        logError("revisión de mods", e),
+      );
   }
 
   /**
-   * Quien puede dar machetazos y advertencias con Neru: GyroP o un Mod. Devuelve como sale en #moderacion ("GyroP" o
-   * "Mod <@id>"), o null si ya respondio que no. A GyroP, a los bots, a uno mismo y (para un Mod) a otro Mod no se les
-   * sanciona.
+   * Quien puede dar machetazos y advertencias con Neru: GyroP, un 👑 Admin o un 🛡️ Mod (src/moderation/staff.ts).
+   * Devuelve como sale en #moderación ("GyroP", "Admin <@id>" o "Mod <@id>") y su rango, o null si ya respondió que no.
    */
   private async moderator(
     i: ChatInputCommandInteraction | MessageContextMenuCommandInteraction,
     targetId: string,
     isBot: boolean,
     refusal: string,
-  ): Promise<string | null> {
-    const owner = this.d.owners.has(i.user.id);
-    if (!owner && !(await this.isMod(i.user.id))) {
-      await i.reply({ content: "eso solo lo usan gyrop y los mods. 📱", flags: MessageFlags.Ephemeral });
+  ): Promise<{ por: string; rango: Rango } | null> {
+    const rango = await this.rango(i.user.id);
+    const res = puedeSancionar({ id: i.user.id, rango }, { id: targetId, rango: isBot ? null : await this.rango(targetId), bot: isBot });
+    if (!res.ok) {
+      const content =
+        res.motivo === "sin_permiso"
+          ? "eso solo lo usa el equipo de moderación. 📱"
+          : res.motivo === "intocable"
+            ? refusal
+            : "entre el equipo no. si alguien del equipo se porta mal, escríbelo en #revisión-de-mods. 📱";
+      await i.reply({ content, flags: MessageFlags.Ephemeral });
       return null;
     }
-    if (isBot || this.d.owners.has(targetId) || targetId === i.user.id) {
-      await i.reply({ content: refusal, flags: MessageFlags.Ephemeral });
-      return null;
+    return { por: res.por, rango: rango! };
+  }
+
+  // ───────────────────────── sueldo e insignia de los Mods (8 dic. 2026) ─────────────────────────
+
+  /**
+   * Todos los miembros por REST, de a 1.000 (no por el gateway: al arrancar, `members.fetch()` choca con el límite de
+   * pedidos de miembros, opcode 8).
+   */
+  private async todosLosMiembros(): Promise<GuildMember[]> {
+    const out: GuildMember[] = [];
+    for (let after = "0"; ; ) {
+      const page = await this.guild.members.list({ limit: 1000, after });
+      out.push(...page.values());
+      if (page.size < 1000) return out;
+      after = page.lastKey()!;
     }
-    if (!owner && (await this.isMod(targetId))) {
-      await i.reply({ content: "entre mods no. si un mod se porta mal, avísale a gyrop. 📱", flags: MessageFlags.Ephemeral });
-      return null;
+  }
+
+  /** ¿Tiene el rol? (por nombre, sin emojis ni acentos) */
+  private tieneRol(member: GuildMember, rol: string | null | undefined): boolean {
+    return !!rol && member.roles.cache.some((r) => channelKey(r.name) === channelKey(rol));
+  }
+
+  /** Insignia «Mod del servidor» a quien tenga 🛡️ Mod o 👑 Admin (para siempre; si tiene lugar, se la pone). */
+  private darInsigniaMod(member: GuildMember): void {
+    if (!this.insigniaMod || member.user.bot || !(this.tieneRol(member, this.d.modRole) || this.tieneRol(member, this.d.adminRole))) return;
+    const o = this.d.coins!.giftBadge(member.id, this.insigniaMod, "mod");
+    if (o) this.d.log(`🛡️ Insignia «${o.nombre}» para ${member.user.username}`);
+  }
+
+  /**
+   * Cada lunes (hora de Chile): sueldo de la semana anterior a los 🛡️ Mod que escribieron lo pedido
+   * (src/postulaciones/sueldo.ts). Neru lo anuncia en #revisión-de-mods. Los 👑 Admin no cobran (no son Mods).
+   */
+  private pagandoSueldos = false;
+  private async pagarSueldos(): Promise<void> {
+    const sm = this.sueldoMods;
+    if (!sm || !this.guild || this.pagandoSueldos) return;
+    const semana = sm.pendiente();
+    if (!semana) return;
+    this.pagandoSueldos = true;
+    try {
+      const miembros = await this.todosLosMiembros();
+      const mods = miembros.filter((m) => !m.user.bot && this.tieneRol(m, this.d.modRole) && !this.tieneRol(m, this.d.adminRole) && !this.d.owners.has(m.id)).map((m) => m.id);
+      const r = sm.liquidar(semana, mods, (userId, monto) => void this.d.coins!.adjust(userId, "monedas", monto, `sueldo de Mod (semana del ${semana})`));
+      if (!r || (!r.pagados.length && !r.sinSueldo.length)) return;
+      const s = sm.settings;
+      const fecha = (d: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+      const lineas = [
+        `💰 **Sueldo de los Mods** (semana del ${fecha(semana)} al ${fecha(sumarDias(semana, 6))})`,
+        ...r.pagados.map((p) => `✅ <@${p.userId}>: +${s.monto} Shaulitas (${p.dias} días activos)`),
+        ...r.sinSueldo.map((p) => `➖ <@${p.userId}>: sin sueldo esta vez (${p.dias} de ${s.dias} días con ${s.mensajesPorDia}+ mensajes)`),
+        `-# Se cobra con al menos ${s.mensajesPorDia} mensajes en ${s.dias} días distintos de la semana. Se paga cada lunes.`,
+      ];
+      const ch = findTextChannel(this.guild, CHANNELS.revisionMods) ?? findTextChannel(this.guild, CHANNELS.moderacion);
+      if (ch) await (await this.sendable("neru", ch.id)).send({ content: lineas.join("\n"), allowedMentions: { users: r.pagados.map((p) => p.userId) } });
+      await this.report(`💰 Sueldo de los Mods (semana del ${semana}): ${r.pagados.length} cobraron, ${r.sinSueldo.length} no.`);
+    } finally {
+      this.pagandoSueldos = false;
     }
-    return owner ? "GyroP" : `Mod <@${i.user.id}>`;
+  }
+
+  // ───────────────────────── revisión de los Mods (8 dic. 2026) ─────────────────────────
+
+  /**
+   * Lo que hace un 🛡️ Mod (machetazo, advertencia o silencio) llega a #moderación (privado) para GyroP y los
+   * 👑 Admin, con botones: «Bien», «Perdonar» (deshace el castigo) o «Quitar silencio». Si el canal no existe, va a
+   * #moderación.
+   */
+  private async revisionMod(r: {
+    modId: string;
+    targetId?: string | null;
+    channelId?: string | null;
+    titulo: string;
+    motivo?: string | null;
+    excerpt?: string | null;
+    perdonar?: boolean;
+    quitarSilencio?: boolean;
+    adjunto?: string | null;
+  }): Promise<void> {
+    const ch = findTextChannel(this.guild, CHANNELS.moderacion);
+    if (!ch) return void this.d.log(`[revisión de mods] ${r.titulo} de ${r.modId}`);
+    const lineas = [
+      `**${r.titulo}**`,
+      `🛡️ Mod: <@${r.modId}>${r.targetId ? ` → 👤 <@${r.targetId}>` : ""}${r.channelId ? ` en <#${r.channelId}>` : ""}`,
+      ...(r.motivo ? [`> ${r.motivo.replace(/\n/g, "\n> ").slice(0, 1500)}`] : []),
+      ...(r.excerpt ? [`-# Mensaje: ${r.excerpt.replace(/\n/g, " ").slice(0, 300)}`] : []),
+      ...(r.adjunto ? [r.adjunto] : []),
+    ];
+    const botones: ButtonBuilder[] = [new ButtonBuilder().setCustomId(`${REVMOD}ok`).setLabel("Bien hecho").setEmoji("✅").setStyle(ButtonStyle.Success)];
+    if (r.perdonar && r.targetId)
+      botones.push(new ButtonBuilder().setCustomId(`${REVMOD}perdonar:${r.targetId}:${r.channelId ?? ""}`).setLabel("Perdonar (deshacer)").setEmoji("🧽").setStyle(ButtonStyle.Danger));
+    if (r.quitarSilencio && r.targetId)
+      botones.push(new ButtonBuilder().setCustomId(`${REVMOD}silencio:${r.targetId}`).setLabel("Quitar silencio").setEmoji("🔊").setStyle(ButtonStyle.Danger));
+    const neruCh = await this.sendable("neru", ch.id);
+    await neruCh.send({ content: lineas.join("\n").slice(0, 2000), components: [new ActionRowBuilder<ButtonBuilder>().addComponents(botones)], allowedMentions: { parse: [] } });
+  }
+
+  /** Botones de la revisión en #moderación (solo GyroP y los 👑 Admin). Devuelve false si no es de aquí. */
+  private async botonRevision(i: ButtonInteraction): Promise<boolean> {
+    if (!i.customId.startsWith(REVMOD)) return false;
+    if (!(await this.isStaff(i.user.id))) return void (await i.reply({ content: "eso lo revisan gyrop y los admins. 📱", flags: MessageFlags.Ephemeral })), true;
+    const [, accion, targetId, channelId] = i.customId.split(":");
+    const quien = this.d.owners.has(i.user.id) ? "GyroP" : `<@${i.user.id}>`;
+    const cerrar = (linea: string) => i.editReply({ content: `${i.message.content}\n${linea}`.slice(0, 2000), components: [], allowedMentions: { parse: [] } });
+    await i.deferUpdate();
+    if (accion === "ok") return void (await cerrar(`✅ Revisado por ${quien}: bien hecho.`)), true;
+    if (accion === "perdonar" && targetId) {
+      const r = await this.forgive(targetId, etiquetaDe((await this.rango(i.user.id))!, i.user.id), i.user.username);
+      if (r.lista && channelId) {
+        const ch = await this.sendable("neru", channelId).catch(() => null);
+        const mod = quienPerdona((await this.rango(i.user.id))!, i.user.id);
+        await ch?.send({ content: this.d.phrases.pick("neru", "perdon", { papu: `<@${targetId}>`, mod }), allowedMentions: { users: [targetId] } }).catch(() => {});
+      }
+      return void (await cerrar(r.lista ? `🧽 ${quien} lo deshizo: perdonó ${r.lista}.` : `🧽 ${quien} quiso deshacerlo, pero ya no tenía nada activo.`)), true;
+    }
+    if (accion === "silencio" && targetId) {
+      const member = await this.guild.members.fetch(targetId).catch(() => null);
+      const ok = !!member?.isCommunicationDisabled() && member.moderatable && (await member.timeout(null, `Revisión: lo quitó ${i.user.username}`).then(() => true, () => false));
+      return void (await cerrar(ok ? `🔊 ${quien} le quitó el silencio.` : `🔊 ${quien} lo revisó: ya no estaba silenciado (o Neru no pudo quitarlo).`)), true;
+    }
+    return true;
+  }
+
+  /**
+   * Silencios a mano (timeout de Discord) de un 🛡️ Mod: Neru los ve en el registro de auditoría y los manda a revisión.
+   * Los de Neru (machetazos) y los de GyroP y los admins no.
+   */
+  private async onAuditLog(entry: GuildAuditLogsEntry, guild: Guild): Promise<void> {
+    if (guild.id !== this.guild?.id || entry.action !== AuditLogEvent.MemberUpdate) return;
+    const cambio = entry.changes.find((c) => c.key === "communication_disabled_until");
+    if (!cambio || !entry.executorId || !entry.targetId) return;
+    if ((await this.rango(entry.executorId)) !== "mod") return;
+    const hasta = cambio.new ? Date.parse(String(cambio.new)) : NaN;
+    const silencia = Number.isFinite(hasta) && hasta > Date.now();
+    await this.revisionMod({
+      modId: entry.executorId,
+      targetId: entry.targetId,
+      titulo: silencia ? `🔇 Silencio (timeout de Discord) hasta <t:${Math.floor(hasta / 1000)}:f>` : "🔊 Le quitó el silencio (timeout de Discord)",
+      motivo: entry.reason,
+      quitarSilencio: silencia,
+    });
   }
 
   /**
    * Lo equipado en la tarjeta y, si su membresía lo permite (Baguette y más), su título propio en lugar del equipado
    * (PLAN §2).
    */
+  /** Cuántas insignias puede ponerse en la web y el celular: 3, o 4 con membresía Baguette o más (`insigniaExtra`, PLAN §2). */
+  private async maxInsignias(userId: string): Promise<number> {
+    const m = this.d.membresias;
+    if (!m) return 3;
+    const mb = this.guild?.members.cache.get(userId) ?? (await this.guild?.members.fetch(userId).catch(() => null));
+    return mb && m.nivel(mb.roles.cache.map((r) => r.name))?.insigniaExtra ? 4 : 3;
+  }
+
   private async cardEquip(userId: string): Promise<CardEquip> {
     const e = await toCardEquip(this.d.coins!.equipped(userId), this.d.coins!.founderNumber(userId));
+    const titulo = this.tituloPropio(userId);
+    if (titulo) {
+      e.titulo = { texto: titulo, color: "#FFD86B" };
+      e.firma = `${e.firma ?? ""}|tituloPropio=${titulo}`;
+    }
+    return e;
+  }
+
+  /** Título propio de su membresía, si su nivel lo permite (va en lugar del título equipado). */
+  private tituloPropio(userId: string): string | null {
     const m = this.d.membresias;
     const titulo = m?.titulo(userId);
     const mb = titulo ? this.guild?.members.cache.get(userId) : undefined;
-    if (titulo && mb && m!.nivel(mb.roles.cache.map((r) => r.name))?.tituloPropio) e.titulo = { texto: titulo, color: "#FFD86B" };
-    return e;
+    return titulo && mb && m!.nivel(mb.roles.cache.map((r) => r.name))?.tituloPropio ? titulo : null;
   }
 
   /**
@@ -1700,9 +2291,9 @@ export class PapusApp {
     };
   }
 
-  /** /adivinanza (GyroP y Mods): un Vocaloid suelta ahora una adivinanza al aire en este canal. */
+  /** /adivinanza (GyroP y admins): un Vocaloid suelta ahora una adivinanza al aire en este canal. */
   private async lanzarAdivinanza(i: ChatInputCommandInteraction): Promise<void> {
-    if (!(await this.isStaff(i.user.id))) return void (await i.reply({ content: "Eso solo lo pueden usar GyroP y los Mods. 🥖", flags: MessageFlags.Ephemeral }));
+    if (!(await this.isStaff(i.user.id))) return void (await i.reply({ content: "Eso solo lo pueden usar GyroP y los admins. 🥖", flags: MessageFlags.Ephemeral }));
     if (!this.adivinanzas) return void (await i.reply({ content: "¡Adivina, Papu! está apagado por ahora. 🥖", flags: MessageFlags.Ephemeral }));
     if (this.adivinanzas.abierta()) return void (await i.reply({ content: "Ya hay una adivinanza corriendo: espera a que termine. 🧩", flags: MessageFlags.Ephemeral }));
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -1720,17 +2311,22 @@ export class PapusApp {
     this.d.log(`Rol ${name} creado`);
   }
 
-  /** GyroP o un Mod: lanzan peleas y bodas, perdonan y aprueban fondos de tarjeta (pedido de GyroP, 8 nov. 2026). */
+  /**
+   * GyroP o un 👑 Admin: todos los comandos de GyroP (lanzar peleas, bodas, carreras y adivinanzas, perdonar, aprobar
+   * fondos…). Desde el 8 dic. 2026 los 🛡️ Mod ya no: solo moderan (src/moderation/staff.ts).
+   */
   private async isStaff(userId: string): Promise<boolean> {
-    return this.d.owners.has(userId) || (await this.isMod(userId));
+    return esAdmin(await this.rango(userId));
   }
 
-  /** Tiene el rol Mod (config/servidor.json, `mod`). Lo da GyroP a mano. */
-  private async isMod(userId: string): Promise<boolean> {
-    const role = this.d.modRole;
-    if (!role) return false;
+  /** Rango en el equipo: dueño (GyroP), admin (👑 Admin), mod (🛡️ Mod) o null. */
+  private async rango(userId: string): Promise<Rango | null> {
+    if (this.d.owners.has(userId)) return "dueño";
     const member = await this.guild.members.fetch(userId).catch(() => null);
-    return !!member?.roles.cache.some((r) => channelKey(r.name) === channelKey(role));
+    const tiene = (rol?: string | null) => !!rol && !!member?.roles.cache.some((r) => channelKey(r.name) === channelKey(rol));
+    if (tiene(this.d.adminRole)) return "admin";
+    if (tiene(this.d.modRole)) return "mod";
+    return null;
   }
 
   // ───────────────────────── tickets (#reportes-y-reclamos) ─────────────────────────
@@ -1806,6 +2402,28 @@ export class PapusApp {
   }
 
   // ───────────────────────── puertos ─────────────────────────
+
+  private pecadosDeps(): PecadosDeps {
+    const coins = this.d.coins;
+    return {
+      db: this.d.db,
+      settings: this.pecados,
+      phrases: this.d.phrases,
+      timeZone: this.d.config.quotaTimeZone,
+      sendable: (bot, id) => this.sendable(bot, id),
+      report: (t) => this.report(t),
+      log: this.d.log,
+      // Premios de cada semana (src/pecados/premios.ts): objetos, sobre y Shaulitas, solos al cierre.
+      premiar: coins ? (userId, puesto, s) => entregarPremio(coins, this.pecados, s, userId, puesto) : undefined,
+      canal: (nombre) => findTextChannel(this.guild, nombre)?.id ?? null,
+    };
+  }
+
+  /** Marcador en vivo del pecado de la semana en #ranking (lo edita el anfitrión cada 2 h; src/pecados/discord.ts). */
+  private async marcadorPecados(): Promise<void> {
+    const ch = findTextChannel(this.guild, "ranking");
+    if (ch) await marcadorPecados(this.pecadosDeps(), ch.id);
+  }
 
   private async sendable(bot: BotId, channelId: string): Promise<SendableChannels> {
     const ch = await this.clients[bot].channels.fetch(channelId);
@@ -2008,10 +2626,120 @@ export class PapusApp {
     for (const id of LOCAL_COMMAND_BOTS) {
       const client = this.clients[id];
       const rest = new REST().setToken(this.d.config.tokens[id]);
-      await rest
-        .put(Routes.applicationGuildCommands(client.application!.id, this.d.config.guildId), { body: [...commandsFor(id, [], this.d.cardColors), ...contextMenusFor(id)] })
-        .catch((e) => logError(`registrar comandos de ${id}`, e));
+      // Teto: /trivia, /tarjeta, /teto, «Pregúntale a Teto» y el celular son globales e instalables en la cuenta (plan
+      // del 10 dic. 2026); en Papus funcionan igual. Si registrarlos falla, quedan como antes, solo en Papus.
+      const globales = id === "teto" ? await this.registrarGlobalesTeto(rest, client.application!.id) : false;
+      const body = [...commandsFor(id, [], this.d.cardColors), ...contextMenusFor(id)].filter((c) => !globales || !TETO_GLOBALES.includes(c.name));
+      await rest.put(Routes.applicationGuildCommands(client.application!.id, this.d.config.guildId), { body }).catch((e) => logError(`registrar comandos de ${id}`, e));
     }
+  }
+
+  /** Comandos globales de Teto (con el de entrada de su Actividad, que ahora es el celular). true si quedaron. */
+  private async registrarGlobalesTeto(rest: REST, appId: string): Promise<boolean> {
+    try {
+      const actuales = (await rest.get(Routes.applicationCommands(appId))) as { id: string; type: number }[];
+      const entrada = actuales.find((c) => c.type === 4);
+      // Sin Actividad activada en el portal no hay comando de entrada: los demás igual se registran.
+      const body = [...globalesTeto(), ...(entrada ? [{ ...entradaCelularTeto(), id: entrada.id }] : [])];
+      await rest.put(Routes.applicationCommands(appId), { body });
+      return true;
+    } catch (e) {
+      logError("registrar comandos globales de Teto", e);
+      return false;
+    }
+  }
+
+  /** Comandos de Teto fuera de Papus. */
+  /** /celular de Teto (también fuera de Papus): abre su Actividad, que es el celular, en el canal. */
+  private async celularTeto(i: ChatInputCommandInteraction): Promise<void> {
+    await i.launchActivity().catch(async (e) => {
+      logError("abrir el celular de Teto", e);
+      await i.reply({ content: "Uy, el celular no quiso prender aquí. Prueba desde 🚀 Actividades. 🥖", flags: MessageFlags.Ephemeral }).catch(() => {});
+    });
+  }
+
+  private async comandoAfuera(i: ChatInputCommandInteraction): Promise<void> {
+    if (i.commandName === "trivia") {
+      if (!this.trivia) return void (await i.reply({ content: "La trivia está apagada por ahora. 🥖", flags: MessageFlags.Ephemeral }));
+      return this.trivia.trivia(i);
+    }
+    if (i.commandName === "tarjeta") return this.tarjetaAfuera(i);
+    if (i.commandName === "teto") return this.tetoHabla(i, i.options.getString("mensaje", true));
+    if (i.commandName === "retar") return this.retarComando(i);
+    await i.reply({ content: "Ese comando es del servidor de los Papus. 🥖", flags: MessageFlags.Ephemeral });
+  }
+
+  private async retarComando(i: ChatInputCommandInteraction): Promise<void> {
+    if (!this.retar) return void (await i.reply({ content: "Los retos están apagados por ahora. 🔫", flags: MessageFlags.Ephemeral }));
+    return this.retar.command(i);
+  }
+
+  /** Entró a Papus: su premio de Némesis por cobrar y el del Papu que lo trajo (fase 4 del 10 dic. 2026). */
+  private async entradaAfuera(member: GuildMember): Promise<void> {
+    if (!this.retar || !this.d.coins) return;
+    const coins = this.d.coins;
+    const yaEstuvo = this.d.levels.store.get(member.id).xp > 0;
+    const lineas = this.retar.alEntrar(member, yaEstuvo, (id, n, motivo) => void coins.adjust(id, "monedas", n, motivo));
+    if (!lineas.length) return;
+    const target = findTextChannel(this.guild, CHANNELS.bienvenida, CHANNELS.general);
+    if (target) await (await this.sendable("teto", target.id)).send({ content: lineas.join("\n"), allowedMentions: { parse: [] } });
+    await this.report(lineas.join("\n")).catch(() => {});
+  }
+
+  /** /tarjeta afuera: la tarjeta «para mostrar» del Papu, a la vista de todos; quien no es de Papus, la invitación. */
+  private async tarjetaAfuera(i: ChatInputCommandInteraction): Promise<void> {
+    if (!(await this.afuera!.esMiembro(i.user.id))) {
+      const fila = this.afuera!.invitacion(i.user.id);
+      return void (await i.reply({ content: "La tarjeta es de los Papus: entra al servidor y arma la tuya. 🥖", components: fila ? [fila] : [], flags: MessageFlags.Ephemeral }));
+    }
+    await i.deferReply();
+    const { data, gif } = await this.levels.cardVitrina(i.user.id);
+    await i.editReply({ files: [new AttachmentBuilder(data, { name: gif ? "tarjeta.gif" : "tarjeta.png" })] });
+  }
+
+  /**
+   * /teto y «Pregúntale a Teto» (plan del 10 dic. 2026; regla 4 ampliada): solo Teto habla afuera, solo con los Papus,
+   * con su cuota de siempre. El contexto es solo su mensaje (sin leer el canal). Quien no es de Papus recibe una sola
+   * frase fija y la invitación, sin LLM.
+   */
+  private async tetoHabla(i: ChatInputCommandInteraction | MessageContextMenuCommandInteraction, texto: string): Promise<void> {
+    const afuera = !!this.afuera?.esAfuera(i);
+    if (afuera && !(await this.afuera!.esMiembro(i.user.id))) {
+      const fila = this.afuera!.invitacion(i.user.id, { forzar: true });
+      return void (await i.reply({ content: SOLO_PAPUS, components: fila ? [fila] : [], flags: MessageFlags.Ephemeral }));
+    }
+    const text = texto.trim().slice(0, 1500);
+    if (!text) return void (await i.reply({ content: "¿Qué me quieres decir? Escríbelo en el mensaje. 🥖", flags: MessageFlags.Ephemeral }));
+    // Reglas fijas de moderación (nunca el LLM): sin machetazo afuera, pero Teto no contesta.
+    const rules = new RuleSet(this.d.moderationSettings);
+    if (rules.selfHarmPhrase(text)) {
+      const help = this.d.moderationSettings.lineasDeAyuda?.trim();
+      await i.reply({ content: [this.d.phrases.pick("neru", "apoyo", { papu: `<@${i.user.id}>` }), help].filter(Boolean).join("\n"), flags: MessageFlags.Ephemeral });
+      await this.report(`💙 <@${i.user.id}> le escribió a Teto${afuera ? " fuera de Tetociencia" : ""} algo que suena a querer hacerse daño; recibió las líneas de ayuda en privado.\n> ${text.slice(0, 300).replace(/\n/g, " ")}`).catch(() => {});
+      return;
+    }
+    const v = rules.check({ text, targetsSomeone: false, targetsBot: true, memberAgeHours: 1e6, personalData: true });
+    if (v?.remove) return void (await i.reply({ content: "Eso no te lo voy a contestar. 🥖", flags: MessageFlags.Ephemeral }));
+    await i.deferReply();
+    let respondio = false;
+    const conv = this.d.makeConversation({
+      reply: async (_bot, _ch, _to, content, ping) => {
+        const p = { content, allowedMentions: { users: [ping] } };
+        if (respondio) await i.followUp(p);
+        else await i.editReply(p);
+        respondio = true;
+      },
+      typing: () => () => {},
+      react: async (_bot, _ch, _msg, emoji) => {
+        if (respondio) return;
+        await i.editReply({ content: emoji === "⏳" ? "⏳ Todavía estoy contestando lo anterior." : emoji });
+        respondio = true;
+      },
+      emojis: () => [],
+    });
+    const nombre = this.d.owners.has(i.user.id) ? "GyroP" : stripNickTag(this.guild.members.cache.get(i.user.id)?.displayName ?? i.user.displayName);
+    await conv.handle({ messageId: i.id, channelId: i.channelId ?? "dm", authorId: i.user.id, authorName: nombre, fromOwner: this.d.owners.has(i.user.id), text, bots: ["teto"], history: async () => [] });
+    if (!respondio) await i.deleteReply().catch(() => {});
   }
 
   /** Canal libre (`canalesLibres`), o un hilo dentro de uno. */
@@ -2121,6 +2849,31 @@ export class PapusApp {
       : null;
   }
 
+  private miembrosCompletosAt = 0;
+
+  /**
+   * Papus por nombre para el celular (retar, donar, intercambiar). Busca en la lista de miembros con los nombres
+   * plegados (letras de adorno como «☆𝐤𝐚𝐭𝐡𝐲☆» se encuentran escribiendo «kathy»; 2 dic. 2026) y suma lo que
+   * encuentre la búsqueda de Discord. Si la lista en memoria está incompleta, la pide entera (como mucho cada 10 min).
+   */
+  private async buscarPapus(q: string): Promise<{ id: string; nombre: string }[]> {
+    const g = this.guild;
+    if (g.members.cache.size < g.memberCount - 2 && Date.now() - this.miembrosCompletosAt > 10 * 60_000) {
+      this.miembrosCompletosAt = Date.now();
+      await g.members.fetch().catch((e) => logError("lista de miembros para buscar Papus", e));
+    }
+    const discord = await g.members.search({ query: q, limit: 15 }).catch(() => null);
+    const todos = new Map(g.members.cache);
+    for (const [id, m] of discord ?? []) todos.set(id, m);
+    const papus = [...todos.values()]
+      .filter((m) => !m.user.bot)
+      .map((m) => ({ id: m.id, nombres: [m.displayName, m.user.globalName ?? "", m.user.username].filter(Boolean), m }));
+    const hallados = buscarPapusPorNombre(papus, q, 15);
+    // Lo que Discord encontró y el plegado no (raro: otra forma de escribir), al final.
+    for (const [id, m] of discord ?? []) if (!m.user.bot && !hallados.some((h) => h.id === id)) hallados.push({ id, nombres: [m.displayName], m });
+    return hallados.slice(0, 15).map((h) => ({ id: h.id, nombre: stripNickTag(h.m.displayName) }));
+  }
+
   /** Al volver (PLAN §9): bienvenida grupal, resumen de Neru y "ya volví" donde quedaron menciones sin responder. */
   private async reconnectTasks(lastSeen: number): Promise<void> {
     const members = await this.guild.members.fetch();
@@ -2227,6 +2980,7 @@ export class PapusApp {
       const missing = list.filter((mb) => !mb.user.bot && needsFounder(f, mb.roles.cache.map((r) => r.name))).map((mb) => mb.id);
       if (missing.length) await this.grantFounders(missing).catch((e) => logError("Fundador", e));
     }
+    await this.levels.recalcularRendimiento().catch((e) => logError("niveles (rendimiento)", e));
     await this.levels.sweep(list.values()).catch((e) => logError("niveles (repaso)", e));
     await this.syncTemporaryRoles().catch((e) => logError("roles temporales", e));
     for (const [id, rol] of this.d.especiales?.roles() ?? []) {

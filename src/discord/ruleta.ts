@@ -32,7 +32,9 @@ const SPIN_ID = "ruleta:girar";
 /** Atun de Luka: quedarse el giro sorteado, o descartarlo y girar otra vez. */
 const KEEP_ID = "ruleta:quedar";
 const REROLL_ID = "ruleta:atun";
-const ICON: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙" };
+/** "Volver a lanzar" bajo el GIF público (`ruleta:otra:<dueño>`): solo quien giró, y lo demás sale privado. */
+const AGAIN_P = "ruleta:otra:";
+const ICON: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙", trivia: "🧠", apuesta: "🎲", charla: "🎤", regalo: "🎁" };
 const fmt = (n: number) => new Intl.NumberFormat("es-CL").format(n);
 
 export interface RuletaDiscordDeps {
@@ -63,6 +65,10 @@ export class RuletaDiscord {
   alGirar: ((userId: string, name: string, res: SpinResult) => void) | null = null;
   /** Misiones recien cumplidas (la plaza le avisa que tiene tirada). Lo conecta el mundo de los Papus. */
   alCumplir: ((userId: string, misiones: MissionStatus[], left: number) => void) | null = null;
+  /** Cajitas de Navidad por misión cumplida (10 dic. 2026): las da y devuelve la línea para el aviso (o null). */
+  cajaPorMisiones: ((userId: string, n: number) => string | null) | null = null;
+  /** Botones de consumibles de la ruleta (Micrófono, regalo de Rin y Len) para el GIF público. Lo conecta el mercado. */
+  botonesConsumibles: ((userId: string) => ButtonBuilder[]) | null = null;
 
   constructor(private readonly d: RuletaDiscordDeps) {}
 
@@ -84,8 +90,10 @@ export class RuletaDiscord {
     // Mercado negro: Micrófono de Meiko activo y tiradas regaladas con la Naranja y el plátano de Rin y Len.
     const extras = [
       st.vozReducida ? "🎤 Micrófono de Meiko activo: hoy la misión de voz pide menos." : "",
+      st.bodaTiradas ? `❤️ Boda con Teto: +${st.bodaTiradas} ${st.bodaTiradas === 1 ? "tirada" : "tiradas"} hoy.` : "",
+      st.bodaLen ? "🍌 Boda con Len: las misiones piden solo el 75 %." : "",
       st.guardadas ? `💾 Disquete de Adachi Rei: **${st.guardadas} ${st.guardadas === 1 ? "tirada guardada" : "tiradas guardadas"}** de días anteriores.` : "",
-      st.regaladas ? `🍊🍌 Hoy te regalaron **${st.regaladas} ${st.regaladas === 1 ? "tirada" : "tiradas"}** (Rin y Len).` : "",
+      st.regaladas - st.bodaTiradas ? `🍊🍌 Hoy te regalaron **${st.regaladas - st.bodaTiradas} ${st.regaladas - st.bodaTiradas === 1 ? "tirada" : "tiradas"}** (Rin y Len).` : "",
     ].filter(Boolean);
     const content = [
       "🎰 **Ruleta de los Papus**",
@@ -134,9 +142,22 @@ export class RuletaDiscord {
 
   /** Botones de la ruleta. Devuelve false si el boton no es de aqui. */
   async button(i: ButtonInteraction): Promise<boolean> {
-    if (![SPIN_ID, KEEP_ID, REROLL_ID].includes(i.customId)) return false;
+    const again = i.customId.startsWith(AGAIN_P);
+    if (![SPIN_ID, KEEP_ID, REROLL_ID].includes(i.customId) && !again) return false;
     const userId = i.user.id;
-    if (i.customId === REROLL_ID) {
+    // Desde el GIF público: solo quien giró; la respuesta es un mensaje privado nuevo (no se toca el GIF).
+    const publico = !i.message.flags.has(MessageFlags.Ephemeral);
+    if (again && publico) {
+      const dueno = i.customId.slice(AGAIN_P.length);
+      if (dueno !== userId) {
+        await i.reply({ content: `🎰 Esa ruleta es de <@${dueno}>. Gira la tuya con **/ruleta**.`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+        return true;
+      }
+      await i.deferReply({ flags: MessageFlags.Ephemeral });
+    }
+    const show = (p: { content: string; components: ActionRowBuilder<ButtonBuilder>[] }) => (again && publico ? i.editReply(p) : i.update(p));
+    const action = again ? SPIN_ID : i.customId;
+    if (action === REROLL_ID) {
       const r = this.r.reroll(userId);
       if (!r.ok) {
         const p = this.r.pending(userId);
@@ -149,27 +170,33 @@ export class RuletaDiscord {
       return true;
     }
     // Con el Atun (o un giro ya sorteado que espera), primero se elige en privado.
-    if (i.customId === SPIN_ID && this.r.atun && (this.r.pending(userId) || this.r.atun.usos(userId) > 0)) {
+    if (action === SPIN_ID && this.r.atun && (this.r.pending(userId) || this.r.atun.usos(userId) > 0)) {
       const p = this.r.draw(userId);
-      await i.update(p ? this.choice(userId, p) : this.panel(this.r.status(userId)));
+      await show(p ? this.choice(userId, p) : this.panel(this.r.status(userId)));
       return true;
     }
-    const res = i.customId === KEEP_ID ? this.r.claim(userId) : this.r.spin(userId);
+    const res = action === KEEP_ID ? this.r.claim(userId) : this.r.spin(userId);
     if (!res) {
-      await i.update(this.panel(this.r.status(i.user.id)));
+      await show(this.panel(this.r.status(i.user.id)));
       return true;
     }
-    await i.update({ content: "🎰 ¡Girando…! Mira el canal.", components: [] });
+    await show({ content: "🎰 ¡Girando…! Mira el canal.", components: [] });
     this.alGirar?.(i.user.id, stripNickTag((i.member && "displayName" in i.member ? i.member.displayName : null) ?? i.user.displayName), res);
     const channelId = i.channelId;
     const name = stripNickTag((i.member && "displayName" in i.member ? i.member.displayName : null) ?? i.user.displayName);
     const job = this.queue.then(() => this.publish(i.user.id, name, i.user.displayAvatarURL({ extension: "png", size: 128 }), channelId, res));
     this.queue = job.catch(() => {});
-    await job.catch(async (e) => {
-      logError("ruleta (publicar)", e);
-      await this.d.report(`⚠️ Ruleta: no pude publicar el giro de <@${i.user.id}> (el premio sí se aplicó: ${this.prizeText(res)}). ${(e as Error).message}`);
-    });
-    await i.editReply(this.panel(this.r.status(i.user.id))).catch(() => {});
+    const ok = await job.then(
+      () => true,
+      async (e) => {
+        logError("ruleta (publicar)", e);
+        await this.d.report(`⚠️ Ruleta: no pude publicar el giro de <@${i.user.id}> (el premio sí se aplicó: ${this.prizeText(res)}). ${(e as Error).message}`);
+        return false;
+      },
+    );
+    // Los botones (volver a lanzar y consumibles) quedan bajo el GIF: el mensaje privado ya no hace falta (GyroP, 10 dic. 2026).
+    if (ok) await i.deleteReply().catch(() => i.editReply(this.panel(this.r.status(i.user.id))).catch(() => {}));
+    else await i.editReply(this.panel(this.r.status(i.user.id))).catch(() => {});
     // La XP del premio pudo subirlo de nivel: rol de honor y apodo (sin frase de Teto: el GIF ya lo celebra) y,
     // si es su primera subida del dia, la mision de subir de nivel.
     if (res.change) await this.d.levelsDiscord.handle(res.change, {}, { quiet: true }).catch((e) => logError("nivel por ruleta", e));
@@ -267,6 +294,7 @@ export class RuletaDiscord {
       .then(async (x) => (x.ok ? Buffer.from(await x.arrayBuffer()) : null))
       .catch(() => null);
     const t0 = Date.now();
+    const membresia = this.d.membresia?.(this.d.guild().members.cache.get(userId)?.roles.cache.map((r) => r.name) ?? []);
     const gif = await renderWheelGif({
       prizes: this.r.settings.premios.map((p) => ({ icono: p.icono, etiqueta: p.etiqueta, color: p.color })),
       winner: res.index,
@@ -274,16 +302,49 @@ export class RuletaDiscord {
       host: { name: c.displayName, color: `#${c.color.toString(16).padStart(6, "0")}`, figure: existsSync(figure) ? readFileSync(figure) : null },
       ...this.gifText(res),
       seed: Date.now() % 1_000_000,
-      membresia: this.d.membresia?.(this.d.guild().members.cache.get(userId)?.roles.cache.map((r) => r.name) ?? []),
+      membresia,
+      // Banner alternativo de feria (GyroP, 23 nov. 2026): solo si quien gira tiene membresía.
+      estilo: membresia ? "feria" : "clasico",
     });
     const ch = await this.channelFor(channelId);
     if (!ch) throw new Error("no hay canal donde publicar");
-    await ch.send({
-      content: this.d.phrases.pick("teto", "ruleta_premio", { papu: `<@${userId}>`, premio: this.prizeText(res) }),
+    // Un solo mensaje por Papu al día (GyroP, 10 dic. 2026): se borra el GIF anterior y arriba se juntan los premios.
+    const antes = this.r.ultimoMensaje(userId);
+    const premios = [...(antes?.premios ?? []), `${res.prize.icono} ${this.gifText(res).title.replace(/[¡!]/g, "")}`];
+    const lista = premios.length > 1 ? `🎰 **Tiradas de hoy (${premios.length})**\n${premios.slice(-20).map((p, k) => `${k + 1 + Math.max(0, premios.length - 20)}. ${p}`).join("\n")}\n\n` : "";
+    const msg = await ch.send({
+      content: `${lista}${this.d.phrases.pick("teto", "ruleta_premio", { papu: `<@${userId}>`, premio: this.prizeText(res) })}`,
       files: [new AttachmentBuilder(gif, { name: "ruleta.gif" })],
+      components: this.botonesGif(userId),
       allowedMentions: { users: [userId] },
     });
+    this.r.guardarMensaje(userId, { channelId: msg.channelId, messageId: msg.id, premios });
+    if (antes) await this.borrar(antes.channelId, antes.messageId).catch((e) => logError("ruleta (borrar GIF anterior)", e));
     this.d.log(`🎰 ${name} giró la ruleta: ${res.prize.etiqueta} (${this.prizeText(res).replace(/\*/g, "")}; GIF de ${Math.round(gif.length / 1024)} KB en ${Date.now() - t0} ms)`);
+  }
+
+  /**
+   * Botones bajo el GIF (solo para quien giró): volver a lanzar (o ver las misiones si no quedan tiradas; con el Atún
+   * de Luka, el giro sale primero en privado) y los consumibles de la ruleta que tenga.
+   */
+  private botonesGif(userId: string): ActionRowBuilder<ButtonBuilder>[] {
+    const st = this.r.status(userId);
+    const atun = this.r.atun?.usos(userId) ?? 0;
+    const again = new ButtonBuilder()
+      .setCustomId(`${AGAIN_P}${userId}`)
+      .setLabel(st.left > 0 ? `Volver a lanzar (${st.left})${atun > 0 ? " · con Atún" : ""}` : "Ver misiones")
+      .setEmoji(st.left > 0 ? (atun > 0 ? "🐟" : "🎰") : "📋")
+      .setStyle(st.left > 0 ? ButtonStyle.Success : ButtonStyle.Secondary);
+    const buttons = [again, ...(st.blocked ? [] : (this.botonesConsumibles?.(userId) ?? []))];
+    return Array.from({ length: Math.ceil(buttons.length / 5) }, (_, k) => new ActionRowBuilder<ButtonBuilder>().addComponents(...buttons.slice(k * 5, k * 5 + 5)));
+  }
+
+  /** Borra el GIF anterior de la ruleta (si ya no existe, nada). */
+  private async borrar(channelId: string, messageId: string): Promise<void> {
+    const ch = await this.d.sendable("teto", channelId).catch(() => null);
+    if (!ch || !("messages" in ch)) return;
+    const msg = await ch.messages.fetch(messageId).catch(() => null);
+    await msg?.delete();
   }
 
   /** El canal pedido si Teto puede escribir ahi; si no, el de avisos de la ruleta. */
@@ -305,10 +366,12 @@ export class RuletaDiscord {
     const fresh = this.r.newlyCompleted(userId);
     if (!fresh.length) return;
     this.alCumplir?.(userId, fresh, this.r.status(userId).left);
+    const caja = this.cajaPorMisiones?.(userId, fresh.length) ?? null;
     const ch = await this.channelFor(ctx.channelId ?? ctx.voiceChannelId);
     if (!ch) return;
     const mision = fresh.map((m: MissionStatus) => `${ICON[m.id]} **${m.nombre}**`).join(" y ");
-    await ch.send({ content: this.d.phrases.pick("teto", "ruleta_mision", { papu: `<@${userId}>`, mision }), allowedMentions: { users: [userId] } });
+    const texto = this.d.phrases.pick("teto", "ruleta_mision", { papu: `<@${userId}>`, mision });
+    await ch.send({ content: caja ? `${texto}\n-# ${caja}` : texto, allowedMentions: { users: [userId] } });
   }
 
   /** Cada minuto, despues de la XP de voz: quienes estan en voz pueden cumplir la mision de voz o subir de nivel. */

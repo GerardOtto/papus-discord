@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS tarjeta_pedidos (
   hecho_at  INTEGER
 );
 CREATE INDEX IF NOT EXISTS tarjeta_pedidos_estado ON tarjeta_pedidos (estado);
+-- Pre-sets de la tarjeta (worker/src/tarjeta/presets.ts, 9 dic. 2026): 3 combinaciones guardadas por Papu, compartidas
+-- entre la web y el celular. Solo ids: el bot comprueba lo que tiene al guardar la tarjeta.
+CREATE TABLE IF NOT EXISTS tarjeta_presets (
+  papu_id        TEXT NOT NULL,
+  ranura         INTEGER NOT NULL,
+  datos          TEXT NOT NULL,
+  actualizado_at INTEGER NOT NULL,
+  PRIMARY KEY (papu_id, ranura)
+);
 
 -- Pronombres y género de #tus-roles (src/setup/identidad.ts): los roles que creó el worker (solo esos toca o borra)
 -- y cuál tiene cada Papu. `escrito` = escrito a mano (se borra cuando nadie lo tiene); 0 = de la lista del menú.
@@ -77,6 +86,21 @@ CREATE TABLE IF NOT EXISTS ajedrez_partidas (
 );
 CREATE INDEX IF NOT EXISTS ajedrez_papus ON ajedrez_partidas (retador, rival, estado);
 CREATE INDEX IF NOT EXISTS ajedrez_pendientes ON ajedrez_partidas (estado, cobrada, pagada, avisada);
+-- Espectadores (2 dic. 2026): cada consulta de quien mira anota la hora (a lo más cada 4 s); «👀 N mirando» cuenta
+-- los de los últimos 10 s. Las filas de más de 1 h se borran.
+CREATE TABLE IF NOT EXISTS ajedrez_miradas (
+  partida TEXT NOT NULL,
+  papu    TEXT NOT NULL,
+  at      INTEGER NOT NULL,
+  PRIMARY KEY (partida, papu)
+);
+-- Botón «👀 Ver partida» del aviso del reto en #general (2 dic. 2026): Neru (la VM) anota qué partida abrir y el
+-- celular entra directo a ella al prender (vale 2 min, se borra al leerla).
+CREATE TABLE IF NOT EXISTS ajedrez_ir (
+  papu_id TEXT PRIMARY KEY,
+  partida TEXT NOT NULL,
+  at      INTEGER NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS pedidos (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -196,6 +220,9 @@ CREATE TABLE IF NOT EXISTS actividad_perfiles (
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
 );
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS actividad_perfiles_pedidos ON actividad_perfiles (pedido_at) WHERE pedido_at >= actualizado_at;
 
 CREATE TABLE IF NOT EXISTS actividad_aciertos (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -211,6 +238,31 @@ CREATE TABLE IF NOT EXISTS actividad_aciertos (
   xp          INTEGER
 );
 CREATE INDEX IF NOT EXISTS actividad_aciertos_pendientes ON actividad_aciertos (aplicado, id);
+
+-- Consumibles del mercado negro en la Trivia del celular (GyroP, 23 nov. 2026): Teto deja aquí cuántos usos le quedan
+-- a cada Papu (y las vidas y segundos de la Baguette); la sala los gasta en actividad_consumos y Teto los descuenta de
+-- verdad en su base (aplicado = 1). Una Guitarra en una partida dobla la XP de los aciertos que vienen después.
+CREATE TABLE IF NOT EXISTS actividad_consumibles (
+  papu_id        TEXT PRIMARY KEY,
+  celular        INTEGER NOT NULL DEFAULT 0,
+  guitarra       INTEGER NOT NULL DEFAULT 0,
+  zanahoria      INTEGER NOT NULL DEFAULT 0,
+  baguette       INTEGER NOT NULL DEFAULT 0,
+  vidas          INTEGER NOT NULL DEFAULT 0,
+  espera         INTEGER NOT NULL DEFAULT 10,
+  actualizado_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS actividad_consumos (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  partida   TEXT NOT NULL,
+  papu_id   TEXT NOT NULL,
+  tipo      TEXT NOT NULL,
+  creado_at INTEGER NOT NULL,
+  aplicado  INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS actividad_consumos_pendientes ON actividad_consumos (aplicado, id);
+CREATE INDEX IF NOT EXISTS actividad_consumos_partida ON actividad_consumos (partida, papu_id, tipo);
 
 -- Mundo de los Papus (prototipo de Actividad 3D, /mundo/). Un @ a un Vocaloid de la plaza queda en mundo_menciones
 -- (con las ultimas lineas del chat de esa plaza como historial); el bot (src/mundo/puente.ts) lo toma (tomado = 1), lo
@@ -253,6 +305,9 @@ CREATE TABLE IF NOT EXISTS mundo_perfiles (
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
 );
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS mundo_perfiles_pedidos ON mundo_perfiles (pedido_at) WHERE pedido_at >= actualizado_at;
 
 -- Registro del chat de la plaza en Discord (#plaza-papus, solo lectura: decision de GyroP, 9 nov. 2026). La sala deja
 -- cada mensaje publicado (de un Papu o la respuesta de un Vocaloid) y el bot los publica en grupos (publicado = 1).
@@ -325,6 +380,26 @@ CREATE TABLE IF NOT EXISTS celular_sesiones (
   creado_at  INTEGER NOT NULL
 );
 
+-- Celular abierto fuera de Papus o por alguien que no es Papu (plan del 10 dic. 2026, app de Teto en la cuenta). Solo
+-- hay fila si afuera o invitado es 1: dentro de Papus nada cambia. invitado: no es del servidor, juega sin guardar nada.
+CREATE TABLE IF NOT EXISTS celular_contexto (
+  token      TEXT PRIMARY KEY,
+  afuera     INTEGER NOT NULL DEFAULT 0,
+  invitado   INTEGER NOT NULL DEFAULT 0,
+  guild_id   TEXT,
+  vence_at   INTEGER NOT NULL
+);
+-- Premios del celular ganados fuera de Papus: Teto da su XP ×multiplicadorAfuera (config/niveles.json).
+CREATE TABLE IF NOT EXISTS celular_premios_afuera (
+  premio_id  INTEGER PRIMARY KEY
+);
+-- Datos que deja la VM para el worker: invitaciones permanentes a Papus (general y de Némesis) y el enlace para
+-- instalar la app de Teto en la cuenta.
+CREATE TABLE IF NOT EXISTS papus_config (
+  clave      TEXT PRIMARY KEY,
+  valor      TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS celular_prefs (
   papu_id        TEXT PRIMARY KEY,
   tema           TEXT NOT NULL DEFAULT 'neru',
@@ -338,6 +413,15 @@ CREATE TABLE IF NOT EXISTS celular_perfiles (
   tarjeta        TEXT,
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
+);
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS celular_perfiles_pedidos ON celular_perfiles (pedido_at) WHERE pedido_at > actualizado_at;
+-- Datos para dibujar la tarjeta del inicio en el teléfono, animada, con el mismo código del editor (10 dic. 2026). Los
+-- deja la VM junto al PNG de celular_perfiles, que queda de respaldo. Tabla aparte: D1 no agrega columnas con el esquema.
+CREATE TABLE IF NOT EXISTS celular_dibujos (
+  papu_id TEXT PRIMARY KEY,
+  datos   TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS celular_retos (
@@ -380,3 +464,77 @@ CREATE TABLE IF NOT EXISTS celular_pedidos (
   hecho_at   INTEGER
 );
 CREATE INDEX IF NOT EXISTS celular_pedidos_pendientes ON celular_pedidos (estado, id);
+
+-- 🃏 Memorize del celular (GyroP, 23 nov. 2026; worker/src/celular/memorize.ts): el mazo de cada partida vive aquí y
+-- la página solo ve las cartas que voltea. abierta = posición de la primera carta del intento (-1 = ninguna).
+-- 28 nov. 2026: tamaños (tamano), reloj del servidor (primer_at → terminado_at) y retos (reto_id, rol). La tabla vieja
+-- (celular_memorize, sin esas columnas) se reemplaza: solo tenía partidas sueltas.
+DROP TABLE IF EXISTS celular_memorize;
+CREATE TABLE IF NOT EXISTS celular_memo (
+  id           TEXT PRIMARY KEY,
+  papu_id      TEXT NOT NULL,
+  tamano       TEXT NOT NULL,
+  cartas       TEXT NOT NULL,
+  hechas       TEXT NOT NULL DEFAULT '[]',
+  abierta      INTEGER NOT NULL DEFAULT -1,
+  intentos     INTEGER NOT NULL DEFAULT 0,
+  primer_at    INTEGER,
+  creado_at    INTEGER NOT NULL,
+  terminado_at INTEGER,
+  reto_id      TEXT,
+  rol          TEXT
+);
+CREATE INDEX IF NOT EXISTS celular_memo_papu ON celular_memo (papu_id, creado_at);
+CREATE UNIQUE INDEX IF NOT EXISTS celular_memo_reto ON celular_memo (reto_id, rol);
+
+-- Retos contrarreloj del Memorize (28 nov. 2026): el mismo tablero (cartas) para los dos. cobrada / cobrada_rival =
+-- Neru ya cobró la apuesta a cada uno; pagada = ya pagó o devolvió; avisada = 1 reto avisado en #general, 2 resultado.
+CREATE TABLE IF NOT EXISTS celular_memo_retos (
+  id               TEXT PRIMARY KEY,
+  retador          TEXT NOT NULL,
+  rival            TEXT NOT NULL,
+  nombre_retador   TEXT NOT NULL,
+  nombre_rival     TEXT NOT NULL,
+  tamano           TEXT NOT NULL,
+  cartas           TEXT NOT NULL,
+  apuesta          INTEGER NOT NULL DEFAULT 0,
+  estado           TEXT NOT NULL,
+  tiempo_retador   INTEGER,
+  intentos_retador INTEGER,
+  tiempo_rival     INTEGER,
+  intentos_rival   INTEGER,
+  ganador          TEXT,
+  motivo           TEXT,
+  creado_at        INTEGER NOT NULL,
+  vence_at         INTEGER NOT NULL,
+  actualizado_at   INTEGER NOT NULL,
+  cobrada          INTEGER NOT NULL DEFAULT 0,
+  cobrada_rival    INTEGER NOT NULL DEFAULT 0,
+  pagada           INTEGER NOT NULL DEFAULT 0,
+  avisada          INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS celular_memo_retos_papus ON celular_memo_retos (retador, rival, estado);
+CREATE INDEX IF NOT EXISTS celular_memo_retos_pendientes ON celular_memo_retos (estado, cobrada, pagada, avisada);
+
+-- Juegos repetibles del celular (28 nov. 2026; worker/src/celular/juegos.ts): Busca-baguettes, Ahorcado, Rompecabezas y
+-- Conecta 4. secreto = lo que la página no puede ver (las baguettes, la palabra, el tablero inicial); estado = lo visible.
+CREATE TABLE IF NOT EXISTS celular_juegos (
+  id           TEXT PRIMARY KEY,
+  papu_id      TEXT NOT NULL,
+  juego        TEXT NOT NULL,
+  nivel        TEXT NOT NULL,
+  secreto      TEXT NOT NULL,
+  estado       TEXT NOT NULL,
+  creado_at    INTEGER NOT NULL,
+  terminado_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS celular_juegos_papu ON celular_juegos (papu_id, creado_at);
+
+-- Bodas para el celular (GyroP, 1 dic. 2026; worker/src/celular/bodas.ts): Neru deja quién está casado con quién y
+-- los números de su beneficio (Gumi: vida más en el Ahorcado; Anon: segundos menos en los retos de Memorize).
+CREATE TABLE IF NOT EXISTS celular_bodas (
+  papu_id TEXT PRIMARY KEY,
+  bot     TEXT NOT NULL,
+  hasta   INTEGER NOT NULL,
+  valores TEXT NOT NULL DEFAULT '{}'
+);

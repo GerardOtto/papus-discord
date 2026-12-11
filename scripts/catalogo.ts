@@ -23,6 +23,9 @@ interface Item extends Objeto {
 
 /** Cómo se consigue, en una línea para los Papus. */
 function comoSeConsigue(o: Item): string {
+  // Premios de los 7 pecados (25 nov. 2026): únicos, solo los gana el puesto; se pueden intercambiar.
+  const premio = /^pecados:[a-z]+:(\d)$/.exec(o.premio ?? "");
+  if (premio) return `Premio único del ${premio[1]}.${premio[1] === "1" ? "er" : "º"} lugar del desafío de los 7 pecados. Se puede intercambiar.`;
   if (o.rareza === "fundador") return "Solo para los Papus fundadores.";
   if (o.rareza === "membresia") return "Regalo de su nivel de Ko-fi (para siempre).";
   if (o.rareza === "prestigio") return "Premio por prestigiar (para siempre).";
@@ -64,7 +67,7 @@ async function muestra(o: Item, k: number, tmp: string): Promise<{ archivo: stri
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-const ORDEN_RAREZA: Rareza[] = ["mitica", "legendaria", "epica", "rara", "comun", "fundador", "membresia", "contrabando", "prestigio", "exclusivo"];
+const ORDEN_RAREZA: Rareza[] = ["milenario", "mitica", "legendaria", "epica", "rara", "comun", "fundador", "membresia", "contrabando", "prestigio", "exclusivo"];
 
 function pagina(items: (Item & { archivo: string; video: boolean })[], temporadas: Record<string, string>): string {
   const tarjeta = (o: (typeof items)[number]) => {
@@ -72,7 +75,7 @@ function pagina(items: (Item & { archivo: string; video: boolean })[], temporada
       ? `<video src="m/${o.archivo}" autoplay loop muted playsinline preload="none"></video>`
       : `<img src="m/${o.archivo}" loading="lazy" alt="">`;
     const chips = [
-      `<span class="chip" style="--c:${RAREZA_COLOR[o.rareza]}">${RAREZA_NOMBRE[o.rareza]}</span>`,
+      `<span class="chip${o.rareza === "milenario" ? " milenario" : ""}" style="--c:${RAREZA_COLOR[o.rareza]}">${RAREZA_NOMBRE[o.rareza]}</span>`,
       o.animado ? `<span class="chip suave">Animado</span>` : "",
       o.nuevo ? `<span class="chip pronto">Nuevo</span>` : "",
     ].join("");
@@ -100,7 +103,7 @@ main{max-width:1280px;margin:auto;padding:16px}.cuenta{color:var(--sub);margin:4
 article{background:var(--panel);border-radius:14px;padding:10px 10px 12px}article.oculto{display:none}
 .media{aspect-ratio:1000/340;border-radius:10px;overflow:hidden;background:#0d0b14}.media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
 h3{margin:10px 2px 4px;font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 2px 6px}
-.chip{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--c);color:#16131f;font-weight:600}.chip.suave{background:#3a3354;color:var(--sub)}.chip.pronto{background:#FF5FA2;color:#16131f}
+.chip{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--c);color:#16131f;font-weight:600}.chip.suave{background:#3a3354;color:var(--sub)}.chip.milenario{color:#FFE9A8;box-shadow:inset 0 0 0 1.5px #FFCF5A}.chip.pronto{background:#FF5FA2;color:#16131f}
 p{margin:2px 2px;color:var(--sub);font-size:14px}.como{color:#d9d3ec}.credito{font-size:12px;color:#8f88a8}
 footer{max-width:1280px;margin:auto;padding:24px 16px 40px;color:#8f88a8;font-size:13px}
 </style></head><body>

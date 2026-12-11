@@ -528,6 +528,255 @@ const MIGRATIONS: string[] = [
      n          INTEGER NOT NULL DEFAULT 0,
      PRIMARY KEY (adivinanza, user_id)
    );`,
+  // Desafíos de /nemesis además de la ruleta (GyroP, 23 nov. 2026; src/nemesis/juegos.ts): juego = ruleta, cachipun,
+  // soborno o trivia; datos = JSON con lo que eligió cada uno en cada ronda (turno = ronda en curso).
+  `ALTER TABLE nemesis ADD COLUMN juego TEXT NOT NULL DEFAULT 'ruleta';
+   ALTER TABLE nemesis ADD COLUMN datos TEXT;`,
+  // Tribunal de Gallerian (GyroP, 23 nov. 2026; src/tribunal/): un juicio por fila (abierto, cerrado o devuelto) con el
+  // veredicto en JSON, y los sobornos secretos de cada Papu (uno por juicio).
+  `CREATE TABLE tribunal (
+     id          TEXT PRIMARY KEY,
+     canal       TEXT,
+     mensaje     TEXT,
+     estado      TEXT NOT NULL DEFAULT 'abierto',
+     abierto_at  INTEGER NOT NULL,
+     cierra_at   INTEGER NOT NULL,
+     cerrado_at  INTEGER,
+     veredicto   TEXT
+   );
+   CREATE INDEX tribunal_estado ON tribunal (estado, abierto_at);
+   CREATE TABLE tribunal_sobornos (
+     tribunal TEXT NOT NULL,
+     user_id  TEXT NOT NULL,
+     monto    INTEGER NOT NULL,
+     at       INTEGER NOT NULL,
+     PRIMARY KEY (tribunal, user_id)
+   );`,
+  // Rendimiento decreciente del día (GyroP, 23 nov. 2026; config/niveles.json rendimientoDiario): XP que habría ganado
+  // sin él (antes de la membresía). xp sigue siendo la que se sumó de verdad.
+  `ALTER TABLE xp_dia ADD COLUMN xp_bruta INTEGER NOT NULL DEFAULT 0;`,
+  // Soberbia de los 7 pecados (GyroP, 25 nov. 2026): dificultad de cada partida de trivia (null en las de antes).
+  `ALTER TABLE trivia_partidas ADD COLUMN dificultad TEXT;`,
+  // Envidia de los 7 pecados (GyroP, 25 nov. 2026): primera vez que cada Papu tuvo cada objeto. El inventario no
+  // sirve: al intercambiar un objeto se borra del que lo entrega, y al recuperarlo parecería nuevo. Se llena con lo que
+  // ya tiene cada uno (con su fecha de llegada).
+  `CREATE TABLE objetos_historial (
+     user_id   TEXT NOT NULL,
+     objeto_id TEXT NOT NULL,
+     at        INTEGER NOT NULL,
+     PRIMARY KEY (user_id, objeto_id)
+   );
+   CREATE INDEX objetos_historial_at ON objetos_historial (at);
+   INSERT OR IGNORE INTO objetos_historial (user_id, objeto_id, at) SELECT user_id, objeto_id, at FROM inventario;`,
+  // Ira de los 7 pecados (GyroP, 25 nov. 2026): resultado de cada reto de ajedrez entre Papus (las partidas viven en D1;
+  // aquí queda quién le ganó a quién, también sin apuesta).
+  `CREATE TABLE ajedrez_resultados (
+     id       TEXT PRIMARY KEY,
+     ganador  TEXT NOT NULL,
+     perdedor TEXT NOT NULL,
+     jugadas  INTEGER NOT NULL,
+     at       INTEGER NOT NULL
+   );
+   CREATE INDEX ajedrez_resultados_at ON ajedrez_resultados (at);`,
+  // 38: ediciones del ranking diario (GyroP, 28 nov. 2026): el puesto de cada Papu en cada ranking, para mostrar
+  // cuánto subió o bajó desde ayer (src/levels/ediciones.ts).
+  `CREATE TABLE ranking_ediciones (
+     dia     TEXT NOT NULL,
+     tipo    TEXT NOT NULL,
+     user_id TEXT NOT NULL,
+     pos     INTEGER NOT NULL,
+     PRIMARY KEY (dia, tipo, user_id)
+   );`,
+  // 39: raid de jefe (GyroP, 28 nov. 2026; src/peleas/raid-service.ts): el jefe contra un equipo y los boletos de los
+  // Papus (varios por Papu, cada uno con su cuota fija).
+  `CREATE TABLE raids (
+     id           TEXT PRIMARY KEY,
+     jefe         TEXT NOT NULL,
+     equipo       TEXT NOT NULL,
+     vida_jefe    INTEGER NOT NULL,
+     cuotas       TEXT NOT NULL,
+     canal        TEXT,
+     mensaje      TEXT,
+     lanzada_por  TEXT,
+     estado       TEXT NOT NULL DEFAULT 'abierta',
+     ganador      TEXT,
+     vivos        TEXT,
+     relato       TEXT,
+     creada_at    INTEGER NOT NULL,
+     cierra_at    INTEGER NOT NULL,
+     terminada_at INTEGER
+   );
+   CREATE TABLE raid_boletos (
+     id       INTEGER PRIMARY KEY AUTOINCREMENT,
+     raid     TEXT NOT NULL,
+     user_id  TEXT NOT NULL,
+     tipo     TEXT NOT NULL,
+     cantidad INTEGER NOT NULL,
+     cuota    REAL NOT NULL,
+     pago     INTEGER NOT NULL DEFAULT 0,
+     at       INTEGER NOT NULL
+   );
+   CREATE INDEX raid_boletos_raid ON raid_boletos (raid, user_id);`,
+  // 40: logros (GyroP, 28 nov. 2026; src/logros/): los que tiene cada Papu y los contadores que deja el celular.
+  `CREATE TABLE logros (
+     user_id TEXT NOT NULL,
+     logro   TEXT NOT NULL,
+     at      INTEGER NOT NULL,
+     PRIMARY KEY (user_id, logro)
+   );
+   CREATE TABLE logros_contadores (
+     user_id TEXT NOT NULL,
+     clave   TEXT NOT NULL,
+     n       INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (user_id, clave)
+   );`,
+  // 41: Seguro de Gakupo en la raid de jefe (GyroP, 28 nov. 2026): quién aseguró sus boletos de cada raid.
+  `CREATE TABLE raid_seguros (
+     raid    TEXT NOT NULL,
+     user_id TEXT NOT NULL,
+     PRIMARY KEY (raid, user_id)
+   );`,
+  // 42: pensión por divorcio (GyroP, 1 dic. 2026; src/bodas/pension.ts). Una fila por divorcio con pensión: lo que debe,
+  // lo pagado (por cobro diario o embargo), el embargo desde el último recibo y el día del último cobro. El acumulado
+  // de cada Vocaloid (lo que se lleva su próximo espos@) vive en kv.
+  `CREATE TABLE pensiones (
+     id          INTEGER PRIMARY KEY AUTOINCREMENT,
+     boda_id     INTEGER NOT NULL,
+     user_id     TEXT NOT NULL,
+     bot         TEXT NOT NULL,
+     total       INTEGER NOT NULL,
+     pagado      INTEGER NOT NULL DEFAULT 0,
+     embargado   INTEGER NOT NULL DEFAULT 0,
+     divorcio_n  INTEGER NOT NULL,
+     soborno     TEXT,
+     inicio      INTEGER NOT NULL,
+     dia_inicio  TEXT NOT NULL,
+     ultimo_dia  TEXT,
+     cuota_n     INTEGER NOT NULL DEFAULT 0
+   );
+   CREATE INDEX pensiones_user ON pensiones (user_id);`,
+  // 43: renovación de votos (GyroP, 3 dic. 2026; src/bodas/renovacion.ts). racha = día de matrimonio seguido de esa
+  // boda (1 = la boda por adivinanza; cada renovación suma 1). Una fila por boda que terminó sola: la propuesta de
+  // renovar (2 h para tocar el botón), la pregunta y en qué quedó.
+  `ALTER TABLE bodas ADD COLUMN racha INTEGER NOT NULL DEFAULT 1;
+   CREATE TABLE bodas_renovaciones (
+     boda_id     INTEGER PRIMARY KEY,
+     user_id     TEXT NOT NULL,
+     bot         TEXT NOT NULL,
+     racha       INTEGER NOT NULL,
+     hasta       INTEGER NOT NULL,
+     estado      TEXT NOT NULL,
+     pregunta    TEXT,
+     empezo      INTEGER,
+     channel_id  TEXT,
+     message_id  TEXT,
+     creada      INTEGER NOT NULL
+   );`,
+  // 44: renovación en su canal y abandono (GyroP, 6 dic. 2026; src/bodas/renovacion.ts, src/bodas/service.ts).
+  // sala_message_id = el mensaje de Teto en #renovación-de-votos (el del botón); channel_id/message_id siguen siendo la
+  // propuesta de la Vocaloid en #general. ultimo_trato = último @ o respuesta del Papu a su espos@ (las bodas que ya
+  // corrían empiezan a contar desde ahora); abandono = cuándo lo dejó por ignorarl@; aviso_abandono = cuándo le avisó.
+  `ALTER TABLE bodas_renovaciones ADD COLUMN sala_message_id TEXT;
+   ALTER TABLE bodas_renovaciones ADD COLUMN reabierta INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE bodas ADD COLUMN ultimo_trato INTEGER;
+   ALTER TABLE bodas ADD COLUMN abandono INTEGER;
+   ALTER TABLE bodas ADD COLUMN aviso_abandono INTEGER;
+   UPDATE bodas SET ultimo_trato = CAST(strftime('%s', 'now') AS INTEGER) * 1000 WHERE divorcio IS NULL AND fin > CAST(strftime('%s', 'now') AS INTEGER) * 1000;`,
+  // 45: postulaciones a Mod (idea de los Papus, 8 dic. 2026; src/postulaciones/). respuestas = JSON {id de pregunta:
+  // texto}; estado pendiente | aceptada | rechazada | retirada; message_id = el mensaje en #moderación con los botones.
+  `CREATE TABLE postulaciones_mod (
+     id           INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id      TEXT NOT NULL,
+     nombre       TEXT NOT NULL,
+     respuestas   TEXT NOT NULL,
+     nivel        INTEGER NOT NULL,
+     estado       TEXT NOT NULL,
+     creada       INTEGER NOT NULL,
+     decidida     INTEGER,
+     decidida_por TEXT,
+     channel_id   TEXT,
+     message_id   TEXT
+   );
+   CREATE INDEX postulaciones_mod_user ON postulaciones_mod (user_id);`,
+  // 46: Bento de Tei y Anillo de Margarita (ideas de kaffardlc, 8 dic. 2026; src/bodas/renovacion.ts): 1 = ya usó su
+  // segunda pregunta / se le gastó el anillo (10 h más) en esta renovación (uno de cada uno por renovación).
+  `ALTER TABLE bodas_renovaciones ADD COLUMN bento INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE bodas_renovaciones ADD COLUMN anillo INTEGER NOT NULL DEFAULT 0;`,
+  // 47: Papus fuera del servidor (plan del 10 dic. 2026; src/afuera/service.ts). afuera_premios = el premio de Némesis
+  // de quien no es de Papus y le ganó a un Papu (uno por persona en toda la vida; se paga al entrar). afuera_referidos =
+  // el último Papu que jugó con esa persona afuera (gana el premio por traerla si es su primera entrada).
+  // afuera_entradas = quién ya entró alguna vez a Papus desde que existe esto (para que salir y volver no cuente).
+  `CREATE TABLE afuera_premios (
+     user_id    TEXT PRIMARY KEY,
+     monto      INTEGER NOT NULL,
+     rival      TEXT NOT NULL,
+     ganado_at  INTEGER NOT NULL,
+     pagado_at  INTEGER
+   );
+   CREATE TABLE afuera_referidos (
+     user_id    TEXT PRIMARY KEY,
+     referidor  TEXT NOT NULL,
+     via        TEXT NOT NULL,
+     at         INTEGER NOT NULL,
+     pagado_at  INTEGER
+   );
+   CREATE TABLE afuera_entradas (
+     user_id    TEXT PRIMARY KEY,
+     at         INTEGER NOT NULL
+   );`,
+  // Envidia de los 7 pecados (GyroP, 10 dic. 2026): cada vez que un objeto llega a la colección de un Papu (también si
+  // ya lo tuvo antes y lo había entregado). La Envidia cuenta los objetos distintos que le llegaron en su semana.
+  `CREATE TABLE objetos_llegadas (
+     user_id   TEXT NOT NULL,
+     objeto_id TEXT NOT NULL,
+     origen    TEXT NOT NULL,
+     at        INTEGER NOT NULL
+   );
+   CREATE INDEX objetos_llegadas_at ON objetos_llegadas (at);`,
+  // Cajitas sorpresa de Navidad (GyroP, 10 dic. 2026; src/navidad/). cajas: las que tiene cada Papu por tamaño (propias =
+  // ganadas por él; recibidas = regaladas o por intercambio, que no cuentan para el premio secreto de regalar).
+  // cajas_registro: todo lo que pasa (gana, abre, regala, recibe, fabrica, intercambio, bono, vence); cuenta = 1 en los
+  // regalos que suman para el premio secreto. navidad_sueltas: los regalos bajo el árbol y el de Nochebuena.
+  `CREATE TABLE cajas (
+     user_id   TEXT NOT NULL,
+     tamano    TEXT NOT NULL,
+     propias   INTEGER NOT NULL DEFAULT 0,
+     recibidas INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (user_id, tamano)
+   );
+   CREATE TABLE cajas_registro (
+     id      INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id TEXT NOT NULL,
+     tamano  TEXT NOT NULL,
+     accion  TEXT NOT NULL,
+     n       INTEGER NOT NULL DEFAULT 1,
+     otro    TEXT,
+     origen  TEXT,
+     cuenta  INTEGER NOT NULL DEFAULT 0,
+     detalle TEXT,
+     at      INTEGER NOT NULL
+   );
+   CREATE INDEX cajas_registro_papu ON cajas_registro (user_id, accion);
+   CREATE TABLE navidad_sueltas (
+     id        INTEGER PRIMARY KEY AUTOINCREMENT,
+     tipo      TEXT NOT NULL,
+     bot       TEXT NOT NULL,
+     canal     TEXT NOT NULL,
+     mensaje   TEXT,
+     caja      TEXT NOT NULL,
+     creada_at INTEGER NOT NULL,
+     vence_at  INTEGER NOT NULL,
+     ganador   TEXT,
+     tomada_at INTEGER,
+     cerrada   INTEGER NOT NULL DEFAULT 0
+   );
+   CREATE TABLE navidad_tomas (
+     suelta  INTEGER NOT NULL,
+     user_id TEXT NOT NULL,
+     caja    TEXT NOT NULL,
+     at      INTEGER NOT NULL,
+     PRIMARY KEY (suelta, user_id)
+   );`,
 ];
 
 export type Db = DatabaseSync;

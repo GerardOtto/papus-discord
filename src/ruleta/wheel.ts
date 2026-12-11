@@ -49,6 +49,11 @@ export interface WheelData {
   subtitle: string;
   /** Mismo seed = mismo giro y mismo confeti. */
   seed: number;
+  /**
+   * "feria" (GyroP, 23 nov. 2026): carpa a rayas, corona de foquitos y «¡GIRA, PAPU!». Es el banner alternativo de la
+   * ruleta diaria: solo cuando gira un Papu con membresía (src/discord/ruleta.ts).
+   */
+  estilo?: "clasico" | "feria";
 }
 
 function rng(seed: number): () => number {
@@ -74,6 +79,7 @@ function canvas(w: number, h: number): [Canvas, SKRSContext2D] {
 
 /** Fondo de escenario (como el ranking): degradado, luz detras de la rueda, destellos y notas. */
 function background(d: WheelData, rand: () => number): Canvas {
+  if (d.estilo === "feria") return carpa();
   const [c, ctx] = canvas(WHEEL_W, WHEEL_H);
   const g = ctx.createLinearGradient(0, 0, 0, WHEEL_H);
   g.addColorStop(0, "#1d1033");
@@ -95,6 +101,45 @@ function background(d: WheelData, rand: () => number): Canvas {
   ctx.fillStyle = "rgba(255,255,255,0.18)";
   for (let i = 0; i < 7; i++) ctx.fillText(i % 2 ? "♪" : "♫", 400 + rand() * 230, 120 + rand() * 260);
   return c;
+}
+
+/** Fondo de feria: carpa a rayas rojas que salen de arriba al centro. */
+function carpa(): Canvas {
+  const [c, ctx] = canvas(WHEEL_W, WHEEL_H);
+  const n = 12, step = WHEEL_W / (n - 2);
+  for (let k = 0; k < n; k++) {
+    ctx.beginPath();
+    ctx.moveTo(WHEEL_W / 2, -30);
+    ctx.lineTo(k * step - step * 1.5, WHEEL_H);
+    ctx.lineTo(k * step - step * 0.5, WHEEL_H);
+    ctx.closePath();
+    ctx.fillStyle = k % 2 ? "#7a1030" : "#a8173f";
+    ctx.fill();
+  }
+  ctx.fillStyle = "rgba(20,5,15,0.35)";
+  ctx.fillRect(0, 0, WHEEL_W, WHEEL_H);
+  return c;
+}
+
+/** Corona de foquitos de la feria (se prenden y apagan en cadena; al final, todos). */
+function rimFeria(ctx: SKRSContext2D, phase: number, allOn: boolean): void {
+  const n = 28, rr = R + 16;
+  ctx.beginPath();
+  ctx.arc(CX, CY, rr, 0, Math.PI * 2);
+  ctx.lineWidth = 22;
+  ctx.strokeStyle = "#5a0a1a";
+  ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const on = allOn || (i + phase) % 3 !== 0;
+    ctx.beginPath();
+    ctx.arc(CX + Math.cos(a) * rr, CY + Math.sin(a) * rr, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = on ? (i % 2 ? "#fff2b0" : "#ffb84d") : "#6a4a10";
+    ctx.shadowColor = on ? "#ffd86b" : "transparent";
+    ctx.shadowBlur = on ? 12 : 0;
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
 }
 
 /** La rueda sin girar (casilla 0 centrada arriba). */
@@ -289,10 +334,13 @@ async function panel(d: WheelData, base: Canvas): Promise<Canvas> {
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  ctx.font = `bold 46px ${TITLE}`;
+  const heading = d.heading ?? (d.estilo === "feria" ? "¡GIRA, PAPU!" : "RULETA");
+  // Que el título quepa hasta el borde derecho (con «¡GIRA, PAPU!» a 46 px se cortaba).
+  let size = 46;
+  ctx.font = `bold ${size}px ${TITLE}`;
+  while (size > 26 && ctx.measureText(heading).width > WHEEL_W - 405 - 14) ctx.font = `bold ${--size}px ${TITLE}`;
   ctx.lineWidth = 6;
   ctx.strokeStyle = "rgba(0,0,0,0.5)";
-  const heading = d.heading ?? "RULETA";
   ctx.strokeText(heading, 405, 62);
   ctx.fillStyle = "#ffffff";
   ctx.fillText(heading, 405, 62);
@@ -416,7 +464,7 @@ export async function renderWheelGif(d: WheelData): Promise<Buffer> {
     ctx.drawImage(wheelImg, -wheelImg.width / 2, -wheelImg.height / 2);
     ctx.restore();
     if (end !== null) spotlightWinner(ctx, d, angle, Math.abs(Math.sin(end * 0.5)));
-    rim(ctx, phase, end !== null && end % 4 < 2);
+    (d.estilo === "feria" ? rimFeria : rim)(ctx, phase, end !== null && end % 4 < 2);
     hub(ctx, d.host.color);
     pointer(ctx);
     if (end !== null) {

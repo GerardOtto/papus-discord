@@ -5,7 +5,7 @@ bot no puede usar un emoji limitado a roles que no tiene), así que van en su pr
   trajes de temporada (las de Navidad no), recortada a la cara.
 - Invitados del motor (Ted, Nero, Lily, Defoko, KAFU, Momone Momo): el recorte de su avatar del 1vs1.
 - Anon y Kanon: el recorte de la ilustración compartida que eligió GyroP (8 nov. 2026), con el mismo lado.
-- Don Ramón, Godzilla, Shaula, Mango9374 y Meowl (fotos o capturas con fondo): su avatar del 1vs1 recortado en círculo.
+- Don Ramón, Godzilla, Shaula, Mango9374, Meowl, Abo y Ado (fotos o capturas con fondo): su avatar del 1vs1 recortado en círculo.
 - La Piña: dibujada como en su avatar, sin el fondo.
 Escribe la clave "carreras" de assets/emojis/packs.json (lo que sube npm run emojis) y 00_vista_previa.png.
 Uso: python scripts/make_emojis_carreras.py"""
@@ -33,7 +33,9 @@ MOTOR = {
     **{f"{lid}_cara": v for lid, v in pa.MOTOR.items()},
 }
 COMPARTIDAS = {"anon_cara": "anon", "kanon_cara": "kanon"}
-CIRCULO = {"donramon_cara": "donramon", "godzilla_cara": "godzilla", "shaula_cara": "shaula", "mango_cara": "mango", "meowl_cara": "meowl"}
+# Caras desde una imagen del repo (no está en el motor): Sukone Tei, la ilustración que eligió GyroP (4 dic. 2026).
+REPO = {"tei_cara": (os.path.join(pa.ROOT, "assets", "bots", "fuentes", "tei.png"), 0.51, 0.137, 0.40)}
+CIRCULO = {"donramon_cara": "donramon", "godzilla_cara": "godzilla", "shaula_cara": "shaula", "mango_cara": "mango", "meowl_cara": "meowl", "abo_cara": "abo", "ado_cara": "ado"}
 
 
 def from_motor(folder, name, cx, cy, side):
@@ -78,6 +80,8 @@ def main():
         items.append((name, from_motor(*args)))
     for name, lid in COMPARTIDAS.items():
         items.append((name, from_shared(lid)))
+    for name, (path, cx, cy, side) in REPO.items():
+        items.append((name, fit(pa.square(Image.open(path).convert("RGBA"), cx, cy, side))))
     for name, lid in CIRCULO.items():
         items.append((name, circle(Image.open(os.path.join(LUCHADORES, f"{lid}.png")))))
     items.append(("pina_cara", pina()))

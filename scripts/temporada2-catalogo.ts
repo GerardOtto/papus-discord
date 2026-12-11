@@ -27,8 +27,8 @@ export interface FondoT2 {
    * terceros no se usan en objetos de la tienda.
    */
   foto?: { fuente: string; y: number; oscurecer?: number; credito: string };
-  /** Ajuste por personaje (mismo orden que `pjs`): px a la derecha, px hacia abajo y factor de tamaño. */
-  ajustes?: ({ dx?: number; dy?: number; escala?: number } | undefined)[];
+  /** Ajuste por personaje (mismo orden que `pjs`): px a la derecha, px hacia abajo, factor de tamaño y reflejo horizontal. */
+  ajustes?: ({ dx?: number; dy?: number; escala?: number; espejo?: boolean } | undefined)[];
   /** Franja horizontal (px) donde se reparten los personajes; por defecto la derecha de la tarjeta. */
   zona?: [number, number];
 }
@@ -45,6 +45,8 @@ const FOTO = {
   salon: { fuente: "bg_ben_salon_victoriano", y: 0.5, oscurecer: 0.45, credito: "Salón de una mansión: Wikimedia Commons, CC0" },
   cabana: { fuente: "bg_wrath_real_bosque", y: 0.62, oscurecer: 0.3, credito: "Cabaña en un bosque nevado: Wikimedia Commons, CC0" },
   bosque: { fuente: "bg_wrath_real_nieve", y: 0.45, oscurecer: 0.15, credito: "Bosque de noche bajo las estrellas: Wikimedia Commons, CC BY-SA 3.0" },
+  // Fotos guardadas en este repo (no en el motor): "papus:<ruta>".
+  altar: { fuente: "papus:assets/coleccion/fotos/novios-altar.jpg", y: 0.5, oscurecer: 0.12, credito: "Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0" },
   cerezos: { fuente: "bg_wrath_real_cerezo", y: 0.35, oscurecer: 0.45, credito: "Avenida de cerezos en flor: Wikimedia Commons, CC BY-SA 4.0 (AndyScott)" },
 } as const;
 
@@ -165,7 +167,59 @@ const NUEVOS: FondoT2[] = [
   { id: "utau-trio", nombre: "Los UTAU", rareza: "epica", efecto: "luces-navidad", colores: ["#1A0A22", "#12203A"], pjs: ["modelo:ruko/presumido", "modelo:adachirei/emocionado"], descripcion: "Ruko y Adachi Rei: voces hechas por fans.", grupo: "Modelos nuevos" },
 ];
 
+// ───────────────────────── Modelos UTAU (11 dic. 2026) ─────────────────────────
+// Renders F2nd («Método actual») del UTAU Module Pack y de Gakupo 2.0 (Diva-a-Render; scripts/renders_utau.py).
+// Adachi Rei y Ruko: «Clásica» = sus renders de antes (adachirei_*, ruko_*), «Moderna» = los del pack (rukomoderna_*, adachireimoderna_*).
+// PROPUESTA: todavía no están en config/objetos.json (ni en la tienda ni en los sobres) hasta que GyroP los apruebe.
+
+const UTAU: FondoT2[] = [
+  { id: "defoko-original", nombre: "Defoko", rareza: "comun", efecto: "truenos", colores: ["#0E0A1C", "#2A1E4A", "#A98BEA"], pjs: ["modelo:defoko/feliz"], descripcion: "Uta Utane, la voz de prueba de UTAU.", grupo: "Modelos UTAU" },
+  { id: "defoko-saludo", nombre: "Defoko saluda", rareza: "rara", efecto: "sueno", colores: ["#120A24", "#3A2860", "#D8C8FF"], pjs: ["modelo:defoko/saludando"], descripcion: "Defoko con su boina de UTAU.", grupo: "Modelos UTAU" },
+  { id: "momo-original", nombre: "Momo", rareza: "comun", efecto: "corazones", colores: ["#2A0A1A", "#5A2240", "#F07AA6"], pjs: ["modelo:momo/feliz"], descripcion: "Momone Momo con su delantal.", grupo: "Modelos UTAU" },
+  { id: "momo-picara", nombre: "Momo pícara", rareza: "rara", efecto: "luces-navidad", colores: ["#1A0A14", "#3A1A2A"], pjs: ["modelo:momo/broma"], descripcion: "Momone Momo, siempre con una broma lista.", grupo: "Modelos UTAU" },
+  { id: "tei-original", nombre: "Tei", rareza: "comun", efecto: "nieve", colores: ["#14060A", "#3A0E18"], pjs: ["modelo:tei/feliz"], descripcion: "Sukone Tei, de pelo plateado y ojos rojos.", grupo: "Modelos UTAU" },
+  { id: "tei-yandere", nombre: "Tei te vigila", rareza: "rara", efecto: "incendio", colores: ["#C4123A", "#FF4A6A", "#FFB0C0"], pjs: ["modelo:tei/presumido"], descripcion: "Tei y su amor por Len, que da un poquito de miedo.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "ruko-moderna", nombre: "Ruko moderna", rareza: "comun", efecto: "truenos", colores: ["#0A0C1C", "#1A2A5A", "#5B8CFF"], pjs: ["modelo:rukomoderna/feliz"], descripcion: "Yokune Ruko con su traje moderno.", grupo: "Modelos UTAU" },
+  { id: "ruko-moderna-guino", nombre: "Ruko te guiña", rareza: "rara", efecto: "nieve", colores: ["#0A1230", "#27407A"], pjs: ["modelo:rukomoderna/broma"], descripcion: "Ruko moderna: un ojo rojo, otro azul.", grupo: "Modelos UTAU" },
+  { id: "adachirei-moderna", nombre: "Adachi Rei moderna", rareza: "comun", efecto: "fuego", colores: ["#FF7A2F", "#FFB020", "#FFE14D"], pjs: ["modelo:adachireimoderna/feliz"], descripcion: "Adachi Rei con su chaqueta moderna.", grupo: "Modelos UTAU" },
+  { id: "adachirei-moderna-orgullo", nombre: "Rei orgullosa", rareza: "rara", efecto: "truenos", colores: ["#1A0C06", "#4A2410", "#FFB020"], pjs: ["modelo:adachireimoderna/presumido"], descripcion: "Adachi Rei moderna, robot y orgullosa.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "gakupo-samurai", nombre: "Gakupo samurái", rareza: "comun", efecto: "pueblo", colores: ["#0C0A26", "#2E1E50", "#C9A8FF"], pjs: ["modelo:gakupo/presumido"], descripcion: "Kamui Gakupo con su kimono y sus sandalias.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "gakupo-saludo", nombre: "Gakupo saluda", rareza: "rara", efecto: "sueno", colores: ["#0A0820", "#2A2050", "#C9B8FF"], pjs: ["modelo:gakupo/saludando"], descripcion: "Gakupo, el samurái morado, te saluda.", grupo: "Modelos UTAU" },
+  { id: "utau-chicas", nombre: "Las de UTAU", rareza: "epica", efecto: "corazones", colores: ["#1A0A22", "#3A1A40", "#F07AA6"], pjs: ["modelo:defoko/emocionado", "modelo:momo/saludando", "modelo:tei/feliz"], descripcion: "Defoko, Momo y Tei, juntas.", grupo: "Modelos UTAU" },
+  { id: "adachi-dos", nombre: "Dos Adachi", rareza: "epica", efecto: "fuego", colores: ["#FF7A2F", "#FFB020", "#FFE14D"], pjs: ["modelo:adachireimoderna/emocionado", "modelo:adachirei/feliz"], descripcion: "Adachi Rei clásica y moderna, frente a frente.", grupo: "Modelos UTAU", ajustes: [undefined, { escala: 0.86, dy: 18 }] },
+  { id: "coro-utau", nombre: "El coro UTAU", rareza: "legendaria", efecto: "luces-navidad", colores: ["#1A0A22", "#12203A"], pjs: ["modelo:tei/emocionado", "modelo:defoko/saludando", "modelo:momo/feliz", "modelo:rukomoderna/presumido", "modelo:adachireimoderna/saludando"], descripcion: "Tei, Defoko, Momo, Ruko y Adachi Rei: las voces hechas por fans.", grupo: "Modelos UTAU" },
+];
+
 export const FONDOS_T2: FondoT2[] = [...NAVIDAD, ...PECADOS, ...NUEVOS];
+/** Propuesta de los modelos UTAU: `npm run temporada2 -- --utau [--muestras <dir>]`. */
+export const FONDOS_UTAU: FondoT2[] = UTAU;
+
+// ───────────────────────── Novios (renovación de votos) ─────────────────────────
+// Tarjetas de novia o novio (GyroP, 3 dic. 2026; PLAN §3.2): una por pose, sin velo, de Diva-a-Render
+// (pairs/_novios/generar.py) en assets/bodas/novios/<bot>/<pose>.png. No son de la temporada 2 ni de la tienda: se ganan
+// con 7 días de casado (una pose al azar, primero las que faltan). `npm run temporada2 -- --novios`.
+
+const POSES_NOVIA: [pose: string, nombre: string][] = [["saludando", "saluda"], ["corazon", "corazón"], ["emocionada", "¡sí, acepto!"], ["timida", "tímida"]];
+const POSES_NOVIO: [pose: string, nombre: string][] = [["saludando", "saluda"], ["emocionada", "¡sí, acepto!"], ["corazon", "corazón"]];
+const CHICOS = new Set(["kaito", "len", "gakupo"]);
+
+export const FONDOS_NOVIOS: FondoT2[] = BOTS.flatMap(([id, nombre, color]) =>
+  (CHICOS.has(id) ? POSES_NOVIO : POSES_NOVIA).map(
+    ([pose, pn]): FondoT2 => ({
+      id: `fondo-novios-${id}-${pose}`,
+      nombre: `${CHICOS.has(id) ? "Novio" : "Novia"}: ${nombre} (${pn})`,
+      rareza: "legendaria",
+      efecto: "corazones",
+      colores: [tono(color, 0.14), tono(color, 0.42), "#FF8AC0"],
+      pjs: [`novios:${id}/${pose}`],
+      descripcion: `${nombre} ${CHICOS.has(id) ? "de novio" : "de novia"}: por 7 días de casad@ seguidos.`,
+      grupo: "Novios",
+      // Más cerca (GyroP: «un poco más de zoom»); la pose emocionada, reflejada (mira hacia el texto).
+      ajustes: [{ escala: 1.75, dy: -4, espejo: pose === "emocionada" }],
+      foto: FOTO.altar,
+    }),
+  ),
+);
 
 // ───────────────────────── Arte propio (bordes, barras, aros y nombres) ─────────────────────────
 
@@ -215,9 +269,9 @@ export const ARTE_T2: ArteT2[] = [
   { id: "borde-ira", nombre: "Marco de la ira", tipo: "borde", rareza: "rara", descripcion: "Ira: marco de su color con el rayo de Nemesis." },
   { id: "aro-ira", nombre: "Aro de la ira", tipo: "aro", rareza: "epica", animado: true, descripcion: "Ira: el rayo de Nemesis gira alrededor de tu avatar." },
   { id: "barra-ira", nombre: "Barra de la ira", tipo: "barra", rareza: "rara", descripcion: "Ira: barra de su color con el rayo de Nemesis." },
-  { id: "borde-orgullo", nombre: "Marco de la orgullo", tipo: "borde", rareza: "rara", descripcion: "Orgullo: marco de su color con la corona de la hija del mal." },
-  { id: "aro-orgullo", nombre: "Aro de la orgullo", tipo: "aro", rareza: "epica", animado: true, descripcion: "Orgullo: la corona de la hija del mal gira alrededor de tu avatar." },
-  { id: "barra-orgullo", nombre: "Barra de la orgullo", tipo: "barra", rareza: "rara", descripcion: "Orgullo: barra de su color con la corona de la hija del mal." },
+  { id: "borde-orgullo", nombre: "Marco del orgullo", tipo: "borde", rareza: "rara", descripcion: "Orgullo: marco de su color con la corona de la hija del mal." },
+  { id: "aro-orgullo", nombre: "Aro del orgullo", tipo: "aro", rareza: "epica", animado: true, descripcion: "Orgullo: la corona de la hija del mal gira alrededor de tu avatar." },
+  { id: "barra-orgullo", nombre: "Barra del orgullo", tipo: "barra", rareza: "rara", descripcion: "Orgullo: barra de su color con la corona de la hija del mal." },
   { id: "papel-de-regalo", nombre: "Papel de regalo", tipo: "borde", rareza: "comun", descripcion: "Papel rojo con rayas doradas y un moño." },
   { id: "galleta-de-jengibre", nombre: "Galleta de jengibre", tipo: "borde", rareza: "comun", descripcion: "Borde de galleta con glaseado en zigzag." },
   { id: "tejado-nevado", nombre: "Tejado nevado", tipo: "borde", rareza: "rara", descripcion: "Nieve acumulada arriba, con carámbanos." },

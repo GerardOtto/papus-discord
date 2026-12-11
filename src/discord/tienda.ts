@@ -28,9 +28,8 @@ import {
 } from "discord.js";
 import type { BotId } from "../config";
 import { kvDelete, kvGet, kvSet, type Db } from "../db/database";
-import { toCardEquip } from "../coins/equip";
 import { coleccionSheet, menuTiendaImage, monederoImage, stackImages, sobreGif, TIENDA_DIR, vitrinaImage } from "../coins/images";
-import { RAREZA_NOMBRE, RAREZAS_REGALO, TIPO_NOMBRE, TIPOS, TIPOS_SOBRE, addDays, priceOf, sobreKind, weekday, type Objeto, type Tipo, type TipoSobre } from "../coins/rules";
+import { RAREZA_NOMBRE, esRegalo, TIPO_NOMBRE, TIPOS, TIPOS_SOBRE, addDays, priceOf, sobreKind, weekday, type Objeto, type Tipo, type TipoSobre } from "../coins/rules";
 import { conDescuento, type CoinService, type SobreResult } from "../coins/service";
 import { nombreTema } from "../coins/temas";
 import { stripNickTag } from "../levels/rules";
@@ -40,6 +39,7 @@ import { logError, type LogFn } from "../log";
 import { loadPremiosIdeas, pagarPremiosIdeas } from "../coins/premios";
 import type { Phrases } from "../phrases/catalog";
 import { channelKey, findTextChannel } from "./channels";
+import { subirColoresPropios } from "./roles-color";
 import { fileVersion, StoredImages } from "./imagenes-fijas";
 import { cardFile, type LevelsDiscord } from "./levels";
 import type { TarjetaWeb } from "./tarjeta-web";
@@ -55,7 +55,7 @@ const DIAS = ["el domingo", "el lunes", "el martes", "el miércoles", "el jueves
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** "24 de noviembre" (día AAAA-MM-DD). */
 const fecha = (day: string) => `${Number(day.slice(8, 10))} de ${MESES[Number(day.slice(5, 7)) - 1]}`;
-const RAREZA_ICONO: Record<string, string> = { comun: "⬜", rara: "🟦", epica: "🟪", legendaria: "🟨", mitica: "🌈", fundador: "⭐", membresia: "💎", contrabando: "🕶️", prestigio: "🌟" };
+const RAREZA_ICONO: Record<string, string> = { comun: "⬜", rara: "🟦", epica: "🟪", legendaria: "🟨", mitica: "🌈", fundador: "⭐", membresia: "💎", contrabando: "🕶️", prestigio: "🌟", exclusivo: "❤️", milenario: "🍷" };
 
 /** Kawaiimojis de los botones: emojis propios de la app de Teto (no ocupan lugares del servidor). Sin ellos, estos. */
 const ICONOS = ["moneda", "tienda", "sobre", "mochila", "tarjeta", "ayuda", "banco", "mundo", "volver", "probar", "ok", "monedero"] as const;
@@ -77,6 +77,8 @@ export interface TiendaDiscordDeps {
   phrases: Phrases;
   db: Db;
   owners: ReadonlySet<string>;
+  /** GyroP o un 👑 Admin (src/moderation/staff.ts): los comandos de GyroP. Sin esto, solo GyroP. */
+  isStaff?: (userId: string) => Promise<boolean>;
   clients: Record<BotId, Client>;
   online: readonly BotId[];
   /** Beneficios de las membresías (sobres elegibles, recuperar, descuento, vitrina siguiente). */
@@ -339,7 +341,8 @@ export class TiendaDiscord {
    * cuando un Papu recibe el rol; aquí, cada hora y al conectar (así quienes ya lo tenían la reciben al instante).
    */
   async membershipBadges(userId: string, roleNames: string[]): Promise<void> {
-    const nuevas = this.c.membershipBadges(userId, roleNames);
+    // Con roles en mano (puede llamarse antes de que el miembro esté en caché): 4 lugares con Baguette o más.
+    const nuevas = this.c.membershipBadges(userId, roleNames, this.d.membresias.nivel(roleNames)?.insigniaExtra ? 4 : 3);
     if (nuevas.length) await this.report(`💎 Insignia de membresía para <@${userId}>: ${nuevas.map((o) => `${o.valor} ${o.nombre}`).join(", ")}.`);
   }
 
@@ -511,11 +514,10 @@ export class TiendaDiscord {
     const n = await this.nivel(userId);
     if (!o || !n) return this.recuperarScreen(userId, "fondo");
     const precio = conDescuento(priceOf(this.c.settings, o)!, n.descuento);
-    const card = await this.preview(userId, o);
+    const probar = await this.botonProbar(userId, o);
     return {
-      content: `## ♻️ Así se vería tu tarjeta con ${o.nombre}\n${RAREZA_ICONO[o.rareza]} ${RAREZA_NOMBRE[o.rareza]} · ${TIPO_NOMBRE[o.tipo]} · **${fmt(precio)}** Shaulitas (con tu ${n.descuento} %)\n-# Vista previa: nada se gasta hasta que confirmes.`,
-      files: [cardFile(card)],
-      components: [this.row(this.btn(`a:recuperar:${o.id}`, `Recuperar por ${fmt(precio)}`, { icon: "moneda", style: ButtonStyle.Success })), this.back(`n:recuperar:${o.tipo}`)],
+      content: `## ♻️ ${o.nombre}\n${RAREZA_ICONO[o.rareza]} ${RAREZA_NOMBRE[o.rareza]} · ${TIPO_NOMBRE[o.tipo]} · **${fmt(precio)}** Shaulitas (con tu ${n.descuento} %)\n${probar ? "Toca **Probar** para verlo puesto en tu tarjeta (se mueve como en Discord). " : ""}Nada se gasta hasta que confirmes.`,
+      components: [this.row(this.btn(`a:recuperar:${o.id}`, `Recuperar por ${fmt(precio)}`, { icon: "moneda", style: ButtonStyle.Success }), ...(probar ? [probar] : [])), this.back(`n:recuperar:${o.tipo}`)],
     };
   }
 
@@ -575,27 +577,25 @@ export class TiendaDiscord {
     return this.serial(() => vitrinaImage(cartas, titulo, `Cambia ${this.nextChange(hasta)} · ${this.temporada(true)}`));
   }
 
-  /** Lo equipado con un objeto de prueba puesto encima. */
-  private async preview(userId: string, o: Objeto) {
-    const eq = new Map(this.c.equipped(userId));
-    if (o.tipo === "insignia") {
-      const ins = [o, ...[...eq.entries()].filter(([k]) => k.startsWith("insignia")).map(([, v]) => v).filter((x) => x.id !== o.id)].slice(0, await this.maxInsignias(userId));
-      for (const k of [...eq.keys()]) if (k.startsWith("insignia")) eq.delete(k);
-      ins.forEach((x, i) => eq.set(`insignia${i + 1}`, x));
-    } else eq.set(o.tipo, o);
-    return this.serial(async () => this.d.levelsDiscord.card(userId, await toCardEquip(eq, this.c.founderNumber(userId))));
+  /**
+   * «Probar» abre el editor de la tarjeta con el objeto ya puesto (plan del 10 dic. 2026: un solo editor; la vista
+   * previa se dibuja en el navegador, animada, y la VM no dibuja nada). null si la página está apagada.
+   */
+  private async botonProbar(userId: string, o: Objeto): Promise<ButtonBuilder | null> {
+    if (!this.d.web) return null;
+    const url = await this.abrirEditor(userId, o.id).catch((e) => (logError("probar en el editor", e), null));
+    return url ? new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(url).setLabel("Probar en mi tarjeta").setEmoji("✨") : null;
   }
 
   private async probarScreen(userId: string, id: string): Promise<Screen> {
     const o = this.c.byId.get(id);
     if (!o) return this.vitrinaScreen(userId);
-    const card = await this.preview(userId, o);
     const desc = (await this.nivel(userId))?.descuento ?? 0;
     const precio = conDescuento(priceOf(this.c.settings, o)!, desc);
+    const probar = await this.botonProbar(userId, o);
     return {
-      content: `## ${this.icon("probar")} Así se vería tu tarjeta con ${o.nombre}\n${RAREZA_ICONO[o.rareza]} ${RAREZA_NOMBRE[o.rareza]} · ${TIPO_NOMBRE[o.tipo]} · **${fmt(precio)}** Shaulitas${desc ? ` (con tu ${desc} % de membresía)` : ""}\n-# Vista previa: nada se gasta hasta que confirmes.`,
-      files: [cardFile(card)],
-      components: [this.row(this.btn(`n:confirmar:${o.id}`, `Comprar por ${fmt(precio)}`, { icon: "moneda", style: ButtonStyle.Success })), this.back("n:vitrina")],
+      content: `## ${this.icon("probar")} ${o.nombre}\n${RAREZA_ICONO[o.rareza]} ${RAREZA_NOMBRE[o.rareza]} · ${TIPO_NOMBRE[o.tipo]} · **${fmt(precio)}** Shaulitas${desc ? ` (con tu ${desc} % de membresía)` : ""}\n${probar ? "Toca **Probar en mi tarjeta** para verlo puesto (se mueve como en Discord). " : ""}Nada se gasta hasta que confirmes.\n-# El enlace de la tarjeta es solo tuyo y vence en 30 minutos.`,
+      components: [this.row(this.btn(`n:confirmar:${o.id}`, `Comprar por ${fmt(precio)}`, { icon: "moneda", style: ButtonStyle.Success }), ...(probar ? [probar] : [])), this.back("n:vitrina")],
     };
   }
 
@@ -722,7 +722,7 @@ export class TiendaDiscord {
     const head = this.header(userId);
     const own = this.c.owned(userId);
     const w = this.c.wallet(userId);
-    const objs = this.c.catalog.filter((o) => o.tipo === tipo && (!RAREZAS_REGALO.includes(o.rareza) || own.has(o.id)));
+    const objs = this.c.catalog.filter((o) => o.tipo === tipo && (!esRegalo(o) || own.has(o.id)));
     const name = (await this.d.guild().members.fetch(userId).catch(() => null))?.displayName;
     const [mon, sheet] = await this.serial(async () => [
       await monederoImage(stripNickTag(name ?? "Papu"), w, this.c.settings.sobre.garantiaEpica, this.c.settings.ganar.topeActividad),
@@ -797,8 +797,14 @@ export class TiendaDiscord {
   }
 
   private async webUrl(userId: string): Promise<string> {
+    return this.abrirEditor(userId);
+  }
+
+  /** El enlace privado al editor de su tarjeta (también lo usan el celular y «Probar»). */
+  async abrirEditor(userId: string, probar?: string): Promise<string> {
+    if (!this.d.web) throw new Error("La página de la tarjeta está apagada");
     const m = await this.d.guild().members.fetch(userId).catch(() => null);
-    return this.d.web!.abrir(userId, m?.displayName ?? m?.user.displayName ?? "Papu");
+    return this.d.web.abrir(userId, m?.displayName ?? m?.user.displayName ?? "Papu", probar ? { probar } : {});
   }
 
   /** Cuántas insignias puede ponerse: 3, o 4 con membresía Baguette o más (lugar extra, PLAN §2). */
@@ -1120,14 +1126,13 @@ export class TiendaDiscord {
     const mb = await guild.members.fetch(i.user.id);
     const color = parseInt(hex.slice(1), 16);
     let role = prev ? (guild.roles.cache.get(prev) ?? (await guild.roles.fetch(prev).catch(() => null))) : null;
-    if (role) await role.edit({ color, name: `🎨 ${hex} de ${stripNickTag(mb.displayName)}`.slice(0, 100) });
+    if (role) await role.edit({ colors: { primaryColor: color }, name: `🎨 ${hex} de ${stripNickTag(mb.displayName)}`.slice(0, 100) });
     else {
-      role = await guild.roles.create({ name: `🎨 ${hex} de ${stripNickTag(mb.displayName)}`.slice(0, 100), color, permissions: [], mentionable: false, hoist: false, reason: "color propio de membresía" });
-      // Encima de los colores de #tus-roles (los roles 🎨), para que se vea el suyo.
-      const top = Math.max(0, ...guild.roles.cache.filter((r) => r.name.startsWith("🎨") && r.id !== role!.id).map((r) => r.position));
-      if (top) await role.setPosition(top).catch(() => {});
+      role = await guild.roles.create({ name: `🎨 ${hex} de ${stripNickTag(mb.displayName)}`.slice(0, 100), colors: { primaryColor: color }, permissions: [], mentionable: false, hoist: false, reason: "color propio de membresía" });
       kvSet(this.d.db, key, role.id);
     }
+    // Arriba de todo (bajo Neru): sobre #tus-roles, niveles, bodas, mercado y trivia (GyroP, 8 dic. 2026).
+    await subirColoresPropios(guild, this.d.clients.neru?.user?.id);
     await mb.roles.add(role, "color propio de membresía");
     await this.report(`🎨 <@${i.user.id}> se puso el color propio ${hex}.`).catch(() => {});
     await i.editReply(`¡Listo! Tu nombre ahora es **${hex}**. Para quitarlo, usa /color sin hex. 🎨`);
@@ -1143,6 +1148,8 @@ export class TiendaDiscord {
       await this.d.guild().roles.delete(r.value, "ya no tiene la membresía del color propio").catch(() => {});
       kvDelete(this.d.db, r.key);
     }
+    // Y que sigan arriba de todo (arregla los que quedaron bajo un rol de boda u otro de antes del 8 dic. 2026).
+    if (rows.length) await subirColoresPropios(this.d.guild(), this.d.clients.neru?.user?.id);
   }
 
   /** /tienda: abre el menú en privado (para quien prefiera el comando). */
@@ -1165,7 +1172,7 @@ export class TiendaDiscord {
 
   /** /monedas (solo GyroP): dar o quitar Shaulitas o Ecos. */
   async monedas(i: ChatInputCommandInteraction): Promise<void> {
-    if (!this.d.owners.has(i.user.id)) return void (await i.reply({ content: "Este comando es solo de GyroP.", flags: MessageFlags.Ephemeral }));
+    if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) return void (await i.reply({ content: "Este comando es solo de GyroP y los admins.", flags: MessageFlags.Ephemeral }));
     const sub = i.options.getSubcommand();
     const target = i.options.getUser("papu");
     const reply = (content: string) => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });

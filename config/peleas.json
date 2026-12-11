@@ -1,339 +1,1033 @@
 {
   "$comment": "1vs1 de los Vocaloids (pedido de GyroP, 4 nov. 2026; docs/PLAN.md §3.7). Dos Vocaloids pelean por turnos al azar y los Papus apuestan Shaulitas (se ganan jugando; ya no se venden, PLAN §3.6). Las apuestas no dan XP ni cuota (regla 1). Cambiar algo aquí no requiere tocar código; se aplica al reiniciar.",
   "activo": true,
-
   "$apuestas": "minima/maxima = Shaulitas por Papu y por pelea (se puede subir la apuesta hasta 'maxima', siempre al mismo Vocaloid; 1.000 desde el 12 nov. 2026, pedido de GyroP; antes 400). minutos = cuánto tiempo están abiertas antes de que empiece la pelea (5 desde el 8 nov. 2026, decisión de GyroP; ese mismo día fueron 10 por un pedido de los Papus en #ideas-y-opiniones, que con 3 no alcanzaban). margen = lo que se queda la casa en la cuota (0,05 = 5 %): saca monedas de circulación para que no se inflen. La cuota de cada Vocaloid sale de simular 'simulaciones' peleas: paga = (1 - margen) / probabilidad de ganar, entre cuotaMinima y cuotaMaxima.",
-  "apuestas": { "minima": 10, "maxima": 1000, "minutos": 5, "margen": 0.05, "simulaciones": 4000, "cuotaMinima": 1.1, "cuotaMaxima": 5 },
-
+  "apuestas": {
+    "minima": 10,
+    "maxima": 1000,
+    "minutos": 5,
+    "margen": 0.05,
+    "simulaciones": 4000,
+    "cuotaMinima": 1.1,
+    "cuotaMaxima": 5
+  },
   "$horarios": "Peleas automáticas (HH:MM en la zona 'zona'; desde el 8 nov. 2026 hora de México, donde está casi todo el público: antes 14:00 y 21:00 de Chile, que en noviembre son 11:00 y 18:00 de México, en horario de clases) en el canal 'canal' (si no existe, en 'respaldo'). La pareja sale al azar, sin repetir la anterior. GyroP puede lanzar otra cuando quiera con /pelea (y elegir a los dos). Solo hay una pelea a la vez. Al abrir las apuestas, Teto etiqueta el rol ⚔️ Ludópata (avisos de #tus-roles, config/servidor.json -> avisosPapu), otra vez cuando quedan 15 segundos (respondiendo al banner) y al final dice cuándo es la próxima.",
-  "horarios": ["16:00", "21:00"],
+  "horarios": [
+    "16:00",
+    "21:00"
+  ],
   "zona": "America/Mexico_City",
   "canal": "casino",
   "respaldo": "general",
-
   "$pelea": "lineaMs = cada cuánto avanza un turno en el marcador de la pelea (2000 desde el 18 nov. 2026, pedido de GyroP: el relato de una línea por segundo no se alcanzaba a leer; ahora es un marcador de texto con las caras, las barras y una línea corta, y el relato completo queda en el botón «📜 Ver relato»). maxTurnos = si nadie cae antes, gana por puntos quien conserve más vida (en %). acciones = peso de cada acción al azar en cada turno (el especial se usa una sola vez por pelea; si es de curar, solo con menos del 60 % de vida). Si los dos eligen no atacar, se vuelve a sortear una vez (para que no haya turnos aburridos). Daño: ataque ±1; quien también ataca resta la mitad de su defensa (mínimo 1 de daño) y puede esquivar de reflejo (un tercio de su agilidad); bloquear deja la mitad del golpe menos la mitad de la defensa; esquivar acierta con la probabilidad 'agilidad' (%) y si falla recibe el golpe entero.",
   "$equipos": "2 contra 2 (idea de Wicho en #ideas-y-opiniones, salón de la fama; GyroP, 18 nov. 2026): modalidad alternativa del 1vs1, no un evento aparte. Cada pelea automática sale en equipos con 'probabilidad' (0 a 1); los Papus apuestan por un equipo. En cada turno se enfrenta un miembro en pie de cada equipo (al azar) con las reglas del 1vs1; pierde el equipo que se queda sin nadie en pie y, si se acaban los 'maxTurnos', gana el que conserva más vida en total (en %). La cuota sale de simular el 2vs2. /pelea modo:2vs2 la lanza a mano (GyroP, Mods y membresías).",
-  "equipos": { "probabilidad": 0.34, "maxTurnos": 30 },
-  "pelea": { "lineaMs": 2000, "maxTurnos": 20, "acciones": { "ataque": 45, "bloqueo": 20, "esquiva": 20, "especial": 15 } },
-
+  "equipos": {
+    "probabilidad": 0.34,
+    "maxTurnos": 30
+  },
+  "$raid": "Raid de jefe (GyroP, 28 nov. 2026): un jefe contra un equipo de 'equipo' Vocaloids, una vez al día a las 'horario' (zona de arriba) en el canal de las peleas; los Mods la lanzan cuando quieran con /pelea modo:jefe en el canal donde la usan, y las membresías según 'raids.dia' de config/membresias.json (Baguette y Celular 1, Triple Baka 3), siempre en #casino. La vida del jefe se ajusta en cada raid para que gane cerca del 'objetivoJefe' de las veces; suma 'ataqueExtra' de ataque y, con 'area.probabilidad' por turno, daña 'area.dano' a los demás integrantes. Apuestas libres (varios boletos por Papu, hasta 'maximoPorRaid' en total) al jefe, al equipo o a que un integrante siga vivo al final, con cuota FIJA (simulando, con el margen y los topes de 'apuestas'). 'jefes' vacío = los invitados especiales y los jefes propios (grupo 'jefe', 30 nov. 2026: Goku Ultra Instinto, Banica Conchita, Sateriasis Venomania, Shrek y Gallerian Marlon; 2 dic. 2026: Riliane, Nemesis Sudou, Kayo Sudou y Margarita Blankenheim; 11 dic. 2026: Yairo Pi, idea de Nyrex por su Triple Baka (Ado, también de Nyrex, es especial: pelea en el 1vs1 y sale de jefa con su habilidad); no pelean en el 1vs1 ni van en el equipo). Un jefe puede traer 'habilidad' (src/peleas/raid.ts): migatte (esquiva el primer golpe de cada integrante y se cansa), devorar (se come a un integrante débil y se cura) , seduccion (un integrante se pasa a su bando hasta que el jefe cae), soborno (un integrante deja de pelear pero cuenta como vivo), reverencia (uno se arrodilla 'turnos' turnos y sus golpes no le hacen daño), furia (cada 'paso' de vida perdida suma 'ataque', hasta 'maximo'), envidia (le quita 'robo' de ataque al que más tiene, una vez por cada uno de los 'objetos') dormir (uno se duerme 'turnos' turnos: no pelea ni lo atacan) grito (daña 'dano' a todos los que siguen en pie, 'sube' más en cada grito, hasta 'maximo'; con 'dueto', llama a 'vocaloid' si no está en el equipo y golpean juntos a un integrante con los dos ataques + 'extra', hasta su 'maximo') o invocar (manda a pelear a uno de 'vocaloids' que no esté en el equipo: golpea a un integrante con su ataque + 'extra'; hasta 'maximo'; con 'reinicio', una vez bajo 'umbral' de vida recupera 'cura'); en seducción, soborno, reverencia y grito, 'inmunes' no caen. Las frases son escenas: 'jefe' y 'heroe' salen como diálogo, 'nota' en la línea del evento.",
+  "raid": {
+    "activo": true,
+    "horario": "19:00",
+    "jefes": [],
+    "equipo": 4,
+    "objetivoJefe": 0.45,
+    "ataqueExtra": 2,
+    "maxTurnos": 36,
+    "area": {
+      "probabilidad": 0.3,
+      "dano": 2
+    },
+    "maximoPorRaid": 1000
+  },
+  "pelea": {
+    "lineaMs": 2000,
+    "maxTurnos": 20,
+    "acciones": {
+      "ataque": 45,
+      "bloqueo": 20,
+      "esquiva": 20,
+      "especial": 15
+    }
+  },
   "$luchadores": "28 luchadores (desde el 8 nov. 2026, pedido de GyroP): los 15 Vocaloids del servidor (nombre, color y avatar de su bot) e invitados con 'nombre', 'color' y 'grupo' (invitado = sale en los videos del canal; especial = invitado de GyroP). El avatar de un invitado va en assets/peleas/luchadores/<id>.png (npm run peleas:avatares); sin avatar no pelea (las imágenes de Don Ramón, Godzilla y Shaula las eligió GyroP). La wiki de #peleas sale de aquí (npm run peleas:wiki -- --apply). Estadísticas según el lore del motor (Proyecto1/config/autopilot/lore.json y content/lore-extra.json) y lo que se sabe de cada uno en el servidor; 'por' explica el porqué. Los números están equilibrados simulando todas las parejas (ninguna pasa de 80/20; las cuotas compensan el resto): si se cambian, conviene revisar con las pruebas (tests/peleas.test.ts). vida = HP; ataque y defensa = puntos; agilidad = % de esquivar con éxito. Los movimientos son fragmentos que se arman en la línea: 'Neru suelta un machetazo, pero Teto se cubre con una baguette'. ataque, bloqueo y esquiva: varias opciones (sale una al azar). especial: nombre, texto y 'dano' (golpe fuerte) o 'cura' (recupera vida). acciones = su estilo (pesos propios: los ágiles esquivan más, los resistentes bloquean más, los agresivos atacan más).",
   "luchadores": {
     "teto": {
       "por": "Se considera gordita y come mucho: la que más vida tiene y defensa alta; poco ágil y bloquea mucho; ataca con sus taladros; su especial es comerse una baguette.",
-      "vida": 34, "ataque": 3, "defensa": 3, "agilidad": 10,
-      "acciones": { "ataque": 50, "bloqueo": 22, "esquiva": 8, "especial": 15 },
+      "vida": 34,
+      "ataque": 3,
+      "defensa": 3,
+      "agilidad": 10,
+      "acciones": {
+        "ataque": 50,
+        "bloqueo": 22,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["ataca con sus taladros giratorios", "embiste con todo su peso", "da un baguetazo"],
-        "bloqueo": ["se cubre con una baguette", "aguanta firme como la quimera que es"],
-        "esquiva": ["intenta rodar a un lado", "se agacha… con esfuerzo"],
-        "especial": { "nombre": "Pausa para la baguette", "texto": "se come una baguette entera en plena pelea", "cura": 8 }
+        "ataque": [
+          "ataca con sus taladros giratorios",
+          "embiste con todo su peso",
+          "da un baguetazo"
+        ],
+        "bloqueo": [
+          "se cubre con una baguette",
+          "aguanta firme como la quimera que es"
+        ],
+        "esquiva": [
+          "intenta rodar a un lado",
+          "se agacha… con esfuerzo"
+        ],
+        "especial": {
+          "nombre": "Pausa para la baguette",
+          "texto": "se come una baguette entera en plena pelea",
+          "cura": 8
+        }
       }
     },
     "miku": {
       "por": "La más ágil: esquiva más seguido y casi siempre con éxito; siempre con su puerro por Ievan Polkka; defensa y vida bajas.",
-      "vida": 24, "ataque": 4, "defensa": 1, "agilidad": 80,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 24,
+      "ataque": 4,
+      "defensa": 1,
+      "agilidad": 80,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un puerrazo", "gira su puerro como espada", "lanza un puerro como bumerán"],
-        "bloqueo": ["cruza el puerro para cubrirse", "se cubre con sus coletas"],
-        "esquiva": ["salta con las coletas al viento", "da un giro de idol"],
-        "especial": { "nombre": "Ievan Polkka", "texto": "hace girar el puerro al ritmo de Ievan Polkka", "dano": 8 }
+        "ataque": [
+          "da un puerrazo",
+          "gira su puerro como espada",
+          "lanza un puerro como bumerán"
+        ],
+        "bloqueo": [
+          "cruza el puerro para cubrirse",
+          "se cubre con sus coletas"
+        ],
+        "esquiva": [
+          "salta con las coletas al viento",
+          "da un giro de idol"
+        ],
+        "especial": {
+          "nombre": "Ievan Polkka",
+          "texto": "hace girar el puerro al ritmo de Ievan Polkka",
+          "dano": 8
+        }
       }
     },
     "luka": {
       "por": "La adulta sensata: equilibrada y con buena defensa; los fans la asocian con el atún.",
-      "vida": 27, "ataque": 4, "defensa": 2, "agilidad": 25,
+      "vida": 27,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 25,
       "movimientos": {
-        "ataque": ["lanza un atún", "da un coletazo de atún", "ataca con calma calculada"],
-        "bloqueo": ["se cubre con calma de adulta sensata", "para el golpe con un atún"],
-        "esquiva": ["da un paso elegante al lado", "se aparta sin despeinarse"],
-        "especial": { "nombre": "Lluvia de maguro", "texto": "hace llover atunes desde el cielo", "dano": 8 }
+        "ataque": [
+          "lanza un atún",
+          "da un coletazo de atún",
+          "ataca con calma calculada"
+        ],
+        "bloqueo": [
+          "se cubre con calma de adulta sensata",
+          "para el golpe con un atún"
+        ],
+        "esquiva": [
+          "da un paso elegante al lado",
+          "se aparta sin despeinarse"
+        ],
+        "especial": {
+          "nombre": "Lluvia de maguro",
+          "texto": "hace llover atunes desde el cielo",
+          "dano": 8
+        }
       }
     },
     "neru": {
       "por": "La de los machetazos del servidor: ataque altísimo, poca defensa; nunca suelta el celular.",
-      "vida": 20, "ataque": 6, "defensa": 1, "agilidad": 20,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 20,
+      "ataque": 6,
+      "defensa": 1,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["suelta un machetazo", "tira un machetazo sin mirar", "lanza el celular a la cara"],
-        "bloqueo": ["se cubre sin soltar el celular", "pone el machete de escudo"],
-        "esquiva": ["se agacha sin dejar de chatear", "se aparta con flojera"],
-        "especial": { "nombre": "Machetazo definitivo", "texto": "guarda el celular (¡por fin!) y da el machetazo con las dos manos", "dano": 10 }
+        "ataque": [
+          "suelta un machetazo",
+          "tira un machetazo sin mirar",
+          "lanza el celular a la cara"
+        ],
+        "bloqueo": [
+          "se cubre sin soltar el celular",
+          "pone el machete de escudo"
+        ],
+        "esquiva": [
+          "se agacha sin dejar de chatear",
+          "se aparta con flojera"
+        ],
+        "especial": {
+          "nombre": "Machetazo definitivo",
+          "texto": "guarda el celular (¡por fin!) y da el machetazo con las dos manos",
+          "dano": 10
+        }
       }
     },
     "rin": {
       "por": "Pequeña pero con apisonadora: ataque alto y un especial que aplasta; naranjas.",
-      "vida": 23, "ataque": 5, "defensa": 1, "agilidad": 25,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 23,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 25,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza una naranja con fuerza", "da una patada voladora", "tira una lluvia de naranjas"],
-        "bloqueo": ["se cubre detrás de su moño", "aguanta con los brazos cruzados"],
-        "esquiva": ["salta como resorte", "se escurre hacia un lado"],
-        "especial": { "nombre": "¡Apisonadora!", "texto": "aparece arriba de su apisonadora y aplasta todo", "dano": 11 }
+        "ataque": [
+          "lanza una naranja con fuerza",
+          "da una patada voladora",
+          "tira una lluvia de naranjas"
+        ],
+        "bloqueo": [
+          "se cubre detrás de su moño",
+          "aguanta con los brazos cruzados"
+        ],
+        "esquiva": [
+          "salta como resorte",
+          "se escurre hacia un lado"
+        ],
+        "especial": {
+          "nombre": "¡Apisonadora!",
+          "texto": "aparece arriba de su apisonadora y aplasta todo",
+          "dano": 11
+        }
       }
     },
     "len": {
       "por": "El reflejo de Rin, pero más ágil que fuerte; plátanos.",
-      "vida": 24, "ataque": 4, "defensa": 1, "agilidad": 80,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 24,
+      "ataque": 4,
+      "defensa": 1,
+      "agilidad": 80,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un platanazo", "lanza un plátano como bumerán", "tira cáscaras de plátano"],
-        "bloqueo": ["se cubre con un racimo de plátanos", "aguanta presumiendo"],
-        "esquiva": ["hace una pirueta", "se desliza como en una cáscara"],
-        "especial": { "nombre": "Lluvia de plátanos", "texto": "hace caer un racimo gigante desde arriba", "dano": 8 }
+        "ataque": [
+          "da un platanazo",
+          "lanza un plátano como bumerán",
+          "tira cáscaras de plátano"
+        ],
+        "bloqueo": [
+          "se cubre con un racimo de plátanos",
+          "aguanta presumiendo"
+        ],
+        "esquiva": [
+          "hace una pirueta",
+          "se desliza como en una cáscara"
+        ],
+        "especial": {
+          "nombre": "Lluvia de plátanos",
+          "texto": "hace caer un racimo gigante desde arriba",
+          "dano": 8
+        }
       }
     },
     "kaito": {
       "por": "Rescatado por los fans: aguanta mucho (vida y defensa con su bufanda), ataque modesto; helado.",
-      "vida": 27, "ataque": 4, "defensa": 3, "agilidad": 15,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 27,
+      "ataque": 4,
+      "defensa": 3,
+      "agilidad": 15,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza un helado", "da un latigazo con la bufanda", "ataca gritando «¡BaKAITO no!»"],
-        "bloqueo": ["se envuelve en su bufanda", "protege su helado con el cuerpo"],
-        "esquiva": ["se resbala con el helado… a propósito", "da un paso atrás"],
-        "especial": { "nombre": "Avalancha de helado", "texto": "suelta una avalancha de helado de vainilla", "dano": 8 }
+        "ataque": [
+          "lanza un helado",
+          "da un latigazo con la bufanda",
+          "ataca gritando «¡BaKAITO no!»"
+        ],
+        "bloqueo": [
+          "se envuelve en su bufanda",
+          "protege su helado con el cuerpo"
+        ],
+        "esquiva": [
+          "se resbala con el helado… a propósito",
+          "da un paso atrás"
+        ],
+        "especial": {
+          "nombre": "Avalancha de helado",
+          "texto": "suelta una avalancha de helado de vainilla",
+          "dano": 8
+        }
       }
     },
     "meiko": {
       "por": "La primera Vocaloid japonesa (2004): veterana que golpea fuerte y ataca seguido; a cambio, menos vida.",
-      "vida": 20, "ataque": 5, "defensa": 2, "agilidad": 15,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 20,
+      "ataque": 5,
+      "defensa": 2,
+      "agilidad": 15,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un golpe de micrófono", "ataca con voz de veterana", "embiste como hermana mayor"],
-        "bloqueo": ["se cubre con el micrófono", "aguanta como la primera del escenario"],
-        "esquiva": ["se mueve con experiencia", "da un paso de escenario"],
-        "especial": { "nombre": "Veterana de 2004", "texto": "le recuerda quién llegó primero, con toda la voz", "dano": 9 }
+        "ataque": [
+          "da un golpe de micrófono",
+          "ataca con voz de veterana",
+          "embiste como hermana mayor"
+        ],
+        "bloqueo": [
+          "se cubre con el micrófono",
+          "aguanta como la primera del escenario"
+        ],
+        "esquiva": [
+          "se mueve con experiencia",
+          "da un paso de escenario"
+        ],
+        "especial": {
+          "nombre": "Veterana de 2004",
+          "texto": "le recuerda quién llegó primero, con toda la voz",
+          "dano": 9
+        }
       }
     },
     "gumi": {
       "por": "Equilibrada y movida, con sus gafas protectoras; el meme de la fruta con su cara.",
-      "vida": 26, "ataque": 4, "defensa": 2, "agilidad": 53,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 26,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 53,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza una pera con su cara", "da un cabezazo con las gafas", "tira un kiwi de Gumi"],
-        "bloqueo": ["se baja las gafas protectoras", "se cubre con una canasta de frutas"],
-        "esquiva": ["salta hacia un lado", "se escurre entre las frutas"],
-        "especial": { "nombre": "Ensalada de Gumi", "texto": "lanza todas las frutas con su cara a la vez", "dano": 8 }
+        "ataque": [
+          "lanza una pera con su cara",
+          "da un cabezazo con las gafas",
+          "tira un kiwi de Gumi"
+        ],
+        "bloqueo": [
+          "se baja las gafas protectoras",
+          "se cubre con una canasta de frutas"
+        ],
+        "esquiva": [
+          "salta hacia un lado",
+          "se escurre entre las frutas"
+        ],
+        "especial": {
+          "nombre": "Ensalada de Gumi",
+          "texto": "lanza todas las frutas con su cara a la vez",
+          "dano": 8
+        }
       }
     },
     "gakupo": {
       "por": "Samurái con katana: el ataque más alto y buena defensa, pero poca vida (todo o nada); la berenjena de los fans.",
-      "vida": 17, "ataque": 6, "defensa": 2, "agilidad": 20,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 17,
+      "ataque": 6,
+      "defensa": 2,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un katanazo", "lanza una berenjena", "ataca con la coleta al viento"],
-        "bloqueo": ["para el golpe con su katana", "se cubre como samurái"],
-        "esquiva": ["se aparta con elegancia", "da un salto hacia atrás"],
-        "especial": { "nombre": "Corte samurái", "texto": "desenvaina en silencio y corta el aire", "dano": 10 }
+        "ataque": [
+          "da un katanazo",
+          "lanza una berenjena",
+          "ataca con la coleta al viento"
+        ],
+        "bloqueo": [
+          "para el golpe con su katana",
+          "se cubre como samurái"
+        ],
+        "esquiva": [
+          "se aparta con elegancia",
+          "da un salto hacia atrás"
+        ],
+        "especial": {
+          "nombre": "Corte samurái",
+          "texto": "desenvaina en silencio y corta el aire",
+          "dano": 10
+        }
       }
     },
     "ia": {
       "por": "Ágil y misteriosa (Kagerou Project); defensa baja.",
-      "vida": 24, "ataque": 4, "defensa": 1, "agilidad": 79,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 24,
+      "ataque": 4,
+      "defensa": 1,
+      "agilidad": 79,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["ataca con sus trenzas", "canta una nota altísima", "lanza un golpe sin aviso"],
-        "bloqueo": ["aclara que NO es una inteligencia artificial y se cubre", "se protege con sus trenzas"],
-        "esquiva": ["se desvanece como en el Kagerou Project", "flota hacia un lado"],
-        "especial": { "nombre": "Outer Science", "texto": "canta Outer Science a todo volumen", "dano": 9 }
+        "ataque": [
+          "ataca con sus trenzas",
+          "canta una nota altísima",
+          "lanza un golpe sin aviso"
+        ],
+        "bloqueo": [
+          "aclara que NO es una inteligencia artificial y se cubre",
+          "se protege con sus trenzas"
+        ],
+        "esquiva": [
+          "se desvanece como en el Kagerou Project",
+          "flota hacia un lado"
+        ],
+        "especial": {
+          "nombre": "Outer Science",
+          "texto": "canta Outer Science a todo volumen",
+          "dano": 9
+        }
       }
     },
     "haku": {
       "por": "La de la voz débil y pesimista: poco ataque y poca agilidad, pero aguanta; su especial es un quejido.",
-      "vida": 33, "ataque": 3, "defensa": 2, "agilidad": 15,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 33,
+      "ataque": 3,
+      "defensa": 2,
+      "agilidad": 15,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un golpe… débil", "suspira y pega", "ataca sin muchas ganas"],
-        "bloqueo": ["se encoge, resignada", "aguanta en silencio"],
-        "esquiva": ["se tropieza… y justo se salva", "se hace a un lado, triste"],
-        "especial": { "nombre": "Quejido final", "texto": "suelta un quejido tan triste que duele", "dano": 10 }
+        "ataque": [
+          "da un golpe… débil",
+          "suspira y pega",
+          "ataca sin muchas ganas"
+        ],
+        "bloqueo": [
+          "se encoge, resignada",
+          "aguanta en silencio"
+        ],
+        "esquiva": [
+          "se tropieza… y justo se salva",
+          "se hace a un lado, triste"
+        ],
+        "especial": {
+          "nombre": "Quejido final",
+          "texto": "suelta un quejido tan triste que duele",
+          "dano": 10
+        }
       }
     },
     "flower": {
       "por": "Voz potente de rock: ataque alto, defensa baja.",
-      "vida": 20, "ataque": 6, "defensa": 1, "agilidad": 25,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 20,
+      "ataque": 6,
+      "defensa": 1,
+      "agilidad": 25,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza un riff de rock", "grita con su voz potente", "da un guitarrazo"],
-        "bloqueo": ["se cubre con la guitarra", "aguanta con actitud"],
-        "esquiva": ["se mueve al ritmo rápido", "salta como en concierto"],
-        "especial": { "nombre": "Solo de rock", "texto": "toca un solo tan rápido que sacude el escenario", "dano": 9 }
+        "ataque": [
+          "lanza un riff de rock",
+          "grita con su voz potente",
+          "da un guitarrazo"
+        ],
+        "bloqueo": [
+          "se cubre con la guitarra",
+          "aguanta con actitud"
+        ],
+        "esquiva": [
+          "se mueve al ritmo rápido",
+          "salta como en concierto"
+        ],
+        "especial": {
+          "nombre": "Solo de rock",
+          "texto": "toca un solo tan rápido que sacude el escenario",
+          "dano": 9
+        }
       }
     },
     "adachirei": {
       "por": "Androide: la defensa más alta (blindaje), muy lenta para esquivar.",
-      "vida": 26, "ataque": 3, "defensa": 4, "agilidad": 5,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 26,
+      "ataque": 3,
+      "defensa": 4,
+      "agilidad": 5,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un puñetazo robótico", "dispara un pitido entrecortado", "embiste en modo androide"],
-        "bloqueo": ["activa su blindaje", "se cubre: «PROTOCOLO… DEFENSA»"],
-        "esquiva": ["calcula una ruta… lentamente", "intenta moverse… procesando…"],
-        "especial": { "nombre": "Sobrecarga del sistema", "texto": "sobrecarga sus circuitos y suelta una descarga", "dano": 9 }
+        "ataque": [
+          "da un puñetazo robótico",
+          "dispara un pitido entrecortado",
+          "embiste en modo androide"
+        ],
+        "bloqueo": [
+          "activa su blindaje",
+          "se cubre: «PROTOCOLO… DEFENSA»"
+        ],
+        "esquiva": [
+          "calcula una ruta… lentamente",
+          "intenta moverse… procesando…"
+        ],
+        "especial": {
+          "nombre": "Sobrecarga del sistema",
+          "texto": "sobrecarga sus circuitos y suelta una descarga",
+          "dano": 9
+        }
       }
     },
     "ruko": {
       "por": "«Ruko se acerca»: aparece de la nada (ágil) y pega fuerte; poca defensa.",
-      "vida": 24, "ataque": 5, "defensa": 1, "agilidad": 57,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 57,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["aparece de la nada y golpea", "ataca con un ojo rojo y otro azul brillando", "da un golpe con los guantes blancos"],
-        "bloqueo": ["se cubre con su abrigo largo", "cruza los brazos con calma"],
-        "esquiva": ["desaparece dentro de su abrigo", "se aleja… para acercarse otra vez"],
-        "especial": { "nombre": "Ruko se acerca", "texto": "se acerca… y se acerca… y se acerca", "dano": 9 }
+        "ataque": [
+          "aparece de la nada y golpea",
+          "ataca con un ojo rojo y otro azul brillando",
+          "da un golpe con los guantes blancos"
+        ],
+        "bloqueo": [
+          "se cubre con su abrigo largo",
+          "cruza los brazos con calma"
+        ],
+        "esquiva": [
+          "desaparece dentro de su abrigo",
+          "se aleja… para acercarse otra vez"
+        ],
+        "especial": {
+          "nombre": "Ruko se acerca",
+          "texto": "se acerca… y se acerca… y se acerca",
+          "dano": 9
+        }
+      }
+    },
+    "tei": {
+      "por": "Sukone Tei (4 dic. 2026, pedido de GyroP): la yandere de las UTAU. Pega fuerte y no se rinde; aguanta poco, pero aparece donde menos la esperas. Su especial es el modo yandere.",
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 40,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 10,
+        "esquiva": 30,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "le avienta el bento que era para Len",
+          "da una cachetada celosa",
+          "se le queda mirando sin parpadear hasta que le duele"
+        ],
+        "bloqueo": [
+          "se cubre con su álbum de fotos de Len",
+          "sonríe y ni se inmuta"
+        ],
+        "esquiva": [
+          "desaparece… y aparece detrás, sonriendo",
+          "se esconde como cuando sigue a Len"
+        ],
+        "especial": {
+          "nombre": "Len es mío",
+          "texto": "se le borra la sonrisa, le brillan los ojos rojos y ataca sin piedad",
+          "dano": 9
+        }
       }
     },
     "ted": {
-      "nombre": "Ted", "color": "#C77DB5", "grupo": "invitado",
+      "nombre": "Ted",
+      "color": "#C77DB5",
+      "grupo": "invitado",
       "por": "Kasane Ted, el «hermano» de Teto (UTAU hecho por fans): resistente como ella, con taladros y baguette prestada.",
-      "vida": 27, "ataque": 4, "defensa": 2, "agilidad": 12,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 27,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 12,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["ataca con sus taladros", "da un baguetazo (la baguette es de Teto)", "embiste como hermano mayor"],
-        "bloqueo": ["se cubre con la baguette de su hermana", "aguanta firme como buen Kasane"],
-        "esquiva": ["intenta rodar a un lado", "se agacha… sin mucha gracia"],
-        "especial": { "nombre": "Taladros gemelos", "texto": "hace girar sus dos taladros a toda velocidad", "dano": 9 }
+        "ataque": [
+          "ataca con sus taladros",
+          "da un baguetazo (la baguette es de Teto)",
+          "embiste como hermano mayor"
+        ],
+        "bloqueo": [
+          "se cubre con la baguette de su hermana",
+          "aguanta firme como buen Kasane"
+        ],
+        "esquiva": [
+          "intenta rodar a un lado",
+          "se agacha… sin mucha gracia"
+        ],
+        "especial": {
+          "nombre": "Taladros gemelos",
+          "texto": "hace girar sus dos taladros a toda velocidad",
+          "dano": 9
+        }
       }
     },
     "nero": {
-      "nombre": "Nero", "color": "#E0A21C", "grupo": "invitado",
+      "nombre": "Nero",
+      "color": "#E0A21C",
+      "grupo": "invitado",
       "por": "Akita Nero, la versión chico de Neru (fanloid): ataque altísimo, poca defensa y el celular siempre en la mano.",
-      "vida": 20, "ataque": 6, "defensa": 1, "agilidad": 20,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 20,
+      "ataque": 6,
+      "defensa": 1,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza el celular a la cara", "ataca sin despegar la vista del celular", "da un golpe con flojera"],
-        "bloqueo": ["se cubre con el celular", "pone la mochila de escudo"],
-        "esquiva": ["se agacha sin dejar de chatear", "se aparta con flojera"],
-        "especial": { "nombre": "Spam de mensajes", "texto": "le manda mil mensajes seguidos hasta marearlo", "dano": 10 }
+        "ataque": [
+          "lanza el celular a la cara",
+          "ataca sin despegar la vista del celular",
+          "da un golpe con flojera"
+        ],
+        "bloqueo": [
+          "se cubre con el celular",
+          "pone la mochila de escudo"
+        ],
+        "esquiva": [
+          "se agacha sin dejar de chatear",
+          "se aparta con flojera"
+        ],
+        "especial": {
+          "nombre": "Spam de mensajes",
+          "texto": "le manda mil mensajes seguidos hasta marearlo",
+          "dano": 10
+        }
       }
     },
     "lily": {
-      "nombre": "Lily", "color": "#F2C200", "grupo": "invitado",
+      "nombre": "Lily",
+      "color": "#F2C200",
+      "grupo": "invitado",
       "por": "VOCALOID2 de 2010 con voz rockera (Yuri Masuda, de m.o.v.e): ataque alto y rápida, defensa baja.",
-      "vida": 24, "ataque": 5, "defensa": 1, "agilidad": 30,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza un riff de rock", "da un golpe al ritmo de la batería", "grita con toda la voz"],
-        "bloqueo": ["se cubre con la guitarra", "aguanta con actitud rockera"],
-        "esquiva": ["salta como en concierto", "se mueve al ritmo rápido"],
-        "especial": { "nombre": "Grito de rock", "texto": "suelta un grito de rock que hace volar todo", "dano": 9 }
+        "ataque": [
+          "lanza un riff de rock",
+          "da un golpe al ritmo de la batería",
+          "grita con toda la voz"
+        ],
+        "bloqueo": [
+          "se cubre con la guitarra",
+          "aguanta con actitud rockera"
+        ],
+        "esquiva": [
+          "salta como en concierto",
+          "se mueve al ritmo rápido"
+        ],
+        "especial": {
+          "nombre": "Grito de rock",
+          "texto": "suelta un grito de rock que hace volar todo",
+          "dano": 9
+        }
       }
     },
     "defoko": {
-      "nombre": "Defoko", "color": "#A98BEA", "grupo": "invitado",
+      "nombre": "Defoko",
+      "color": "#A98BEA",
+      "grupo": "invitado",
       "por": "Utane Uta, la voz que viene con UTAU (por eso «Defoko», de default): sencilla pero resistente, y siempre vuelve.",
-      "vida": 26, "ataque": 4, "defensa": 2, "agilidad": 20,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 26,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["canta con voz por defecto", "da un golpe robótico", "ataca con sus lentes"],
-        "bloqueo": ["se cubre con sus lentes", "aguanta como programa gratis"],
-        "esquiva": ["se mueve… con la configuración por defecto", "se aparta a medias"],
-        "especial": { "nombre": "Reinstalar UTAU", "texto": "se reinstala y vuelve como nueva", "cura": 8 }
+        "ataque": [
+          "canta con voz por defecto",
+          "da un golpe robótico",
+          "ataca con sus lentes"
+        ],
+        "bloqueo": [
+          "se cubre con sus lentes",
+          "aguanta como programa gratis"
+        ],
+        "esquiva": [
+          "se mueve… con la configuración por defecto",
+          "se aparta a medias"
+        ],
+        "especial": {
+          "nombre": "Reinstalar UTAU",
+          "texto": "se reinstala y vuelve como nueva",
+          "cura": 8
+        }
       }
     },
     "kafu": {
-      "nombre": "KAFU", "color": "#3D5AFE", "grupo": "invitado",
+      "nombre": "KAFU",
+      "color": "#3D5AFE",
+      "grupo": "invitado",
       "por": "Voz de CeVIO AI (2021) que canta «Kyu-kurarin» de Iyowa: muy ágil y con un especial que duele.",
-      "vida": 25, "ataque": 5, "defensa": 1, "agilidad": 55,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 25,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 55,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["lanza una nota aguda", "ataca con un giro rápido", "da un golpe suave pero certero"],
-        "bloqueo": ["se cubre con las manos", "aguanta en silencio"],
-        "esquiva": ["se desliza como en un video musical", "da un paso al costado"],
-        "especial": { "nombre": "Kyu-kurarin", "texto": "canta «Kyu-kurarin» y todo da vueltas", "dano": 9 }
+        "ataque": [
+          "lanza una nota aguda",
+          "ataca con un giro rápido",
+          "da un golpe suave pero certero"
+        ],
+        "bloqueo": [
+          "se cubre con las manos",
+          "aguanta en silencio"
+        ],
+        "esquiva": [
+          "se desliza como en un video musical",
+          "da un paso al costado"
+        ],
+        "especial": {
+          "nombre": "Kyu-kurarin",
+          "texto": "canta «Kyu-kurarin» y todo da vueltas",
+          "dano": 9
+        }
       }
     },
     "momo": {
-      "nombre": "Momone Momo", "color": "#F07AA6", "grupo": "invitado",
+      "nombre": "Momone Momo",
+      "color": "#F07AA6",
+      "grupo": "invitado",
       "por": "Momone Momo, UTAU de color durazno (momo = durazno en japonés): equilibrada y movida.",
-      "vida": 25, "ataque": 4, "defensa": 2, "agilidad": 35,
+      "vida": 25,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 35,
       "movimientos": {
-        "ataque": ["lanza un durazno", "da un golpe con el moño", "ataca con dulzura… y fuerza"],
-        "bloqueo": ["se cubre con una canasta de duraznos", "aguanta con una sonrisa"],
-        "esquiva": ["salta como resorte", "se escurre hacia un lado"],
-        "especial": { "nombre": "Lluvia de duraznos", "texto": "hace caer duraznos del cielo", "dano": 8 }
+        "ataque": [
+          "lanza un durazno",
+          "da un golpe con el moño",
+          "ataca con dulzura… y fuerza"
+        ],
+        "bloqueo": [
+          "se cubre con una canasta de duraznos",
+          "aguanta con una sonrisa"
+        ],
+        "esquiva": [
+          "salta como resorte",
+          "se escurre hacia un lado"
+        ],
+        "especial": {
+          "nombre": "Lluvia de duraznos",
+          "texto": "hace caer duraznos del cielo",
+          "dano": 8
+        }
       }
     },
     "kanon": {
-      "nombre": "Kanon", "color": "#B18CFF", "grupo": "invitado",
+      "nombre": "Kanon",
+      "color": "#B18CFF",
+      "grupo": "invitado",
       "por": "Kanon, la mitad tranquila del dúo Anon y Kanon: equilibrada, ágil y aguanta un poco más.",
-      "vida": 25, "ataque": 4, "defensa": 2, "agilidad": 40,
+      "vida": 25,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 40,
       "movimientos": {
-        "ataque": ["ataca con una nota suave", "da un golpe sincronizado", "lanza una ola de voz"],
-        "bloqueo": ["se cubre con calma", "aguanta pensando en su dúo"],
-        "esquiva": ["gira como en coreografía", "se aparta con elegancia"],
-        "especial": { "nombre": "Armonía de dúo", "texto": "canta en armonía con Anon y el golpe se duplica", "dano": 8 }
+        "ataque": [
+          "ataca con una nota suave",
+          "da un golpe sincronizado",
+          "lanza una ola de voz"
+        ],
+        "bloqueo": [
+          "se cubre con calma",
+          "aguanta pensando en su dúo"
+        ],
+        "esquiva": [
+          "gira como en coreografía",
+          "se aparta con elegancia"
+        ],
+        "especial": {
+          "nombre": "Armonía de dúo",
+          "texto": "canta en armonía con Anon y el golpe se duplica",
+          "dano": 8
+        }
       }
     },
     "anon": {
-      "nombre": "Anon", "color": "#FFB34D", "grupo": "invitado",
+      "nombre": "Anon",
+      "color": "#FFB34D",
+      "grupo": "invitado",
       "por": "Anon, la mitad energética del dúo Anon y Kanon: ataca más fuerte y se mueve rápido, pero se cubre poco.",
-      "vida": 23, "ataque": 5, "defensa": 1, "agilidad": 35,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 23,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 35,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["ataca con una nota alegre", "da un golpe con energía", "lanza una ola de voz"],
-        "bloqueo": ["se cubre con los brazos", "aguanta con energía"],
-        "esquiva": ["salta de alegría", "se mueve al ritmo"],
-        "especial": { "nombre": "Grito de dúo", "texto": "grita con Kanon a la vez y retumba todo", "dano": 9 }
+        "ataque": [
+          "ataca con una nota alegre",
+          "da un golpe con energía",
+          "lanza una ola de voz"
+        ],
+        "bloqueo": [
+          "se cubre con los brazos",
+          "aguanta con energía"
+        ],
+        "esquiva": [
+          "salta de alegría",
+          "se mueve al ritmo"
+        ],
+        "especial": {
+          "nombre": "Grito de dúo",
+          "texto": "grita con Kanon a la vez y retumba todo",
+          "dano": 9
+        }
       }
     },
     "donramon": {
-      "nombre": "Don Ramón", "color": "#3B6EA8", "grupo": "especial",
+      "nombre": "Don Ramón",
+      "color": "#3B6EA8",
+      "grupo": "especial",
       "por": "Invitado especial de El Chavo del 8: escurridizo (siempre se escapa de pagar la renta) y reparte coscorrones.",
-      "vida": 23, "ataque": 5, "defensa": 2, "agilidad": 40,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 23,
+      "ataque": 5,
+      "defensa": 2,
+      "agilidad": 40,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["da un coscorrón", "lanza un sombrerazo", "ataca sin pensarlo dos veces"],
-        "bloqueo": ["se cubre con su sombrero", "jura que él no fue"],
-        "esquiva": ["se esconde del Señor Barriga", "sale corriendo: ¡otra vez los 14 meses de renta!"],
-        "especial": { "nombre": "Coscorrón de la vecindad", "texto": "le da el coscorrón más famoso de la vecindad", "dano": 9 }
+        "ataque": [
+          "da un coscorrón",
+          "lanza un sombrerazo",
+          "ataca sin pensarlo dos veces"
+        ],
+        "bloqueo": [
+          "se cubre con su sombrero",
+          "jura que él no fue"
+        ],
+        "esquiva": [
+          "se esconde del Señor Barriga",
+          "sale corriendo: ¡otra vez los 14 meses de renta!"
+        ],
+        "especial": {
+          "nombre": "Coscorrón de la vecindad",
+          "texto": "le da el coscorrón más famoso de la vecindad",
+          "dano": 9
+        }
       }
     },
     "mango": {
-      "nombre": "Mango9374", "color": "#F2A33A", "grupo": "especial",
+      "nombre": "Mango9374",
+      "color": "#F2A33A",
+      "grupo": "especial",
       "por": "Invitado especial: el Papu que da los números del día. Agilidad 67 (pedido de GyroP) y su palabra es la ley.",
-      "vida": 26, "ataque": 4, "defensa": 1, "agilidad": 67,
-      "acciones": { "ataque": 40, "bloqueo": 10, "esquiva": 35, "especial": 15 },
+      "vida": 26,
+      "ataque": 4,
+      "defensa": 1,
+      "agilidad": 67,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 10,
+        "esquiva": 35,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["le tira los números del día en la cara", "suelta un «Sea serio ve»", "le pega con su peluche de Teto"],
-        "bloqueo": ["se cubre con su peluche de Teto", "contesta «Poco serio ve» y ni se inmuta"],
-        "esquiva": ["se va al «next reel»", "desaparece como mensaje borrado"],
-        "especial": { "nombre": "Mi palabra es la ley", "texto": "dicta «literalmente mi palabra es la ley» y así se hace", "dano": 9 }
+        "ataque": [
+          "le tira los números del día en la cara",
+          "suelta un «Sea serio ve»",
+          "le pega con su peluche de Teto"
+        ],
+        "bloqueo": [
+          "se cubre con su peluche de Teto",
+          "contesta «Poco serio ve» y ni se inmuta"
+        ],
+        "esquiva": [
+          "se va al «next reel»",
+          "desaparece como mensaje borrado"
+        ],
+        "especial": {
+          "nombre": "Mi palabra es la ley",
+          "texto": "dicta «literalmente mi palabra es la ley» y así se hace",
+          "dano": 9
+        }
       }
     },
     "godzilla": {
-      "nombre": "Godzilla", "color": "#5E7A3A", "grupo": "especial",
+      "nombre": "Godzilla",
+      "color": "#5E7A3A",
+      "grupo": "especial",
       "por": "Invitado especial: Godzilla, el rey de los monstruos (en su imagen de «Gigantic Girl», saludando junto a Miku). Enorme y durísimo, pero lentísimo: casi no esquiva.",
-      "vida": 27, "ataque": 4, "defensa": 2, "agilidad": 3,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 27,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 3,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["pisa medio escenario", "da un coletazo gigante", "ruge tan fuerte que tiemblan los edificios"],
-        "bloqueo": ["aguanta con su piel de kaiju", "ni lo siente: mide 100 metros"],
-        "esquiva": ["intenta agacharse… mide 100 metros", "se tropieza con un edificio"],
-        "especial": { "nombre": "Aliento atómico", "texto": "se le iluminan las aletas de la espalda y suelta su aliento atómico", "dano": 10 }
+        "ataque": [
+          "pisa medio escenario",
+          "da un coletazo gigante",
+          "ruge tan fuerte que tiemblan los edificios"
+        ],
+        "bloqueo": [
+          "aguanta con su piel de kaiju",
+          "ni lo siente: mide 100 metros"
+        ],
+        "esquiva": [
+          "intenta agacharse… mide 100 metros",
+          "se tropieza con un edificio"
+        ],
+        "especial": {
+          "nombre": "Aliento atómico",
+          "texto": "se le iluminan las aletas de la espalda y suelta su aliento atómico",
+          "dano": 10
+        }
       }
     },
     "shaula": {
-      "nombre": "Shaula", "color": "#B0306A", "grupo": "especial",
+      "nombre": "Shaula",
+      "color": "#B0306A",
+      "grupo": "especial",
       "por": "Invitada especial de Re:Zero: la guardiana de la Torre de Vigilancia que siempre busca a su «Maestro». Pega durísimo, pero se cubre poco. (Las Shaulitas le hacen honor.)",
-      "vida": 20, "ataque": 6, "defensa": 1, "agilidad": 30,
-      "acciones": { "ataque": 55, "bloqueo": 15, "esquiva": 15, "especial": 15 },
+      "vida": 20,
+      "ataque": 6,
+      "defensa": 1,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 55,
+        "bloqueo": 15,
+        "esquiva": 15,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["dispara un rayito de luz", "ataca con su cola de escorpión", "grita «¡Maestro!» y embiste"],
-        "bloqueo": ["se cubre como guardiana de la torre", "aguanta esperando al Maestro"],
-        "esquiva": ["salta a lo alto de la torre", "se distrae buscando al Maestro… y justo esquiva"],
-        "especial": { "nombre": "Rayo de la Torre", "texto": "dispara su rayo de luz desde lo alto de la Torre de Vigilancia", "dano": 11 }
+        "ataque": [
+          "dispara un rayito de luz",
+          "ataca con su cola de escorpión",
+          "grita «¡Maestro!» y embiste"
+        ],
+        "bloqueo": [
+          "se cubre como guardiana de la torre",
+          "aguanta esperando al Maestro"
+        ],
+        "esquiva": [
+          "salta a lo alto de la torre",
+          "se distrae buscando al Maestro… y justo esquiva"
+        ],
+        "especial": {
+          "nombre": "Rayo de la Torre",
+          "texto": "dispara su rayo de luz desde lo alto de la Torre de Vigilancia",
+          "dano": 11
+        }
       }
     },
     "pina": {
-      "nombre": "Piña", "color": "#F6BE32", "grupo": "especial",
+      "nombre": "Piña",
+      "color": "#F6BE32",
+      "grupo": "especial",
       "por": "Invitada especial: una piña (la fruta). Cáscara con púas que aguanta todo y tan ácida que pica la lengua. Kaito no sabe a quién apoyar.",
-      "vida": 26, "ataque": 3, "defensa": 4, "agilidad": 5,
-      "acciones": { "ataque": 40, "bloqueo": 32, "esquiva": 8, "especial": 15 },
+      "vida": 26,
+      "ataque": 3,
+      "defensa": 4,
+      "agilidad": 5,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 32,
+        "esquiva": 8,
+        "especial": 15
+      },
       "movimientos": {
-        "ataque": ["rueda encima de su rival", "da un golpe con la corona de hojas", "salpica jugo en los ojos"],
-        "bloqueo": ["se cubre con su cáscara llena de púas", "aguanta como fruta tropical"],
-        "esquiva": ["intenta rodar… es una piña", "se queda quieta y reza"],
-        "especial": { "nombre": "Lengua picada", "texto": "es tan ácida que le pica la lengua a su rival", "dano": 9 }
+        "ataque": [
+          "rueda encima de su rival",
+          "da un golpe con la corona de hojas",
+          "salpica jugo en los ojos"
+        ],
+        "bloqueo": [
+          "se cubre con su cáscara llena de púas",
+          "aguanta como fruta tropical"
+        ],
+        "esquiva": [
+          "intenta rodar… es una piña",
+          "se queda quieta y reza"
+        ],
+        "especial": {
+          "nombre": "Lengua picada",
+          "texto": "es tan ácida que le pica la lengua a su rival",
+          "dano": 9
+        }
       }
     },
     "meowl": {
@@ -369,6 +1063,753 @@
           "nombre": "Very Splendid!",
           "texto": "dice «Very splendid!», se ajusta la corbata y suelta un zarpazo de caballero",
           "dano": 8
+        }
+      }
+    },
+    "abo": {
+      "nombre": "Abo",
+      "color": "#2FA7B8",
+      "grupo": "especial",
+      "por": "Invitado especial (idea de Nyrex por su Triple Baka, 11 dic. 2026): el peluche de Ado (mercancía de sus giras), que los fans llaman «Abo» y ponen a girar en tornamesas en mil memes, sobre todo «Gyaru!» y «Shake yo booty»; hasta tiene sello de verificado (video de Ado, 8 oct. 2026). Es de felpa: aguanta y absorbe golpes, pega suave y, como siempre está girando, cuesta atinarle. No habla: pone la misma cara de siempre.",
+      "vida": 31,
+      "ataque": 4,
+      "defensa": 3,
+      "agilidad": 40,
+      "acciones": {
+        "ataque": 35,
+        "bloqueo": 25,
+        "esquiva": 30,
+        "especial": 10
+      },
+      "movimientos": {
+        "ataque": [
+          "se lanza girando desde la tornamesa",
+          "grita «¡Gyaru!» y embiste con la cabeza de felpa",
+          "gira y golpea con la rosa azul"
+        ],
+        "bloqueo": [
+          "absorbe el golpe: es de felpa",
+          "se pone a hacer shake yo booty y el golpe rebota",
+          "ni se inmuta y pone la misma cara de siempre"
+        ],
+        "esquiva": [
+          "gira en la tornamesa y el golpe pasa de largo",
+          "da tantas vueltas que nadie le atina"
+        ],
+        "especial": {
+          "nombre": "Shake yo booty",
+          "texto": "suena «Shake yo booty», se sube a la tornamesa y menea, gira y menea hasta marear a su rival",
+          "dano": 8
+        }
+      }
+    },
+    "goku": {
+      "nombre": "Goku Ultra Instinto",
+      "color": "#B8C4D6",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 30 nov. 2026): Goku en Ultra Instinto, con el pelo plateado. Casi intocable, pero con poca defensa: si le dan, le duele. Su cuerpo no aguanta el Ultra Instinto mucho tiempo.",
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 75,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 5,
+        "esquiva": 45,
+        "especial": 10
+      },
+      "movimientos": {
+        "ataque": [
+          "golpea sin pensarlo: su cuerpo se mueve solo",
+          "suelta una ráfaga de puñetazos invisibles",
+          "aparece detrás y da una patada"
+        ],
+        "bloqueo": [
+          "detiene el golpe con un dedo",
+          "lo para con el antebrazo sin mirar"
+        ],
+        "esquiva": [
+          "se mueve antes de que lo pienses",
+          "el aura plateada desvía el golpe",
+          "ni pestañea y ya no está ahí"
+        ],
+        "especial": {
+          "nombre": "Kamehameha",
+          "texto": "junta las manos, el pelo plateado brilla y lanza un Kamehameha",
+          "dano": 11
+        }
+      },
+      "habilidad": {
+        "nombre": "Migatte no Gokui",
+        "descripcion": "Esquiva solo el primer golpe que le acierta cada integrante, pero se cansa: pierde agilidad cada turno. ¡Mientras más dure la raid, más fácil pegarle!",
+        "mecanica": {
+          "tipo": "migatte",
+          "cansancio": 2,
+          "agilidadMinima": 20
+        }
+      }
+    },
+    "banica": {
+      "nombre": "Banica Conchita",
+      "color": "#8B1E2D",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 30 nov. 2026): la duquesa de «Conchita, la duquesa que se comió el mundo» (la gula de los 7 pecados, con la voz de Meiko). Lenta, durísima y con hambre de Vocaloids.",
+      "vida": 22,
+      "ataque": 4,
+      "defensa": 3,
+      "agilidad": 5,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 30,
+        "esquiva": 5,
+        "especial": 20
+      },
+      "movimientos": {
+        "ataque": [
+          "le da un mordisco",
+          "lanza su copa de sangre",
+          "golpea con el cucharón del banquete"
+        ],
+        "bloqueo": [
+          "ni lo siente: «¿Veneno? A mí ya nada me hace daño»",
+          "se cubre con la bandeja del banquete"
+        ],
+        "esquiva": [
+          "intenta apartarse, pero está muy llena",
+          "se agacha a buscar las sobras"
+        ],
+        "especial": {
+          "nombre": "Come sin dejar nada",
+          "texto": "dice «Come. Que no quede nada», abre la boca enorme y da una mordida",
+          "dano": 10
+        }
+      },
+      "habilidad": {
+        "nombre": "Gula insaciable",
+        "descripcion": "A veces se come al integrante más débil (con poca vida) y recupera vida. Se come hasta 2 por raid: ¡no la dejes con hambre!",
+        "mecanica": {
+          "tipo": "devorar",
+          "probabilidad": 0.3,
+          "umbral": 0.4,
+          "cura": 0.6,
+          "maximo": 2,
+          "frases": {
+            "*": {
+              "jefe": "Todavía tengo hambre… ¿a qué sabrás tú?"
+            },
+            "kaito": {
+              "jefe": "Hoy la ensalada lleva… cabello azul."
+            },
+            "rin": {
+              "jefe": "Díganme, mis queridos sirvientes… ¿a qué sabrán ustedes?"
+            },
+            "len": {
+              "jefe": "Díganme, mis queridos sirvientes… ¿a qué sabrán ustedes?"
+            },
+            "teto": {
+              "jefe": "Solo he probado la mitad del mundo…",
+              "nota": "¡Ni el demonio de la copa se salva!"
+            },
+            "meiko": {
+              "jefe": "Todavía queda algo que comer… yo misma.",
+              "nota": "¡Se come a su propia voz!"
+            }
+          }
+        }
+      }
+    },
+    "venomania": {
+      "nombre": "Sateriasis Venomania",
+      "color": "#6B3FA0",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 30 nov. 2026): el duque de «La locura del duque Venomania» (la lujuria de los 7 pecados, con la voz de Gakupo). Pelea con la katana de la mujer encapuchada y hechiza a quien lo mira a los ojos.",
+      "vida": 24,
+      "ataque": 5,
+      "defensa": 2,
+      "agilidad": 25,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 25,
+        "esquiva": 20,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "lanza un tajo con la katana de la encapuchada",
+          "da un espadazo morado",
+          "ataca con una reverencia de duque"
+        ],
+        "bloqueo": [
+          "detiene el golpe con su katana",
+          "se cubre con su capa oscura"
+        ],
+        "esquiva": [
+          "baila como en las fiestas de su mansión",
+          "se aparta con una sonrisa"
+        ],
+        "especial": {
+          "nombre": "Sangre morada",
+          "texto": "dice «Mi sangre se volvió morada», y la katana brilla como veneno",
+          "dano": 9
+        }
+      },
+      "habilidad": {
+        "nombre": "Mírame a los ojos",
+        "descripcion": "A veces hechiza a un integrante, que se pasa a su bando y ataca a sus compañeros. Si el duque cae, el hechizo se rompe; si gana, los hechizados se quedan en su mansión (no cuentan como vivos). Kaito, Len, Gakupo, Ted y Nero no caen.",
+        "mecanica": {
+          "tipo": "seduccion",
+          "probabilidad": 0.2,
+          "maximo": 2,
+          "inmunes": {
+            "kaito": {
+              "heroe": "Un disfraz magnífico, ¿verdad, duque?",
+              "nota": "¡Era un hombre con un puñal envenenado!",
+              "dano": 3
+            },
+            "len": {
+              "jefe": "¡Ah…! ¿Eres… un hombre?"
+            },
+            "gakupo": {
+              "nota": "Se mira en el espejo: ¡es él mismo con otro traje! El hechizo rebota."
+            },
+            "ted": {
+              "jefe": "¡Ah…! ¿Eres… un hombre?"
+            },
+            "nero": {
+              "jefe": "¡Ah…! ¿Eres… un hombre?"
+            }
+          },
+          "frases": {
+            "*": {
+              "jefe": "Ven a mis brazos… ¿bailamos?",
+              "nota": "Lo mira a los ojos y cae en el hechizo."
+            },
+            "luka": {
+              "jefe": "Lukana… mírame a los ojos.",
+              "heroe": "Sí… mi duque. Me quedaré para siempre."
+            },
+            "miku": {
+              "jefe": "Qué raro… mi hechizo no funciona contigo.",
+              "heroe": "¡Ya sé! Eres un príncipe demonio que vino a hacerme feliz.",
+              "nota": "Se va con él igual."
+            },
+            "teto": {
+              "heroe": "¡Presente! Aquí me dan vestidos y pan francés gratis."
+            },
+            "meiko": {
+              "heroe": "Tiene razón, mi duque…"
+            },
+            "neru": {
+              "heroe": "Esperen… ¡mi nombre también está en la lista!"
+            },
+            "gumi": {
+              "heroe": "Esa cara… tú no eres Sati.",
+              "nota": "…pero lo mira a los ojos."
+            }
+          }
+        }
+      }
+    },
+    "shrek": {
+      "nombre": "Shrek",
+      "color": "#7BA23F",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 30 nov. 2026): el ogro del pantano. Lento y gruñón, pero con más capas que una cebolla: aguanta muchísimo.",
+      "vida": 30,
+      "ataque": 4,
+      "defensa": 4,
+      "agilidad": 5,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 35,
+        "esquiva": 5,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "da un manotazo de ogro",
+          "lanza una cebolla",
+          "suelta un rugido que despeina a todos"
+        ],
+        "bloqueo": [
+          "aguanta: los ogros son como las cebollas, tienen capas",
+          "se cubre con la puerta de su casa del pantano"
+        ],
+        "esquiva": [
+          "se agacha… y casi lo logra",
+          "se mete en el lodo del pantano"
+        ],
+        "especial": {
+          "nombre": "¡Fuera de mi pantano!",
+          "texto": "grita «¿Qué hacen en mi pantano?» y los saca a todos de un empujón",
+          "dano": 10
+        }
+      }
+    },
+    "gallerian": {
+      "nombre": "Gallerian Marlon",
+      "color": "#B8912F",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 30 nov. 2026): el juez de «Judgment of Corruption, el juez de la avaricia» (la avaricia de los 7 pecados, con la voz de Kaito). En su tribunal no importa la justicia: importa cuánto puedes pagar.",
+      "vida": 23,
+      "ataque": 5,
+      "defensa": 2,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 30,
+        "esquiva": 15,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "golpea con su mazo de juez",
+          "lanza una bolsa de monedas",
+          "dicta sentencia de un golpe"
+        ],
+        "bloqueo": [
+          "se cubre con su libro de leyes",
+          "le paga a un guardia para que reciba el golpe"
+        ],
+        "esquiva": [
+          "se esconde detrás del estrado",
+          "se aparta contando billetes"
+        ],
+        "especial": {
+          "nombre": "¡Culpable!",
+          "texto": "golpea el mazo: «Declaro al acusado… ¡culpable!»",
+          "dano": 9
+        }
+      },
+      "habilidad": {
+        "nombre": "Soborno",
+        "descripcion": "A veces soborna a un integrante, que se sienta a contar su dinero: ya no pelea ni lo atacan, pero al final cuenta como vivo para los boletos, gane quien gane. Gumi (la Número Ocho) y Miku (su hija) no se venden.",
+        "mecanica": {
+          "tipo": "soborno",
+          "probabilidad": 0.2,
+          "maximo": 2,
+          "inmunes": {
+            "gumi": {
+              "heroe": "Juez Marlon. Soy la Número Ocho. Vengo a cobrarle su corrupción.",
+              "nota": "Nemesis no se vende: viene a cobrar.",
+              "dano": 3
+            },
+            "miku": {
+              "heroe": "Papá… ¿por qué lloran los inocentes?",
+              "nota": "No le acepta ni una moneda."
+            }
+          },
+          "frases": {
+            "*": {
+              "jefe": "Aquí no importa la justicia… importa cuánto puedes pagar."
+            },
+            "kaito": {
+              "jefe": "Qué extraño… tu voz me parece familiar."
+            },
+            "gakupo": {
+              "jefe": "La espada del duque Venomania ya es mía. Solo tuve que culpar a un inocente."
+            },
+            "len": {
+              "heroe": "Gallerian, fuimos compañeros de cuarto. Te pagaré lo que pidas."
+            }
+          }
+        }
+      }
+    },
+    "riliane": {
+      "nombre": "Riliane",
+      "color": "#E8B931",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 2 dic. 2026): Riliane, la Hija del Mal, princesa de Lucifenia (la soberbia de los 7 pecados, con la voz de Rin). Reina a los 14 años y todo el servidor es su reino: los Papus, sus súbditos.",
+      "vida": 22,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 25,
+        "esquiva": 20,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "golpea con su abanico real",
+          "lanza un brioche duro como piedra",
+          "manda a la guardia real a atacar"
+        ],
+        "bloqueo": [
+          "se esconde detrás de su trono",
+          "se cubre con su vestido de lujo"
+        ],
+        "esquiva": [
+          "se sube a su caballo Josephine y se aparta",
+          "se aburre y se va justo a tiempo"
+        ],
+        "especial": {
+          "nombre": "La hora de la merienda",
+          "texto": "toca la campana de las tres: «Oh, ya es la hora de la merienda»",
+          "dano": 9
+        }
+      },
+      "habilidad": {
+        "nombre": "¡Ahora, arrodíllense!",
+        "descripcion": "A veces ordena a un integrante que se arrodille: por 3 turnos sus golpes no le hacen daño. Len (su sirviente) y Kaito (su flechazo de niña) no se arrodillan.",
+        "mecanica": {
+          "tipo": "reverencia",
+          "probabilidad": 0.3,
+          "turnos": 3,
+          "maximo": 3,
+          "inmunes": {
+            "len": {
+              "jefe": "Len, tú no. Tú encárgate de traerme el brioche.",
+              "heroe": "Como ordene, princesa."
+            },
+            "kaito": {
+              "jefe": "¿K-Kaito? …No, tú… tú no tienes que arrodillarte.",
+              "nota": "¡Riliane se pone roja!"
+            }
+          },
+          "frases": {
+            "*": {
+              "jefe": "¿Me hablas a mí? Primero una reverencia."
+            },
+            "rin": {
+              "jefe": "¿Por qué tienes mi cara? ¡De rodillas, impostora!"
+            },
+            "miku": {
+              "jefe": "Tengo oro, tengo vestidos y tengo razón. Siempre."
+            },
+            "teto": {
+              "jefe": "¿Pan francés? En mi reino solo se come brioche. ¡De rodillas!"
+            }
+          }
+        }
+      }
+    },
+    "nemesis": {
+      "nombre": "Nemesis Sudou",
+      "color": "#3E8E41",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 2 dic. 2026): Nemesis Sudou, la Número Ocho (la ira de los 7 pecados, con la voz de Gumi). Fría, de pocas palabras y muy rápida; mientras más la hieren, más se enoja.",
+      "vida": 21,
+      "ataque": 5,
+      "defensa": 1,
+      "agilidad": 45,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 10,
+        "esquiva": 30,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "ataca sin decir una palabra",
+          "aparece con la máscara puesta y golpea",
+          "golpea desde la oscuridad"
+        ],
+        "bloqueo": [
+          "se cubre con su capa",
+          "para el golpe sin mover la cara"
+        ],
+        "esquiva": [
+          "desaparece en la oscuridad",
+          "ya no estaba ahí: misión clasificada"
+        ],
+        "especial": {
+          "nombre": "Código: Ocho",
+          "texto": "susurra «Código: Ocho», y el golpe llega antes que la voz",
+          "dano": 10
+        }
+      },
+      "habilidad": {
+        "nombre": "Ira",
+        "descripcion": "Cada vez que pierde un cuarto de su vida, se enfurece y su ataque sube 1 (hasta 3 veces). ¡Mientras más le pegas, más fuerte pega ella!",
+        "mecanica": {
+          "tipo": "furia",
+          "paso": 0.25,
+          "ataque": 1,
+          "maximo": 3,
+          "frases": [
+            "Objetivo localizado.",
+            "Hombre pecador, arrepiéntete.",
+            "No hablo mucho. Cuando hablo, escucha."
+          ]
+        }
+      }
+    },
+    "kayo": {
+      "nombre": "Kayo Sudou",
+      "color": "#C0262D",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 2 dic. 2026): Kayo Sudou, la sastre de Enbizaka (la envidia de los 7 pecados, con la voz de Luka). Tranquila, educada y un poco inquietante; cose con las tijeras que heredó de su madre.",
+      "vida": 23,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 25,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 25,
+        "esquiva": 20,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "da un tijeretazo elegante",
+          "corta con las tijeras rojas",
+          "ataca con una sonrisa que no es amable"
+        ],
+        "bloqueo": [
+          "se cubre con un rollo de tela",
+          "para el golpe con las tijeras"
+        ],
+        "esquiva": [
+          "se aparta con una calma perfecta",
+          "se pierde entre las telas del taller"
+        ],
+        "especial": {
+          "nombre": "Vamos, empecemos a coser",
+          "texto": "sonríe con calma: «Vamos, empecemos a coser», y las tijeras rojas brillan",
+          "dano": 9
+        }
+      },
+      "habilidad": {
+        "nombre": "Envidia de Enbizaka",
+        "descripcion": "Le envidia algo al integrante con más ataque (el kimono rojo, el obi verde, la horquilla amarilla) y se lo queda: él pierde 1 de ataque y ella lo gana. Hasta 3 veces por raid.",
+        "mecanica": {
+          "tipo": "envidia",
+          "probabilidad": 0.25,
+          "robo": 1,
+          "objetos": [
+            "el kimono rojo",
+            "el obi verde",
+            "la horquilla amarilla"
+          ],
+          "frases": {
+            "*": {
+              "jefe": "Qué bonito lo que tienes. Me pregunto cómo me quedaría a mí."
+            },
+            "len": {
+              "jefe": "Mucho gusto… ¿ya nos conocíamos?"
+            },
+            "luka": {
+              "jefe": "¿No soy hermosa? Dímelo con calma."
+            }
+          }
+        }
+      }
+    },
+    "margarita": {
+      "nombre": "Margarita Blankenheim",
+      "color": "#7FA7D9",
+      "grupo": "jefe",
+      "por": "Jefe de raid (GyroP, 2 dic. 2026): Margarita Blankenheim, la princesa que trae el sueño (la pereza de los 7 pecados, con la voz de Miku). Dulce, suave y somnolienta: le regala sueño a todos.",
+      "vida": 24,
+      "ataque": 3,
+      "defensa": 2,
+      "agilidad": 20,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 30,
+        "esquiva": 15,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "lanza un bostezo contagioso",
+          "da un golpe suave… y somnoliento",
+          "ataca con su almohada"
+        ],
+        "bloqueo": [
+          "se cubre con la almohada",
+          "ni se entera: está medio dormida"
+        ],
+        "esquiva": [
+          "se acurruca y el golpe pasa de largo",
+          "se da vuelta en la cama"
+        ],
+        "especial": {
+          "nombre": "Un regalo para dormir",
+          "texto": "susurra «Vamos, duerme» y entrega su regalo",
+          "dano": 8
+        }
+      },
+      "habilidad": {
+        "nombre": "La princesa que trae el sueño",
+        "descripcion": "A veces le regala sueño a un integrante: se duerme 3 turnos, no pelea y nadie lo ataca. Despierta solo (o si se quedan sin nadie despierto). Hasta 3 por raid.",
+        "mecanica": {
+          "tipo": "dormir",
+          "probabilidad": 0.25,
+          "turnos": 3,
+          "maximo": 3,
+          "frases": {
+            "*": {
+              "jefe": "Vamos, duerme… la pelea seguirá aquí mañana."
+            },
+            "miku": {
+              "jefe": "Te pareces a mí… ¿tú también tienes sueño?"
+            },
+            "kaito": {
+              "jefe": "Ven, mi príncipe… ah, perdón, me quedé dormida."
+            },
+            "haku": {
+              "heroe": "Por fin alguien me deja descansar…"
+            }
+          }
+        }
+      }
+    },
+    "ado": {
+      "nombre": "Ado",
+      "color": "#2F4FD8",
+      "grupo": "especial",
+      "por": "Invitada especial y jefa de raid (idea de Nyrex por su Triple Baka, 11 dic. 2026; también pelea en el 1vs1 y corre desde el mismo día, pedido de GyroP): Ado, la cantante japonesa que empezó cantando Vocaloid en internet y debutó en 2020 con Usseewa («¡qué molesto!»); los fans le dicen «la gritona». Nunca muestra su cara (solo su silueta y su dibujo), llenó el Estadio Nacional de Japón en Shinzou y cantó a dúo con Miku (video del 8 oct. 2026). Su voz es su arma: grita sin perder la voz y cada grito es más fuerte.",
+      "vida": 26,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 45,
+        "bloqueo": 15,
+        "esquiva": 25,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "grita «¡Usseewa!» a quemarropa",
+          "suelta una nota altísima",
+          "lanza una rosa azul"
+        ],
+        "bloqueo": [
+          "se esconde detrás de su silueta",
+          "se cubre con el micrófono"
+        ],
+        "esquiva": [
+          "nadie le ve la cara: el golpe atraviesa su silueta",
+          "se apaga la luz del escenario y ya no está"
+        ],
+        "especial": {
+          "nombre": "Shinzou",
+          "texto": "sube al escenario del Estadio Nacional y la voz de todo el estadio cae encima",
+          "dano": 10
+        }
+      },
+      "habilidad": {
+        "nombre": "Usseewa",
+        "descripcion": "A veces grita «¡Usseewa!» con todo: daña a todo el equipo en pie, 2 el primer grito, 3 el segundo y 4 el tercero (hasta 3 por raid). Abo es un peluche y no tiene orejas; con Miku no grita: canta. Si Miku no está en el equipo, Ado la llama para atacar en pareja, como en «Sakura Biyori and Time Machine»: las dos golpean juntas a un integrante (hasta 2 por raid).",
+        "mecanica": {
+          "tipo": "grito",
+          "probabilidad": 0.2,
+          "dano": 2,
+          "sube": 1,
+          "maximo": 3,
+          "frases": [
+            "¡Usseewa!",
+            "¡Usseewa, usseewa, usseewa!",
+            "¡Ni en Silent Hill grité tanto!"
+          ],
+          "dueto": {
+            "probabilidad": 0.15,
+            "maximo": 2,
+            "extra": 0,
+            "vocaloid": "miku",
+            "nombre": "Miku",
+            "cancion": "Sakura Biyori and Time Machine",
+            "jefe": "Miku, ¿me ayudas? Como en Sakura Biyori and Time Machine.",
+            "invocado": "¡Cantemos juntas otra vez!"
+          },
+          "inmunes": {
+            "abo": {
+              "nota": "Abo es un peluche: no tiene orejas. Sigue girando como si nada."
+            },
+            "miku": {
+              "jefe": "¿Miku? Contigo no grito… contigo canto.",
+              "heroe": "¡Sakura Biyori and Time Machine otra vez!"
+            }
+          }
+        }
+      }
+    },
+    "gyrop": {
+      "nombre": "Yairo Pi",
+      "color": "#E0559B",
+      "grupo": "jefe",
+      "por": "Jefe de raid (11 dic. 2026, idea de Nyrex por su Triple Baka): GyroP («yairo pi»), el productor del canal y dueño del servidor, el «P» que nunca se ve. No pelea solo: manda a pelear a sus Vocaloids. Su foto es la de su perfil de Discord. Si la cosa se pone fea, reinicia el server; y si se enoja de verdad, lo borra.",
+      "vida": 24,
+      "ataque": 4,
+      "defensa": 2,
+      "agilidad": 30,
+      "acciones": {
+        "ataque": 40,
+        "bloqueo": 20,
+        "esquiva": 25,
+        "especial": 15
+      },
+      "movimientos": {
+        "ataque": [
+          "lanza un parche en caliente",
+          "golpea con el teclado",
+          "suelta un render en 4K"
+        ],
+        "bloqueo": [
+          "se esconde detrás del logo: nadie ve al P",
+          "se cubre con la nube de Google"
+        ],
+        "esquiva": [
+          "se desconecta justo a tiempo",
+          "estaba en el PC sincronizando datos"
+        ],
+        "especial": {
+          "nombre": "Borrar el server",
+          "texto": "amenaza con borrar el server… y el golpe llega igual",
+          "dano": 11
+        }
+      },
+      "habilidad": {
+        "nombre": "Manda a pelear",
+        "descripcion": "A veces manda a pelear a uno de sus Vocaloids (Luka, Neru, Gumi, Haku, Miku o Teto; nunca a uno que esté en el equipo): llega, le pega a un integrante y se va. Hasta 4 por raid. Una vez, al quedar con menos del 30 % de vida, reinicia el server y recupera el 40 %.",
+        "mecanica": {
+          "tipo": "invocar",
+          "probabilidad": 0.25,
+          "maximo": 4,
+          "extra": 2,
+          "vocaloids": {
+            "luka": {
+              "nombre": "Luka",
+              "jefe": "¡Luka, a pelear! Te pago en atún.",
+              "invocado": "Solo porque es atún del bueno."
+            },
+            "neru": {
+              "nombre": "Neru",
+              "jefe": "Neru, suelta el celular y ve.",
+              "invocado": "Ya voy, ya voy… (sin soltar el celular)"
+            },
+            "gumi": {
+              "nombre": "Gumi",
+              "jefe": "¡Gumi, sal a pelear!",
+              "invocado": "¡Con zanahoria y todo!"
+            },
+            "haku": {
+              "nombre": "Haku",
+              "jefe": "Haku, deja el sake un rato.",
+              "invocado": "Un golpe y me vuelvo a dormir…"
+            },
+            "miku": {
+              "nombre": "Miku",
+              "jefe": "¡Miku, número 01, a escena!",
+              "invocado": "¡Puerro listo!"
+            },
+            "teto": {
+              "nombre": "Teto",
+              "jefe": "¡Teto, taladros encendidos!",
+              "invocado": "¡Por la baguette!"
+            }
+          },
+          "reinicio": {
+            "umbral": 0.3,
+            "cura": 0.4,
+            "frase": "Un momento… reinicio el server.",
+            "nota": "Todos los bots se desconectan un segundo."
+          }
         }
       }
     }

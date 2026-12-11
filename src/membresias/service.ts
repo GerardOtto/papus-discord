@@ -5,7 +5,7 @@
 // fondos con renders (se entregarían por pago: licencias de SEGA y Eden Project). Los sobres de prestigio (se ganan
 // jugando, §2) sí pueden traer renders y míticas. Sin Discord: src/discord/membresias.ts.
 import { transaction, type Db } from "../db/database";
-import { ORDEN, RAREZAS_REGALO, priceOf, temporadasActivas, type Objeto } from "../coins/rules";
+import { ORDEN, esRegalo, priceOf, temporadasActivas, type Objeto } from "../coins/rules";
 import type { CoinService } from "../coins/service";
 import { conDescuento } from "../coins/service";
 import { enTema, temasDe, type Tema } from "../coins/temas";
@@ -170,7 +170,7 @@ export class MembresiaService {
   private elegibles(userId: string, clase: ClaseSobre): Objeto[] {
     const own = this.d.coins.owned(userId);
     return this.d.coins.catalog.filter((o) => {
-      if (own.has(o.id) || RAREZAS_REGALO.includes(o.rareza)) return false;
+      if (own.has(o.id) || esRegalo(o)) return false;
       if (clase === "prestigio") return o.rareza === "mitica" || priceOf(this.d.coins.settings, o) !== null;
       // Pagado: nunca renders (licencias) ni azar.
       if (o.origen === "render") return false;

@@ -17,13 +17,15 @@ export type Efecto =
   | "zanahoria"
   | "doblehelado"
   | "guitarra"
+  | "bento"
+  | "anillo"
   | "pc"
   | "disquete"
   | "machete"
   | "rol"
   | "objeto";
 /** Efectos que se guardan como usos en el inventario de consumibles (/consumibles). */
-export const CONSUMIBLES: readonly Efecto[] = ["atun", "baguette", "celular", "seguro", "helado", "microfono", "regalo", "luna", "sake", "zanahoria", "doblehelado", "guitarra", "pc"];
+export const CONSUMIBLES: readonly Efecto[] = ["atun", "baguette", "celular", "seguro", "helado", "microfono", "regalo", "luna", "sake", "zanahoria", "doblehelado", "guitarra", "bento", "anillo", "pc"];
 /** Efectos que se compran una vez y duran para siempre (no se compran dos veces). */
 export const PERMANENTES: readonly Efecto[] = ["disquete", "machete", "rol", "objeto"];
 
@@ -40,8 +42,10 @@ export interface ObjetoMercado {
   giros?: number;
   /** Baguette: veces que sigue la partida tras fallar, en una misma partida. */
   vidas?: number;
-  /** Baguette: segundos para decidir si la usa. Machete: segundos entre un machetazo de mentira y otro. */
+  /** Baguette y Bento: segundos para decidir si lo usa. Machete: segundos entre un machetazo de mentira y otro. */
   espera?: number;
+  /** Anillo: horas que suma al plazo para renovar los votos. */
+  horas?: number;
   /** Luna: días que dura. */
   dias?: number;
   /** Helado: objetos de más en el próximo sobre. */
@@ -87,6 +91,8 @@ export function loadMercadoSettings(file = path.join(REPO_ROOT, "config/mercado.
     if (CONSUMIBLES.includes(o.efecto) && !(Number.isInteger(o.usos) && o.usos! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'usos'`);
     if (o.efecto === "atun" && !(o.giros! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'giros'`);
     if (o.efecto === "baguette" && !(o.vidas! > 0 && o.espera! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'vidas' y 'espera'`);
+    if (o.efecto === "bento" && !(o.espera! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'espera'`);
+    if (o.efecto === "anillo" && !(o.horas! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'horas'`);
     if (o.efecto === "helado" && !(Number.isInteger(o.extra) && o.extra! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'extra'`);
     if (o.efecto === "microfono" && !(Number.isInteger(o.vozMinutos) && o.vozMinutos! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'vozMinutos'`);
     if (o.efecto === "luna" && !(o.dias! > 0)) throw new Error(`config/mercado.json: ${o.id} necesita 'dias'`);

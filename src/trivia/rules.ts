@@ -34,6 +34,8 @@ export interface TriviaSettings {
    */
   limites: {
     partidasConXp: number;
+    /** Sin límite de XP en los juegos (GyroP, 23 nov. 2026): todas las partidas dan XP y no hay tope del día. */
+    sinLimite?: boolean;
     topeDiaNivel: number;
     topeDiaMinimo: number;
     castigo: { desdePartida: number; porcentajeNivel: number; minimo: number; factor: number } | null;
@@ -74,6 +76,8 @@ interface RawQuestion {
   otras?: string[];
   aceptadas?: string[];
   dato?: string;
+  /** Papu que propuso la pregunta (sale debajo, en chico; Triple Baka de Nyrex, 11 dic. 2026). */
+  credito?: string;
 }
 
 /** Pregunta con imagen ya dibujada (content/trivia-generadas.json, imagenes): npm run trivia:imagenes la deja en assets/trivia/imagenes/. */
@@ -110,6 +114,8 @@ export interface Question {
   /** texto: respuestas que valen (incluye `answer`). */
   accepted: string[];
   fact?: string;
+  /** Papu que propuso la pregunta (se muestra debajo). */
+  credit?: string;
   /** Archivo de audio (ruta completa). */
   audio?: string;
   /** Imagen que se dibuja: figura del Vocaloid y cómo se muestra. */
@@ -130,10 +136,47 @@ interface GeneratedFile {
   imagenes: PictureQuestion[];
 }
 
-export function loadGenerated(file = GENERATED_FILE): GeneratedFile {
+/**
+ * Bancos temáticos con el mismo formato que el generado (preguntas, clips e imágenes), escritos aparte: la trivia de
+ * Evillious de los videos del canal (23 nov. 2026). Se suman cuando se carga el banco generado de siempre.
+ */
+export const THEMED_FILES = [path.join(REPO_ROOT, "content/trivia-evillious.json"), path.join(REPO_ROOT, "content/trivia-evillious-guiones.json"), path.join(REPO_ROOT, "content/trivia-evillious-musica.json")];
+
+function readGenerated(file: string): GeneratedFile {
   if (!existsSync(file)) return { preguntas: [], clips: [], imagenes: [] };
   const g = JSON.parse(readFileSync(file, "utf8")) as Partial<GeneratedFile>;
   return { preguntas: g.preguntas ?? [], clips: g.clips ?? [], imagenes: g.imagenes ?? [] };
+}
+
+/**
+ * Un banco temático solo con lo de los videos ya publicados (config/trivia.json → `videosPublicados`; sin la lista,
+ * nada): cada elemento trae su `video`; las opciones incorrectas que nombran un video sin publicar se cambian por otro
+ * publicado, para no adelantar títulos (23 nov. 2026).
+ */
+export function soloPublicados(g: GeneratedFile & { $videos?: string[] }, publicados: readonly string[], rnd: () => number = Math.random): GeneratedFile {
+  const pub = new Set(publicados);
+  const ocultos = new Set((g.$videos ?? []).filter((v) => !pub.has(v)));
+  const ok = (x: object) => { const v = (x as { video?: string }).video; return !!v && pub.has(v); };
+  const limpia = <T extends RawQuestion | AudioClip | PictureQuestion>(q: T): T => {
+    const otras = (q as { otras?: string[] }).otras;
+    if (!otras?.some((o) => ocultos.has(o))) return q;
+    const respuesta = (q as { respuesta?: string }).respuesta;
+    const libres = shuffle([...pub].filter((v) => v !== respuesta && !otras.includes(v)), rnd);
+    return { ...q, otras: otras.map((o) => (ocultos.has(o) ? (libres.shift() ?? o) : o)) };
+  };
+  return { preguntas: g.preguntas.filter(ok).map(limpia), clips: g.clips.filter(ok).map(limpia), imagenes: g.imagenes.filter(ok).map(limpia) };
+}
+
+function readThemed(file: string): GeneratedFile {
+  const g = readGenerated(file) as GeneratedFile & { $videos?: string[] };
+  if (existsSync(file)) g.$videos = (JSON.parse(readFileSync(file, "utf8")) as { $videos?: string[] }).$videos;
+  const cfg = JSON.parse(readFileSync(path.join(REPO_ROOT, "config/trivia.json"), "utf8")) as { videosPublicados?: string[] };
+  return soloPublicados(g, cfg.videosPublicados ?? []);
+}
+
+export function loadGenerated(file = GENERATED_FILE): GeneratedFile {
+  const parts = [readGenerated(file), ...(file === GENERATED_FILE ? THEMED_FILES.map(readThemed) : [])];
+  return { preguntas: parts.flatMap((g) => g.preguntas), clips: parts.flatMap((g) => g.clips), imagenes: parts.flatMap((g) => g.imagenes) };
 }
 const FIGURES = path.join(REPO_ROOT, "assets/bots");
 
@@ -174,6 +217,11 @@ const FIGURE_NAMES: Record<BotId, string> = {
   meiko: "Meiko",
   adachirei: "Adachi Rei",
   ruko: "Yokune Ruko",
+  defoko: "Defoko",
+  momo: "Momone Momo",
+  kanon: "Kanon",
+  anon: "Anon",
+  tei: "Sukone Tei",
 };
 
 const IMAGE_TEXT: Record<ImageMode, string> = {
@@ -197,6 +245,7 @@ function fromRaw(q: RawQuestion, topic: string): Question {
     wrong: kind === "opciones" ? q.otras! : [],
     accepted: kind === "texto" ? [q.respuesta, ...(q.aceptadas ?? [])] : [],
     ...(q.dato ? { fact: q.dato } : {}),
+    ...(q.credito ? { credit: q.credito } : {}),
   };
 }
 
@@ -295,9 +344,9 @@ export function playOrder(questions: readonly Question[], seen: ReadonlySet<stri
 export function answerXp(
   s: TriviaSettings,
   ls: LevelSettings,
-  p: { xp: number; dailyAvg: number; streak: number; multiplier: number },
+  p: { xp: number; dailyAvg: number; streak: number; multiplier: number; prestige?: number },
 ): number {
-  const need = progress(ls, p.xp).needed;
+  const need = progress(ls, p.xp, p.prestige ?? 0).needed;
   const byLevel = s.xp.porcentajeNivel * need;
   const byDay = s.xp.porcentajeDia * Math.max(0, p.dailyAvg);
   const base = Math.max(s.xp.minimo, Math.min(s.xp.topeNivel * need, Math.max(byLevel, byDay)));
@@ -309,8 +358,8 @@ export function answerXp(
  * XP maxima que da la trivia en un dia (decision de GyroP tras la prueba del 26 oct. 2026): `topeDiaNivel` de lo que
  * pide su nivel actual, al menos `topeDiaMinimo`. El evento de XP la multiplica tambien.
  */
-export function dailyCap(s: TriviaSettings, ls: LevelSettings, xp: number, multiplier = 1): number {
-  return Math.round(Math.max(s.limites.topeDiaMinimo, s.limites.topeDiaNivel * progress(ls, xp).needed) * Math.max(1, multiplier));
+export function dailyCap(s: TriviaSettings, ls: LevelSettings, xp: number, multiplier = 1, prestige = 0): number {
+  return Math.round(Math.max(s.limites.topeDiaMinimo, s.limites.topeDiaNivel * progress(ls, xp, prestige).needed) * Math.max(1, multiplier));
 }
 
 /**
@@ -319,9 +368,9 @@ export function dailyCap(s: TriviaSettings, ls: LevelSettings, xp: number, multi
  * (con 16, 0,05 y 2: la 16 cuesta el 5 % del nivel, la 17 el 10 %, la 18 el 20 %…). Sin castigo, siempre 0. No lo toca
  * el evento de XP.
  */
-export function runCost(s: TriviaSettings, ls: LevelSettings, xp: number, run: number): number {
+export function runCost(s: TriviaSettings, ls: LevelSettings, xp: number, run: number, prestige = 0): number {
   const c = s.limites.castigo;
   if (!c || run < c.desdePartida) return 0;
-  const base = Math.max(c.minimo, c.porcentajeNivel * progress(ls, xp).needed);
+  const base = Math.max(c.minimo, c.porcentajeNivel * progress(ls, xp, prestige).needed);
   return Math.round(base * c.factor ** (run - c.desdePartida));
 }

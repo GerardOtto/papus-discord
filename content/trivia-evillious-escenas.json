@@ -1,0 +1,1065 @@
+{
+ "$comment": "Cuadros de b-roll aprobados a mano (23 nov. 2026) para «¿De qué video es esta escena?» (npm run trivia:evillious). Cada b-roll sale en un solo video.",
+ "escenas": [
+  {
+   "archivo": "evilg-clock_brazo.jpg",
+   "broll": "broll_clock_brazo",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_f_amo.jpg",
+   "broll": "broll_clock_f_amo",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_f_ma.jpg",
+   "broll": "broll_clock_f_ma",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_f_muneca_suelo.jpg",
+   "broll": "broll_clock_f_muneca_suelo",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_f_torre.jpg",
+   "broll": "broll_clock_f_torre",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_full_abrazo.jpg",
+   "broll": "broll_clock_full_abrazo",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_full_bosque.jpg",
+   "broll": "broll_clock_full_bosque",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_full_curl.jpg",
+   "broll": "broll_clock_full_curl",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_full_perfil.jpg",
+   "broll": "broll_clock_full_perfil",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_gear_cine.jpg",
+   "broll": "broll_clock_gear_cine",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_meiko.jpg",
+   "broll": "broll_clock_meiko",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-clock_portada.jpg",
+   "broll": "broll_clock_portada",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "archivo": "evilg-conch_banica.jpg",
+   "broll": "broll_conch_banica",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_boca.jpg",
+   "broll": "broll_conch_boca",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_cocinero.jpg",
+   "broll": "broll_conch_cocinero",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_come.jpg",
+   "broll": "broll_conch_come",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_come_2.jpg",
+   "broll": "broll_conch_come_2",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_final.jpg",
+   "broll": "broll_conch_final",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_gemelos.jpg",
+   "broll": "broll_conch_gemelos",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_len_cerca.jpg",
+   "broll": "broll_conch_len_cerca",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_len_feroz.jpg",
+   "broll": "broll_conch_len_feroz",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_len_menu.jpg",
+   "broll": "broll_conch_len_menu",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_mano.jpg",
+   "broll": "broll_conch_mano",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_mansion.jpg",
+   "broll": "broll_conch_mansion",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_mesa.jpg",
+   "broll": "broll_conch_mesa",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_portada_banica.jpg",
+   "broll": "broll_conch_portada_banica",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_portada_chef.jpg",
+   "broll": "broll_conch_portada_chef",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_rin.jpg",
+   "broll": "broll_conch_rin",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_rin_cerca.jpg",
+   "broll": "broll_conch_rin_cerca",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_rojo.jpg",
+   "broll": "broll_conch_rojo",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_rostro.jpg",
+   "broll": "broll_conch_rostro",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_trono.jpg",
+   "broll": "broll_conch_trono",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_trono_cerca.jpg",
+   "broll": "broll_conch_trono_cerca",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_vacio.jpg",
+   "broll": "broll_conch_vacio",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-conch_vestido.jpg",
+   "broll": "broll_conch_vestido",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "archivo": "evilg-dow_arbol_milenario.jpg",
+   "broll": "broll_dow_arbol_milenario",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "archivo": "evilg-dow_em_abrazo.jpg",
+   "broll": "broll_dow_em_abrazo",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_aldeanos_michaela.jpg",
+   "broll": "broll_dow_em_aldeanos_michaela",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_arbol.jpg",
+   "broll": "broll_dow_em_arbol",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "archivo": "evilg-dow_em_campo.jpg",
+   "broll": "broll_dow_em_campo",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_ciudad.jpg",
+   "broll": "broll_dow_em_ciudad",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_clarith_gris.jpg",
+   "broll": "broll_dow_em_clarith_gris",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_mano.jpg",
+   "broll": "broll_dow_em_mano",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_em_sonrojo.jpg",
+   "broll": "broll_dow_em_sonrojo",
+   "video": "Solo te usa para verse más linda (La hija del blanco, capítulo 2)"
+  },
+  {
+   "archivo": "evilg-dow_pv_abrazo_llanto.jpg",
+   "broll": "broll_dow_pv_abrazo_llanto",
+   "video": "La hija del blanco: anuncio (cumpleaños de Haku)"
+  },
+  {
+   "archivo": "evilg-dow_tm_clarith_bosque.jpg",
+   "broll": "broll_dow_tm_clarith_bosque",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "archivo": "evilg-dow_tm_elluka.jpg",
+   "broll": "broll_dow_tm_elluka",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "archivo": "evilg-enbi_calle.jpg",
+   "broll": "broll_enbi_calle",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_celos.jpg",
+   "broll": "broll_enbi_celos",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_noche.jpg",
+   "broll": "broll_enbi_noche",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_obi.jpg",
+   "broll": "broll_enbi_obi",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_rojo_verde.jpg",
+   "broll": "broll_enbi_rojo_verde",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_tijeras.jpg",
+   "broll": "broll_enbi_tijeras",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-enbi_tijeras_luka.jpg",
+   "broll": "broll_enbi_tijeras_luka",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-judg_abrazo.jpg",
+   "broll": "broll_judg_abrazo",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_ama_cerca.jpg",
+   "broll": "broll_judg_ama_cerca",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_codicia.jpg",
+   "broll": "broll_judg_codicia",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_fuego_hija.jpg",
+   "broll": "broll_judg_fuego_hija",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_juez.jpg",
+   "broll": "broll_judg_juez",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_juez_ok.jpg",
+   "broll": "broll_judg_juez_ok",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_llamas_azules.jpg",
+   "broll": "broll_judg_llamas_azules",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_mazo.jpg",
+   "broll": "broll_judg_mazo",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_nunca.jpg",
+   "broll": "broll_judg_nunca",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_padre_hija.jpg",
+   "broll": "broll_judg_padre_hija",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_puerta.jpg",
+   "broll": "broll_judg_puerta",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_retrato_hija.jpg",
+   "broll": "broll_judg_retrato_hija",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-judg_sonrisa.jpg",
+   "broll": "broll_judg_sonrisa",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-mv_cuarto.jpg",
+   "broll": "broll_mv_cuarto",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_familia.jpg",
+   "broll": "broll_mv_familia",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_kai_mei.jpg",
+   "broll": "broll_mv_kai_mei",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_luka_rostro.jpg",
+   "broll": "broll_mv_luka_rostro",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_luka_sangre.jpg",
+   "broll": "broll_mv_luka_sangre",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_miku.jpg",
+   "broll": "broll_mv_miku",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_puente.jpg",
+   "broll": "broll_mv_puente",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_puente_luka.jpg",
+   "broll": "broll_mv_puente_luka",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_rin.jpg",
+   "broll": "broll_mv_rin",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-mv_teto_oni.jpg",
+   "broll": "broll_mv_teto_oni",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "archivo": "evilg-regret_pv_mar.jpg",
+   "broll": "broll_regret_pv_mar",
+   "video": "La hija del mal, capítulo 6: La hora de la merienda"
+  },
+  {
+   "archivo": "evilg-saga7_dow_abrazo.jpg",
+   "broll": "broll_saga7_dow_abrazo",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_acecha.jpg",
+   "broll": "broll_saga7_dow_acecha",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_aldeanos.jpg",
+   "broll": "broll_saga7_dow_aldeanos",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_amigas.jpg",
+   "broll": "broll_saga7_dow_amigas",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_arbol.jpg",
+   "broll": "broll_saga7_dow_arbol",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_clarith_mano.jpg",
+   "broll": "broll_saga7_dow_clarith_mano",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_clarith_sola.jpg",
+   "broll": "broll_saga7_dow_clarith_sola",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_clarith_te.jpg",
+   "broll": "broll_saga7_dow_clarith_te",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_confesion.jpg",
+   "broll": "broll_saga7_dow_confesion",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_escucha.jpg",
+   "broll": "broll_saga7_dow_escucha",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_iglesia.jpg",
+   "broll": "broll_saga7_dow_iglesia",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_lirio.jpg",
+   "broll": "broll_saga7_dow_lirio",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_merienda_flash.jpg",
+   "broll": "broll_saga7_dow_merienda_flash",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_miku_abrazo.jpg",
+   "broll": "broll_saga7_dow_miku_abrazo",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_miku_clarith.jpg",
+   "broll": "broll_saga7_dow_miku_clarith",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_playa.jpg",
+   "broll": "broll_saga7_dow_playa",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_recuerdos.jpg",
+   "broll": "broll_saga7_dow_recuerdos",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_rin_capucha.jpg",
+   "broll": "broll_saga7_dow_rin_capucha",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_rin_llora.jpg",
+   "broll": "broll_saga7_dow_rin_llora",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_rin_reza.jpg",
+   "broll": "broll_saga7_dow_rin_reza",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_rin_sonrie.jpg",
+   "broll": "broll_saga7_dow_rin_sonrie",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_te.jpg",
+   "broll": "broll_saga7_dow_te",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_dow_vitral.jpg",
+   "broll": "broll_saga7_dow_vitral",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_ich_rin_botella.jpg",
+   "broll": "broll_saga7_ich_rin_botella",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_r4_len_mar.jpg",
+   "broll": "broll_saga7_r4_len_mar",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_r4_len_rie.jpg",
+   "broll": "broll_saga7_r4_len_rie",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_r4_len_sonrie.jpg",
+   "broll": "broll_saga7_r4_len_sonrie",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_r4_rin_botella.jpg",
+   "broll": "broll_saga7_r4_rin_botella",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_botella_mar.jpg",
+   "broll": "broll_saga7_reg_botella_mar",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_cadalso.jpg",
+   "broll": "broll_saga7_reg_cadalso",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_camina.jpg",
+   "broll": "broll_saga7_reg_camina",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_escribe.jpg",
+   "broll": "broll_saga7_reg_escribe",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_kaito_pinta.jpg",
+   "broll": "broll_saga7_reg_kaito_pinta",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_leyenda.jpg",
+   "broll": "broll_saga7_reg_leyenda",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_orilla2.jpg",
+   "broll": "broll_saga7_reg_orilla2",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_rin_atardecer.jpg",
+   "broll": "broll_saga7_reg_rin_atardecer",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_rin_manos.jpg",
+   "broll": "broll_saga7_reg_rin_manos",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_rin_monja.jpg",
+   "broll": "broll_saga7_reg_rin_monja",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_rosa.jpg",
+   "broll": "broll_saga7_reg_rosa",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga7_reg_taberna.jpg",
+   "broll": "broll_saga7_reg_taberna",
+   "video": "La hija del mal, epílogo: Regret Message"
+  },
+  {
+   "archivo": "evilg-saga_abrazo.jpg",
+   "broll": "broll_saga_abrazo",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_abrazo.jpg",
+   "broll": "broll_saga_cls_abrazo",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_abrazo_verde.jpg",
+   "broll": "broll_saga_cls_abrazo_verde",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_baile.jpg",
+   "broll": "broll_saga_cls_baile",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_bosque_cuchillo.jpg",
+   "broll": "broll_saga_cls_bosque_cuchillo",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_campana.jpg",
+   "broll": "broll_saga_cls_campana",
+   "video": "La hija del mal, capítulo 6: La hora de la merienda"
+  },
+  {
+   "archivo": "evilg-saga_cls_cara_gemelos.jpg",
+   "broll": "broll_saga_cls_cara_gemelos",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_deseo.jpg",
+   "broll": "broll_saga_cls_deseo",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_diferencia.jpg",
+   "broll": "broll_saga_cls_diferencia",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_furia.jpg",
+   "broll": "broll_saga_cls_furia",
+   "video": "La hija del mal, capítulo 4: La revolución"
+  },
+  {
+   "archivo": "evilg-saga_cls_kaito_noche.jpg",
+   "broll": "broll_saga_cls_kaito_noche",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_len_luz.jpg",
+   "broll": "broll_saga_cls_len_luz",
+   "video": "La hija del mal, capítulo 6: La hora de la merienda"
+  },
+  {
+   "archivo": "evilg-saga_cls_len_vestido.jpg",
+   "broll": "broll_saga_cls_len_vestido",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_malvado.jpg",
+   "broll": "broll_saga_cls_malvado",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_meiko_entra.jpg",
+   "broll": "broll_saga_cls_meiko_entra",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_meiko_rojo.jpg",
+   "broll": "broll_saga_cls_meiko_rojo",
+   "video": "La hija del mal, capítulo 4: La revolución"
+  },
+  {
+   "archivo": "evilg-saga_cls_ojo.jpg",
+   "broll": "broll_saga_cls_ojo",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_pais_verde.jpg",
+   "broll": "broll_saga_cls_pais_verde",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_rin_inocente.jpg",
+   "broll": "broll_saga_cls_rin_inocente",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_rin_llora.jpg",
+   "broll": "broll_saga_cls_rin_llora",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_rin_nina.jpg",
+   "broll": "broll_saga_cls_rin_nina",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_ropa.jpg",
+   "broll": "broll_saga_cls_ropa",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_separados.jpg",
+   "broll": "broll_saga_cls_separados",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_cls_sombra.jpg",
+   "broll": "broll_saga_cls_sombra",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_cls_ventana_len.jpg",
+   "broll": "broll_saga_cls_ventana_len",
+   "video": "La hija del mal, capítulo 4: La revolución"
+  },
+  {
+   "archivo": "evilg-saga_len_cuchillo.jpg",
+   "broll": "broll_saga_len_cuchillo",
+   "video": "La hija del mal, capítulo 3: El sirviente"
+  },
+  {
+   "archivo": "evilg-saga_len_sombra.jpg",
+   "broll": "broll_saga_len_sombra",
+   "video": "La hija del mal, capítulo 2: Celos"
+  },
+  {
+   "archivo": "evilg-saga_prision.jpg",
+   "broll": "broll_saga_prision",
+   "video": "La hija del mal, capítulo 5: El intercambio"
+  },
+  {
+   "archivo": "evilg-saga_renacer.jpg",
+   "broll": "broll_saga_renacer",
+   "video": "La hija del mal, capítulo 6: La hora de la merienda"
+  },
+  {
+   "archivo": "evilg-servant_pv_cambio.jpg",
+   "broll": "broll_servant_pv_cambio",
+   "video": "La hija del mal y el sirviente del mal: la historia completa"
+  },
+  {
+   "archivo": "evilg-servant_pv_ninos.jpg",
+   "broll": "broll_servant_pv_ninos",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia"
+  },
+  {
+   "archivo": "evilg-sleep_amantes.jpg",
+   "broll": "broll_sleep_amantes",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_boda.jpg",
+   "broll": "broll_sleep_boda",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_canta.jpg",
+   "broll": "broll_sleep_canta",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_ciudad.jpg",
+   "broll": "broll_sleep_ciudad",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_dinero.jpg",
+   "broll": "broll_sleep_dinero",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_engranajes.jpg",
+   "broll": "broll_sleep_engranajes",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_mano.jpg",
+   "broll": "broll_sleep_mano",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_manos.jpg",
+   "broll": "broll_sleep_manos",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_princesa.jpg",
+   "broll": "broll_sleep_princesa",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_principe.jpg",
+   "broll": "broll_sleep_principe",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_promesa.jpg",
+   "broll": "broll_sleep_promesa",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_regalo.jpg",
+   "broll": "broll_sleep_regalo",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-sleep_rota.jpg",
+   "broll": "broll_sleep_rota",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "archivo": "evilg-v_haku_3d.jpg",
+   "broll": "broll_v_haku_3d",
+   "video": "La hija del blanco: anuncio (cumpleaños de Haku)"
+  },
+  {
+   "archivo": "evilg-veno_baile.jpg",
+   "broll": "broll_veno_baile",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_burlas.jpg",
+   "broll": "broll_veno_burlas",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_cae.jpg",
+   "broll": "broll_veno_cae",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_cara_fea.jpg",
+   "broll": "broll_veno_cara_fea",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_corte.jpg",
+   "broll": "broll_veno_corte",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_dama_salon.jpg",
+   "broll": "broll_veno_dama_salon",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_gumi_abrazo.jpg",
+   "broll": "broll_veno_gumi_abrazo",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_gumi_mirada.jpg",
+   "broll": "broll_veno_gumi_mirada",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_gumi_nina.jpg",
+   "broll": "broll_veno_gumi_nina",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_herida.jpg",
+   "broll": "broll_veno_herida",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_invita.jpg",
+   "broll": "broll_veno_invita",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_kaito.jpg",
+   "broll": "broll_veno_kaito",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_luka.jpg",
+   "broll": "broll_veno_luka",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_luka_lazo.jpg",
+   "broll": "broll_veno_luka_lazo",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_mano.jpg",
+   "broll": "broll_veno_mano",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_mano_final.jpg",
+   "broll": "broll_veno_mano_final",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_mansion.jpg",
+   "broll": "broll_veno_mansion",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_meiko_2.jpg",
+   "broll": "broll_veno_meiko_2",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_miku_rostro.jpg",
+   "broll": "broll_veno_miku_rostro",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_miku_trono.jpg",
+   "broll": "broll_veno_miku_trono",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_perfil.jpg",
+   "broll": "broll_veno_perfil",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_puertas.jpg",
+   "broll": "broll_veno_puertas",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_retrato.jpg",
+   "broll": "broll_veno_retrato",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_sangre.jpg",
+   "broll": "broll_veno_sangre",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_sonrisa.jpg",
+   "broll": "broll_veno_sonrisa",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_trono.jpg",
+   "broll": "broll_veno_trono",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-veno_trono_2.jpg",
+   "broll": "broll_veno_trono_2",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "archivo": "evilg-wrath_basura.jpg",
+   "broll": "broll_wrath_basura",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "archivo": "evilg-wrath_canon.jpg",
+   "broll": "broll_wrath_canon",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_apunta.jpg",
+   "broll": "broll_wrath_cara_apunta",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_fortuna.jpg",
+   "broll": "broll_wrath_cara_fortuna",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_juez.jpg",
+   "broll": "broll_wrath_cara_juez",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_mascara.jpg",
+   "broll": "broll_wrath_cara_mascara",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_muneca.jpg",
+   "broll": "broll_wrath_cara_muneca",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_padre.jpg",
+   "broll": "broll_wrath_cara_padre",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cara_retrato.jpg",
+   "broll": "broll_wrath_cara_retrato",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_casa.jpg",
+   "broll": "broll_wrath_casa",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_cerezo.jpg",
+   "broll": "broll_wrath_cerezo",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_dispara_nyoze.jpg",
+   "broll": "broll_wrath_dispara_nyoze",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_estudio.jpg",
+   "broll": "broll_wrath_estudio",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_juntos.jpg",
+   "broll": "broll_wrath_juntos",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_llora.jpg",
+   "broll": "broll_wrath_llora",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_llora_apunta.jpg",
+   "broll": "broll_wrath_llora_apunta",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_ma_abandona.jpg",
+   "broll": "broll_wrath_ma_abandona",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_nieve.jpg",
+   "broll": "broll_wrath_nieve",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_no_muere.jpg",
+   "broll": "broll_wrath_no_muere",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_pulpo.jpg",
+   "broll": "broll_wrath_pulpo",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_tlr.jpg",
+   "broll": "broll_wrath_tlr",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "archivo": "evilg-wrath_verano.jpg",
+   "broll": "broll_wrath_verano",
+   "video": "Número Ocho, el cañón de Nemesis"
+  }
+ ]
+}

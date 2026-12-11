@@ -6,7 +6,7 @@
 // Modos: eliminatoria (quien falla queda fuera; si fallan todos los que quedan, nadie cae) y cooperativo (el equipo
 // pierde cuando todos fallaron al menos una vez). Las respuestas las revisa el codigo, nunca el LLM (regla 4).
 import { isCorrect } from "../../../src/bodas/answer";
-import type { Dificultad, Eleccion, JugadorVista, Modo, PreguntaPool, ResultadoVista, Vista } from "./tipos";
+import type { ConsumiblesVista, Dificultad, Eleccion, JugadorVista, Modo, PreguntaPool, ResultadoVista, TipoConsumible, Vista } from "./tipos";
 
 /**
  * Cuanto se muestra la respuesta antes de la siguiente pregunta: 3 s, con o sin dato curioso (pedido de GyroP, 9 nov.
@@ -54,6 +54,8 @@ interface Ronda {
   correcta: number;
   nonce: string;
   deadline: number;
+  /** Segundos de la pregunta (con los de la boda con flower, si es de audio). */
+  segundos: number;
   respuestas: Map<string, Respuesta>;
   /** Al revelar. */
   resultados?: Record<string, ResultadoVista>;
@@ -70,6 +72,38 @@ export interface SalaDeps {
   xp?: (papu: string, racha: number) => number | null;
   /** Ruta de los archivos de imagen y audio. */
   mediaBase?: string;
+  /** Sala del celular (23 nov. 2026): se pueden usar los consumibles de la trivia del mercado negro. */
+  consumibles?: boolean;
+}
+
+/**
+ * Beneficios de boda en la sala del celular (GyroP, 1 dic. 2026; los deja Neru en D1, celular_bodas): Luka borra una
+ * incorrecta, flower da segundos de más en las de audio y Kanon salva la racha una vez por partida. 0 = no aplica.
+ */
+export interface BodaSala {
+  luka: number;
+  flower: number;
+  kanon: number;
+}
+
+export const SIN_BODA: BodaSala = { luka: 0, flower: 0, kanon: 0 };
+
+/** Consumibles de un Papu en la sala (los usos vienen de Teto por D1; la sala los descuenta al usarlos). */
+interface Cons {
+  boda: BodaSala;
+  kanonUsada: boolean;
+  /** La incorrecta que borró Luka en la pregunta en pantalla. */
+  luka: { nonce: string; idx: number } | null;
+  usos: Record<TipoConsumible, number>;
+  vidas: number;
+  espera: number;
+  guitarra: boolean;
+  baguetteUsada: boolean;
+  revives: number;
+  ocultas: { nonce: string; idx: number[] } | null;
+  zanahoria: { nonce: string; categoria: string } | null;
+  /** Falló en la ronda en pantalla y puede seguir: su racha antes de fallar. */
+  salvable: { nonce: string; racha: number } | null;
 }
 
 export function barajar<T>(list: readonly T[], rnd: () => number): T[] {
@@ -95,6 +129,7 @@ export class Sala {
   private finInfo: Vista["fin"] | null = null;
   private contador = 0;
   private aciertos: Acierto[] = [];
+  private readonly cons = new Map<string, Cons>();
   private readonly now: () => number;
   private readonly rnd: () => number;
 
@@ -174,6 +209,7 @@ export class Sala {
       else Object.assign(j, { juega: true, vivo: true, fallo: false, racha: 0, aciertos: 0, xp: 0 });
     }
     this.empezaron = this.jugadores.size;
+    for (const c of this.cons.values()) Object.assign(c, { guitarra: false, baguetteUsada: false, revives: 0, ocultas: null, zanahoria: null, salvable: null, kanonUsada: false, luka: null });
     this.orden = barajar(preguntas, this.rnd);
     this.jugadas = 0;
     this.finInfo = null;
@@ -197,13 +233,21 @@ export class Sala {
     const pregunta = this.orden.shift()!;
     this.jugadas++;
     const opciones = pregunta.tipo === "opciones" ? barajar([pregunta.respuesta, ...pregunta.otras], this.rnd) : [];
+    const correcta = opciones.indexOf(pregunta.respuesta);
+    const nonce = `${this.now().toString(36)}${(this.contador++).toString(36)}`;
+    // Beneficios de boda: flower alarga las de audio (el reloj es uno para la sala) y Luka borra una incorrecta.
+    const boda = this.d.consumibles ? this.participantes().map((j) => this.cons.get(j.id)).filter((c): c is Cons => !!c) : [];
+    const extra = pregunta.media?.tipo === "audio" ? Math.max(0, ...boda.map((c) => c.boda.flower)) : 0;
+    const malas = opciones.map((_, k) => k).filter((k) => k !== correcta);
+    for (const c of boda) c.luka = c.boda.luka > 0 && opciones.length >= 3 ? { nonce, idx: malas[Math.floor(this.rnd() * malas.length)]! } : null;
     this.ronda = {
       pregunta,
       n: this.jugadas,
       opciones,
-      correcta: opciones.indexOf(pregunta.respuesta),
-      nonce: `${this.now().toString(36)}${(this.contador++).toString(36)}`,
-      deadline: this.now() + pregunta.segundos * 1000,
+      correcta,
+      nonce,
+      deadline: this.now() + (pregunta.segundos + extra) * 1000,
+      segundos: pregunta.segundos + extra,
       respuestas: new Map(),
     };
     this.fase = "pregunta";
@@ -244,17 +288,27 @@ export class Sala {
       const resp = r.respuestas.get(j.id);
       const ok = !!resp && (q.tipo === "opciones" ? resp.opcion === r.correcta : isCorrect(resp.texto ?? "", q.aceptadas));
       let xp: number | null = 0;
+      let kanon = false;
       if (ok) {
         j.racha++;
         j.aciertos++;
         xp = this.d.xp ? this.d.xp(j.id, j.racha) : null;
+        if (xp && this.cons.get(j.id)?.guitarra) xp *= 2;
         if (xp) j.xp += xp;
         this.aciertos.push({ papu: j.id, pregunta: q.id, dificultad: q.dificultad, racha: j.racha, xp });
       } else {
-        j.racha = 0;
-        fallaron.push(j);
+        const c = this.d.consumibles ? this.cons.get(j.id) : undefined;
+        if (c && c.boda.kanon > 0 && !c.kanonUsada) {
+          // Boda con Kanon: salva la racha una vez por partida (sigue en pie, sin gastar nada).
+          c.kanonUsada = true;
+          kanon = true;
+        } else {
+          if (c && this.modo === "eliminatoria" && this.puedeSeguir(c)) c.salvable = { nonce: r.nonce, racha: j.racha };
+          j.racha = 0;
+          fallaron.push(j);
+        }
       }
-      resultados[j.id] = { ok, xp: ok ? xp : 0, ...(resp?.opcion !== undefined ? { opcion: resp.opcion } : {}), ...(resp?.texto !== undefined ? { texto: resp.texto } : {}) };
+      resultados[j.id] = { ok, xp: ok ? xp : 0, ...(kanon ? { kanon: true } : {}), ...(resp?.opcion !== undefined ? { opcion: resp.opcion } : {}), ...(resp?.texto !== undefined ? { texto: resp.texto } : {}) };
     }
     let caen: string[] = [];
     let nadieCae = false;
@@ -266,7 +320,9 @@ export class Sala {
       for (const j of fallaron) j.fallo = true;
       caen = [];
     }
-    Object.assign(r, { resultados, caen, nadieCae, hasta: this.now() + REVELAR_MS + (q.dato ? REVELAR_DATO_MS : 0) });
+    // Si alguien que cae puede seguir con la Baguette, se le da su tiempo para decidir.
+    const espera = Math.max(0, ...caen.map((id) => (this.cons.get(id)?.salvable?.nonce === r.nonce ? this.cons.get(id)!.espera * 1000 : 0)));
+    Object.assign(r, { resultados, caen, nadieCae, hasta: this.now() + Math.max(REVELAR_MS + (q.dato ? REVELAR_DATO_MS : 0), espera) });
     this.fase = "revelar";
   }
 
@@ -288,6 +344,92 @@ export class Sala {
     this.orden = [];
     for (const j of this.jugadores.values()) if (!j.conectado) this.jugadores.delete(j.id);
     if (this.host && !this.jugadores.has(this.host)) this.host = this.conectados()[0]?.id ?? null;
+  }
+
+  // ───────────────────────── consumibles (sala del celular) ─────────────────────────
+
+  /** Usos de un Papu (los deja Teto en D1). Conserva lo que ya pasó en la partida en curso. */
+  setConsumibles(id: string, c: { usos: Record<TipoConsumible, number>; vidas: number; espera: number; boda?: BodaSala }): void {
+    const prev = this.cons.get(id);
+    const boda = c.boda ?? SIN_BODA;
+    if (prev) Object.assign(prev, { ...c, boda });
+    else this.cons.set(id, { ...c, boda, kanonUsada: false, luka: null, guitarra: false, baguetteUsada: false, revives: 0, ocultas: null, zanahoria: null, salvable: null });
+  }
+
+  private puedeSeguir(c: Cons): boolean {
+    return c.vidas > 0 && c.revives < c.vidas && (c.baguetteUsada || c.usos.baguette > 0);
+  }
+
+  /** Temas que quedan por salir en la partida (para la Zanahoria), con cuántas preguntas tiene cada uno. */
+  private temas(): { categoria: string; n: number }[] {
+    const m = new Map<string, number>();
+    for (const q of this.orden) m.set(q.categoria, (m.get(q.categoria) ?? 0) + 1);
+    return [...m].map(([categoria, n]) => ({ categoria, n })).sort((a, b) => b.n - a.n);
+  }
+
+  /**
+   * Usa un consumible (solo en la sala del celular). `gasto` = se descontó un uso (Teto lo descuenta de verdad);
+   * la Baguette gasta solo la primera vez en la partida, como en /trivia.
+   */
+  usar(id: string, tipo: TipoConsumible, categoria?: string): { ok: boolean; motivo?: string; gasto?: boolean } {
+    const c = this.cons.get(id);
+    const r = this.ronda;
+    if (!this.d.consumibles || !c) return { ok: false, motivo: "Aquí no se pueden usar consumibles." };
+    const sin = { ok: false, motivo: "Ya no te quedan usos de ese consumible." };
+    if (tipo === "baguette") {
+      if (this.fase !== "revelar" || !r || c.salvable?.nonce !== r.nonce) return { ok: false, motivo: "La Baguette se usa al fallar." };
+      if (!this.puedeSeguir(c)) return sin;
+      const j = this.jugadores.get(id)!;
+      const gasto = !c.baguetteUsada;
+      if (gasto) c.usos.baguette--;
+      c.baguetteUsada = true;
+      c.revives++;
+      j.vivo = true;
+      j.racha = c.salvable.racha;
+      c.salvable = null;
+      r.caen = (r.caen ?? []).filter((x) => x !== id);
+      r.hasta = this.now();
+      return { ok: true, gasto };
+    }
+    if (this.fase !== "pregunta" || !r || r.respuestas.has(id) || !this.participantes().some((j) => j.id === id)) return { ok: false, motivo: "Úsalo mientras se contesta una pregunta." };
+    if (c.usos[tipo] <= 0) return sin;
+    if (tipo === "celular") {
+      if (r.pregunta.tipo !== "opciones" || r.opciones.length < 4 || c.ocultas?.nonce === r.nonce) return { ok: false, motivo: "El Celular de Neru va en preguntas de 4 opciones (una vez por pregunta)." };
+      // Siempre queda al menos una incorrecta (con la de Luka ya borrada, borra una sola).
+      const lukaIdx = c.luka?.nonce === r.nonce ? c.luka.idx : -1;
+      const quedan = r.opciones.map((_, k) => k).filter((k) => k !== r.correcta && k !== lukaIdx);
+      const malas = barajar(quedan, this.rnd).slice(0, Math.min(2, quedan.length - 1));
+      c.ocultas = { nonce: r.nonce, idx: malas.sort((a, b) => a - b) };
+    } else if (tipo === "guitarra") {
+      if (c.guitarra) return { ok: false, motivo: "La Guitarra ya suena en esta partida." };
+      c.guitarra = true;
+    } else {
+      if (c.zanahoria?.nonce === r.nonce) return { ok: false, motivo: "Ya elegiste el tema de la siguiente." };
+      const k = this.orden.findIndex((q) => q.categoria === categoria);
+      if (!categoria || k < 0) return { ok: false, motivo: "Ese tema ya no tiene preguntas." };
+      const [q] = this.orden.splice(k, 1);
+      this.orden.unshift(q!);
+      c.zanahoria = { nonce: r.nonce, categoria };
+    }
+    c.usos[tipo]--;
+    return { ok: true, gasto: true };
+  }
+
+  private consumiblesVista(yo: string): ConsumiblesVista | undefined {
+    const c = this.d.consumibles ? this.cons.get(yo) : undefined;
+    if (!c) return undefined;
+    const r = this.ronda;
+    const seguir = this.fase === "revelar" && r && c.salvable?.nonce === r.nonce && this.puedeSeguir(c) ? { vidas: c.vidas - c.revives, restante: Math.max(0, (r.hasta ?? 0) - this.now()) } : null;
+    return {
+      usos: { ...c.usos },
+      guitarra: c.guitarra,
+      ocultas: r && c.ocultas?.nonce === r.nonce ? c.ocultas.idx : [],
+      luka: r && c.luka?.nonce === r.nonce ? [c.luka.idx] : [],
+      kanon: c.boda.kanon > 0 && !c.kanonUsada,
+      temas: this.fase === "pregunta" ? this.temas() : [],
+      zanahoria: r && c.zanahoria?.nonce === r.nonce ? c.zanahoria.categoria : null,
+      seguir,
+    };
   }
 
   // ───────────────────────── reloj ─────────────────────────
@@ -339,6 +481,8 @@ export class Sala {
         respondio: this.fase === "pregunta" && !!r?.respuestas.has(j.id),
       }));
     const v: Vista = { fase: this.fase, modo: this.modo, eleccion: this.eleccion, host: this.host, yo, jugadores, disponibles: this.disponibles() };
+    const cv = this.consumiblesVista(yo);
+    if (cv) v.consumibles = cv;
     if (r && (this.fase === "pregunta" || this.fase === "revelar")) {
       const q = r.pregunta;
       const elecciones = r.opciones.map(() => [] as string[]);
@@ -349,9 +493,10 @@ export class Sala {
         dificultad: q.dificultad,
         tipo: q.tipo,
         texto: q.texto,
+        ...(q.credito ? { credito: q.credito } : {}),
         opciones: r.opciones,
         ...(q.media ? { media: { tipo: q.media.tipo, url: `${this.d.mediaBase ?? "media/"}${q.media.archivo}` } } : {}),
-        segundos: q.segundos,
+        segundos: r.segundos,
         restante: Math.max(0, r.deadline - t),
         elecciones,
       };

@@ -44,7 +44,12 @@
       "haku": [{ "patron": "\\b(qu[eé] triste|me rindo|estoy cansad[oa]|qu[eé] sue[ñn]o|qu[eé] flojera)\\b", "emoji": "😮‍💨" }],
       "flower": [{ "patron": "\\b(rock|metal|guitarras?)\\b", "emoji": "🎸" }],
       "adachirei": [{ "patron": "\\b(robots?|androides?)\\b", "emoji": "🤖" }],
-      "ruko": [{ "patron": "\\bse acerca\\b", "emoji": "👀" }]
+      "ruko": [{ "patron": "\\bse acerca\\b", "emoji": "👀" }],
+      "defoko": [{ "patron": "\\b(por defecto|default)\\b", "emoji": "💜" }],
+      "momo": [{ "patron": "\\bduraznos?\\b", "emoji": "🍑" }],
+      "kanon": [{ "patron": "\\b(tareas?|jefa de clase)\\b", "emoji": "📝" }],
+      "anon": [{ "patron": "\\b(despistad[oa]s?|se me olvid[oó])\\b", "emoji": "🤍" }],
+      "tei": [{ "patron": "\\b(bentos?|yandere)\\b", "emoji": "💗" }]
     }
   },
   "metiche": {
@@ -68,7 +73,12 @@
       "len": "\\blen\\b",
       "meiko": "\\bmeiko\\b",
       "adachirei": "\\badachi\\b",
-      "ruko": "\\bruko\\b"
+      "ruko": "\\bruko\\b",
+      "defoko": "\\b(defoko|utane)\\b",
+      "momo": "\\b(momone|momo)\\b",
+      "kanon": "\\bkanon\\b",
+      "anon": "\\banon\\b",
+      "tei": "\\b(tei|sukone)\\b"
     }
   },
   "eventos": {

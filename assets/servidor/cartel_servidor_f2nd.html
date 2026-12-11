@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Cartel del servidor, versión F2nd (lo GENERA scripts/cartel_f2nd.py: editar allí). 1920x1080, 16:9.
+     En la barra lateral se ve a ~240 px y Discord escribe el nombre arriba a la izquierda: sin texto propio.
+     Render: node scripts/render-servidor.mjs banner2 -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body { position: relative; background: radial-gradient(ellipse 75% 70% at 50% 35%, #2b4a8f 0%, #1d2563 45%, #0d0f2e 100%); }
+  .rays { position: absolute; inset: 0; opacity: .35;
+           background: repeating-conic-gradient(from 0deg at 50% 18%, rgba(255,255,255,.16) 0deg 6deg, transparent 6deg 18deg);
+           -webkit-mask-image: radial-gradient(ellipse at 50% 18%, #000 10%, transparent 70%); }
+  .halo { position: absolute; left: 50%; top: 18%; width: 1400px; height: 900px; transform: translate(-50%, -50%);
+           background: radial-gradient(closest-side, rgba(255,224,102,.35), rgba(255,95,162,.18) 55%, transparent); }
+  .dots { position: absolute; inset: 0; opacity: .18;
+           background-image: radial-gradient(#fff 2px, transparent 2.5px); background-size: 48px 48px;
+           -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); }
+  img { position: absolute; }
+  .back { filter: drop-shadow(0 10px 16px rgba(0,0,0,.45)) brightness(.8) saturate(.9); }
+  .front { filter: drop-shadow(0 16px 26px rgba(0,0,0,.55)); }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 260px;
+            background: linear-gradient(to top, rgba(13,15,46,.85), transparent); }
+  .confeti span { position: absolute; width: 14px; height: 26px; border-radius: 3px; }
+  .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; display: flex; }
+  .strip span { flex: 1; }
+</style>
+</head>
+<body>
+<div class="rays"></div>
+<div class="halo"></div>
+<div class="dots"></div>
+<div class="confeti" id="confeti"></div>
+<div class="cast">
+  <img class="back" src="../../../Proyecto1/assets/characters_f2nd/rin/emocionado.png" style="left:-240px;top:-15px;width:1004px;" alt="">
+  <img class="back" src="../../../Proyecto1/assets/characters_f2nd/kaito/saludando.png" style="left:86px;top:109px;width:962px;" alt="">
+  <img class="back" src="../../../Proyecto1/assets/characters_f2nd/haku/neutral.png" style="left:541px;top:88px;width:962px;" alt="">
+  <img class="back" src="../../../Proyecto1/assets/characters_f2nd/meiko/presumido.png" style="left:979px;top:116px;width:797px;transform:scaleX(-1);" alt="">
+  <img class="back" src="../../../Proyecto1/assets/characters_f2nd/len/presumido.png" style="left:1439px;top:92px;width:679px;transform:scaleX(-1);" alt="">
+  <img class="front" src="../../../Proyecto1/assets/characters_f2nd/miku/saludando.png" style="left:-281px;top:228px;width:1296px;" alt="">
+  <img class="front" src="../../../Proyecto1/assets/characters_f2nd/luka/presumido.png" style="left:224px;top:280px;width:1000px;" alt="">
+  <img class="front" src="../../../Proyecto1/assets/characters_f2nd/neru/riendo.png" style="left:529px;top:210px;width:1522px;transform:scaleX(-1);" alt="">
+  <img class="front" src="../../../Proyecto1/assets/characters_f2nd/teto/feliz.png" style="left:886px;top:210px;width:1296px;transform:scaleX(-1);" alt="">
+</div>
+<div class="floor"></div>
+<div class="strip"><span style="background:#3b6fe0"></span><span style="background:#39c5bb"></span><span style="background:#e0587f"></span><span style="background:#e8d44d"></span><span style="background:#e285b2"></span></div>
+<script>
+  // Confeti en posiciones fijas (sin azar: el render es reproducible), detrás del elenco.
+  const C = ["#39c5bb", "#ff5fa2", "#ffe066", "#9b6cff", "#ffffff"];
+  let h = "";
+  for (let i = 0; i < 46; i++) {
+    const x = (i * 211) % 1920, y = 20 + ((i * 97) % 420), r = (i * 47) % 180;
+    h += `<span style="left:${x}px;top:${y}px;background:${C[i % 5]};transform:rotate(${r}deg);opacity:${.55 + (i % 4) * .1}"></span>`;
+  }
+  document.getElementById("confeti").innerHTML = h;
+</script>
+</body>
+</html>

@@ -3521,7 +3521,7 @@
    "r": [
     "Tengaku"
    ],
-   "p": "La canta Luka"
+   "p": "La canta Rin"
   },
   {
    "c": "utaite",
@@ -3531,15 +3531,15 @@
     "Yuuyu",
     "YuuyuP"
    ],
-   "p": "La canta Luka"
+   "p": "La canta Rin"
   },
   {
    "c": "vocaloid",
    "t": "¿Qué voz canta «Tengaku» de Yuuyu-P?",
    "r": [
-    "Luka"
+    "Rin"
    ],
-   "p": "Empieza con L"
+   "p": "Empieza con R"
   },
   {
    "c": "vocaloid",
@@ -5959,7 +5959,7 @@
     "Liar Dancer",
     "LiarDancer"
    ],
-   "p": "La canta Miku"
+   "p": "La canta Teto"
   },
   {
    "c": "utaite",
@@ -5967,16 +5967,16 @@
    "r": [
     "Masarada"
    ],
-   "p": "La canta Miku"
+   "p": "La canta Teto"
   },
   {
    "c": "vocaloid",
    "t": "¿Qué voz canta «Liar Dancer» de Masarada?",
    "r": [
-    "Miku",
-    "hatsune miku"
+    "Teto",
+    "kasane teto"
    ],
-   "p": "Empieza con M"
+   "p": "Empieza con T"
   },
   {
    "c": "vocaloid",
