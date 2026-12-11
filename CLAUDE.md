@@ -29,6 +29,7 @@ cada Vocaloid (como el Machete): GyroP los está repensando, no trabajarlos por 
 pozo de 50 a 150 Shaulitas en 2 min, dorada, bote, 4 premios al día, 🧠 Sabelotodo semanal, `/adivinanza`; +100
 adivinanzas de boda por personaje; las ofertas de #centro-de-comercio muestran las cartas de los objetos.
 Uso y archivos editables: `README.md`.
+**Informe de canales para la revisión automática de Claude (11 dic. 2026)**: `npm run informe`, `config/informe.json`; instalación con el comando `/instalar-informe` (`.claude/commands/instalar-informe.md`). Sugerencias de Claude: `docs/propuestas/sugerencias-claude-*.md`.
 
 Repo hermano: el motor de videos en `../Proyecto1` (fuente del lore, calendario y fuentes de noticias).
 **Rutas de los datos del motor: `config/engine-paths.json`** (solo lectura; el bot nunca escribe en el motor).

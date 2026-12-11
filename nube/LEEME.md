@@ -98,7 +98,7 @@ Tres veces al día Neru lee los canales de `config/informe.json` (reportes, idea
 Claude lee ese repo y avisa solo si hay bugs, errores de bots, reclamos o mal comportamiento. El informe tiene nombres
 reales y mensajes de los Papus: **el repo tiene que ser privado** y nunca este (que es público).
 
-Una vez, a mano:
+Una vez, a mano (o en Claude Code, en el PC: `/instalar-informe`, que sigue estos mismos pasos):
 
 1. En GitHub, crear el repo privado `papus-informes` con un README (*New repository → Private → Add a README*).
 2. En el servidor (`ssh`), una llave solo para ese repo:
