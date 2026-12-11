@@ -90,3 +90,62 @@ los bots en el PC.
 - Del motor viajan solo los archivos de `config/engine-paths.json` sin plantilla (~30 MB); de las carpetas del escritorio,
   solo los nombres de las subcarpetas (ningún video ni archivo).
 - Un cambio en el lore del motor llega con la sincronización, pero los bots lo usan tras `nube\nube.cmd reiniciar`.
+
+## Informe de canales (revisión automática de Claude)
+
+Tres veces al día Neru lee los canales de `config/informe.json` (reportes, ideas, registro y pruebas de bots, moderación y
+#general; las charlas con los Vocaloids no entran) y sube el informe a un repo **privado** de GitHub. La revisión de
+Claude lee ese repo y avisa solo si hay bugs, errores de bots, reclamos o mal comportamiento. El informe tiene nombres
+reales y mensajes de los Papus: **el repo tiene que ser privado** y nunca este (que es público).
+
+Una vez, a mano:
+
+1. En GitHub, crear el repo privado `papus-informes` con un README (*New repository → Private → Add a README*).
+2. En el servidor (`ssh`), una llave solo para ese repo:
+   ```
+   ssh-keygen -t ed25519 -N "" -f ~/.ssh/papus-informes -C papus-informes
+   cat ~/.ssh/papus-informes.pub
+   ```
+   En el repo: *Settings → Deploy keys → Add deploy key*, pegar la llave pública y marcar **Allow write access**.
+3. Clonar y dejar la llave fija para ese clon:
+   ```
+   GIT_SSH_COMMAND="ssh -i ~/.ssh/papus-informes -o StrictHostKeyChecking=accept-new" git clone git@github.com:GerardOtto/papus-informes.git ~/papus/informes
+   git -C ~/papus/informes config core.sshCommand "ssh -i ~/.ssh/papus-informes"
+   git -C ~/papus/informes config user.name "Neru (informes)"
+   git -C ~/papus/informes config user.email "informes@papus.invalid"
+   ```
+4. En el `.env` del PC: `INFORMES_DIR=/home/papus/papus/informes` (la ruta del clon en el servidor) y `nube\nube.cmd subir`.
+5. Probar una vez en el servidor: `cd ~/papus/app && npm run informe -- --horas 8 --subir`.
+6. El timer (9:00, 15:00 y 21:00 de Chile; cada informe cubre desde el anterior):
+   ```
+   sudo tee /etc/systemd/system/papus-informe.service > /dev/null <<EOT
+   [Unit]
+   Description=Informe de canales del Discord de los Papus (npm run informe)
+   Wants=network-online.target
+   After=network-online.target
+
+   [Service]
+   Type=oneshot
+   User=$USER
+   WorkingDirectory=$HOME/papus/app
+   Environment=TZ=America/Santiago
+   ExecStart=/usr/local/bin/node --disable-warning=ExperimentalWarning --import tsx scripts/informe.ts --desde-ultimo --subir
+   StandardOutput=append:$HOME/papus/app/data/informe.log
+   StandardError=inherit
+   EOT
+   sudo tee /etc/systemd/system/papus-informe.timer > /dev/null <<'EOT'
+   [Unit]
+   Description=Informe de canales tres veces al día
+
+   [Timer]
+   OnCalendar=*-*-* 09,15,21:00:00 America/Santiago
+   Persistent=true
+
+   [Install]
+   WantedBy=timers.target
+   EOT
+   sudo systemctl daemon-reload && sudo systemctl enable --now papus-informe.timer
+   systemctl list-timers papus-informe.timer
+   ```
+
+Cambiar canales u horas: `config/informe.json` (y `nube\nube.cmd subir`). Quitarlo: `sudo systemctl disable --now papus-informe.timer`.

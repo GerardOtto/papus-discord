@@ -17,6 +17,10 @@ Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei y Ruko, que s
    lectura, Papus con seudónimo) a `data/revision/` para buscar alucinaciones y refinar las fichas. Además deja
    `general-<fecha>.md`: **todo #general** y sus hilos con nombres reales, y arriba lo que en otro canal habría sido
    sanción, para moderar a mano el canal de lenguaje libre (`/advertir`, `/machetazo`, `/machetazos`). Borrar los informes al terminar.
+6. `npm run informe [-- --horas N | --desde-ultimo] [--subir]` deja en `data/informes/` lo que pasó en los canales de
+   `config/informe.json` (reportes, ideas, registro y pruebas de bots, moderación y #general; las charlas con los Vocaloids
+   no entran). Con `--subir` lo copia al repo privado de informes (`INFORMES_DIR`), que lee la revisión automática de
+   Claude tres veces al día. Instalación en el servidor: `nube/LEEME.md` → "Informe de canales".
 
 ## Agregar un Vocaloid de conversación (Discord Developer Portal)
 Para cada uno (hoy faltan Rin, Len, Meiko, Adachi Rei y Ruko; el código ya los tiene):
