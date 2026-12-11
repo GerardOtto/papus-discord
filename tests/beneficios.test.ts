@@ -181,6 +181,46 @@ describe("celular y Mango", () => {
     expect(puente(casadoCon("a", "teto")).aciertosConBoda({ papu_id: "a", aciertos: 2, juego: "vocaloidle", intentos: 4 })).toBe(2);
   });
 
+  it("bodas al celular: una fila por Papu y sin reescribir en cada vuelta (9 dic. 2026: agotó las escrituras de D1)", async () => {
+    const consultas: string[] = [];
+    let ahora = NOON;
+    const p = new PuenteCelular({
+      query: async (sql: string) => (consultas.push(sql), []),
+      trivia: { dailyGameXp: () => ({ xp: 0, change: null }) },
+      now: () => ahora,
+    });
+    p.bodas = () => [
+      { papu: "manic", bot: "kanon", hasta: NOON + 1000, valores: {} },
+      { papu: "manic", bot: "anon", hasta: NOON + 2000, valores: {} },
+      { papu: "b", bot: "miku", hasta: NOON + 500, valores: {} },
+    ];
+    await p.sync();
+    const inserts = consultas.filter((q) => q.startsWith("INSERT OR REPLACE INTO celular_bodas"));
+    expect(inserts).toHaveLength(2);
+    consultas.length = 0;
+    await p.sync();
+    expect(consultas.some((q) => q.includes("celular_bodas"))).toBe(false);
+
+    // Si D1 falla, no reintenta antes de 10 minutos.
+    const q2: string[] = [];
+    const f = new PuenteCelular({
+      query: async (sql: string) => {
+        q2.push(sql);
+        if (sql.includes("celular_bodas")) throw new Error("D1: daily row write limit");
+        return [];
+      },
+      trivia: { dailyGameXp: () => ({ xp: 0, change: null }) },
+      now: () => ahora,
+    });
+    f.bodas = p.bodas;
+    await f.sync();
+    await f.sync();
+    expect(q2.filter((q) => q.includes("celular_bodas"))).toHaveLength(1);
+    ahora += 600_001;
+    await f.sync();
+    expect(q2.filter((q) => q.includes("celular_bodas"))).toHaveLength(2);
+  });
+
   it("Mango: a su espos@ siempre le da los números", () => {
     const m = new MangoService({ nombre: "Mango9374", usuario: "mango", frases: ["Sea serio ve"], probabilidadFrase: 1, reaccion: null }, () => 0);
     expect(m.answer(false).kind).toBe("frase");

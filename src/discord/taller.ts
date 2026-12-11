@@ -19,7 +19,7 @@ import { stripNickTag } from "../levels/rules";
 import { logError } from "../log";
 import type { NivelMembresia } from "../membresias/rules";
 import type { PeleaService } from "../peleas/service";
-import { DESDE, NOMBRE_APORTE, puedeAportar, type Aporte, type DatosAporte, type DatosAdivinanza, type DatosFrase, type DatosPregunta, type DatosPropuesta, type TallerService, type TipoAporte } from "../taller/service";
+import { DESDE, NOMBRE_APORTE, invitadosPorTemporada, puedeAportar, type Aporte, type DatosAporte, type DatosAdivinanza, type DatosFrase, type DatosPregunta, type DatosPropuesta, type TallerService, type TipoAporte } from "../taller/service";
 import type { Question } from "../trivia/rules";
 import type { TriviaService } from "../trivia/service";
 import { CHANNELS, findTextChannel } from "./channels";
@@ -99,8 +99,9 @@ export class TallerDiscord {
       return void (await reply(`Escribir una **${NOMBRE_APORTE[tipo]}** es de las membresías desde ${desde ? `${desde.emoji} ${desde.nombre}` : "un nivel más alto"}. Mira #💎・membresías. ✍️`));
     }
     if (this.d.taller.pendientes(i.user.id) >= MAX_PENDIENTES) return void (await reply(`Ya tienes ${MAX_PENDIENTES} aportes esperando revisión. Cuando los revisen, mandas más. ✍️`));
-    if (tipo === "luchador" && !staff && this.d.taller.contar(i.user.id, "luchador", this.d.temporadaDesde()) >= 1)
-      return void (await reply("Ya propusiste tu luchador de esta temporada. ¡En la próxima, otro! ⚔️"));
+    const tope = invitadosPorTemporada(n);
+    if (tipo === "luchador" && !staff && this.d.taller.contar(i.user.id, "luchador", this.d.temporadaDesde()) >= tope)
+      return void (await reply(`Ya propusiste ${tope === 1 ? "tu luchador" : `tus ${tope} luchadores`} de esta temporada. ¡En la próxima, más! ⚔️`));
     const datos = this.datos(i, tipo);
     if (typeof datos === "string") return void (await reply(datos));
     const textos = Object.values(datos).flat().filter((v): v is string => typeof v === "string");
@@ -111,7 +112,7 @@ export class TallerDiscord {
     const nombre = stripNickTag(i.member && "displayName" in i.member ? i.member.displayName : i.user.displayName);
     const a = this.d.taller.crear(i.user.id, nombre, tipo, datos);
     await this.revision(a).catch((e) => logError("revisión del taller", e));
-    await reply(`¡Gracias! Tu **${NOMBRE_APORTE[tipo]}** (#${a.id}) quedó en revisión. Te aviso por privado cuando GyroP o un Mod la revise. ✨`);
+    await reply(`¡Gracias! Tu **${NOMBRE_APORTE[tipo]}** (#${a.id}) quedó en revisión. Te aviso por privado cuando GyroP o un admin la revise. ✨`);
   }
 
   private datos(i: ChatInputCommandInteraction, tipo: TipoAporte): DatosAporte | string {
@@ -181,7 +182,7 @@ export class TallerDiscord {
   async button(i: ButtonInteraction): Promise<boolean> {
     if (!i.customId.startsWith(P)) return false;
     const [accion, id] = i.customId.slice(P.length).split(":");
-    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await i.reply({ content: "Eso lo revisan GyroP y los Mods. ✍️", flags: MessageFlags.Ephemeral })), true;
+    if (!this.d.owners.has(i.user.id) && !(await this.d.isStaff(i.user.id))) return void (await i.reply({ content: "Eso lo revisan GyroP y los admins. ✍️", flags: MessageFlags.Ephemeral })), true;
     const a = this.d.taller.resolver(Number(id), accion === "ok", i.user.id);
     if (!a) return void (await i.update({ content: `${i.message.content}\n(ya estaba revisado)`, components: [] })), true;
     if (a.estado === "aprobado") this.aplicar(a);

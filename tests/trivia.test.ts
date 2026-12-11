@@ -37,6 +37,16 @@ function right(t: TriviaService, user: string) {
   return s.question.kind === "opciones" ? t.answerOption(user, s.nonce, s.correct) : t.answerText(user, s.nonce, "teto");
 }
 
+describe("preguntas con crédito (Triple Baka de Nyrex, 11 dic. 2026)", () => {
+  it("las de Mango son de Nyrex: al menos 5, y el crédito llega a la pregunta", () => {
+    const mango = ALL.filter((q) => q.id.startsWith("mango-"));
+    expect(mango.length).toBeGreaterThanOrEqual(5);
+    for (const q of mango) expect(q.credit, q.id).toBe("Nyrex");
+    expect(ALL.find((q) => q.id === "mango-reels-comenta")!.answer).toContain("tetolovers");
+    expect(ALL.filter((q) => q.credit && !q.id.startsWith("mango-"))).toEqual([]);
+  });
+});
+
 describe("contenido de la trivia", () => {
   it("hay mas de 500 preguntas, sin ids repetidos", () => {
     expect(ALL.length).toBeGreaterThan(500);

@@ -1,0 +1,2592 @@
+{
+ "adachireimoderna_corazon": {
+  "cx": 721,
+  "cy": 338,
+  "cara": 132.8
+ },
+ "adachireimoderna_corazon2": {
+  "cx": 690,
+  "cy": 283,
+  "cara": 136.8
+ },
+ "adachireimoderna_emocionada": {
+  "cx": 616,
+  "cy": 513,
+  "cara": 125.6
+ },
+ "adachireimoderna_feliz": {
+  "cx": 537,
+  "cy": 297,
+  "cara": 148.5
+ },
+ "adachireimoderna_orgullosa": {
+  "cx": 758,
+  "cy": 404,
+  "cara": 178.8
+ },
+ "adachireimoderna_picara": {
+  "cx": 764,
+  "cy": 303,
+  "cara": 136.6
+ },
+ "adachireimoderna_saludando": {
+  "cx": 755,
+  "cy": 308,
+  "cara": 156.7
+ },
+ "adachireimoderna_timida": {
+  "cx": 682,
+  "cy": 314,
+  "cara": 110.1
+ },
+ "defoko_corazon": {
+  "cx": 718,
+  "cy": 290,
+  "cara": 117.2
+ },
+ "defoko_corazon2": {
+  "cx": 748,
+  "cy": 400,
+  "cara": 120.7
+ },
+ "defoko_emocionada": {
+  "cx": 338,
+  "cy": 168,
+  "cara": 110.9
+ },
+ "defoko_feliz": {
+  "cx": 549,
+  "cy": 303,
+  "cara": 131.1
+ },
+ "defoko_orgullosa": {
+  "cx": 775,
+  "cy": 418,
+  "cara": 157.8
+ },
+ "defoko_picara": {
+  "cx": 772,
+  "cy": 309,
+  "cara": 120.6
+ },
+ "defoko_saludando": {
+  "cx": 768,
+  "cy": 310,
+  "cara": 138.3
+ },
+ "defoko_timida": {
+  "cx": 688,
+  "cy": 316,
+  "cara": 97.2
+ },
+ "gakupo_corazon": {
+  "cx": 661,
+  "cy": 304,
+  "cara": 102.8
+ },
+ "gakupo_corazon2": {
+  "cx": 726,
+  "cy": 290,
+  "cara": 105.9
+ },
+ "gakupo_emocionada": {
+  "cx": 703,
+  "cy": 463,
+  "cara": 97.2
+ },
+ "gakupo_feliz": {
+  "cx": 684,
+  "cy": 311,
+  "cara": 115.0
+ },
+ "gakupo_orgullosa": {
+  "cx": 786,
+  "cy": 431,
+  "cara": 138.4
+ },
+ "gakupo_picara": {
+  "cx": 758,
+  "cy": 316,
+  "cara": 105.8
+ },
+ "gakupo_saludando": {
+  "cx": 755,
+  "cy": 315,
+  "cara": 121.3
+ },
+ "gakupo_timida": {
+  "cx": 683,
+  "cy": 318,
+  "cara": 85.2
+ },
+ "gumi_admirada": {
+  "cx": 639,
+  "cy": 422,
+  "cara": 132.7
+ },
+ "gumi_adolorida": {
+  "cx": 683,
+  "cy": 419,
+  "cara": 151.2
+ },
+ "gumi_alegre": {
+  "cx": 882,
+  "cy": 270,
+  "cara": 189.6
+ },
+ "gumi_alerta": {
+  "cx": 889,
+  "cy": 432,
+  "cara": 160.0
+ },
+ "gumi_angustiada": {
+  "cx": 657,
+  "cy": 341,
+  "cara": 137.2
+ },
+ "gumi_apenada": {
+  "cx": 766,
+  "cy": 326,
+  "cara": 172.4
+ },
+ "gumi_asombrada": {
+  "cx": 614,
+  "cy": 261,
+  "cara": 143.2
+ },
+ "gumi_asustada": {
+  "cx": 856,
+  "cy": 437,
+  "cara": 160.3
+ },
+ "gumi_ausente": {
+  "cx": 700,
+  "cy": 280,
+  "cara": 137.2
+ },
+ "gumi_avergonzada": {
+  "cx": 666,
+  "cy": 274,
+  "cara": 136.5
+ },
+ "gumi_broma": {
+  "cx": 658,
+  "cy": 244,
+  "cara": 166.0
+ },
+ "gumi_confiada": {
+  "cx": 682,
+  "cy": 424,
+  "cara": 129.8
+ },
+ "gumi_conmovida": {
+  "cx": 695,
+  "cy": 273,
+  "cara": 132.4
+ },
+ "gumi_contenta": {
+  "cx": 797,
+  "cy": 274,
+  "cara": 137.8
+ },
+ "gumi_coqueta": {
+  "cx": 699,
+  "cy": 271,
+  "cara": 144.9
+ },
+ "gumi_decepcionado": {
+  "cx": 686,
+  "cy": 264,
+  "cara": 139.4
+ },
+ "gumi_decidida": {
+  "cx": 599,
+  "cy": 287,
+  "cara": 152.1
+ },
+ "gumi_deprimida": {
+  "cx": 762,
+  "cy": 281,
+  "cara": 128.7
+ },
+ "gumi_desafiante": {
+  "cx": 680,
+  "cy": 266,
+  "cara": 136.7
+ },
+ "gumi_deslumbrada": {
+  "cx": 503,
+  "cy": 536,
+  "cara": 121.4
+ },
+ "gumi_divertida": {
+  "cx": 542,
+  "cy": 315,
+  "cara": 159.4
+ },
+ "gumi_emocionado": {
+  "cx": 551,
+  "cy": 303,
+  "cara": 189.6
+ },
+ "gumi_enamorada": {
+  "cx": 765,
+  "cy": 269,
+  "cara": 148.3
+ },
+ "gumi_enojado": {
+  "cx": 655,
+  "cy": 269,
+  "cara": 136.0
+ },
+ "gumi_enojado_2": {
+  "cx": 537,
+  "cy": 311,
+  "cara": 156.5
+ },
+ "gumi_enojado_3": {
+  "cx": 673,
+  "cy": 448,
+  "cara": 137.8
+ },
+ "gumi_exhausta": {
+  "cx": 636,
+  "cy": 379,
+  "cara": 142.2
+ },
+ "gumi_frustrada": {
+  "cx": 820,
+  "cy": 270,
+  "cara": 132.5
+ },
+ "gumi_fulminante": {
+  "cx": 655,
+  "cy": 269,
+  "cara": 136.0
+ },
+ "gumi_gatuna": {
+  "cx": 587,
+  "cy": 271,
+  "cara": 141.5
+ },
+ "gumi_gritando": {
+  "cx": 685,
+  "cy": 287,
+  "cara": 144.8
+ },
+ "gumi_guino": {
+  "cx": 537,
+  "cy": 326,
+  "cara": 189.6
+ },
+ "gumi_guino_alegre": {
+  "cx": 517,
+  "cy": 275,
+  "cara": 189.6
+ },
+ "gumi_ilusionada": {
+  "cx": 641,
+  "cy": 266,
+  "cara": 134.0
+ },
+ "gumi_incomoda": {
+  "cx": 646,
+  "cy": 281,
+  "cara": 129.3
+ },
+ "gumi_llorando": {
+  "cx": 623,
+  "cy": 286,
+  "cara": 138.5
+ },
+ "gumi_maravillada": {
+  "cx": 709,
+  "cy": 465,
+  "cara": 121.3
+ },
+ "gumi_mareada": {
+  "cx": 737,
+  "cy": 263,
+  "cara": 132.2
+ },
+ "gumi_melancolica": {
+  "cx": 813,
+  "cy": 422,
+  "cara": 189.6
+ },
+ "gumi_mirada_de_reojo": {
+  "cx": 797,
+  "cy": 274,
+  "cara": 139.3
+ },
+ "gumi_modulo": {
+  "cx": 740,
+  "cy": 288,
+  "cara": 161.9
+ },
+ "gumi_nerd": {
+  "cx": 752,
+  "cy": 313,
+  "cara": 105.4
+ },
+ "gumi_nerd_2": {
+  "cx": 685,
+  "cy": 466,
+  "cara": 105.4
+ },
+ "gumi_nerd_3": {
+  "cx": 654,
+  "cy": 312,
+  "cara": 105.4
+ },
+ "gumi_nerd_4": {
+  "cx": 625,
+  "cy": 314,
+  "cara": 189.6
+ },
+ "gumi_nerd_5": {
+  "cx": 672,
+  "cy": 317,
+  "cara": 105.4
+ },
+ "gumi_nervioso": {
+  "cx": 793,
+  "cy": 416,
+  "cara": 189.6
+ },
+ "gumi_neutral": {
+  "cx": 680,
+  "cy": 267,
+  "cara": 139.0
+ },
+ "gumi_orgullosa": {
+  "cx": 740,
+  "cy": 288,
+  "cara": 176.7
+ },
+ "gumi_pensativa": {
+  "cx": 761,
+  "cy": 278,
+  "cara": 144.6
+ },
+ "gumi_picara": {
+  "cx": 803,
+  "cy": 441,
+  "cara": 130.8
+ },
+ "gumi_preocupada": {
+  "cx": 657,
+  "cy": 289,
+  "cara": 152.5
+ },
+ "gumi_presumido": {
+  "cx": 655,
+  "cy": 274,
+  "cara": 146.5
+ },
+ "gumi_puchero": {
+  "cx": 688,
+  "cy": 296,
+  "cara": 157.3
+ },
+ "gumi_relajada": {
+  "cx": 594,
+  "cy": 278,
+  "cara": 140.5
+ },
+ "gumi_riendo": {
+  "cx": 702,
+  "cy": 455,
+  "cara": 134.9
+ },
+ "gumi_saludando": {
+  "cx": 837,
+  "cy": 453,
+  "cara": 121.3
+ },
+ "gumi_seductora": {
+  "cx": 655,
+  "cy": 272,
+  "cara": 146.8
+ },
+ "gumi_seria": {
+  "cx": 856,
+  "cy": 437,
+  "cara": 160.3
+ },
+ "gumi_shocked": {
+  "cx": 501,
+  "cy": 532,
+  "cara": 117.8
+ },
+ "gumi_sin_palabras": {
+  "cx": 629,
+  "cy": 280,
+  "cara": 153.4
+ },
+ "gumi_sonrojada": {
+  "cx": 747,
+  "cy": 270,
+  "cara": 128.3
+ },
+ "gumi_sorprendido": {
+  "cx": 702,
+  "cy": 463,
+  "cara": 123.9
+ },
+ "gumi_timido": {
+  "cx": 528,
+  "cy": 451,
+  "cara": 184.1
+ },
+ "gumi_tranquila": {
+  "cx": 704,
+  "cy": 260,
+  "cara": 145.5
+ },
+ "gumiai_admirada": {
+  "cx": 640,
+  "cy": 431,
+  "cara": 127.6
+ },
+ "gumiai_adolorida": {
+  "cx": 701,
+  "cy": 424,
+  "cara": 181.8
+ },
+ "gumiai_alegre": {
+  "cx": 879,
+  "cy": 288,
+  "cara": 181.8
+ },
+ "gumiai_angustiada": {
+  "cx": 659,
+  "cy": 347,
+  "cara": 134.1
+ },
+ "gumiai_apenada": {
+  "cx": 794,
+  "cy": 368,
+  "cara": 181.8
+ },
+ "gumiai_asombrada": {
+  "cx": 618,
+  "cy": 258,
+  "cara": 141.0
+ },
+ "gumiai_asustada": {
+  "cx": 660,
+  "cy": 522,
+  "cara": 121.4
+ },
+ "gumiai_ausente": {
+  "cx": 700,
+  "cy": 293,
+  "cara": 134.9
+ },
+ "gumiai_avergonzada": {
+  "cx": 680,
+  "cy": 282,
+  "cara": 133.2
+ },
+ "gumiai_broma": {
+  "cx": 585,
+  "cy": 236,
+  "cara": 181.8
+ },
+ "gumiai_confiada": {
+  "cx": 673,
+  "cy": 432,
+  "cara": 124.4
+ },
+ "gumiai_conmovida": {
+  "cx": 694,
+  "cy": 285,
+  "cara": 134.4
+ },
+ "gumiai_contenta": {
+  "cx": 791,
+  "cy": 287,
+  "cara": 132.1
+ },
+ "gumiai_coqueta": {
+  "cx": 693,
+  "cy": 469,
+  "cara": 138.9
+ },
+ "gumiai_decepcionado": {
+  "cx": 696,
+  "cy": 280,
+  "cara": 132.2
+ },
+ "gumiai_decidida": {
+  "cx": 601,
+  "cy": 296,
+  "cara": 145.8
+ },
+ "gumiai_deprimida": {
+  "cx": 760,
+  "cy": 286,
+  "cara": 128.4
+ },
+ "gumiai_desafiante": {
+  "cx": 674,
+  "cy": 285,
+  "cara": 127.8
+ },
+ "gumiai_deslumbrada": {
+  "cx": 507,
+  "cy": 543,
+  "cara": 117.2
+ },
+ "gumiai_divertida": {
+  "cx": 560,
+  "cy": 317,
+  "cara": 145.4
+ },
+ "gumiai_emocionado": {
+  "cx": 542,
+  "cy": 320,
+  "cara": 181.8
+ },
+ "gumiai_enamorada": {
+  "cx": 766,
+  "cy": 278,
+  "cara": 144.5
+ },
+ "gumiai_enojado": {
+  "cx": 664,
+  "cy": 283,
+  "cara": 131.2
+ },
+ "gumiai_enojado_2": {
+  "cx": 552,
+  "cy": 305,
+  "cara": 149.6
+ },
+ "gumiai_exhausta": {
+  "cx": 638,
+  "cy": 387,
+  "cara": 133.5
+ },
+ "gumiai_frustrada": {
+  "cx": 839,
+  "cy": 525,
+  "cara": 181.8
+ },
+ "gumiai_fulminante": {
+  "cx": 663,
+  "cy": 283,
+  "cara": 131.2
+ },
+ "gumiai_gatuna": {
+  "cx": 594,
+  "cy": 280,
+  "cara": 135.8
+ },
+ "gumiai_gritando": {
+  "cx": 686,
+  "cy": 300,
+  "cara": 139.0
+ },
+ "gumiai_guino": {
+  "cx": 489,
+  "cy": 341,
+  "cara": 181.8
+ },
+ "gumiai_guino_alegre": {
+  "cx": 515,
+  "cy": 290,
+  "cara": 181.8
+ },
+ "gumiai_ilusionada": {
+  "cx": 659,
+  "cy": 285,
+  "cara": 128.8
+ },
+ "gumiai_incomoda": {
+  "cx": 648,
+  "cy": 299,
+  "cara": 126.0
+ },
+ "gumiai_llorando": {
+  "cx": 644,
+  "cy": 297,
+  "cara": 143.6
+ },
+ "gumiai_maravillada": {
+  "cx": 709,
+  "cy": 473,
+  "cara": 118.8
+ },
+ "gumiai_mareada": {
+  "cx": 715,
+  "cy": 278,
+  "cara": 124.2
+ },
+ "gumiai_melancolica": {
+  "cx": 814,
+  "cy": 441,
+  "cara": 181.8
+ },
+ "gumiai_mirada_de_reojo": {
+  "cx": 791,
+  "cy": 288,
+  "cara": 131.6
+ },
+ "gumiai_modulo": {
+  "cx": 748,
+  "cy": 285,
+  "cara": 155.2
+ },
+ "gumiai_nerd": {
+  "cx": 747,
+  "cy": 321,
+  "cara": 101.0
+ },
+ "gumiai_nerd_2": {
+  "cx": 678,
+  "cy": 467,
+  "cara": 101.0
+ },
+ "gumiai_nerd_3": {
+  "cx": 653,
+  "cy": 318,
+  "cara": 101.0
+ },
+ "gumiai_nerd_4": {
+  "cx": 640,
+  "cy": 326,
+  "cara": 181.8
+ },
+ "gumiai_nerd_5": {
+  "cx": 666,
+  "cy": 315,
+  "cara": 104.2
+ },
+ "gumiai_nervioso": {
+  "cx": 686,
+  "cy": 468,
+  "cara": 181.8
+ },
+ "gumiai_neutral": {
+  "cx": 677,
+  "cy": 282,
+  "cara": 132.7
+ },
+ "gumiai_orgullosa": {
+  "cx": 787,
+  "cy": 312,
+  "cara": 169.4
+ },
+ "gumiai_pensativa": {
+  "cx": 699,
+  "cy": 442,
+  "cara": 177.2
+ },
+ "gumiai_picara": {
+  "cx": 808,
+  "cy": 451,
+  "cara": 125.4
+ },
+ "gumiai_preocupada": {
+  "cx": 599,
+  "cy": 316,
+  "cara": 177.2
+ },
+ "gumiai_presumido": {
+  "cx": 655,
+  "cy": 280,
+  "cara": 140.2
+ },
+ "gumiai_puchero": {
+  "cx": 686,
+  "cy": 302,
+  "cara": 151.6
+ },
+ "gumiai_relajada": {
+  "cx": 618,
+  "cy": 296,
+  "cara": 131.4
+ },
+ "gumiai_riendo": {
+  "cx": 701,
+  "cy": 462,
+  "cara": 131.8
+ },
+ "gumiai_seductora": {
+  "cx": 651,
+  "cy": 276,
+  "cara": 143.0
+ },
+ "gumiai_shocked": {
+  "cx": 506,
+  "cy": 540,
+  "cara": 113.2
+ },
+ "gumiai_sin_palabras": {
+  "cx": 632,
+  "cy": 291,
+  "cara": 147.7
+ },
+ "gumiai_sonrojada": {
+  "cx": 752,
+  "cy": 288,
+  "cara": 123.0
+ },
+ "gumiai_timido": {
+  "cx": 647,
+  "cy": 423,
+  "cara": 181.8
+ },
+ "gumiai_tranquila": {
+  "cx": 700,
+  "cy": 276,
+  "cara": 139.9
+ },
+ "gumiaisv_confiada": {
+  "cx": 673,
+  "cy": 432,
+  "cara": 129.6
+ },
+ "gumiaisv_contenta": {
+  "cx": 791,
+  "cy": 287,
+  "cara": 137.6
+ },
+ "gumiaisv_coqueta": {
+  "cx": 693,
+  "cy": 469,
+  "cara": 144.7
+ },
+ "gumiaisv_decidida": {
+  "cx": 601,
+  "cy": 296,
+  "cara": 151.9
+ },
+ "gumiaisv_guino_alegre": {
+  "cx": 515,
+  "cy": 290,
+  "cara": 189.4
+ },
+ "gumiaisv_modulo": {
+  "cx": 879,
+  "cy": 288,
+  "cara": 161.7
+ },
+ "gumiaisv_orgullosa": {
+  "cx": 787,
+  "cy": 312,
+  "cara": 176.5
+ },
+ "gumiaisv_picara": {
+  "cx": 808,
+  "cy": 451,
+  "cara": 130.6
+ },
+ "gumiaisv_saludando": {
+  "cx": 1245,
+  "cy": 235,
+  "cara": 121.1
+ },
+ "gumiaisv_sonrojada": {
+  "cx": 752,
+  "cy": 288,
+  "cara": 128.2
+ },
+ "gumidrunkard_confiada": {
+  "cx": 680,
+  "cy": 445,
+  "cara": 129.8
+ },
+ "gumidrunkard_contenta": {
+  "cx": 709,
+  "cy": 353,
+  "cara": 137.8
+ },
+ "gumidrunkard_coqueta": {
+  "cx": 547,
+  "cy": 361,
+  "cara": 144.9
+ },
+ "gumidrunkard_decidida": {
+  "cx": 446,
+  "cy": 387,
+  "cara": 152.1
+ },
+ "gumidrunkard_guino_alegre": {
+  "cx": 517,
+  "cy": 341,
+  "cara": 189.6
+ },
+ "gumidrunkard_modulo": {
+  "cx": 819,
+  "cy": 363,
+  "cara": 161.9
+ },
+ "gumidrunkard_orgullosa": {
+  "cx": 819,
+  "cy": 363,
+  "cara": 176.7
+ },
+ "gumidrunkard_picara": {
+  "cx": 604,
+  "cy": 477,
+  "cara": 130.8
+ },
+ "gumidrunkard_saludando": {
+  "cx": 835,
+  "cy": 475,
+  "cara": 121.3
+ },
+ "gumidrunkard_sonrojada": {
+  "cx": 760,
+  "cy": 336,
+  "cara": 128.3
+ },
+ "gumidrunkardalt_modulo": {
+  "cx": 579,
+  "cy": 314,
+  "cara": 112.2
+ },
+ "gumipalecharm_confiada": {
+  "cx": 689,
+  "cy": 440,
+  "cara": 129.8
+ },
+ "gumipalecharm_contenta": {
+  "cx": 819,
+  "cy": 302,
+  "cara": 137.8
+ },
+ "gumipalecharm_coqueta": {
+  "cx": 716,
+  "cy": 286,
+  "cara": 144.9
+ },
+ "gumipalecharm_decidida": {
+  "cx": 616,
+  "cy": 301,
+  "cara": 152.1
+ },
+ "gumipalecharm_guino_alegre": {
+  "cx": 571,
+  "cy": 286,
+  "cara": 189.6
+ },
+ "gumipalecharm_modulo": {
+  "cx": 700,
+  "cy": 275,
+  "cara": 161.9
+ },
+ "gumipalecharm_orgullosa": {
+  "cx": 686,
+  "cy": 296,
+  "cara": 176.7
+ },
+ "gumipalecharm_picara": {
+  "cx": 822,
+  "cy": 451,
+  "cara": 130.8
+ },
+ "gumipalecharm_saludando": {
+  "cx": 852,
+  "cy": 478,
+  "cara": 121.3
+ },
+ "gumipalecharm_sonrojada": {
+  "cx": 756,
+  "cy": 302,
+  "cara": 128.3
+ },
+ "gumiurban_confiada": {
+  "cx": 666,
+  "cy": 439,
+  "cara": 129.8
+ },
+ "gumiurban_contenta": {
+  "cx": 823,
+  "cy": 290,
+  "cara": 137.8
+ },
+ "gumiurban_coqueta": {
+  "cx": 715,
+  "cy": 264,
+  "cara": 144.9
+ },
+ "gumiurban_decidida": {
+  "cx": 625,
+  "cy": 288,
+  "cara": 152.1
+ },
+ "gumiurban_guino_alegre": {
+  "cx": 553,
+  "cy": 255,
+  "cara": 189.6
+ },
+ "gumiurban_modulo": {
+  "cx": 823,
+  "cy": 290,
+  "cara": 161.9
+ },
+ "gumiurban_orgullosa": {
+  "cx": 688,
+  "cy": 276,
+  "cara": 176.7
+ },
+ "gumiurban_picara": {
+  "cx": 834,
+  "cy": 438,
+  "cara": 130.8
+ },
+ "gumiurban_saludando": {
+  "cx": 857,
+  "cy": 462,
+  "cara": 121.3
+ },
+ "gumiurban_sonrojada": {
+  "cx": 743,
+  "cy": 274,
+  "cara": 128.3
+ },
+ "gumiv3adult_modulo": {
+  "cx": 843,
+  "cy": 469,
+  "cara": 112.8
+ },
+ "gumiv3powersweet_modulo": {
+  "cx": 870,
+  "cy": 297,
+  "cara": 189.9
+ },
+ "gumiv3whisper_modulo": {
+  "cx": 498,
+  "cy": 361,
+  "cara": 198.9
+ },
+ "haku_avergonzada": {
+  "cx": 567,
+  "cy": 404,
+  "cara": 124.0
+ },
+ "haku_cansada": {
+  "cx": 781,
+  "cy": 380,
+  "cara": 149.1
+ },
+ "haku_corazon": {
+  "cx": 750,
+  "cy": 359,
+  "cara": 123.6
+ },
+ "haku_corazon2": {
+  "cx": 724,
+  "cy": 394,
+  "cara": 127.2
+ },
+ "haku_durmiendo": {
+  "cx": 797,
+  "cy": 358,
+  "cara": 130.8
+ },
+ "haku_emocionada": {
+  "cx": 337,
+  "cy": 177,
+  "cara": 116.8
+ },
+ "haku_explicando": {
+  "cx": 627,
+  "cy": 401,
+  "cara": 123.2
+ },
+ "haku_llorando": {
+  "cx": 676,
+  "cy": 408,
+  "cara": 118.5
+ },
+ "haku_maldiciendo": {
+  "cx": 808,
+  "cy": 374,
+  "cara": 156.0
+ },
+ "haku_negando": {
+  "cx": 719,
+  "cy": 362,
+  "cara": 124.0
+ },
+ "haku_nerd": {
+  "cx": 819,
+  "cy": 429,
+  "cara": 92.7
+ },
+ "haku_nerd2": {
+  "cx": 896,
+  "cy": 421,
+  "cara": 92.7
+ },
+ "haku_no": {
+  "cx": 738,
+  "cy": 357,
+  "cara": 114.0
+ },
+ "haku_orgullosa": {
+  "cx": 738,
+  "cy": 508,
+  "cara": 166.3
+ },
+ "haku_pensando2": {
+  "cx": 820,
+  "cy": 402,
+  "cara": 106.7
+ },
+ "haku_saludando": {
+  "cx": 722,
+  "cy": 345,
+  "cara": 145.8
+ },
+ "haku_sorprendida": {
+  "cx": 459,
+  "cy": 336,
+  "cara": 124.5
+ },
+ "haku_sorprendida2": {
+  "cx": 712,
+  "cy": 424,
+  "cara": 113.6
+ },
+ "haku_stop": {
+  "cx": 798,
+  "cy": 444,
+  "cara": 118.4
+ },
+ "haku_timida": {
+  "cx": 898,
+  "cy": 400,
+  "cara": 102.4
+ },
+ "hakunavidad_corazon": {
+  "cx": 670,
+  "cy": 388,
+  "cara": 151.3
+ },
+ "hakunavidad_emocionada": {
+  "cx": 335,
+  "cy": 145,
+  "cara": 143.1
+ },
+ "hakunavidad_saludando": {
+  "cx": 717,
+  "cy": 453,
+  "cara": 178.5
+ },
+ "kaito_avergonzada": {
+  "cx": 552,
+  "cy": 330,
+  "cara": 111.5
+ },
+ "kaito_cansada": {
+  "cx": 722,
+  "cy": 254,
+  "cara": 134.0
+ },
+ "kaito_corazon": {
+  "cx": 719,
+  "cy": 255,
+  "cara": 111.1
+ },
+ "kaito_corazon2": {
+  "cx": 723,
+  "cy": 387,
+  "cara": 114.4
+ },
+ "kaito_durmiendo": {
+  "cx": 730,
+  "cy": 274,
+  "cara": 117.6
+ },
+ "kaito_emocionada": {
+  "cx": 345,
+  "cy": 187,
+  "cara": 105.1
+ },
+ "kaito_explicando": {
+  "cx": 644,
+  "cy": 291,
+  "cara": 110.8
+ },
+ "kaito_llorando": {
+  "cx": 680,
+  "cy": 341,
+  "cara": 106.5
+ },
+ "kaito_maldiciendo": {
+  "cx": 856,
+  "cy": 323,
+  "cara": 140.2
+ },
+ "kaito_negando": {
+  "cx": 676,
+  "cy": 291,
+  "cara": 111.5
+ },
+ "kaito_nerd": {
+  "cx": 806,
+  "cy": 315,
+  "cara": 83.3
+ },
+ "kaito_nerd2": {
+  "cx": 649,
+  "cy": 314,
+  "cara": 83.3
+ },
+ "kaito_no": {
+  "cx": 740,
+  "cy": 273,
+  "cara": 102.5
+ },
+ "kaito_orgullosa": {
+  "cx": 773,
+  "cy": 367,
+  "cara": 149.6
+ },
+ "kaito_pensando2": {
+  "cx": 802,
+  "cy": 288,
+  "cara": 95.9
+ },
+ "kaito_saludando": {
+  "cx": 713,
+  "cy": 251,
+  "cara": 131.1
+ },
+ "kaito_sorprendida": {
+  "cx": 628,
+  "cy": 323,
+  "cara": 112.0
+ },
+ "kaito_sorprendida2": {
+  "cx": 708,
+  "cy": 295,
+  "cara": 102.2
+ },
+ "kaito_stop": {
+  "cx": 559,
+  "cy": 283,
+  "cara": 106.5
+ },
+ "kaito_timida": {
+  "cx": 659,
+  "cy": 289,
+  "cara": 92.1
+ },
+ "kaitosenbon_avergonzada": {
+  "cx": 536,
+  "cy": 321,
+  "cara": 106.8
+ },
+ "kaitosenbon_corazon": {
+  "cx": 738,
+  "cy": 287,
+  "cara": 106.3
+ },
+ "kaitosenbon_corazon2": {
+  "cx": 706,
+  "cy": 281,
+  "cara": 109.5
+ },
+ "kaitosenbon_durmiendo": {
+  "cx": 728,
+  "cy": 292,
+  "cara": 112.6
+ },
+ "kaitosenbon_emocionada": {
+  "cx": 636,
+  "cy": 499,
+  "cara": 100.6
+ },
+ "kaitosenbon_llorando": {
+  "cx": 632,
+  "cy": 381,
+  "cara": 102.0
+ },
+ "kaitosenbon_maldiciendo": {
+  "cx": 876,
+  "cy": 291,
+  "cara": 134.2
+ },
+ "kaitosenbon_negando": {
+  "cx": 687,
+  "cy": 313,
+  "cara": 106.7
+ },
+ "kaitosenbon_nerd2": {
+  "cx": 655,
+  "cy": 336,
+  "cara": 79.8
+ },
+ "kaitosenbon_no": {
+  "cx": 713,
+  "cy": 298,
+  "cara": 98.1
+ },
+ "kaitosenbon_orgullosa": {
+  "cx": 772,
+  "cy": 403,
+  "cara": 143.1
+ },
+ "kaitosenbon_saludando": {
+  "cx": 670,
+  "cy": 307,
+  "cara": 125.5
+ },
+ "kaitosenbon_sorprendida": {
+  "cx": 634,
+  "cy": 327,
+  "cara": 107.2
+ },
+ "kaitosenbon_sorprendida2": {
+  "cx": 700,
+  "cy": 323,
+  "cara": 97.8
+ },
+ "kaitosenbon_timida": {
+  "cx": 664,
+  "cy": 313,
+  "cara": 88.2
+ },
+ "len_avergonzada": {
+  "cx": 543,
+  "cy": 402,
+  "cara": 147.4
+ },
+ "len_cansada": {
+  "cx": 694,
+  "cy": 343,
+  "cara": 177.1
+ },
+ "len_corazon": {
+  "cx": 729,
+  "cy": 364,
+  "cara": 146.8
+ },
+ "len_corazon2": {
+  "cx": 680,
+  "cy": 369,
+  "cara": 151.2
+ },
+ "len_durmiendo": {
+  "cx": 755,
+  "cy": 368,
+  "cara": 155.4
+ },
+ "len_emocionada": {
+  "cx": 642,
+  "cy": 496,
+  "cara": 138.8
+ },
+ "len_explicando": {
+  "cx": 627,
+  "cy": 373,
+  "cara": 146.4
+ },
+ "len_llorando": {
+  "cx": 683,
+  "cy": 483,
+  "cara": 140.8
+ },
+ "len_maldiciendo": {
+  "cx": 840,
+  "cy": 339,
+  "cara": 185.3
+ },
+ "len_negando": {
+  "cx": 666,
+  "cy": 358,
+  "cara": 147.3
+ },
+ "len_nerd": {
+  "cx": 847,
+  "cy": 422,
+  "cara": 110.1
+ },
+ "len_nerd2": {
+  "cx": 655,
+  "cy": 421,
+  "cara": 110.1
+ },
+ "len_no": {
+  "cx": 740,
+  "cy": 364,
+  "cara": 135.4
+ },
+ "len_orgullosa": {
+  "cx": 762,
+  "cy": 458,
+  "cara": 197.6
+ },
+ "len_pensando2": {
+  "cx": 835,
+  "cy": 385,
+  "cara": 126.8
+ },
+ "len_saludando": {
+  "cx": 713,
+  "cy": 371,
+  "cara": 173.2
+ },
+ "len_sorprendida": {
+  "cx": 630,
+  "cy": 372,
+  "cara": 147.9
+ },
+ "len_sorprendida2": {
+  "cx": 701,
+  "cy": 391,
+  "cara": 135.0
+ },
+ "len_stop": {
+  "cx": 583,
+  "cy": 366,
+  "cara": 140.7
+ },
+ "len_timida": {
+  "cx": 667,
+  "cy": 382,
+  "cara": 121.7
+ },
+ "lensenbon_avergonzada": {
+  "cx": 579,
+  "cy": 328,
+  "cara": 132.9
+ },
+ "lensenbon_corazon": {
+  "cx": 745,
+  "cy": 310,
+  "cara": 132.4
+ },
+ "lensenbon_corazon2": {
+  "cx": 708,
+  "cy": 300,
+  "cara": 136.4
+ },
+ "lensenbon_durmiendo": {
+  "cx": 729,
+  "cy": 313,
+  "cara": 140.2
+ },
+ "lensenbon_emocionada": {
+  "cx": 638,
+  "cy": 489,
+  "cara": 125.2
+ },
+ "lensenbon_llorando": {
+  "cx": 626,
+  "cy": 410,
+  "cara": 127.0
+ },
+ "lensenbon_maldiciendo": {
+  "cx": 864,
+  "cy": 324,
+  "cara": 167.1
+ },
+ "lensenbon_negando": {
+  "cx": 648,
+  "cy": 340,
+  "cara": 132.9
+ },
+ "lensenbon_nerd2": {
+  "cx": 629,
+  "cy": 355,
+  "cara": 99.3
+ },
+ "lensenbon_no": {
+  "cx": 713,
+  "cy": 335,
+  "cara": 122.1
+ },
+ "lensenbon_orgullosa": {
+  "cx": 767,
+  "cy": 431,
+  "cara": 178.2
+ },
+ "lensenbon_saludando": {
+  "cx": 678,
+  "cy": 341,
+  "cara": 156.2
+ },
+ "lensenbon_sorprendida": {
+  "cx": 641,
+  "cy": 331,
+  "cara": 133.4
+ },
+ "lensenbon_sorprendida2": {
+  "cx": 705,
+  "cy": 334,
+  "cara": 121.7
+ },
+ "lensenbon_timida": {
+  "cx": 638,
+  "cy": 327,
+  "cara": 109.8
+ },
+ "luka_avergonzada": {
+  "cx": 446,
+  "cy": 472,
+  "cara": 162.9
+ },
+ "luka_cansada": {
+  "cx": 744,
+  "cy": 386,
+  "cara": 195.7
+ },
+ "luka_corazon": {
+  "cx": 613,
+  "cy": 278,
+  "cara": 162.3
+ },
+ "luka_corazon2": {
+  "cx": 660,
+  "cy": 308,
+  "cara": 167.1
+ },
+ "luka_durmiendo": {
+  "cx": 742,
+  "cy": 268,
+  "cara": 171.8
+ },
+ "luka_emocionada": {
+  "cx": 286,
+  "cy": 301,
+  "cara": 153.4
+ },
+ "luka_explicando": {
+  "cx": 658,
+  "cy": 323,
+  "cara": 161.8
+ },
+ "luka_llorando": {
+  "cx": 603,
+  "cy": 379,
+  "cara": 155.6
+ },
+ "luka_maldiciendo": {
+  "cx": 905,
+  "cy": 376,
+  "cara": 204.8
+ },
+ "luka_negando": {
+  "cx": 736,
+  "cy": 312,
+  "cara": 162.8
+ },
+ "luka_nerd": {
+  "cx": 757,
+  "cy": 297,
+  "cara": 121.7
+ },
+ "luka_nerd2": {
+  "cx": 795,
+  "cy": 288,
+  "cara": 121.7
+ },
+ "luka_no": {
+  "cx": 752,
+  "cy": 513,
+  "cara": 149.7
+ },
+ "luka_orgullosa": {
+  "cx": 852,
+  "cy": 300,
+  "cara": 218.4
+ },
+ "luka_pensando2": {
+  "cx": 797,
+  "cy": 430,
+  "cara": 140.1
+ },
+ "luka_saludando": {
+  "cx": 766,
+  "cy": 390,
+  "cara": 191.5
+ },
+ "luka_sorprendida": {
+  "cx": 487,
+  "cy": 283,
+  "cara": 163.5
+ },
+ "luka_sorprendida2": {
+  "cx": 666,
+  "cy": 282,
+  "cara": 149.2
+ },
+ "luka_stop": {
+  "cx": 635,
+  "cy": 255,
+  "cara": 155.5
+ },
+ "luka_timida": {
+  "cx": 795,
+  "cy": 289,
+  "cara": 134.5
+ },
+ "lukafeedback_avergonzada": {
+  "cx": 544,
+  "cy": 392,
+  "cara": 102.4
+ },
+ "lukafeedback_cansada": {
+  "cx": 694,
+  "cy": 358,
+  "cara": 123.0
+ },
+ "lukafeedback_corazon": {
+  "cx": 746,
+  "cy": 361,
+  "cara": 102.0
+ },
+ "lukafeedback_corazon2": {
+  "cx": 719,
+  "cy": 443,
+  "cara": 105.0
+ },
+ "lukafeedback_durmiendo": {
+  "cx": 731,
+  "cy": 365,
+  "cara": 108.0
+ },
+ "lukafeedback_emocionada": {
+  "cx": 324,
+  "cy": 82,
+  "cara": 96.4
+ },
+ "lukafeedback_explicando": {
+  "cx": 661,
+  "cy": 467,
+  "cara": 101.7
+ },
+ "lukafeedback_llorando": {
+  "cx": 680,
+  "cy": 415,
+  "cara": 97.8
+ },
+ "lukafeedback_maldiciendo": {
+  "cx": 831,
+  "cy": 339,
+  "cara": 128.7
+ },
+ "lukafeedback_negando": {
+  "cx": 606,
+  "cy": 531,
+  "cara": 102.4
+ },
+ "lukafeedback_nerd": {
+  "cx": 918,
+  "cy": 433,
+  "cara": 76.5
+ },
+ "lukafeedback_nerd2": {
+  "cx": 844,
+  "cy": 442,
+  "cara": 76.5
+ },
+ "lukafeedback_no": {
+  "cx": 722,
+  "cy": 359,
+  "cara": 94.1
+ },
+ "lukafeedback_orgullosa": {
+  "cx": 743,
+  "cy": 508,
+  "cara": 137.3
+ },
+ "lukafeedback_pensando2": {
+  "cx": 920,
+  "cy": 419,
+  "cara": 88.1
+ },
+ "lukafeedback_saludando": {
+  "cx": 732,
+  "cy": 365,
+  "cara": 120.3
+ },
+ "lukafeedback_sorprendida": {
+  "cx": 646,
+  "cy": 363,
+  "cara": 102.8
+ },
+ "lukafeedback_sorprendida2": {
+  "cx": 714,
+  "cy": 353,
+  "cara": 93.8
+ },
+ "lukafeedback_stop": {
+  "cx": 515,
+  "cy": 355,
+  "cara": 97.7
+ },
+ "lukafeedback_timida": {
+  "cx": 844,
+  "cy": 442,
+  "cara": 84.6
+ },
+ "lukanavidad_corazon": {
+  "cx": 689,
+  "cy": 341,
+  "cara": 131.1
+ },
+ "lukanavidad_emocionada": {
+  "cx": 335,
+  "cy": 145,
+  "cara": 124.0
+ },
+ "lukanavidad_saludando": {
+  "cx": 654,
+  "cy": 420,
+  "cara": 154.7
+ },
+ "lukasenbon_avergonzada": {
+  "cx": 379,
+  "cy": 486,
+  "cara": 166.3
+ },
+ "lukasenbon_corazon": {
+  "cx": 459,
+  "cy": 571,
+  "cara": 165.7
+ },
+ "lukasenbon_corazon2": {
+  "cx": 670,
+  "cy": 384,
+  "cara": 170.6
+ },
+ "lukasenbon_durmiendo": {
+  "cx": 706,
+  "cy": 264,
+  "cara": 175.3
+ },
+ "lukasenbon_emocionada": {
+  "cx": 696,
+  "cy": 492,
+  "cara": 156.6
+ },
+ "lukasenbon_llorando": {
+  "cx": 675,
+  "cy": 369,
+  "cara": 158.8
+ },
+ "lukasenbon_maldiciendo": {
+  "cx": 884,
+  "cy": 360,
+  "cara": 209.1
+ },
+ "lukasenbon_negando": {
+  "cx": 686,
+  "cy": 302,
+  "cara": 166.2
+ },
+ "lukasenbon_nerd2": {
+  "cx": 642,
+  "cy": 285,
+  "cara": 124.2
+ },
+ "lukasenbon_no": {
+  "cx": 600,
+  "cy": 262,
+  "cara": 152.8
+ },
+ "lukasenbon_orgullosa": {
+  "cx": 830,
+  "cy": 293,
+  "cara": 223.0
+ },
+ "lukasenbon_saludando": {
+  "cx": 863,
+  "cy": 395,
+  "cara": 195.5
+ },
+ "lukasenbon_sorprendida": {
+  "cx": 483,
+  "cy": 296,
+  "cara": 166.9
+ },
+ "lukasenbon_sorprendida2": {
+  "cx": 624,
+  "cy": 455,
+  "cara": 152.3
+ },
+ "lukasenbon_timida": {
+  "cx": 642,
+  "cy": 285,
+  "cara": 137.3
+ },
+ "meiko_avergonzada": {
+  "cx": 699,
+  "cy": 385,
+  "cara": 174.2
+ },
+ "meiko_cansada": {
+  "cx": 713,
+  "cy": 243,
+  "cara": 209.3
+ },
+ "meiko_corazon": {
+  "cx": 699,
+  "cy": 370,
+  "cara": 173.5
+ },
+ "meiko_corazon2": {
+  "cx": 684,
+  "cy": 290,
+  "cara": 178.7
+ },
+ "meiko_durmiendo": {
+  "cx": 719,
+  "cy": 349,
+  "cara": 183.6
+ },
+ "meiko_emocionada": {
+  "cx": 383,
+  "cy": 276,
+  "cara": 164.0
+ },
+ "meiko_explicando": {
+  "cx": 629,
+  "cy": 253,
+  "cara": 173.0
+ },
+ "meiko_llorando": {
+  "cx": 769,
+  "cy": 373,
+  "cara": 166.4
+ },
+ "meiko_maldiciendo": {
+  "cx": 848,
+  "cy": 237,
+  "cara": 219.0
+ },
+ "meiko_negando": {
+  "cx": 667,
+  "cy": 255,
+  "cara": 174.1
+ },
+ "meiko_nerd": {
+  "cx": 864,
+  "cy": 289,
+  "cara": 130.1
+ },
+ "meiko_nerd2": {
+  "cx": 894,
+  "cy": 298,
+  "cara": 130.1
+ },
+ "meiko_no": {
+  "cx": 722,
+  "cy": 311,
+  "cara": 160.0
+ },
+ "meiko_orgullosa": {
+  "cx": 759,
+  "cy": 348,
+  "cara": 233.5
+ },
+ "meiko_pensando2": {
+  "cx": 861,
+  "cy": 248,
+  "cara": 149.8
+ },
+ "meiko_saludando": {
+  "cx": 824,
+  "cy": 262,
+  "cara": 204.7
+ },
+ "meiko_sorprendida": {
+  "cx": 635,
+  "cy": 269,
+  "cara": 174.8
+ },
+ "meiko_sorprendida2": {
+  "cx": 713,
+  "cy": 256,
+  "cara": 159.5
+ },
+ "meiko_stop": {
+  "cx": 749,
+  "cy": 301,
+  "cara": 166.3
+ },
+ "meiko_timida": {
+  "cx": 667,
+  "cy": 252,
+  "cara": 143.8
+ },
+ "miku_avergonzada": {
+  "cx": 559,
+  "cy": 351,
+  "cara": 116.5
+ },
+ "miku_cansada": {
+  "cx": 741,
+  "cy": 261,
+  "cara": 140.0
+ },
+ "miku_corazon": {
+  "cx": 720,
+  "cy": 304,
+  "cara": 116.0
+ },
+ "miku_corazon2": {
+  "cx": 858,
+  "cy": 427,
+  "cara": 119.5
+ },
+ "miku_durmiendo": {
+  "cx": 787,
+  "cy": 307,
+  "cara": 122.8
+ },
+ "miku_emocionada": {
+  "cx": 453,
+  "cy": 477,
+  "cara": 109.7
+ },
+ "miku_explicando": {
+  "cx": 659,
+  "cy": 316,
+  "cara": 115.7
+ },
+ "miku_llorando": {
+  "cx": 774,
+  "cy": 403,
+  "cara": 111.3
+ },
+ "miku_maldiciendo": {
+  "cx": 621,
+  "cy": 347,
+  "cara": 146.5
+ },
+ "miku_negando": {
+  "cx": 785,
+  "cy": 300,
+  "cara": 116.4
+ },
+ "miku_nerd": {
+  "cx": 902,
+  "cy": 510,
+  "cara": 87.0
+ },
+ "miku_nerd2": {
+  "cx": 853,
+  "cy": 475,
+  "cara": 87.0
+ },
+ "miku_no": {
+  "cx": 757,
+  "cy": 286,
+  "cara": 107.0
+ },
+ "miku_orgullosa": {
+  "cx": 887,
+  "cy": 619,
+  "cara": 156.2
+ },
+ "miku_pensando2": {
+  "cx": 793,
+  "cy": 317,
+  "cara": 100.2
+ },
+ "miku_saludando": {
+  "cx": 710,
+  "cy": 311,
+  "cara": 136.9
+ },
+ "miku_sorprendida": {
+  "cx": 620,
+  "cy": 330,
+  "cara": 116.9
+ },
+ "miku_sorprendida2": {
+  "cx": 691,
+  "cy": 337,
+  "cara": 106.7
+ },
+ "miku_stop": {
+  "cx": 886,
+  "cy": 509,
+  "cara": 111.2
+ },
+ "miku_timida": {
+  "cx": 973,
+  "cy": 341,
+  "cara": 96.2
+ },
+ "mikunavidad_corazon": {
+  "cx": 822,
+  "cy": 328,
+  "cara": 119.4
+ },
+ "mikunavidad_emocionada": {
+  "cx": 441,
+  "cy": 482,
+  "cara": 112.9
+ },
+ "mikunavidad_saludando": {
+  "cx": 673,
+  "cy": 387,
+  "cara": 140.9
+ },
+ "mikusenbon_avergonzada": {
+  "cx": 536,
+  "cy": 326,
+  "cara": 113.9
+ },
+ "mikusenbon_corazon": {
+  "cx": 727,
+  "cy": 309,
+  "cara": 113.4
+ },
+ "mikusenbon_corazon2": {
+  "cx": 812,
+  "cy": 294,
+  "cara": 116.8
+ },
+ "mikusenbon_durmiendo": {
+  "cx": 791,
+  "cy": 310,
+  "cara": 120.1
+ },
+ "mikusenbon_emocionada": {
+  "cx": 441,
+  "cy": 489,
+  "cara": 107.3
+ },
+ "mikusenbon_llorando": {
+  "cx": 730,
+  "cy": 416,
+  "cara": 108.8
+ },
+ "mikusenbon_maldiciendo": {
+  "cx": 622,
+  "cy": 376,
+  "cara": 143.2
+ },
+ "mikusenbon_negando": {
+  "cx": 755,
+  "cy": 326,
+  "cara": 113.8
+ },
+ "mikusenbon_nerd2": {
+  "cx": 711,
+  "cy": 359,
+  "cara": 85.1
+ },
+ "mikusenbon_no": {
+  "cx": 760,
+  "cy": 322,
+  "cara": 104.6
+ },
+ "mikusenbon_orgullosa": {
+  "cx": 765,
+  "cy": 408,
+  "cara": 152.7
+ },
+ "mikusenbon_saludando": {
+  "cx": 654,
+  "cy": 335,
+  "cara": 133.8
+ },
+ "mikusenbon_sorprendida": {
+  "cx": 621,
+  "cy": 333,
+  "cara": 114.3
+ },
+ "mikusenbon_sorprendida2": {
+  "cx": 699,
+  "cy": 337,
+  "cara": 104.3
+ },
+ "mikusenbon_timida": {
+  "cx": 712,
+  "cy": 335,
+  "cara": 94.0
+ },
+ "momo_corazon": {
+  "cx": 693,
+  "cy": 336,
+  "cara": 132.4
+ },
+ "momo_corazon2": {
+  "cx": 742,
+  "cy": 456,
+  "cara": 136.3
+ },
+ "momo_emocionada": {
+  "cx": 343,
+  "cy": 219,
+  "cara": 125.2
+ },
+ "momo_feliz": {
+  "cx": 565,
+  "cy": 337,
+  "cara": 148.0
+ },
+ "momo_orgullosa": {
+  "cx": 763,
+  "cy": 449,
+  "cara": 178.2
+ },
+ "momo_picara": {
+  "cx": 770,
+  "cy": 344,
+  "cara": 136.2
+ },
+ "momo_saludando": {
+  "cx": 760,
+  "cy": 344,
+  "cara": 156.2
+ },
+ "momo_timida": {
+  "cx": 684,
+  "cy": 353,
+  "cara": 109.7
+ },
+ "neru_avergonzada": {
+  "cx": 504,
+  "cy": 381,
+  "cara": 113.0
+ },
+ "neru_cansada": {
+  "cx": 575,
+  "cy": 282,
+  "cara": 135.7
+ },
+ "neru_corazon": {
+  "cx": 708,
+  "cy": 311,
+  "cara": 112.5
+ },
+ "neru_corazon2": {
+  "cx": 824,
+  "cy": 425,
+  "cara": 115.9
+ },
+ "neru_durmiendo": {
+  "cx": 701,
+  "cy": 322,
+  "cara": 119.1
+ },
+ "neru_emocionada": {
+  "cx": 121,
+  "cy": 177,
+  "cara": 106.4
+ },
+ "neru_explicando": {
+  "cx": 627,
+  "cy": 333,
+  "cara": 112.2
+ },
+ "neru_llorando": {
+  "cx": 543,
+  "cy": 406,
+  "cara": 107.9
+ },
+ "neru_maldiciendo": {
+  "cx": 625,
+  "cy": 381,
+  "cara": 142.0
+ },
+ "neru_negando": {
+  "cx": 681,
+  "cy": 324,
+  "cara": 112.9
+ },
+ "neru_nerd": {
+  "cx": 744,
+  "cy": 368,
+  "cara": 84.4
+ },
+ "neru_nerd2": {
+  "cx": 957,
+  "cy": 439,
+  "cara": 84.4
+ },
+ "neru_no": {
+  "cx": 689,
+  "cy": 316,
+  "cara": 103.8
+ },
+ "neru_orgullosa": {
+  "cx": 766,
+  "cy": 423,
+  "cara": 151.5
+ },
+ "neru_pensando2": {
+  "cx": 742,
+  "cy": 347,
+  "cara": 97.2
+ },
+ "neru_saludando": {
+  "cx": 719,
+  "cy": 316,
+  "cara": 132.8
+ },
+ "neru_sorprendida": {
+  "cx": 502,
+  "cy": 333,
+  "cara": 113.4
+ },
+ "neru_sorprendida2": {
+  "cx": 699,
+  "cy": 361,
+  "cara": 103.5
+ },
+ "neru_stop": {
+  "cx": 611,
+  "cy": 316,
+  "cara": 107.8
+ },
+ "neru_timida": {
+  "cx": 813,
+  "cy": 345,
+  "cara": 93.3
+ },
+ "nerunavidad_corazon": {
+  "cx": 790,
+  "cy": 319,
+  "cara": 116.4
+ },
+ "nerunavidad_emocionada": {
+  "cx": 446,
+  "cy": 463,
+  "cara": 110.1
+ },
+ "nerunavidad_saludando": {
+  "cx": 682,
+  "cy": 365,
+  "cara": 137.3
+ },
+ "rin_avergonzada": {
+  "cx": 540,
+  "cy": 454,
+  "cara": 139.4
+ },
+ "rin_cansada": {
+  "cx": 695,
+  "cy": 403,
+  "cara": 167.5
+ },
+ "rin_corazon": {
+  "cx": 711,
+  "cy": 414,
+  "cara": 138.9
+ },
+ "rin_corazon2": {
+  "cx": 678,
+  "cy": 450,
+  "cara": 143.0
+ },
+ "rin_durmiendo": {
+  "cx": 746,
+  "cy": 419,
+  "cara": 147.0
+ },
+ "rin_emocionada": {
+  "cx": 644,
+  "cy": 485,
+  "cara": 131.3
+ },
+ "rin_explicando": {
+  "cx": 629,
+  "cy": 422,
+  "cara": 138.5
+ },
+ "rin_llorando": {
+  "cx": 664,
+  "cy": 435,
+  "cara": 133.2
+ },
+ "rin_maldiciendo": {
+  "cx": 840,
+  "cy": 350,
+  "cara": 175.3
+ },
+ "rin_negando": {
+  "cx": 695,
+  "cy": 416,
+  "cara": 139.4
+ },
+ "rin_nerd": {
+  "cx": 923,
+  "cy": 603,
+  "cara": 104.2
+ },
+ "rin_nerd2": {
+  "cx": 943,
+  "cy": 547,
+  "cara": 104.2
+ },
+ "rin_no": {
+  "cx": 717,
+  "cy": 413,
+  "cara": 128.1
+ },
+ "rin_orgullosa": {
+  "cx": 766,
+  "cy": 538,
+  "cara": 186.9
+ },
+ "rin_pensando2": {
+  "cx": 923,
+  "cy": 603,
+  "cara": 119.9
+ },
+ "rin_saludando": {
+  "cx": 707,
+  "cy": 433,
+  "cara": 163.9
+ },
+ "rin_sorprendida": {
+  "cx": 594,
+  "cy": 426,
+  "cara": 140.0
+ },
+ "rin_sorprendida2": {
+  "cx": 690,
+  "cy": 431,
+  "cara": 127.7
+ },
+ "rin_stop": {
+  "cx": 581,
+  "cy": 482,
+  "cara": 133.1
+ },
+ "rin_timida": {
+  "cx": 663,
+  "cy": 417,
+  "cara": 115.1
+ },
+ "rinsenbon_avergonzada": {
+  "cx": 512,
+  "cy": 404,
+  "cara": 132.9
+ },
+ "rinsenbon_corazon": {
+  "cx": 695,
+  "cy": 339,
+  "cara": 132.4
+ },
+ "rinsenbon_durmiendo": {
+  "cx": 692,
+  "cy": 348,
+  "cara": 140.1
+ },
+ "rinsenbon_emocionada": {
+  "cx": 650,
+  "cy": 472,
+  "cara": 125.2
+ },
+ "rinsenbon_llorando": {
+  "cx": 703,
+  "cy": 405,
+  "cara": 127.0
+ },
+ "rinsenbon_maldiciendo": {
+  "cx": 740,
+  "cy": 257,
+  "cara": 167.1
+ },
+ "rinsenbon_negando": {
+  "cx": 698,
+  "cy": 366,
+  "cara": 132.9
+ },
+ "rinsenbon_orgullosa": {
+  "cx": 775,
+  "cy": 459,
+  "cara": 178.2
+ },
+ "rinsenbon_saludando": {
+  "cx": 719,
+  "cy": 353,
+  "cara": 156.2
+ },
+ "rinsenbon_sorprendida": {
+  "cx": 616,
+  "cy": 365,
+  "cara": 133.4
+ },
+ "rinsenbon_sorprendida2": {
+  "cx": 698,
+  "cy": 358,
+  "cara": 121.7
+ },
+ "rukomoderna_corazon": {
+  "cx": 740,
+  "cy": 301,
+  "cara": 156.1
+ },
+ "rukomoderna_corazon2": {
+  "cx": 707,
+  "cy": 331,
+  "cara": 160.7
+ },
+ "rukomoderna_emocionada": {
+  "cx": 340,
+  "cy": 143,
+  "cara": 147.6
+ },
+ "rukomoderna_feliz": {
+  "cx": 544,
+  "cy": 331,
+  "cara": 174.5
+ },
+ "rukomoderna_orgullosa": {
+  "cx": 754,
+  "cy": 431,
+  "cara": 210.1
+ },
+ "rukomoderna_picara": {
+  "cx": 763,
+  "cy": 337,
+  "cara": 160.5
+ },
+ "rukomoderna_saludando": {
+  "cx": 757,
+  "cy": 340,
+  "cara": 184.1
+ },
+ "rukomoderna_timida": {
+  "cx": 688,
+  "cy": 332,
+  "cara": 129.4
+ },
+ "tei_corazon": {
+  "cx": 496,
+  "cy": 421,
+  "cara": 140.9
+ },
+ "tei_corazon2": {
+  "cx": 724,
+  "cy": 300,
+  "cara": 145.1
+ },
+ "tei_emocionada": {
+  "cx": 627,
+  "cy": 460,
+  "cara": 133.3
+ },
+ "tei_feliz": {
+  "cx": 532,
+  "cy": 255,
+  "cara": 157.6
+ },
+ "tei_orgullosa": {
+  "cx": 753,
+  "cy": 363,
+  "cara": 189.7
+ },
+ "tei_picara": {
+  "cx": 766,
+  "cy": 260,
+  "cara": 145.0
+ },
+ "tei_saludando": {
+  "cx": 756,
+  "cy": 265,
+  "cara": 166.3
+ },
+ "tei_timida": {
+  "cx": 682,
+  "cy": 268,
+  "cara": 116.8
+ },
+ "teto_avergonzada": {
+  "cx": 497,
+  "cy": 391,
+  "cara": 115.6
+ },
+ "teto_cansada": {
+  "cx": 676,
+  "cy": 313,
+  "cara": 138.9
+ },
+ "teto_corazon": {
+  "cx": 708,
+  "cy": 321,
+  "cara": 115.1
+ },
+ "teto_corazon2": {
+  "cx": 695,
+  "cy": 437,
+  "cara": 118.5
+ },
+ "teto_durmiendo": {
+  "cx": 727,
+  "cy": 327,
+  "cara": 121.8
+ },
+ "teto_emocionada": {
+  "cx": 338,
+  "cy": 180,
+  "cara": 108.8
+ },
+ "teto_explicando": {
+  "cx": 631,
+  "cy": 339,
+  "cara": 114.8
+ },
+ "teto_llorando": {
+  "cx": 686,
+  "cy": 391,
+  "cara": 110.4
+ },
+ "teto_maldiciendo": {
+  "cx": 865,
+  "cy": 161,
+  "cara": 145.3
+ },
+ "teto_negando": {
+  "cx": 684,
+  "cy": 344,
+  "cara": 115.5
+ },
+ "teto_nerd": {
+  "cx": 797,
+  "cy": 378,
+  "cara": 86.3
+ },
+ "teto_nerd2": {
+  "cx": 654,
+  "cy": 366,
+  "cara": 86.3
+ },
+ "teto_no": {
+  "cx": 680,
+  "cy": 333,
+  "cara": 106.2
+ },
+ "teto_orgullosa": {
+  "cx": 773,
+  "cy": 439,
+  "cara": 154.9
+ },
+ "teto_pensando2": {
+  "cx": 795,
+  "cy": 353,
+  "cara": 99.4
+ },
+ "teto_saludando": {
+  "cx": 716,
+  "cy": 329,
+  "cara": 135.8
+ },
+ "teto_sorprendida": {
+  "cx": 622,
+  "cy": 331,
+  "cara": 116.0
+ },
+ "teto_sorprendida2": {
+  "cx": 697,
+  "cy": 361,
+  "cara": 105.8
+ },
+ "teto_stop": {
+  "cx": 541,
+  "cy": 342,
+  "cara": 110.3
+ },
+ "teto_timida": {
+  "cx": 661,
+  "cy": 335,
+  "cara": 95.4
+ },
+ "tetonavidad_corazon": {
+  "cx": 651,
+  "cy": 445,
+  "cara": 262.1
+ },
+ "tetonavidad_emocionada": {
+  "cx": 584,
+  "cy": 534,
+  "cara": 247.8
+ },
+ "tetonavidad_saludando": {
+  "cx": 750,
+  "cy": 472,
+  "cara": 309.2
+ },
+ "tetosenbon_avergonzada": {
+  "cx": 498,
+  "cy": 364,
+  "cara": 119.5
+ },
+ "tetosenbon_corazon": {
+  "cx": 719,
+  "cy": 324,
+  "cara": 119.0
+ },
+ "tetosenbon_corazon2": {
+  "cx": 706,
+  "cy": 312,
+  "cara": 122.6
+ },
+ "tetosenbon_durmiendo": {
+  "cx": 723,
+  "cy": 329,
+  "cara": 126.0
+ },
+ "tetosenbon_emocionada": {
+  "cx": 629,
+  "cy": 495,
+  "cara": 112.5
+ },
+ "tetosenbon_llorando": {
+  "cx": 636,
+  "cy": 381,
+  "cara": 114.1
+ },
+ "tetosenbon_maldiciendo": {
+  "cx": 865,
+  "cy": 312,
+  "cara": 150.2
+ },
+ "tetosenbon_negando": {
+  "cx": 660,
+  "cy": 354,
+  "cara": 119.4
+ },
+ "tetosenbon_nerd2": {
+  "cx": 655,
+  "cy": 371,
+  "cara": 89.3
+ },
+ "tetosenbon_no": {
+  "cx": 692,
+  "cy": 346,
+  "cara": 109.8
+ },
+ "tetosenbon_orgullosa": {
+  "cx": 775,
+  "cy": 449,
+  "cara": 160.2
+ },
+ "tetosenbon_saludando": {
+  "cx": 664,
+  "cy": 356,
+  "cara": 140.4
+ },
+ "tetosenbon_sorprendida": {
+  "cx": 629,
+  "cy": 334,
+  "cara": 120.0
+ },
+ "tetosenbon_sorprendida2": {
+  "cx": 704,
+  "cy": 365,
+  "cara": 109.4
+ },
+ "tetosenbon_timida": {
+  "cx": 661,
+  "cy": 340,
+  "cara": 98.7
+ }
+}

@@ -68,6 +68,12 @@ export interface Wedding {
   divorcedAt: number | null;
   /** Dia de matrimonio seguido (1 = la boda por adivinanza; cada renovacion de votos suma 1; 3 dic. 2026). */
   racha: number;
+  /** Ultimo @ o respuesta del Papu a su espos@ (null = desde que empezo la boda; 6 dic. 2026). */
+  lastContact: number | null;
+  /** Cuando su espos@ lo dejo por ignorarl@ (tambien queda en divorcedAt; null = no fue abandono). */
+  abandonedAt: number | null;
+  /** Cuando le aviso que lo tenia abandonad@ (null = todavia no). */
+  warnedAt: number | null;
 }
 
 export type GuessResult =
@@ -77,6 +83,8 @@ export type GuessResult =
   | { kind: "sin_intentos"; last: boolean }
   /** Esta casado: no juega hasta que termine. */
   | { kind: "casado"; with: BrideId }
+  /** Espera renovar los votos con `with` (hot-fix 9 dic. 2026: ManiC se casó con otra mientras esperaba y quedó con dos). */
+  | { kind: "renovando"; with: BrideId; hasta: number }
   /** Se caso con esta misma hace menos de `diasSinRepetir` dias. */
   | { kind: "repite" }
   /** Es la revancha de su ex: no juega. */
@@ -94,9 +102,31 @@ interface Row {
   xp: number;
   divorcio: number | null;
   racha?: number;
+  ultimo_trato?: number | null;
+  abandono?: number | null;
+  aviso_abandono?: number | null;
 }
 
-const toWedding = (r: Row): Wedding => ({ id: r.id, bot: r.bot as BrideId, userId: r.user_id, name: r.nombre, startedAt: r.inicio, endsAt: r.fin, xp: r.xp, divorcedAt: r.divorcio ?? null, racha: r.racha ?? 1 });
+const toWedding = (r: Row): Wedding => ({
+  id: r.id,
+  bot: r.bot as BrideId,
+  userId: r.user_id,
+  name: r.nombre,
+  startedAt: r.inicio,
+  endsAt: r.fin,
+  xp: r.xp,
+  divorcedAt: r.divorcio ?? null,
+  racha: r.racha ?? 1,
+  lastContact: r.ultimo_trato ?? null,
+  abandonedAt: r.abandono ?? null,
+  warnedAt: r.aviso_abandono ?? null,
+});
+
+/** Lo que pasa con una boda ignorada (abandono, 6 dic. 2026). */
+export type Abandono =
+  /** `limite` = cuándo se divorcia si sigue sin hablarle. */
+  | { kind: "aviso"; boda: Wedding; horas: number; limite: number }
+  | { kind: "abandono"; boda: Wedding; horas: number };
 
 export interface WeddingServiceDeps {
   db: Db;
@@ -248,6 +278,8 @@ export class WeddingService {
     if (!r || t >= r.endsAt || isOwner || !text.trim()) return { kind: "ignorado" };
     const married = this.weddingOf(userId, t);
     if (married) return { kind: "casado", with: married.bot };
+    const ren = this.renovandoDe?.(userId);
+    if (ren) return { kind: "renovando", with: ren.bot, hasta: ren.hasta };
     if (r.vetado && r.vetado === userId) return { kind: "ex" };
     if (this.repeats(userId, r.bot, t)) return { kind: "repite" };
     const used = r.attempts[userId] ?? 0;
@@ -284,8 +316,48 @@ export class WeddingService {
   /** Registra la boda (dura `horas`). `racha` = dia de matrimonio seguido (las renovaciones de votos pasan el que toca). */
   marry(bot: BrideId, userId: string, name: string, xp: number, t = this.now(), racha = 1): Wedding {
     const endsAt = t + this.d.settings.horas * 3_600_000;
-    const res = this.d.db.prepare("INSERT INTO bodas (bot, user_id, nombre, inicio, fin, xp, racha) VALUES (?, ?, ?, ?, ?, ?, ?)").run(bot, userId, name, t, endsAt, xp, racha);
-    return { id: Number(res.lastInsertRowid), bot, userId, name, startedAt: t, endsAt, xp, divorcedAt: null, racha };
+    const res = this.d.db.prepare("INSERT INTO bodas (bot, user_id, nombre, inicio, fin, xp, racha, ultimo_trato) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(bot, userId, name, t, endsAt, xp, racha, t);
+    return { id: Number(res.lastInsertRowid), bot, userId, name, startedAt: t, endsAt, xp, divorcedAt: null, racha, lastContact: t, abandonedAt: null, warnedAt: null };
+  }
+
+  // ───────────────────────── abandono (6 dic. 2026) ─────────────────────────
+
+  /** El Papu le hablo (@ o respuesta) a alguien: si es su espos@, cuenta como trato. Devuelve true si conto. */
+  trato(userId: string, bots: readonly BrideId[], t = this.now()): boolean {
+    const w = this.weddingOf(userId, t);
+    if (!w || !bots.includes(w.bot)) return false;
+    this.d.db.prepare("UPDATE bodas SET ultimo_trato = ? WHERE id = ?").run(t, w.id);
+    return true;
+  }
+
+  /**
+   * Bodas ignoradas: el aviso (una vez por silencio) y, a las `horas`, el abandono: la boda termina ya como un divorcio
+   * (sin pension, que es del Papu que se divorcia) y no se ofrece renovar. Sin `settings.abandono`, nada.
+   */
+  abandonos(t = this.now()): Abandono[] {
+    const a = this.d.settings.abandono;
+    if (!a) return [];
+    const out: Abandono[] = [];
+    for (const w of this.weddings(t)) {
+      const desde = Math.max(w.startedAt, w.lastContact ?? 0);
+      const h = (t - desde) / 3_600_000;
+      if (h >= a.horas) {
+        this.d.db.prepare("UPDATE bodas SET fin = ?, divorcio = ?, abandono = ? WHERE id = ?").run(t, t, t, w.id);
+        this.setAfterDivorce([...this.afterDivorceQueue().filter((b) => b !== w.bot), w.bot]);
+        kvSet(this.d.db, `${EX_KEY}${w.bot}`, w.userId);
+        out.push({ kind: "abandono", boda: { ...w, endsAt: t, divorcedAt: t, abandonedAt: t }, horas: a.horas });
+      } else if (
+        a.avisoHoras !== null &&
+        h >= a.avisoHoras &&
+        (w.warnedAt ?? 0) < desde &&
+        // Solo si el abandono de verdad puede pasar: si la boda termina antes, no se amenaza (GyroP, 7 dic. 2026).
+        desde + a.horas * 3_600_000 < w.endsAt
+      ) {
+        this.d.db.prepare("UPDATE bodas SET aviso_abandono = ? WHERE id = ?").run(t, w.id);
+        out.push({ kind: "aviso", boda: { ...w, warnedAt: t }, horas: a.horas, limite: desde + a.horas * 3_600_000 });
+      }
+    }
+    return out;
   }
 
   /**
@@ -293,6 +365,12 @@ export class WeddingService {
    * (src/bodas/renovacion.ts). No salen en adivinanzas ni se pueden elegir con /boda.
    */
   reservadas?: () => readonly BrideId[];
+
+  /**
+   * La renovación de votos que espera este Papu (src/bodas/renovacion.ts), o null. Mientras espera no puede casarse con
+   * nadie más: si renovara después, quedaría con dos espos@s (hot-fix 9 dic. 2026).
+   */
+  renovandoDe?: (userId: string) => { bot: BrideId; hasta: number } | null;
 
   /** Casad@ o esperando la renovacion de votos: no esta disponible. */
   ocupada(bot: BrideId, t = this.now()): boolean {
@@ -306,8 +384,9 @@ export class WeddingService {
    * XP y la cuota, y con ella no vuelve a jugar hasta `diasSinRepetir` dias despues de la boda (como siempre). La chica
    * queda libre y deja otra adivinanza. Devuelve la boda terminada, o null si no estaba casado.
    */
-  divorce(userId: string, t = this.now()): Wedding | null {
-    const w = this.weddingOf(userId, t);
+  divorce(userId: string, t = this.now(), bodaId?: number): Wedding | null {
+    // `bodaId`: una boda concreta (para quien quedó con dos espos@s por el fallo de la renovación, 9 dic. 2026).
+    const w = bodaId === undefined ? this.weddingOf(userId, t) : (this.weddings(t).find((x) => x.id === bodaId && x.userId === userId) ?? null);
     if (!w) return null;
     this.d.db.prepare("UPDATE bodas SET fin = ?, divorcio = ? WHERE id = ?").run(t, t, w.id);
     this.setAfterDivorce([...this.afterDivorceQueue().filter((b) => b !== w.bot), w.bot]);
@@ -383,6 +462,11 @@ export class WeddingService {
   byId(id: number): Wedding | null {
     const r = this.d.db.prepare("SELECT * FROM bodas WHERE id = ?").get(id) as unknown as Row | undefined;
     return r ? toWedding(r) : null;
+  }
+
+  /** La XP que dio la boda (la renovación la da después de crearla, desde el 9 dic. 2026). */
+  setXp(id: number, xp: number): void {
+    this.d.db.prepare("UPDATE bodas SET xp = ? WHERE id = ?").run(xp, id);
   }
 
   roleRemoved(id: number): void {

@@ -192,3 +192,16 @@ describe("imágenes del divorcio", () => {
     expect(png.subarray(1, 4).toString()).toBe("PNG");
   }, 30_000);
 });
+
+describe("abandono (6 dic. 2026)", () => {
+  it("cuando la Vocaloid lo deja por ignorarla, no cuenta como divorcio del mes (no sube la pensión)", () => {
+    const x = make();
+    x.w.marry("teto", "a", "Karin", 0, x.now());
+    x.advance(S.abandono!.horas * H);
+    expect(x.w.abandonos().map((a) => a.kind)).toEqual(["abandono"]);
+    expect(x.pen.divorciosMes("a")).toBe(0);
+    x.w.marry("miku", "a", "Karin", 0, x.now());
+    x.w.divorce("a");
+    expect(x.pen.divorciosMes("a")).toBe(1);
+  });
+});

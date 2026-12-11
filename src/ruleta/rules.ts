@@ -23,14 +23,26 @@ export interface Prize {
 }
 
 export interface RouletteSettings {
-  misiones: { vozMinutos: number; mensajes: number; subirNivel: boolean };
+  misiones: {
+    vozMinutos: number;
+    mensajes: number;
+    subirNivel: boolean;
+    /** Aciertos de trivia del día (10 dic. 2026); sin él, no hay misión. */
+    triviaAciertos?: number;
+    /** Apostar en una pelea, raid o carrera (10 dic. 2026). */
+    apostar?: boolean;
+    /** Mensajes con los Vocaloids (con @, de su cuota) del día (10 dic. 2026). */
+    charlar?: number;
+    /** En Navidad, regalar una cajita (config/navidad.json; 10 dic. 2026). */
+    regalarCaja?: boolean;
+  };
   bloqueoPorStrike: boolean;
   canalAvisos: string | null;
   xpMinima: number;
   premios: Prize[];
 }
 
-export type MissionId = "voz" | "mensajes" | "nivel";
+export type MissionId = "voz" | "mensajes" | "nivel" | "trivia" | "apuesta" | "charla" | "regalo";
 
 /** Lo que hizo un Papu hoy (tabla xp_dia). */
 export interface DayStats {
@@ -38,6 +50,12 @@ export interface DayStats {
   mensajes: number;
   subio: boolean;
   castigo: boolean;
+  /** Misiones del 10 dic. 2026 (src/ruleta/extras.ts): aciertos de trivia, apuestas y mensajes con los Vocaloids del día. */
+  aciertos?: number;
+  apuestas?: number;
+  charlas?: number;
+  /** Cajitas regaladas hoy; null o ausente = no es Navidad (no hay misión). */
+  regalos?: number | null;
 }
 
 export interface MissionStatus {
@@ -75,6 +93,11 @@ export function missions(s: RouletteSettings, d: DayStats): MissionStatus[] {
     { id: "mensajes", nombre: `${m.mensajes} mensajes`, done: d.mensajes >= m.mensajes, avance: `${Math.min(d.mensajes, m.mensajes)}/${m.mensajes}` },
   ];
   if (m.subirNivel) out.push({ id: "nivel", nombre: "Subir de nivel", done: d.subio, avance: d.subio ? "¡listo!" : "pendiente" });
+  const cuenta = (id: MissionId, nombre: string, n: number, meta: number) => out.push({ id, nombre, done: n >= meta, avance: `${Math.min(n, meta)}/${meta}` });
+  if (m.triviaAciertos) cuenta("trivia", `${m.triviaAciertos} aciertos en la trivia`, d.aciertos ?? 0, m.triviaAciertos);
+  if (m.apostar) out.push({ id: "apuesta", nombre: "Apostar en una pelea, raid o carrera", done: (d.apuestas ?? 0) > 0, avance: (d.apuestas ?? 0) > 0 ? "¡listo!" : "pendiente" });
+  if (m.charlar) cuenta("charla", `Hablar ${m.charlar} veces con los Vocaloids`, d.charlas ?? 0, m.charlar);
+  if (m.regalarCaja && d.regalos !== null && d.regalos !== undefined) out.push({ id: "regalo", nombre: "Regalar una cajita de Navidad", done: d.regalos > 0, avance: d.regalos > 0 ? "¡listo!" : "pendiente" });
   return out;
 }
 

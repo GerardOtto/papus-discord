@@ -67,6 +67,11 @@ export interface CardEquip {
   lado?: "izquierda" | "derecha";
   /** Algo se mueve: la tarjeta sale como GIF. */
   animado?: boolean;
+  /**
+   * Qué hay equipado, en texto (ids por ranura, fundador, título propio): la clave del caché de tarjetas
+   * (src/levels/card-cache.ts). Un equipo sin firma no se guarda.
+   */
+  firma?: string;
 }
 
 export const CARD_FRAMES = 24;
@@ -167,7 +172,7 @@ export function fitText(ctx: SKRSContext2D, text: string, maxWidth: number): str
   return `${chars.join("").trimEnd()}…`;
 }
 
-function coverImage(ctx: SKRSContext2D, img: Image): void {
+export function coverImage(ctx: SKRSContext2D, img: Image): void {
   const scale = Math.max(CARD_W / img.width, CARD_H / img.height);
   ctx.drawImage(img, (CARD_W - img.width * scale) / 2, (CARD_H - img.height * scale) / 2, img.width * scale, img.height * scale);
 }
@@ -251,7 +256,7 @@ export async function renderCardAny(d: CardData, equip: CardEquip = {}): Promise
   return { data: Buffer.from(gif.bytes()), gif: true };
 }
 
-interface CardImages {
+export interface CardImages {
   avatar: Image | null;
   background: Image | null;
 }
@@ -261,8 +266,11 @@ async function loadCardImages(d: CardData): Promise<CardImages> {
   return { avatar: await load(d.avatar), background: await load(d.background) };
 }
 
-/** Un cuadro de la tarjeta (t = fase de la animacion de los objetos). */
-function drawFrame(ctx: SKRSContext2D, d: CardData, img: CardImages, e: CardEquip, t: number): void {
+/**
+ * Un cuadro de la tarjeta (t = fase de la animacion de los objetos). Exportado para el editor web (worker/tarjeta/),
+ * que dibuja la vista previa en el navegador con este mismo código (plan del 10 dic. 2026).
+ */
+export function drawFrame(ctx: SKRSContext2D, d: CardData, img: CardImages, e: CardEquip, t: number): void {
   ctx.save();
   // Fondo: el objeto equipado, la imagen (banner de un Vocaloid o la aprobada por GyroP) o el degradado del color
   // elegido; velo para leer.

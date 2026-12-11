@@ -73,12 +73,18 @@ export function eventosDe(db: Db, settings: PecadosSettings, s: SemanaPecado, de
         at: r.at,
         detalle: `se casó con ${r.bot === "mango" ? "Mango" : r.bot.charAt(0).toUpperCase() + r.bot.slice(1)}`,
       }));
-    case "envidia":
-      return (db.prepare("SELECT user_id, objeto_id, at FROM objetos_historial WHERE at > ? ORDER BY at").all(desde) as { user_id: string; objeto_id: string; at: number }[]).map((r) => ({
-        userId: r.user_id,
-        at: r.at,
-        detalle: `consiguió «${objeto(r.objeto_id)}» por primera vez`,
-      }));
+    case "envidia": {
+      // Solo la primera llegada de cada objeto en la semana (lo que suma en la tabla).
+      const inicio = Date.parse(`${s.inicio}T00:00:00Z`) - 86_400_000;
+      const antes = db.prepare("SELECT 1 FROM objetos_llegadas WHERE user_id = ? AND objeto_id = ? AND at >= ? AND at < ? LIMIT 1");
+      return (db.prepare("SELECT user_id, objeto_id, at FROM objetos_llegadas WHERE at > ? ORDER BY at").all(desde) as { user_id: string; objeto_id: string; at: number }[])
+        .filter((r) => !antes.get(r.user_id, r.objeto_id, inicio, r.at))
+        .map((r) => ({
+          userId: r.user_id,
+          at: r.at,
+          detalle: `consiguió «${objeto(r.objeto_id)}»`,
+        }));
+    }
     default:
       return [];
   }

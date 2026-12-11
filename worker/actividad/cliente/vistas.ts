@@ -139,6 +139,7 @@ export function pregunta(v: Vista): string {
     </div>
     <div class="tiempo" id="tiempo"><div></div></div>
     <p class="pregunta">${esc(p.texto)}</p>
+    ${p.credito ? `<p class="credito">💡 Pregunta de ${esc(p.credito)}</p>` : ""}
     <div id="media"></div>
     ${cuerpo}
     ${resultado}

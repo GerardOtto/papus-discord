@@ -4,7 +4,7 @@ import { EXTRA_PHRASE_BOTS, loadPhraseFile, Phrases, rangoFrases, REQUIRED_FIELD
 import { DeckStore } from "../src/phrases/deck";
 import { memDb, seededRng } from "./helpers";
 
-const KNOWN_FIELDS = new Set(["papu", "papus", "tema", "ganador", "video", "fecha", "texto", "n", "motivo", "canal", "nivel", "niveles", "votaciones", "rango", "premio", "mision", "racha", "xp", "monedas", "objeto", "rareza", "proxima", "cierra", "de", "redes", "vocaloid", "precio", "puntos", "comida", "acreedora", "ex"]);
+const KNOWN_FIELDS = new Set(["papu", "papus", "tema", "ganador", "video", "fecha", "texto", "n", "motivo", "canal", "nivel", "niveles", "votaciones", "rango", "premio", "mision", "racha", "xp", "monedas", "objeto", "rareza", "proxima", "cierra", "de", "redes", "vocaloid", "precio", "puntos", "comida", "acreedora", "ex", "mod", "caja", "grande", "chica"]);
 
 describe.each([...BOT_IDS, ...EXTRA_PHRASE_BOTS])("frases de %s", (bot) => {
   const groups = loadPhraseFile(bot);

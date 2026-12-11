@@ -70,6 +70,8 @@ export interface ServerLayout {
     musica?: string[];
     sobreNiveles?: boolean;
     mod?: boolean;
+    /** 👑 Admin (8 dic. 2026): todos los comandos de GyroP y el registro de moderación (src/moderation/staff.ts). */
+    admin?: boolean;
     sobreviviente?: boolean;
   }[];
   /** Color del nombre de cada bot: un rol de la paleta (texto) o uno solo suyo, fuera del menu ({rol, color}). */
@@ -158,6 +160,10 @@ export interface RoleIds {
   music?: string;
   /** Roles especiales para "rol:<nombre>" (clave nameKey -> id). */
   extra?: Record<string, string>;
+  /** 👑 Admin (8 dic. 2026): lee los canales "staff" (#moderación, #registro-bots) y "equipo". */
+  admin?: string;
+  /** 🛡️ Mod: lee solo los canales "equipo" (#revisión-de-mods). */
+  mod?: string;
 }
 
 export interface ChannelOptions {
@@ -192,11 +198,16 @@ export function overwritesFor(leen: string, escriben: boolean, roles: RoleIds, o
     out.push({ id, allow: READ_BITS, deny: 0n });
   } else if (leen !== "todos") {
     everyone.deny |= PERM.VIEW_CHANNEL;
-    if (leen !== "staff") {
+    if (leen !== "staff" && leen !== "equipo") {
       const idx = roles.tiers.findIndex((t) => nameKey(t.name) === nameKey(leen));
       if (idx < 0) throw new Error(`Nivel desconocido en config/servidor.json: ${leen}`);
       // Ese nivel y todos los superiores (acumulativos).
       for (const t of roles.tiers.slice(idx)) out.push({ id: t.id, allow: READ_BITS, deny: 0n });
+    } else {
+      // Staff: GyroP (dueño, lo ve todo) y los 👑 Admin; los 🛡️ Mod no (no ven quién sanciona).
+      // Equipo (#revisión-de-mods): además los 🛡️ Mod, que ahí le escriben a GyroP.
+      if (roles.admin) out.push({ id: roles.admin, allow: READ_BITS, deny: 0n });
+      if (leen === "equipo" && roles.mod) out.push({ id: roles.mod, allow: READ_BITS, deny: 0n });
     }
   }
   out.push({ id: roles.bots, allow: tickets ? BOT_BITS | PERM.CREATE_PRIVATE_THREADS | PERM.MANAGE_THREADS : BOT_BITS, deny: 0n });

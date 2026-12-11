@@ -90,6 +90,10 @@ export interface CoinSettings {
     semanal: { diasMinimos: number };
     /** 1 sobre gratis cada día que complete todas las misiones de la ruleta. */
     porMisiones: boolean;
+    /** Misiones cumplidas que pide el sobre diario (sin él, todas). */
+    misionesParaSobre?: number;
+    /** Con todas las misiones del día, además 1 sobre raro. */
+    raroPorTodas?: boolean;
     /** Clases de sobre: cuántos objetos, la rareza mínima garantizada y su precio en Shaulitas (sin precio, solo se regala). */
     tipos?: Partial<Record<TipoSobre, { nombre: string; objetos?: [number, number][]; minimo?: RarezaSobre; precio?: number }>>;
     /** Sobre temático (al azar dentro de un tema, con renders): precio en Shaulitas, Ecos para volver temático uno regalado y objetos mínimos por tema. */
@@ -201,7 +205,12 @@ export function dayEarnings(s: CoinSettings, a: DayActivity): number {
 
 /** ¿Ese día completó todas las misiones de la ruleta (sin machetazo)? Da 1 sobre gratis. */
 export function missionSobre(s: CoinSettings, a: DayActivity): boolean {
-  return s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= a.misionesTotal;
+  return s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= Math.min(a.misionesTotal, s.sobre.misionesParaSobre ?? a.misionesTotal);
+}
+
+/** Todas las misiones de la ruleta del día: además del común, 1 sobre raro (GyroP, 10 dic. 2026; sobre.raroPorTodas). */
+export function missionSobreRaro(s: CoinSettings, a: DayActivity): boolean {
+  return !!s.sobre.raroPorTodas && s.sobre.porMisiones && !a.castigo && a.misionesTotal > 0 && a.misiones >= a.misionesTotal;
 }
 
 /** Bono por subir de nivel: por cada nivel, más el rango nuevo. */

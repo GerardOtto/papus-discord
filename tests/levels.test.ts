@@ -253,6 +253,16 @@ describe("rendimiento decreciente del día (23 nov. 2026)", () => {
     expect(lv.grant("b", 4000, t).xp).toBe((3000 + 600) * 2);
   });
 
+  it("la XP de afuera (×0,5) va al final: después del tramo y de la membresía (10 dic. 2026)", () => {
+    const lv = new LevelService({ db: memDb(), settings: { ...R, multiplicadorAfuera: 0.5 }, timeZone: TZ });
+    const t = NOON.getTime();
+    expect(lv.factorAfuera).toBe(0.5);
+    lv.membershipBoost = () => 2;
+    expect(lv.grant("a", 4000, t, false, lv.factorAfuera).xp).toBe((3000 + 600) * 2 * 0.5);
+    // El tramo cuenta la XP bruta entera (el ×0,5 no la abarata).
+    expect(lv.store.bruta("a", dayKey(new Date(t), TZ))).toBe(4000);
+  });
+
   it("solo los juegos pasan por él: mensajes y voz dan su XP entera y no cuentan para los tramos (25 nov. 2026)", () => {
     const lv = new LevelService({ db: memDb(), settings: R, timeZone: TZ });
     let t = NOON.getTime();
@@ -461,6 +471,24 @@ describe("LevelService", () => {
     expect(lv.multiplier(NOON)).toBe(2);
     lv.endEvent();
     expect(lv.multiplier(NOON)).toBe(1);
+  });
+
+  it("el /evento multiplica la XP de todas las fuentes, sin contar doble en los mensajes", () => {
+    const t = NOON.getTime();
+    const sin = make();
+    const con = make();
+    con.startEvent(2, 1, t);
+    // XP de regalo (cajitas, bodas, ruleta…) y de juegos.
+    expect(con.grant("a", 100, t, true).xp).toBe(2 * sin.grant("a", 100, t, true).xp);
+    expect(con.grant("b", 100, t).xp).toBe(2 * sin.grant("b", 100, t).xp);
+    // Mensajes: el ×2 viene una sola vez (por multiplier()).
+    const texto = "un mensaje con algunas palabras para ganar XP";
+    const base = sin.onMessage("c", texto, t).base;
+    expect(con.onMessage("c", texto, t).base).toBe(base * 2);
+    expect(con.store.get("c").xp).toBe(base * 2);
+    // Terminado el evento, vuelve a la normal.
+    con.endEvent();
+    expect(con.grant("d", 100, t, true).xp).toBe(100);
   });
 
   it("el calculo inicial marca veteranos y fija la XP", () => {

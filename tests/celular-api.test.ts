@@ -20,6 +20,8 @@ const datos: DatosCelular = {
 // 18 nov. 2026, 18:00 UTC (mediodía en México).
 const T0 = Date.UTC(2026, 10, 18, 18, 0);
 const PAPU = "123456789012345678";
+const PAPUS = "900000000000000001";
+const VISITA = "555555555555555555";
 
 function montar(now = () => T0) {
   const db = new DatabaseSync(":memory:");
@@ -32,8 +34,17 @@ function montar(now = () => T0) {
     clientId: "1",
     clientSecret: "s",
     prueba: true,
+    guildId: PAPUS,
+    otrasApps: [{ clientId: "2", clientSecret: "t" }],
     now,
-    identificar: async (s) => (s.token === "bueno" ? { id: PAPU, nombre: "Papu", avatar: "a.png" } : s.token === "fuera" ? { motivo: "No eres del servidor" } : null),
+    identificar: async (s) =>
+      s.token === "bueno"
+        ? { id: PAPU, nombre: "Papu", avatar: "a.png" }
+        : s.token === "fuera"
+          ? { motivo: "No eres del servidor" }
+          : s.token === "visita"
+            ? { motivo: "No eres del servidor", usuario: { id: VISITA, nombre: "Visita", avatar: "v.png" } }
+            : null,
     asset: async (ruta) => (pedidas.push(ruta), new Response("img", { headers: { "content-type": "image/webp" } })),
   });
   const pedir = async (ruta: string, cuerpo?: unknown, sesion = "") => {
@@ -76,13 +87,28 @@ describe("celular: entrada", () => {
     const s = await entrar();
     let i = await json<Inicio>(await pedir("inicio", undefined, s));
     expect(i.prefs).toEqual({ tema: "neru", iconos: "tema" });
-    expect(i.perfil).toEqual({ shaulitas: null, tarjeta: null });
+    expect(i.perfil).toEqual({ shaulitas: null, tarjeta: null, dibujo: null });
     expect(i.opciones.vocaloidle).toHaveLength(personajes.length);
     await pedir("prefs", { tema: "miku", iconos: "orig" }, s);
     await pedir("prefs", { tema: "nada" }, s);
     i = await json<Inicio>(await pedir("inicio", undefined, s));
     expect(i.prefs).toEqual({ tema: "miku", iconos: "orig" });
     expect(db.prepare("SELECT pedido_at > actualizado_at AS p FROM celular_perfiles").get()).toEqual({ p: 1 });
+  });
+
+  it("entrega el PNG de respaldo y los datos para dibujar la tarjeta en el teléfono", async () => {
+    const { pedir, entrar, db } = montar();
+    const s = await entrar();
+    await pedir("inicio", undefined, s);
+    const papu = (db.prepare("SELECT papu_id FROM celular_perfiles").get() as { papu_id: string }).papu_id;
+    const dibujo = { datos: { card: { level: 7 }, avatar: null, fondo: null, fundador: null, tituloPropio: null }, equipado: { fondo: "f1", insignias: [], lado: "izquierda" }, maxInsignias: 3 };
+    db.prepare("UPDATE celular_perfiles SET shaulitas = 5, tarjeta = 'data:image/png;base64,AA==' WHERE papu_id = ?").run(papu);
+    db.prepare("INSERT INTO celular_dibujos (papu_id, datos) VALUES (?, ?)").run(papu, JSON.stringify(dibujo));
+    const i = await json<Inicio>(await pedir("inicio", undefined, s));
+    expect(i.perfil).toEqual({ shaulitas: 5, tarjeta: "data:image/png;base64,AA==", dibujo });
+    // Datos dañados: solo el PNG.
+    db.prepare("UPDATE celular_dibujos SET datos = '{roto' WHERE papu_id = ?").run(papu);
+    expect((await json<Inicio>(await pedir("inicio", undefined, s))).perfil.dibujo).toBeNull();
   });
 });
 
@@ -146,7 +172,8 @@ describe("celular: puente de Neru", () => {
       return [] as T[];
     };
     const puente = new PuenteCelular({ query, trivia: { dailyGameXp: (id, a) => (dados.push([id, a]), { xp: 40 * a, change: null }) }, now: () => T0 + 5000 });
-    puente.perfil = async () => ({ shaulitas: 1234, tarjeta: Buffer.from("png") });
+    const dibujo = { datos: { card: { level: 3 } }, equipado: { insignias: [], lado: "derecha" }, maxInsignias: 4 };
+    puente.perfil = async () => ({ shaulitas: 1234, tarjeta: Buffer.from("png"), dibujo });
     expect(await puente.sync()).toEqual({ premios: 1, perfiles: 1 });
     expect(await puente.sync()).toEqual({ premios: 0, perfiles: 0 });
     expect(dados).toEqual([[PAPU, 3]]);
@@ -154,6 +181,7 @@ describe("celular: puente de Neru", () => {
     const i = await json<Inicio>(await pedir("inicio", undefined, s));
     expect(i.perfil.shaulitas).toBe(1234);
     expect(i.perfil.tarjeta).toBe(`data:image/png;base64,${Buffer.from("png").toString("base64")}`);
+    expect(i.perfil.dibujo).toEqual(dibujo);
   });
 });
 
@@ -171,14 +199,14 @@ describe("celular: pedidos a Neru y Mi tarjeta", () => {
     const db = memDb();
     const coins = new CoinService({ db, settings: loadCoinSettings(), catalog: cat, timeZone: "America/Santiago", now: () => T0 });
     const store = new LevelStore(db);
+    const abiertos: string[] = [];
     const apps = new AppsCelular({
       coins,
       store,
-      cardData: async () => ({ name: "Papu", avatar: null, level: 5, max: 99, prestige: 0, into: 1, needed: 10, tier: 1, rankName: "Demo", position: 1, quota: null, frase: null, accent: "#3355AA", background: null, multiplier: 1 }),
-      founder: () => null,
+      // Plan del 10 dic. 2026: Mi tarjeta abre el editor web; el celular solo pide la sesión.
+      editorTarjeta: async (userId) => (abiertos.push(userId), "https://web.test/tarjeta/?t=TOKENdeprueba1234567890"),
     });
     const borde = cat.find((o) => o.tipo === "borde" && o.origen === "arte")!;
-    const ajeno = cat.find((o) => o.tipo === "fondo")!;
     coins.grant(PAPU, borde.id, "prueba");
 
     const query = async <T>(q: string, ...args: unknown[]) => {
@@ -192,26 +220,17 @@ describe("celular: pedidos a Neru y Mi tarjeta", () => {
     const leer = async (id: number) => json<{ estado: string; resultado: Record<string, unknown> }>(await pedir(`pedido/${id}`, undefined, s));
 
     expect((await pedir("pedido", { app: "hackear", accion: "x" }, s)).status).toBe(400);
-    const e1 = await nuevo({ app: "tarjeta", accion: "estado" });
+    const e1 = await nuevo({ app: "tarjeta", accion: "abrir" });
     expect((await leer(e1)).estado).toBe("pendiente");
     expect(await neru()).toBe(1);
     const r1 = await leer(e1);
-    expect(r1.estado).toBe("listo");
-    expect((r1.resultado.objetos as { id: string }[]).map((o) => o.id)).toEqual([borde.id]);
-    expect(String(r1.resultado.imagen).length).toBeGreaterThan(1000);
+    expect(r1).toMatchObject({ estado: "listo", resultado: { token: "TOKENdeprueba1234567890" } });
+    expect(abiertos).toEqual([PAPU]);
 
-    const vacio = { fondo: null, borde: null, barra: null, nombre: null, aro: null, titulo: null, insignias: [], lado: "izquierda" };
-    const g = await nuevo({ app: "tarjeta", accion: "guardar", datos: { eleccion: { ...vacio, borde: borde.id, fondo: ajeno.id, lado: "derecha" } } });
-    await neru();
-    expect(String((await leer(g)).resultado.mensaje)).toMatch(/Guardado.*no se pusieron/);
-    expect(coins.equipped(PAPU).get("borde")?.id).toBe(borde.id);
-    expect(coins.equipped(PAPU).get("fondo")).toBeUndefined();
-    expect(store.get(PAPU).card.lado).toBe("derecha");
-
-    const malo = await nuevo({ app: "tarjeta", accion: "guardar", datos: { eleccion: { borde: "<script>" } } });
+    const viejo = await nuevo({ app: "tarjeta", accion: "guardar", datos: { eleccion: { borde: "<script>" } } });
     const otra = await nuevo({ app: "tienda", accion: "estado" });
     await neru();
-    expect(await leer(malo)).toMatchObject({ estado: "error", resultado: { mensaje: expect.stringMatching(/No entendí/) } });
+    expect(await leer(viejo)).toMatchObject({ estado: "error", resultado: { mensaje: expect.stringMatching(/Actualiza el celular/) } });
     expect(await leer(otra)).toMatchObject({ estado: "error", resultado: { mensaje: expect.stringMatching(/cerrada/) } });
 
     // Otro Papu no ve el pedido.
@@ -222,8 +241,8 @@ describe("celular: pedidos a Neru y Mi tarjeta", () => {
   it("no deja apilar pedidos ni abrir salas ajenas a la trivia del celular", async () => {
     const { pedir, entrar } = montar();
     const s = await entrar();
-    for (let k = 0; k < 4; k++) expect((await pedir("pedido", { app: "tarjeta", accion: "estado" }, s)).status).toBe(200);
-    expect((await pedir("pedido", { app: "tarjeta", accion: "estado" }, s)).status).toBe(429);
+    for (let k = 0; k < 4; k++) expect((await pedir("pedido", { app: "tarjeta", accion: "abrir" }, s)).status).toBe(200);
+    expect((await pedir("pedido", { app: "tarjeta", accion: "abrir" }, s)).status).toBe(429);
     expect((await pedir("trivia/sala?instancia=actividad-123")).status).toBe(400);
     expect((await pedir("trivia/media/../../secreto.json")).status).not.toBe(200);
     expect((await pedir("trivia/media/x.json")).status).toBe(401);
@@ -241,10 +260,6 @@ describe("celular: apps que piden a Neru (enrutado y validaciones)", () => {
     const a = new AppsCelular({
       coins: null,
       store: new LevelStore(memDb()),
-      cardData: async () => {
-        throw new Error("no");
-      },
-      founder: () => null,
       mercado: {
         celularEstado: () => ({ abierto: true }),
         celularComprar: async (u, id) => (llamadas.push(["comprar", u, id]), "Trato hecho"),
@@ -343,5 +358,133 @@ describe("celular: ajedrez (18 nov. 2026)", () => {
     expect(visto.enVivo.map((x) => x.id)).toEqual([reto.id]);
     expect((await pedir(`ajedrez/partida?id=${reto.id}`, undefined, "sesion-del-miron-123456789")).status).toBe(200);
     expect((await pedir("ajedrez/jugar", { id: reto.id, jugada: "e7e5" }, "sesion-del-miron-123456789")).status).toBe(400);
+  });
+});
+
+describe("celular: pre-sets de Mi tarjeta (9 dic. 2026)", () => {
+  it("son los mismos que en la web (por Papu) y piden sesión", async () => {
+    let t = T0;
+    const { pedir, entrar, sql } = montar(() => t);
+    expect((await pedir("presets")).status).toBe(401);
+    const s = await entrar();
+    expect(await json<{ presets: unknown[] }>(await pedir("presets", undefined, s))).toEqual({ presets: [null, null, null] });
+    const e = { fondo: null, borde: "algo", barra: null, nombre: null, aro: null, titulo: null, insignias: ["a"], lado: "izquierda" };
+    const r = await pedir("presets", { accion: "guardar", ranura: 3, eleccion: e }, s);
+    expect(r.status).toBe(200);
+    expect((await json<{ presets: ({ eleccion: unknown } | null)[] }>(r)).presets[2]?.eleccion).toEqual(e);
+    // La web lo ve igual (misma tabla, mismo Papu).
+    const { listarPresets } = await import("../worker/src/tarjeta/presets");
+    expect((await listarPresets(sql, PAPU))[2]?.eleccion).toEqual(e);
+    t += 1000;
+    expect((await pedir("presets", { accion: "borrar", ranura: 3 }, s)).status).toBe(200);
+    expect(await listarPresets(sql, PAPU)).toEqual([null, null, null]);
+  });
+});
+
+describe("celular fuera de Papus (app de Teto en la cuenta, 10 dic. 2026)", () => {
+  const entrarEn = async (pedir: (r: string, c?: unknown, s?: string) => Promise<Response>, token: string, guildId: string | null) =>
+    ((await (await pedir("entrar", { token, guildId, enDiscord: true })).json()) as { sesion: string }).sesion;
+
+  it("config da las dos apps y el token usa el secreto de la que abrió el celular", async () => {
+    const usados: string[] = [];
+    const db = new DatabaseSync(":memory:");
+    db.exec(readFileSync(path.join(ROOT, "worker/schema.sql"), "utf8"));
+    const cel = new Celular({
+      sql: sqliteSql(db),
+      datos,
+      clientId: "1",
+      clientSecret: "s",
+      otrasApps: [{ clientId: "2", clientSecret: "t" }],
+      identificar: async () => null,
+      fetchFn: (async (_u: unknown, init?: RequestInit) => {
+        usados.push(String(init?.body));
+        return new Response(JSON.stringify({ access_token: "x" }));
+      }) as typeof fetch,
+    });
+    const r = await cel.handle(new Request("https://w.test/celular/api/config"));
+    expect(await r!.json()).toMatchObject({ clientId: "1", clientIds: ["1", "2"] });
+    const tok = (cliente?: string) => cel.handle(new Request("https://w.test/celular/api/token", { method: "POST", body: JSON.stringify({ code: "c", clientId: cliente }) }));
+    expect((await tok("2"))!.status).toBe(200);
+    expect(usados[0]).toContain("client_id=2");
+    expect(usados[0]).toContain("client_secret=t");
+    expect((await tok())!.status).toBe(200);
+    expect(usados[1]).toContain("client_id=1");
+    expect((await tok("3"))!.status).toBe(503);
+  });
+
+  it("dentro de Papus (o con un celular viejo sin guildId) nada cambia y no escribe contexto", async () => {
+    const { pedir, entrar, db } = montar();
+    const s1 = await entrar();
+    const s2 = await entrarEn(pedir, "bueno", PAPUS);
+    for (const s of [s1, s2]) {
+      const i = await json<Inicio>(await pedir("inicio", undefined, s));
+      expect(i.contexto).toEqual({ afuera: false, invitado: false, invitacion: null, instalar: null });
+    }
+    expect(db.prepare("SELECT COUNT(*) AS n FROM celular_contexto").get()).toEqual({ n: 0 });
+  });
+
+  it("afuera: candado en la economía, sin apuestas, y el premio queda marcado para la XP ×0,5", async () => {
+    const { pedir, db } = montar();
+    for (const guild of ["700000000000000007", null]) {
+      const s = await entrarEn(pedir, "bueno", guild);
+      const i = await json<Inicio>(await pedir("inicio", undefined, s));
+      expect(i.contexto).toMatchObject({ afuera: true, invitado: false });
+      for (const app of ["tienda", "mochila", "mercado", "donar", "comercio", "ruleta", "roles"]) {
+        const r = await pedir("pedido", { app, accion: "estado" }, s);
+        expect(r.status).toBe(403);
+        expect(await json<{ candado: boolean }>(r)).toMatchObject({ candado: true });
+      }
+      expect((await pedir("roles", undefined, s)).status).toBe(403);
+      expect((await pedir("pedido", { app: "tarjeta", accion: "abrir" }, s)).status).toBe(200);
+      expect((await pedir("memorize/retar", { rival: { id: "234567890123456789", nombre: "Otro" }, tamano: "f16", apuesta: 50 }, s)).status).toBe(400);
+    }
+    const s = await entrarEn(pedir, "bueno", "700000000000000007");
+    const ids = personajes.filter(completo).map((p) => p.id);
+    const n = (await json<EstadoVocaloidle>(await pedir("vocaloidle", undefined, s))).numero;
+    await pedir("vocaloidle", { personaje: elegidoDelDia(ids, n, "papus-vocaloidle-v1") }, s);
+    const premio = db.prepare("SELECT id FROM celular_premios").get() as { id: number };
+    expect(db.prepare("SELECT premio_id FROM celular_premios_afuera").all()).toEqual([{ premio_id: premio.id }]);
+  });
+
+  it("el puente da la XP de afuera con el factor y se salta a los invitados", async () => {
+    const { sql } = montar();
+    await sql.run("INSERT INTO celular_premios (papu_id, juego, dia, intentos, aciertos, creado_at) VALUES (?, 'vocaloidle', 'd', 1, 3, ?)", PAPU, T0);
+    await sql.run("INSERT INTO celular_premios (papu_id, juego, dia, intentos, aciertos, creado_at) VALUES (?, 'silueta', 'd', 1, 2, ?)", PAPU, T0);
+    await sql.run("INSERT INTO celular_premios (papu_id, juego, dia, intentos, aciertos, creado_at) VALUES (?, 'silueta', 'd', 1, 2, ?)", `invitado-${VISITA}`, T0);
+    // Recién creado (hace menos de 3 s): todavía no se toma.
+    await sql.run("INSERT INTO celular_premios (papu_id, juego, dia, intentos, aciertos, creado_at) VALUES (?, 'memorize', 'd', 1, 1, ?)", PAPU, T0 + 4000);
+    await sql.run("INSERT INTO celular_premios_afuera (premio_id) VALUES (2)");
+    const dados: [string, number, boolean][] = [];
+    const query = async <T>(q: string, ...args: unknown[]) => {
+      if (/^\s*(SELECT|UPDATE[\s\S]*RETURNING)/i.test(q)) return sql.all<T>(q, ...args);
+      await sql.run(q, ...args);
+      return [] as T[];
+    };
+    const puente = new PuenteCelular({ query, trivia: { dailyGameXp: (id, a, _t, afuera) => (dados.push([id, a, !!afuera]), { xp: 10, change: null }) }, now: () => T0 + 5000 });
+    puente.perfil = async () => null;
+    expect((await puente.sync()).premios).toBe(3);
+    expect(dados).toEqual([
+      [PAPU, 3, false],
+      [PAPU, 2, true],
+    ]);
+  });
+
+  it("invitado: entra sin ser de Papus, ve la invitación y solo juega (sin pedidos, retos ni perfil)", async () => {
+    const { pedir, db, sql } = montar();
+    expect((await pedir("entrar", { token: "fuera" })).status).toBe(403);
+    await sql.run("INSERT INTO papus_config (clave, valor) VALUES ('invitacion', 'https://discord.gg/papus'), ('instalar', 'https://discord.com/oauth2/authorize?client_id=2')");
+    const s = await entrarEn(pedir, "visita", "700000000000000007");
+    const i = await json<Inicio>(await pedir("inicio", undefined, s));
+    expect(i.papu.id).toBe(`invitado-${VISITA}`);
+    expect(i.contexto).toEqual({ afuera: true, invitado: true, invitacion: "https://discord.gg/papus", instalar: "https://discord.com/oauth2/authorize?client_id=2" });
+    expect((await pedir("pedido", { app: "tarjeta", accion: "abrir" }, s)).status).toBe(403);
+    expect((await pedir("pedido", { app: "logros", accion: "estado" }, s)).status).toBe(403);
+    expect((await pedir("presets", undefined, s)).status).toBe(403);
+    expect((await pedir("ajedrez/retar", { rival: { id: PAPU, nombre: "Papu" }, apuesta: 0 }, s)).status).toBe(403);
+    expect((await pedir("vocaloidle", undefined, s)).status).toBe(200);
+    // El tema no se guarda.
+    await pedir("prefs", { tema: "miku" }, s);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM celular_prefs").get()).toEqual({ n: 0 });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM celular_perfiles").get()).toEqual({ n: 0 });
   });
 });

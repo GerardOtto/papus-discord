@@ -388,6 +388,73 @@ function corazonFan(color: string): Buffer {
   return c.toBuffer("image/png");
 }
 
+/** Insignia «Mod del servidor» (8 dic. 2026): escudo rojo del rol 🛡️ Mod con «MOD», brillo y borde blanco (128 px). */
+function escudoMod(): Buffer {
+  const N = 128, c = createCanvas(N, N), ctx = c.getContext("2d");
+  const cx = N / 2;
+  const escudo = (inset: number) => {
+    const top = 10 + inset, w = 50 - inset, hombro = 30 + inset * 0.4, punta = 120 - inset * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, top);
+    ctx.quadraticCurveTo(cx + w * 0.55, top + 10, cx + w, top + 6);
+    ctx.lineTo(cx + w, hombro + 24);
+    ctx.quadraticCurveTo(cx + w - 4, punta - 30, cx, punta);
+    ctx.quadraticCurveTo(cx - w + 4, punta - 30, cx - w, hombro + 24);
+    ctx.lineTo(cx - w, top + 6);
+    ctx.quadraticCurveTo(cx - w * 0.55, top + 10, cx, top);
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 3;
+  escudo(0);
+  const g = ctx.createLinearGradient(0, 10, 0, 120);
+  g.addColorStop(0, "#FF6B70");
+  g.addColorStop(0.55, "#E5484D");
+  g.addColorStop(1, "#9E2227");
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.restore();
+  escudo(0);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(255,255,255,0.92)";
+  ctx.stroke();
+  // Filete interior dorado.
+  escudo(8);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,214,120,0.85)";
+  ctx.stroke();
+  // Brillo arriba a la izquierda.
+  ctx.save();
+  escudo(0);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.ellipse(cx - 20, 30, 18, 9, -0.5, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.fill();
+  ctx.restore();
+  // «MOD» en blanco con borde oscuro, centrado por su dibujo real (sin salirse del escudo).
+  let size = 34;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  for (; size > 16; size -= 1) {
+    ctx.font = `900 ${size}px "Bahnschrift", "Segoe UI", ${FONT}`;
+    const m = ctx.measureText("MOD");
+    if (m.actualBoundingBoxRight + m.actualBoundingBoxLeft <= 70) break;
+  }
+  const m = ctx.measureText("MOD");
+  const tx = cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 + m.actualBoundingBoxLeft;
+  const ty = 60 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "rgba(60,8,12,0.8)";
+  ctx.strokeText("MOD", tx, ty);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText("MOD", tx, ty);
+  return c.toBuffer("image/png");
+}
+
 /** Insignia del cumpleaños (config/cumpleanos.json; 18 nov. 2026): pastel de dos pisos con velas encendidas (128 px). */
 function pastelCumple(): Buffer {
   const N = 128, c = createCanvas(N, N), ctx = c.getContext("2d");
@@ -596,6 +663,10 @@ for (const o of loadCatalog()) {
     if (!color) throw new Error(`${o.id}: falta el color`);
     mkdirSync(path.dirname(path.join(COLECCION_DIR, o.imagen)), { recursive: true });
     writeFileSync(path.join(COLECCION_DIR, o.imagen), anilloBoda(color));
+  }
+  if (o.id === "insignia-mod" && o.imagen) {
+    mkdirSync(path.dirname(path.join(COLECCION_DIR, o.imagen)), { recursive: true });
+    writeFileSync(path.join(COLECCION_DIR, o.imagen), escudoMod());
   }
   if (o.id === "insignia-cumpleanos" && o.imagen) {
     mkdirSync(path.dirname(path.join(COLECCION_DIR, o.imagen)), { recursive: true });

@@ -109,6 +109,7 @@ button.azul { background: var(--azul); box-shadow: 0 4px 0 #1f4bb0; }
 .disco::after { content: "🎧"; font-size: 34px; width: 48px; height: 48px; border-radius: 50%; background: var(--contorno); display: grid; place-items: center; animation: gira 3s linear infinite reverse; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .opciones { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.credito { margin: -8px 0 12px; text-align: center; font-size: 14px; opacity: 0.75; }
 @media (max-width: 560px) { .opciones { grid-template-columns: 1fr; } .pregunta { font-size: 22px; } }
 .opcion { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 60px; padding: 10px 12px; background: var(--tarjeta); border: 3px solid transparent; border-radius: var(--radio); font: 600 16px "Inter", sans-serif; }
 .opcion .letra { flex: none; width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font: 700 20px var(--titulo); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); }

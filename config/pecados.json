@@ -15,7 +15,7 @@
     { "id": "gula", "personaje": "Banica Conchita", "nombre": "Gula", "emoji": "🍰", "anfitrion": "meiko", "inicio": "2026-12-03", "fin": "2026-12-09", "titulo": "El Demonio de la Gula", "avatar": "assets/bots/pecados/meiko_avatar.png", "banner": "assets/bots/pecados/meiko_banner.png", "meta": "Come más que nadie: cada consumible de comida del mercado negro que uses suma 1 (Atún, Baguette, Helado, Doble helado, Zanahoria, Sake, la Berenjena del Seguro de Gakupo y la Naranja y plátano de Rin y Len). Vale usar los que juntaste antes." },
     { "id": "ira", "personaje": "Nemesis Sudou", "nombre": "Ira", "emoji": "🔥", "anfitrion": "gumi", "inicio": "2026-12-10", "fin": "2026-12-16", "titulo": "El Demonio de la Ira", "avatar": "assets/bots/pecados/gumi_avatar.png", "banner": "assets/bots/pecados/gumi_banner.png", "meta": "Gana duelos 1vs1: Némesis (ruleta, cachipún, soborno a ciegas y duelo de trivia, también los retos de los Vocaloids) y retos de ajedrez entre Papus. Cada victoria suma 1, hasta 3 contra el mismo rival por día. Acertar una pelea suma 0,5 (hasta 5 al día)." },
     { "id": "lujuria", "personaje": "el duque Venomania", "nombre": "Lujuria", "emoji": "💍", "anfitrion": "gakupo", "inicio": "2026-12-17", "fin": "2026-12-23", "titulo": "El Demonio de la Lujuria", "avatar": "assets/bots/pecados/gakupo_avatar.png", "banner": "assets/bots/pecados/gakupo_banner.png", "meta": "Gana más bodas que nadie, con las Vocaloids o con Mango." },
-    { "id": "envidia", "personaje": "Kayo Sudou", "nombre": "Envidia", "emoji": "💚", "anfitrion": "luka", "inicio": "2026-12-24", "fin": "2026-12-30", "titulo": "El Demonio de la Envidia", "avatar": "assets/bots/pecados/luka_avatar.png", "banner": "assets/bots/pecados/luka_banner.png", "meta": "Consigue más objetos que nunca habías tenido: de sobres, la tienda, intercambios, ofertas de los Vocaloids o la membresía. Recuperar uno que ya tuviste no cuenta." },
+    { "id": "envidia", "personaje": "Kayo Sudou", "nombre": "Envidia", "emoji": "💚", "anfitrion": "luka", "inicio": "2026-12-24", "fin": "2026-12-30", "titulo": "El Demonio de la Envidia", "avatar": "assets/bots/pecados/luka_avatar.png", "banner": "assets/bots/pecados/luka_banner.png", "meta": "Consigue más objetos que nadie desde el 24 de diciembre: de sobres, la tienda, intercambios, ofertas de los Vocaloids o la membresía. Vale aunque ya lo hubieras tenido antes; cada objeto suma una sola vez, y de intercambios con otros Papus suman hasta 5 al día.", "topeIntercambiosDia": 5 },
     { "id": "pereza", "personaje": "Margarita Blankenheim", "nombre": "Pereza", "emoji": "😴", "anfitrion": "miku", "inicio": "2026-12-31", "fin": "2027-01-06", "titulo": "El Demonio de la Pereza", "avatar": "assets/bots/pecados/miku_avatar.png", "banner": "assets/bots/pecados/miku_banner.png" }
   ],
   "avaricia": {
@@ -60,5 +60,6 @@
     ],
     "top": { "hasta": 10, "monedas": 100 }
   },
-  "top": 5
+  "top": 5,
+  "marcadorTambien": { "$comment": "GyroP, 9 dic. 2026: el marcador también en #general, resumido, cada 2 actualizaciones.", "canal": "general", "cada": 2 }
 }

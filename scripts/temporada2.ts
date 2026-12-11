@@ -6,6 +6,12 @@
 // Uso: npm run temporada2                       -> capas de todos los fondos
 //      npm run temporada2 -- --muestras <dir>   -> además, una tarjeta GIF de muestra por fondo y una hoja con todos
 //      npm run temporada2 -- <id>…              -> solo esos
+//      npm run temporada2 -- --utau             -> la propuesta de los modelos UTAU (FONDOS_UTAU)
+//      npm run temporada2 -- --t3 [--muestras docs/propuestas/t3/muestras] -> la próxima temporada (FONDOS_T3, marcos F2nd)
+//      npm run temporada2 -- --verano [--muestras docs/propuestas/t3/muestras] -> temporada de verano (FONDOS_VERANO)
+//      npm run temporada2 -- --t3|--verano --insignias -> insignias dibujadas y títulos en docs/propuestas/t3 (insignias/, titulos/)
+//      npm run temporada2 -- --t3|--verano --arte --muestras docs/propuestas/t3/arte -> bordes, barras, aros y nombres
+//      (toda la propuesta, T3 y verano, queda en una sola página: docs/propuestas/t3/index.html)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createCanvas, loadImage, type Image, type SKRSContext2D } from "@napi-rs/canvas";
@@ -22,7 +28,10 @@ import { AROS, BARRAS, BORDES, NOMBRES } from "../src/coins/arte";
 import type { CardEquip } from "../src/levels/card";
 import { INSIGNIAS_T2 } from "../src/coins/arte-t2-extra";
 import { spawnSync } from "node:child_process";
-import { ARTE_T2, FONDOS_NOVIOS, FONDOS_PV, FONDOS_T2, INSIGNIAS_DIBUJADAS_T2, PVS, TEXTOS_T2, type ArteT2, type FondoPV, type FondoT2 } from "./temporada2-catalogo";
+import { ARTE_T3, FONDO_INSIGNIAS_T3, FONDOS_T3, FONDOS_VERANO, INSIGNIAS_DIBUJADAS_T3, TITULOS_T3, type ArteT3 } from "./temporada3-catalogo";
+import { INSIGNIAS_T3 } from "../src/coins/arte-t3-insignias";
+import { RAREZA_COLOR } from "../src/coins/rules";
+import { ARTE_T2, FONDOS_NOVIOS, FONDOS_PV, FONDOS_T2, FONDOS_UTAU, INSIGNIAS_DIBUJADAS_T2, PVS, TEXTOS_T2, type ArteT2, type FondoPV, type FondoT2 } from "./temporada2-catalogo";
 
 function fuente(ref: string): string {
   const [origen, resto] = ref.split(":") as [string, string];
@@ -31,6 +40,8 @@ function fuente(ref: string): string {
   if (origen === "modelo") return path.join(ROOT, "assets/coleccion/renders", `${quien}_${reaccion}.png`);
   if (origen === "novios") return path.join(ROOT, "assets/bodas/novios", quien, `${reaccion}.png`);
   if (origen === "motor") return path.join(ENGINE, "assets/characters", quien, `${reaccion}.png`);
+  // Marcos normalizados de los renders F2nd (scripts/normalizar_f2nd.py): misma cara, misma altura (11 dic. 2026).
+  if (origen === "f2nd") return path.join(ROOT, "assets/coleccion/f2nd", `${quien}_${reaccion}.png`);
   throw new Error(`Origen desconocido: ${ref}`);
 }
 
@@ -40,6 +51,7 @@ interface Pj {
   sy: number;
   sw: number;
   sh: number;
+  marco?: boolean;
 }
 
 /** Render recortado a su contorno real (los PNG traen mucho aire transparente). */
@@ -47,6 +59,8 @@ async function cargar(ref: string): Promise<Pj> {
   const file = fuente(ref);
   if (!existsSync(file)) throw new Error(`Falta el render ${ref} (${file})`);
   const img = await loadImage(readFileSync(file));
+  // Un marco F2nd se dibuja entero: recortarlo a la silueta deshace la normalización.
+  if (ref.startsWith("f2nd:")) return { img, sx: 0, sy: 0, sw: img.width, sh: img.height, marco: true };
   const s = 256 / Math.max(img.width, img.height);
   const w = Math.round(img.width * s), h = Math.round(img.height * s);
   const c = createCanvas(w, h);
@@ -92,6 +106,14 @@ async function capa(f: FondoT2): Promise<Buffer> {
     const aj = f.ajustes?.[i] ?? {};
     const zona = (f.zona ?? [zone0, zone1]) as [number, number];
     const cx = (n === 1 ? zona[0] + (zona[1] - zona[0]) * 0.55 : zona[0] + ((slotOf(i) + 0.5) * (zona[1] - zona[0])) / n) + (aj.dx ?? 0);
+    // Marcos F2nd: todos del mismo tamaño y a la misma altura (las caras quedan parejas); los demás, el de adelante
+    // un poco más grande.
+    if (p.marco) {
+      // El marco lleva la cara al 28,2 % de su alto: se deja a 122 px de la capa, cortado a la cintura.
+      const hm = (n === 1 ? 560 : n === 2 ? 500 : n === 3 ? 430 : 380) * (aj.escala ?? 1);
+      dibujar(ctx, p, cx, 122 - hm * 0.282 + (aj.dy ?? 0), hm, aj.espejo);
+      continue;
+    }
     const h = (n === 1 ? 430 : n === 2 ? 400 : 340) * (i === 0 ? 1 : 0.92) * (aj.escala ?? 1);
     dibujar(ctx, p, cx, (n === 1 ? 24 : 34) + (i === 0 ? 0 : 10) + (aj.dy ?? 0), h, aj.espejo);
   }
@@ -147,8 +169,91 @@ async function main() {
   const ids = args.filter((a, k) => !a.startsWith("--") && !(i >= 0 && k === i + 1));
   // --novios: las tarjetas de novios (renovación de votos), en assets/coleccion/fondos/novios.
   const novios = args.includes("--novios");
-  const base = novios ? FONDOS_NOVIOS : FONDOS_T2;
-  const OUT = novios ? path.join(ROOT, "assets/coleccion/fondos/novios") : OUT_T2;
+  // --utau: la propuesta de los modelos UTAU (11 dic. 2026), también en assets/coleccion/fondos/t2.
+  const utau = args.includes("--utau");
+  // --t3: la propuesta de la próxima temporada (11 dic. 2026, marcos F2nd normalizados), en assets/coleccion/fondos/t3.
+  const t3 = args.includes("--t3");
+  // --verano: la temporada de verano (11 dic. 2026, trajes de baño de Project DIVA), en assets/coleccion/fondos/verano.
+  const verano = args.includes("--verano");
+  const base = novios ? FONDOS_NOVIOS : verano ? FONDOS_VERANO : t3 ? FONDOS_T3 : utau ? FONDOS_UTAU : FONDOS_T2;
+  const OUT = novios ? path.join(ROOT, "assets/coleccion/fondos/novios")
+    : verano ? path.join(ROOT, "assets/coleccion/fondos/verano") : t3 ? path.join(ROOT, "assets/coleccion/fondos/t3") : OUT_T2;
+  // --insignias (con --t3 o --verano): insignias dibujadas (PNG de 128×128 y tarjetas con 3) y una tarjeta por título.
+  if (args.includes("--insignias") && (t3 || verano)) {
+    const tm = verano ? "verano" : "t3";
+    const dirIns = path.join(PROPUESTA_T3, "insignias"), dirTit = path.join(PROPUESTA_T3, "titulos");
+    mkdirSync(dirIns, { recursive: true });
+    mkdirSync(dirTit, { recursive: true });
+    const fondoDe = async (id: string) => {
+      const f = base.find((x) => x.id === id);
+      if (!f) throw new Error(`No existe la tarjeta ${id}`);
+      const foto = path.join(OUT, "fotos", `${f.id}.jpg`);
+      return escena(f.efecto, await loadImage(readFileSync(path.join(OUT, `${f.id}.png`))), f.colores, existsSync(foto) ? await loadImage(readFileSync(foto)) : null);
+    };
+    const tarjeta = (frase: string | null, equip: CardEquip) => renderCardAny(
+      {
+        name: "Papu de ejemplo", avatar: readFileSync(path.join(ROOT, "assets/bots/teto_avatar.png")), level: 52, max: 99, prestige: 0,
+        into: 1677, needed: 2619, tier: 4, rankName: "Álbum", position: 7, quota: { daily: 9, limit: 14, donated: 2, donatedCap: 5 }, frase,
+        accent: "#7A2B4A", background: null, multiplier: 1,
+      },
+      equip,
+    );
+    const imgs: Image[] = [];
+    const lista = INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm);
+    for (const ins of lista) {
+      const dibujo = INSIGNIAS_T3[ins.id];
+      if (!dibujo) throw new Error(`Falta el dibujo de ${ins.id}`);
+      const c = createCanvas(128, 128);
+      dibujo(c.getContext("2d"));
+      const png = c.toBuffer("image/png");
+      writeFileSync(path.join(dirIns, `${ins.id}.png`), png);
+      imgs.push(await loadImage(png));
+    }
+    for (let k = 0; k < imgs.length; k += 3) {
+      const fondos = FONDO_INSIGNIAS_T3[tm];
+      const r = await tarjeta(`Insignias: ${lista.slice(k, k + 3).map((x) => x.nombre).join(", ")}`, { fondo: await fondoDe(fondos[(k / 3) % fondos.length]!), animado: true, insignias: imgs.slice(k, k + 3) });
+      writeFileSync(path.join(dirIns, `tarjeta-${tm}-${k / 3 + 1}.gif`), r.data);
+    }
+    console.log(`ok ${imgs.length} insignias de ${tm}`);
+    for (const x of TITULOS_T3.filter((y) => y.temporada === tm)) {
+      const color = x.rareza === "mitica" ? "rainbow" : RAREZA_COLOR[x.rareza];
+      const r = await tarjeta(null, { fondo: await fondoDe(x.fondo), animado: true, titulo: { texto: x.valor, color } });
+      writeFileSync(path.join(dirTit, `${x.id}.gif`), r.data);
+    }
+    console.log(`ok títulos de ${tm}`);
+    writeFileSync(path.join(PROPUESTA_T3, "index.html"), galeriaPropuestaT3());
+    return;
+  }
+  // --arte (con --t3 o --verano): bordes y barras de XP de esa temporada, cada uno sobre una tarjeta de su temática.
+  if (args.includes("--arte") && (t3 || verano)) {
+    if (!muestras) throw new Error("--arte necesita --muestras <carpeta>");
+    mkdirSync(muestras, { recursive: true });
+    const arte = ARTE_T3.filter((a) => a.temporada === (verano ? "verano" : "t3") && (!ids.length || ids.includes(a.id)));
+    for (const a of arte) {
+      const f = base.find((x) => x.id === a.fondo);
+      if (!f) throw new Error(`${a.id}: no existe la tarjeta ${a.fondo}`);
+      const foto = path.join(OUT, "fotos", `${f.id}.jpg`);
+      const fondo = escena(f.efecto, await loadImage(readFileSync(path.join(OUT, `${f.id}.png`))), f.colores, existsSync(foto) ? await loadImage(readFileSync(foto)) : null);
+      const equip: CardEquip = { fondo, animado: true };
+      if (a.tipo === "borde") equip.borde = BORDES[a.id];
+      if (a.tipo === "barra") equip.barra = BARRAS[a.id];
+      if (a.tipo === "aro") equip.aro = AROS[a.id];
+      if (a.tipo === "nombre") equip.nombre = NOMBRES[a.id];
+      if (!equip.borde && !equip.barra && !equip.aro && !equip.nombre) throw new Error(`Falta el dibujo de ${a.id}`);
+      const r = await renderCardAny(
+        {
+          name: "Papu de ejemplo", avatar: readFileSync(path.join(ROOT, "assets/bots/teto_avatar.png")), level: 52, max: 99, prestige: 0,
+          into: 1677, needed: 2619, tier: 4, rankName: "Álbum", position: 7, quota: { daily: 9, limit: 14, donated: 2, donatedCap: 5 }, frase: a.nombre,
+          accent: "#7A2B4A", background: null, multiplier: 1,
+        },
+        equip,
+      );
+      writeFileSync(path.join(muestras, `arte-${a.id}.gif`), r.data);
+      console.log(`ok arte ${a.id} (${Math.round(r.data.length / 1024)} KB)`);
+    }
+    writeFileSync(path.join(PROPUESTA_T3, "index.html"), galeriaPropuestaT3());
+    return;
+  }
   const lista = ids.length ? base.filter((f) => ids.includes(f.id)) : base;
   mkdirSync(OUT, { recursive: true });
   if (muestras) mkdirSync(muestras, { recursive: true });
@@ -177,7 +282,9 @@ async function main() {
     } else console.log(`ok ${f.id} (${Math.round(png.length / 1024)} KB)`);
   }
   // Arte propio (bordes, barras, aros y nombres): una tarjeta de muestra por objeto, sobre el fondo de siempre.
-  if (muestras && !novios) {
+  if (muestras && (t3 || verano)) writeFileSync(path.join(PROPUESTA_T3, "index.html"), galeriaPropuestaT3());
+  else if (muestras && utau) writeFileSync(path.join(muestras, "index.html"), galeria(muestras, FONDOS_UTAU));
+  if (muestras && !novios && !utau && !t3 && !verano) {
     for (const a of ARTE_T2.filter((x) => !ids.length || ids.includes(x.id))) {
       const gif = await muestraArte(a);
       writeFileSync(path.join(muestras, `arte-${a.id}.${gif.gif ? "gif" : "png"}`), gif.data);
@@ -294,25 +401,96 @@ const RAREZA: Record<FondoT2["rareza"], [string, string]> = {
 };
 
 /** Página con todas las muestras (las que ya tienen GIF), por colección, para que GyroP las revise de una vez. */
-function galeria(dir: string): string {
+function galeria(dir: string, fondos: FondoT2[] = FONDOS_T2, titulo = "Temporada 2: fondos animados", conExtras = true): string {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  const grupos = [...new Set(FONDOS_T2.map((f) => f.grupo))];
-  const cuenta = (r: FondoT2["rareza"]) => FONDOS_T2.filter((f) => f.rareza === r).length;
+  const grupos = [...new Set(fondos.map((f) => f.grupo))];
+  const cuenta = (r: FondoT2["rareza"]) => fondos.filter((f) => f.rareza === r).length;
   const tarjeta = (f: FondoT2) => {
     const [nombre, color] = RAREZA[f.rareza];
     const img = existsSync(path.join(dir, `${f.id}.gif`)) ? `<img loading="lazy" src="${f.id}.gif" alt="${esc(f.nombre)}">` : `<div class="falta">Render en cola</div>`;
     const foto = f.foto ? `<p class="credito">📷 ${esc(f.foto.credito)}</p>` : "";
     return `<article>${img}<h3>${esc(f.nombre)} <span style="background:${color}">${nombre}</span></h3><p>${esc(f.descripcion)}</p><p class="meta">${esc(f.id)} · escena: ${esc(f.efecto)}</p>${foto}</article>`;
   };
-  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temporada 2: fondos animados</title>
+  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)}</title>
 <style>body{margin:0;padding:24px;background:#16131f;color:#ece9f5;font:16px/1.45 system-ui,sans-serif}h1{margin:0 0 4px}h2{margin:36px 0 12px;border-bottom:2px solid #39304f;padding-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}article{background:#211c30;border-radius:14px;padding:12px}img,.falta{width:100%;aspect-ratio:1000/340;border-radius:10px;display:block}
 .falta{display:grid;place-items:center;background:#2b2540;color:#9b93b5}h3{margin:10px 0 4px;font-size:17px}h3 span{font-size:12px;color:#16131f;border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:6px}
 p{margin:2px 0;color:#c9c3dc;font-size:14px}.ins{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px}figure{margin:0;width:118px;text-align:center;font-size:13px}figure img{width:96px;height:96px}figcaption span{font-size:11px;color:#16131f;border-radius:99px;padding:1px 7px}.meta,.credito{color:#8f88a8;font-size:12px}.resumen{color:#c9c3dc}</style>
-<h1>Temporada 2: fondos animados (propuesta)</h1>
-<p class="resumen">${FONDOS_T2.length} fondos: ${(Object.keys(RAREZA) as FondoT2["rareza"][]).map((r) => `${cuenta(r)} ${RAREZA[r][0].toLowerCase()}`).join(" · ")}. Rarezas y nombres son una propuesta: se cambian en scripts/temporada2-catalogo.ts.</p>
-${grupos.map((g) => `<h2>${esc(g)}</h2><div class="grid">${FONDOS_T2.filter((f) => f.grupo === g).map(tarjeta).join("")}</div>`).join("\n")}
-<h1 style="margin-top:48px">Fondos con arte de los PV (propuesta)</h1>
+<h1>${esc(titulo)} (propuesta)</h1>
+<p class="resumen">${fondos.length} fondos: ${(Object.keys(RAREZA) as FondoT2["rareza"][]).map((r) => `${cuenta(r)} ${RAREZA[r][0].toLowerCase()}`).join(" · ")}. Rarezas y nombres son una propuesta: se cambian en scripts/temporada2-catalogo.ts.</p>
+${grupos.map((g) => `<h2>${esc(g)}</h2><div class="grid">${fondos.filter((f) => f.grupo === g).map(tarjeta).join("")}</div>`).join("\n")}
+${conExtras ? extrasT2(dir, esc) : ""}
+</html>`;
+}
+
+/** Carpeta de la propuesta de la próxima temporada: fondos en muestras/ y arte en arte/ (T3 y verano juntos). */
+const PROPUESTA_T3 = path.join(ROOT, "docs/propuestas/t3");
+
+/** Toda la propuesta de la próxima temporada en una página: fondos de T3 y de verano, y su arte (bordes, barras, aros, nombres, insignias y títulos). */
+function galeriaPropuestaT3(): string {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const orden = Object.keys(RAREZA) as ArteT2["rareza"][];
+  const badge = (r: ArteT2["rareza"]) => `<span style="background:${RAREZA[r][1]}">${RAREZA[r][0]}</span>`;
+  const img = (rel: string, alt: string) =>
+    existsSync(path.join(PROPUESTA_T3, rel)) ? `<img loading="lazy" src="${rel}" alt="${esc(alt)}">` : `<div class="falta">Sin muestra</div>`;
+  const fondo = (f: FondoT2) => `<article>${img(`muestras/${f.id}.gif`, f.nombre)}<h3>${esc(f.nombre)} ${badge(f.rareza)}</h3><p>${esc(f.descripcion)}</p><p class="meta">${esc(f.id)} · escena: ${esc(f.efecto)}</p>${f.foto ? `<p class="meta">📷 ${esc(f.foto.credito)}</p>` : ""}</article>`;
+  const arte = (a: ArteT3) => {
+    const base = a.variante ? ARTE_T3.find((x) => x.id === a.variante)?.nombre ?? a.variante : "";
+    return `<article>${img(`arte/arte-${a.id}.gif`, a.nombre)}<h3>${esc(a.nombre)} ${badge(a.rareza)}</h3><p>${esc(a.descripcion)}</p><p class="meta">${esc(a.id)}${a.animado ? " · animado" : ""}${base ? ` · variante de «${esc(base)}»` : ""} · sobre «${esc(a.fondo)}»</p></article>`;
+  };
+  const porRareza = <T extends { rareza: ArteT2["rareza"] }>(l: T[]) => [...l].sort((a, b) => orden.indexOf(a.rareza) - orden.indexOf(b.rareza));
+  const insignias = (tm: "t3" | "verano") => {
+    const lista = INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm);
+    return `<h2 id="${tm}-insignias">Insignias (${lista.length}: ${cuenta(lista)})</h2>
+<p class="resumen">Dibujadas con código en 128×128, van junto al nombre (hasta 3). Abajo, cómo se ven en la tarjeta.</p>
+<div class="ins">${porRareza(lista).map((x) => `<figure><img src="insignias/${x.id}.png" alt=""><figcaption><b>${esc(x.nombre)}</b> ${badge(x.rareza)}<br>${esc(x.descripcion)}<br><span class="meta">${esc(x.id)}</span></figcaption></figure>`).join("")}</div>
+<div class="grid">${Array.from({ length: Math.ceil(lista.length / 3) }, (_, k) => `<article>${img(`insignias/tarjeta-${tm}-${k + 1}.gif`, "")}</article>`).join("")}</div>`;
+  };
+  const titulos = (tm: "t3" | "verano") => {
+    const lista = TITULOS_T3.filter((x) => x.temporada === tm);
+    return `<h2 id="${tm}-titulos">Títulos (${lista.length}: ${cuenta(lista)})</h2>
+<p class="resumen">Reemplazan la frase de la tarjeta, con el color de su rareza (los míticos, en arcoíris).</p>
+<div class="grid">${porRareza(lista).map((x) => `<article>${img(`titulos/${x.id}.gif`, x.valor)}<h3>«${esc(x.valor)}» ${badge(x.rareza)}</h3><p>${esc(x.descripcion)}</p><p class="meta">${esc(x.id)} · sobre «${esc(x.fondo)}»</p></article>`).join("")}</div>`;
+  };
+  const cuenta = (lista: { rareza: ArteT2["rareza"] }[]) => orden.map((r) => `${lista.filter((x) => x.rareza === r).length} ${RAREZA[r][0].toLowerCase()}`).join(" · ");
+  const temporadas = [
+    { id: "t3", titulo: "Senbonzakura, dúos y personajes nuevos", fondos: FONDOS_T3 },
+    { id: "verano", titulo: "Verano", fondos: FONDOS_VERANO },
+  ] as const;
+  const secciones = temporadas.map((tm) => {
+    const grupos = [...new Set(tm.fondos.map((f) => f.grupo))];
+    const suyo = ARTE_T3.filter((a) => a.temporada === tm.id);
+    const tipos = (Object.keys(TIPO) as ArteT2["tipo"][]).map((tp) => {
+      const lista = suyo.filter((a) => a.tipo === tp).sort((a, b) => orden.indexOf(a.rareza) - orden.indexOf(b.rareza) || (a.variante ?? a.id).localeCompare(b.variante ?? b.id) || (a.variante ? 1 : 0) - (b.variante ? 1 : 0));
+      return lista.length ? `<h3 class="tipo" id="${tm.id}-${tp}">${TIPO[tp]} (${lista.length})</h3><div class="grid">${lista.map(arte).join("")}</div>` : "";
+    });
+    return `<h1 id="${tm.id}">${esc(tm.titulo)}</h1>
+<h2 id="${tm.id}-fondos">Fondos (${tm.fondos.length}: ${cuenta(tm.fondos)})</h2>
+${grupos.map((g) => `<h3 class="tipo">${esc(g)}</h3><div class="grid">${tm.fondos.filter((f) => f.grupo === g).map(fondo).join("")}</div>`).join("\n")}
+<h2 id="${tm.id}-arte">Arte propio (${suyo.length}: ${cuenta(suyo)})</h2>
+<p class="resumen">Dibujado con código, sin renders; cada objeto se muestra sobre una tarjeta de su temática. ${suyo.filter((a) => a.variante).length} son variantes de paleta de otro diseño.</p>
+${tipos.join("\n")}
+${insignias(tm.id)}
+${titulos(tm.id)}`;
+  });
+  const indice = temporadas.map((tm) => `<a href="#${tm.id}-fondos">${esc(tm.titulo)}: fondos</a> · ${(Object.keys(TIPO) as ArteT2["tipo"][]).map((tp) => `<a href="#${tm.id}-${tp}">${TIPO[tp].toLowerCase()}</a>`).join(" · ")} · <a href="#${tm.id}-insignias">insignias</a> · <a href="#${tm.id}-titulos">títulos</a>`).join("<br>");
+  return `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Próxima temporada: propuesta completa</title>
+<style>body{margin:0;padding:24px;background:#16131f;color:#ece9f5;font:16px/1.45 system-ui,sans-serif}h1{margin:48px 0 4px;font-size:30px}h2{margin:32px 0 10px;border-bottom:2px solid #39304f;padding-bottom:6px}
+h3.tipo{margin:26px 0 10px;font-size:19px;color:#c9c3dc}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}article{background:#211c30;border-radius:14px;padding:12px}
+img,.falta{width:100%;aspect-ratio:1000/340;border-radius:10px;display:block}.falta{display:grid;place-items:center;background:#2b2540;color:#9b93b5}article h3{margin:10px 0 4px;font-size:17px}
+article h3 span{font-size:12px;color:#16131f;border-radius:99px;padding:2px 9px;vertical-align:middle;margin-left:6px}p{margin:2px 0;color:#c9c3dc;font-size:14px}.meta{color:#8f88a8;font-size:12px}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:18px}.ins figure{margin:0;background:#211c30;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#c9c3dc}.ins img{width:96px;height:96px;aspect-ratio:auto;margin:0 auto 6px}.ins span{font-size:11px;color:#16131f;border-radius:99px;padding:1px 7px}.ins .meta{background:none;color:#8f88a8;padding:0}
+.resumen{color:#c9c3dc}nav{background:#211c30;border-radius:12px;padding:12px 16px;line-height:1.9}a{color:#8fd8ff}</style>
+<h1 style="margin-top:0">Próxima temporada: propuesta completa</h1>
+<p class="resumen">Senbonzakura, los personajes nuevos y el verano. Es una propuesta: nombres, rarezas y qué entra se cambian en scripts/temporada3-catalogo.ts; nada está en config/objetos.json.</p>
+<nav>${indice}</nav>
+${secciones.join("\n")}
+</html>`;
+}
+
+/** Lo propio de la temporada 2 en su galería: fondos de PV, arte, insignias y títulos (sus imágenes están en su carpeta). */
+function extrasT2(dir: string, esc: (s: string) => string): string {
+  return `<h1 style="margin-top:48px">Fondos con arte de los PV (propuesta)</h1>
 <p class="resumen">${FONDOS_PV.length} fondos comunes y fijos con ilustraciones de los PV oficiales de la saga (sin modelos de Project DIVA). Solo con Shaulitas.</p>
 ${[...new Set(FONDOS_PV.map((f) => f.grupo))].map((g) => `<h2>${esc(g)}</h2><div class="grid">${FONDOS_PV.filter((f) => f.grupo === g).map((f) => `<article><img loading="lazy" src="${f.id}.png" alt="${esc(f.nombre)}"><h3>${esc(f.nombre)} <span style="background:${RAREZA.comun[1]}">${RAREZA.comun[0]}</span></h3><p>${esc(f.descripcion)}</p>${f.lado ? `<p class="meta">Se ve mejor con los datos a la derecha (/tarjeta lado)</p>` : ""}<p class="credito">🎬 ${esc(PVS[f.pv].credito)}</p></article>`).join("")}</div>`).join("\n")}
 <h1 style="margin-top:48px">Arte propio (propuesta)</h1>
@@ -329,8 +507,7 @@ ${(Object.keys(TIPO) as ArteT2["tipo"][]).map((tp) => `<h2>${TIPO[tp]}</h2><div 
 <div class="grid">${Array.from({ length: Math.ceil(INSIGNIAS_DIBUJADAS_T2.length / 3) }, (_, k) => `<article><img loading="lazy" src="insignias-${k + 1}.png" alt=""></article>`).join("")}</div>
 <h1 style="margin-top:48px">Títulos (propuesta)</h1>
 <p class="resumen">El título reemplaza la frase de la tarjeta; los míticos van en arcoíris.</p>
-<div class="grid">${TEXTOS_T2.map((x) => `<article><h3>${x.tipo === "insignia" ? `${x.valor} ` : "«"}${esc(x.tipo === "insignia" ? x.nombre : x.valor)}${x.tipo === "titulo" ? "»" : ""} <span style="background:${RAREZA[x.rareza][1]}">${RAREZA[x.rareza][0]}</span></h3><p>${esc(x.descripcion)}</p><p class="meta">${esc(x.id)} · ${x.tipo === "insignia" ? "insignia" : "título"}</p></article>`).join("")}</div>
-</html>`;
+<div class="grid">${TEXTOS_T2.map((x) => `<article><h3>${x.tipo === "insignia" ? `${x.valor} ` : "«"}${esc(x.tipo === "insignia" ? x.nombre : x.valor)}${x.tipo === "titulo" ? "»" : ""} <span style="background:${RAREZA[x.rareza][1]}">${RAREZA[x.rareza][0]}</span></h3><p>${esc(x.descripcion)}</p><p class="meta">${esc(x.id)} · ${x.tipo === "insignia" ? "insignia" : "título"}</p></article>`).join("")}</div>`;
 }
 
 await main();

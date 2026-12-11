@@ -30,6 +30,7 @@ import type { MercadoService } from "../mercado/service";
 import type { Phrases } from "../phrases/catalog";
 import { avisoPing } from "./avisos";
 import { channelKey, findTextChannel } from "./channels";
+import { ubicarRolDeJuego } from "./roles-color";
 
 const P = "mercado:";
 const ANUNCIO_KEY = "mercado:anuncio";
@@ -49,6 +50,8 @@ const COMO: Record<string, string> = {
   zanahoria: "se usa en **/trivia**: botón 🥕 para elegir el tema de la siguiente pregunta.",
   doblehelado: "se usa aquí abajo: convierte un sobre común regalado en uno raro.",
   guitarra: "se usa en **/trivia**: botón 🎸 durante una partida con XP.",
+  bento: "se usa solo en la **renovación de votos**: si fallas la pregunta, Tei te ofrece otra.",
+  anillo: "se usa solo: si no apareces a tiempo para **renovar tus votos**, se gasta y tienes 10 h más.",
   disquete: "para siempre: tus tiradas de **/ruleta** sin usar se guardan para los días siguientes.",
   machete: "para siempre: **/machetear** (Neru) para dar machetazos de mentira.",
   pc: "se usa aquí abajo: reinicia tu día sin quitarte nada.",
@@ -72,6 +75,8 @@ export interface MercadoDiscordDeps {
   phrases: Phrases;
   db: Db;
   owners: ReadonlySet<string>;
+  /** GyroP o un 👑 Admin (src/moderation/staff.ts): los comandos de GyroP. Sin esto, solo GyroP. */
+  isStaff?: (userId: string) => Promise<boolean>;
   clients: Partial<Record<BotId, Client>>;
   online: readonly BotId[];
   guild: () => Guild;
@@ -348,7 +353,7 @@ export class MercadoDiscord {
   /** /consumibles [abrir_mercado] [minutos]: tu inventario; GyroP puede abrir el mercado ahora. */
   async consumibles(i: ChatInputCommandInteraction): Promise<void> {
     if (i.options.getBoolean("abrir_mercado")) {
-      if (!this.d.owners.has(i.user.id)) return void (await i.reply({ content: "Solo GyroP puede abrir el mercado negro a mano. 🕶️", flags: MessageFlags.Ephemeral }));
+      if (!(this.d.owners.has(i.user.id) || !!(await this.d.isStaff?.(i.user.id)))) return void (await i.reply({ content: "Solo GyroP y los admins abren el mercado negro a mano. 🕶️", flags: MessageFlags.Ephemeral }));
       const a = this.m.abrirAhora(i.options.getInteger("minutos") ?? undefined);
       await i.reply({ content: `🕶️ Mercado negro abierto hasta <t:${unix(a.cierra)}:t>. Neru lo anuncia en un momento.`, flags: MessageFlags.Ephemeral });
       await this.tick();
@@ -380,9 +385,18 @@ export class MercadoDiscord {
     if (action === "pc" && arg === "si") return void (await this.usePc(i)), true;
     if (action === "pc") return void (await i.update(this.pcScreen(userId))), true;
     if (action === "comprar" && arg) return void (await this.buy(i, arg)), true;
+    // Desde el GIF público de la ruleta (`mercado:microfono:<dueño>`): solo quien giró, y la respuesta sale privada.
+    if ((action === "microfono" || action === "regalo") && !i.message.flags.has(MessageFlags.Ephemeral)) {
+      if (arg && arg !== userId) return void (await i.reply({ content: `🎰 Esos botones son de <@${arg}>. Usa **/ruleta** o **/consumibles** para los tuyos.`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } })), true;
+      await i.deferReply({ flags: MessageFlags.Ephemeral });
+      if (action === "microfono") await this.useMicrofono(i, (sc) => i.editReply(sc));
+      else await i.editReply(this.regaloScreen(userId));
+      return true;
+    }
     if (action === "microfono") return void (await this.useMicrofono(i)), true;
     if (action === "regalo") return void (await i.update(this.regaloScreen(userId))), true;
     if (action === "luna") return void (await this.useLuna(i)), true;
+    if (action === "sake" && arg === "hilo") return void (await this.useSakeHilo(i)), true;
     if (action === "sake") return void (await this.useSake(i)), true;
     if (action === "doblehelado") return void (await this.useDobleHelado(i)), true;
     return false;
@@ -423,15 +437,30 @@ export class MercadoDiscord {
   }
 
   /** Micrófono de Meiko: hoy la misión de voz de la ruleta pide menos. */
-  private async useMicrofono(i: ButtonInteraction): Promise<void> {
+  private async useMicrofono(i: ButtonInteraction, show: (sc: Screen) => Promise<unknown> = (sc) => i.update(sc)): Promise<void> {
     const r = this.m.activarMicrofono(i.user.id);
     const header = r.ok
       ? `🎤 **Micrófono de Meiko activado.** *«¡Hoy cantamos menos rato, pero con más ganas!»* La misión de voz de /ruleta pide **${r.minutos} min** por hoy. Te quedan ${r.usos} ${r.usos === 1 ? "uso" : "usos"}.\n`
       : r.motivo === "ya_activo"
         ? "🎤 Ya lo activaste hoy.\n"
         : "🎤 No te quedan usos del Micrófono de Meiko.\n";
-    await i.update(this.consumiblesScreen(i.user.id, header));
+    await show(this.consumiblesScreen(i.user.id, header));
     if (r.ok) await this.d.report(`🎤 <@${i.user.id}> activó el Micrófono de Meiko (misión de voz de ${r.minutos} min hoy).`);
+  }
+
+  /**
+   * Botones de consumibles de la ruleta para el GIF público del giro (GyroP, 10 dic. 2026): Micrófono de Meiko (si hoy
+   * no está activo) y regalo de Rin y Len, solo si el Papu los tiene. Llevan su id: solo él los usa.
+   */
+  botonesRuleta(userId: string): ButtonBuilder[] {
+    const out: ButtonBuilder[] = [];
+    const mic = this.m.byEfecto("microfono");
+    const micUsos = mic ? this.m.usos(userId, mic.id) : 0;
+    if (mic && micUsos > 0 && !this.m.microfonoHoy(userId)) out.push(this.btn(`microfono:${userId}`, `Micrófono de Meiko (${micUsos})`, mic.emoji, ButtonStyle.Secondary));
+    const regalo = this.m.byEfecto("regalo");
+    const regUsos = regalo ? this.m.usos(userId, regalo.id) : 0;
+    if (regalo && regUsos > 0) out.push(this.btn(`regalo:${userId}`, `Regalar una tirada (${regUsos})`, regalo.emoji, ButtonStyle.Secondary));
+    return out;
   }
 
   /** Naranja y plátano de Rin y Len: elegir a qué Papu regalarle una tirada. */
@@ -488,15 +517,25 @@ export class MercadoDiscord {
     if (r.ok) await this.d.report(`🌙 <@${i.user.id}> activó la Luna de IA (XP triple con los Vocaloids hasta <t:${unix(r.hasta)}:f>).`);
   }
 
-  /** Sake de Haku: forma de la respuesta de la adivinanza de boda abierta (solo la ve quien la pide). */
-  private async useSake(i: ButtonInteraction): Promise<void> {
-    const r = this.m.sake(i.user.id);
-    const header = r.ok
+  /** Texto del Sake de Haku (forma de la respuesta, o por qué no se pudo). */
+  private sakeTexto(r: ReturnType<MercadoService["sake"]>): string {
+    return r.ok
       ? `🍶 *Haku, medio dormida: «…hic. la respuesta tiene ${r.palabras === 1 ? "una palabra" : `${r.palabras} palabras`} y ${r.letras} letras… no le digas a nadie.»*\n# \`${r.pista}\`\n-# ${r.gasto ? `Gastaste 1 Sake (te quedan ${r.usos}).` : "Ya la habías visto: no gastaste otro."} Sin contar artículos ni acentos al responder.\n`
       : r.motivo === "sin_adivinanza"
         ? "🍶 No hay ninguna adivinanza de boda abierta ahora. Guárdalo para la próxima (el aviso 💍 Rizzler de #tus-roles te etiqueta).\n"
         : "🍶 No te quedan Sakes de Haku.\n";
-    await i.update(this.consumiblesScreen(i.user.id, header));
+  }
+
+  /** Sake de Haku desde /consumibles: la pista arriba de la mochila. */
+  private async useSake(i: ButtonInteraction): Promise<void> {
+    await i.update(this.consumiblesScreen(i.user.id, this.sakeTexto(this.m.sake(i.user.id))));
+  }
+
+  /** Sake de Haku desde el botón del hilo de la adivinanza (8 dic. 2026): respuesta privada. */
+  private async useSakeHilo(i: ButtonInteraction): Promise<void> {
+    const r = this.m.sake(i.user.id);
+    const texto = !r.ok && r.motivo === "sin_usos" ? "🍶 No tienes Sakes de Haku. Se compran en el mercado negro de Neru, con Shaulitas ganadas (/consumibles).\n" : this.sakeTexto(r);
+    await i.reply({ content: texto.trimEnd(), flags: MessageFlags.Ephemeral });
   }
 
   /** Doble helado de Kaito: un sobre común regalado pasa a ser raro. */
@@ -671,13 +710,10 @@ export class MercadoDiscord {
     const client = this.d.clients.teto!;
     const guild = await client.guilds.fetch(this.d.guild().id);
     let role = guild.roles.cache.find((r) => channelKey(r.name) === channelKey(o.rol!));
-    if (!role) {
-      role = await guild.roles.create({ name: o.rol!, colors: { primaryColor: parseInt(o.color!.slice(1), 16) }, permissions: [], mentionable: false, hoist: false, reason: "Rol del mercado negro" });
-      const neruId = this.d.clients.neru?.user?.id;
-      const neru = neruId ? await guild.members.fetch(neruId).catch(() => null) : null;
-      const ceiling = Math.min(guild.members.me?.roles.highest.position ?? 0, neru?.roles.highest.position ?? Infinity);
-      if (ceiling > 1) await role.setPosition(ceiling - 1).catch((e) => logError("posición del rol del mercado", e));
-    }
+    const created = !role;
+    if (!role) role = await guild.roles.create({ name: o.rol!, colors: { primaryColor: parseInt(o.color!.slice(1), 16) }, permissions: [], mentionable: false, hoist: false, reason: "Rol del mercado negro" });
+    // Bajo los 🎨 colores propios de /color, que mandan sobre todo (GyroP, 8 dic. 2026).
+    await ubicarRolDeJuego(guild, role, this.d.clients.neru?.user?.id, created, "rol del mercado");
     await guild.members.addRole({ user: userId, role: role.id, reason: `Lo compró en el mercado negro (${o.id})` });
   }
 }

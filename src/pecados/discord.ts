@@ -6,7 +6,7 @@ import type { Db } from "../db/database";
 import { kvGet, kvSet } from "../db/database";
 import type { Phrases } from "../phrases/catalog";
 import { dayKey, nextDayStart } from "../time";
-import { diasRestantes, perfilesActivos, semanaDe, semanaTerminada, tablaPecado, type PecadosSettings, type Puesto, type SemanaPecado } from "./rules";
+import { perfilesActivos, semanaDe, semanaTerminada, tablaPecado, type PecadosSettings, type Puesto, type SemanaPecado } from "./rules";
 
 export interface PecadosDeps {
   db: Db;
@@ -22,6 +22,8 @@ export interface PecadosDeps {
    * ("fondo y título «…», sobre legendario y 1.000 Shaulitas"); null si no hay premio. Sin esto, no se entrega nada.
    */
   premiar?: (userId: string, puesto: number, s: SemanaPecado) => string | null;
+  /** Id de un canal por su nombre (para `marcadorTambien`). */
+  canal?: (nombre: string) => string | null;
 }
 
 const MEDALLAS = ["🥇", "🥈", "🥉"];
@@ -46,23 +48,30 @@ async function canalDe(d: PecadosDeps, bot: BotId, channelId: string): Promise<S
 }
 
 /** Llamar después del ranking del día (ya publicado una sola vez por día). */
-export async function publicarPecados(d: PecadosDeps, channelId: string, day: string): Promise<void> {
+export async function publicarPecados(d: PecadosDeps, channelId: string, day: string, now = Date.now()): Promise<void> {
   const cerrada = semanaTerminada(d.settings, day);
   if (cerrada) await cierre(d, cerrada, channelId);
   const s = semanaDe(d.settings, day);
-  if (s) await progreso(d, s, channelId, day);
+  if (s) await progreso(d, s, channelId, now);
 }
 
-async function progreso(d: PecadosDeps, s: SemanaPecado, channelId: string, day: string): Promise<void> {
+async function progreso(d: PecadosDeps, s: SemanaPecado, channelId: string, now: number): Promise<void> {
   const tabla = tablaPecado(d.db, d.settings, s, d.timeZone);
   if (!tabla || !d.phrases.has("pecados", `${s.id}_progreso`)) return;
-  const quedan = diasRestantes(s, day);
   const ch = await canalDe(d, s.anfitrion, channelId);
-  await ch.send({
-    content: `${d.phrases.pick("pecados", `${s.id}_progreso`)}\n\n${s.emoji} **Desafío de la ${s.nombre}** · ${quedan === 1 ? "¡último día!" : `quedan ${quedan} días`}\n${lineasTabla(tabla, d.settings.top, UNIDAD[s.id] ?? "puntos")}`,
-    allowedMentions: { parse: [] },
-  });
-  d.log(`${s.emoji} Progreso de la ${s.nombre} publicado`);
+  const frase = d.phrases.pick("pecados", `${s.id}_progreso`);
+  // El aviso del día ES el marcador (GyroP, 9 dic. 2026: se editaba el del primer día, 6 días más arriba): desde aquí
+  // se edita este, y el anterior queda con un aviso de que se mudó.
+  const nuevo = (await ch.send({ content: textoMarcador(s, tabla, finDeSemana(s, d.timeZone), now, frase, false), allowedMentions: { parse: [] } })) as { id: string };
+  const key = `pecados:marcador:${s.id}`;
+  const raw = kvGet(d.db, key);
+  const viejo = raw ? (JSON.parse(raw) as EstadoMarcador) : null;
+  kvSet(d.db, key, JSON.stringify({ msgId: nuevo.id, channelId: ch.id, at: now, frase, n: viejo?.n ?? 0 } satisfies EstadoMarcador));
+  if (viejo && viejo.msgId !== nuevo.id) {
+    const msg = await mensajeDe(await canalDe(d, s.anfitrion, viejo.channelId), viejo.msgId).catch(() => null);
+    await msg?.edit({ content: `${s.emoji} **Desafío de la ${s.nombre}** · la tabla al día está en el mensaje más reciente de este canal.`, allowedMentions: { parse: [] } }).catch(() => {});
+  }
+  d.log(`${s.emoji} Progreso de la ${s.nombre} publicado (es el marcador desde ahora)`);
 }
 
 /** Mensaje del cierre: la frase del anfitrión, el podio y los premios entregados. */
@@ -130,6 +139,8 @@ interface EstadoMarcador {
   at: number;
   frase: string;
   final?: boolean;
+  /** Ediciones hechas (para publicar también en `marcadorTambien` cada tantas). */
+  n?: number;
 }
 
 /** Momento (ms) en que termina la semana: la medianoche (zona de la cuota) que sigue a su último día. */
@@ -146,6 +157,12 @@ export function textoMarcador(s: SemanaPecado, tabla: Puesto[], fin: number, now
   const pie = final ? "-# Marcador cerrado." : `-# Se actualiza cada hora · última vez: <t:${Math.floor(now / 1000)}:t>`;
   const meta = s.meta && !final ? `\n🎯 ${s.meta}` : "";
   return `${frase}\n\n${cabeza}${meta}\n${lineasTabla(tabla, MARCADOR_TOP, unidad)}\n\n${pie}`;
+}
+
+/** El marcador resumido para otro canal (#general): el top y dónde está la tabla completa. */
+export function textoMarcadorCorto(s: SemanaPecado, tabla: Puesto[], fin: number, top: number, rankingId: string): string {
+  const t = Math.floor(fin / 1000);
+  return `${s.emoji} **Desafío de la ${s.nombre}** · termina <t:${t}:R>\n${lineasTabla(tabla, top, UNIDAD[s.id] ?? "puntos")}\n-# La tabla completa, en <#${rankingId}>.`;
 }
 
 /** Anuncio de inicio del pecado en la publicación del evento (#novedades): la meta, cuándo termina y los premios. */
@@ -204,7 +221,14 @@ async function tickMarcador(d: PecadosDeps, s: SemanaPecado, channelId: string, 
   const msg = e ? await mensajeDe(ch, e.msgId) : null;
   if (msg && e) {
     await msg.edit({ content: textoMarcador(s, tabla, fin, now, e.frase, final), allowedMentions: { parse: [] } });
-    kvSet(d.db, key, JSON.stringify({ ...e, at: now, final }));
+    const n = (e.n ?? 0) + 1;
+    kvSet(d.db, key, JSON.stringify({ ...e, at: now, final, n }));
+    const otro = d.settings.marcadorTambien;
+    const otroId = otro && !final && n % otro.cada === 0 ? d.canal?.(otro.canal) : null;
+    if (otro && otroId) {
+      const ch2 = await canalDe(d, s.anfitrion, otroId);
+      await ch2.send({ content: textoMarcadorCorto(s, tabla, fin, d.settings.top, ch.id), allowedMentions: { parse: [] } }).catch((err) => d.log(`⚠️ Marcador de la ${s.nombre} en #${otro.canal}: ${String(err)}`));
+    }
     return;
   }
   if (final) return; // se borró el mensaje: el cierre ya lo anuncia publicarPecados

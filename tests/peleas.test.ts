@@ -31,9 +31,9 @@ describe("reglas del 1vs1", () => {
     // Sukone Tei desde el 4 dic. 2026.
     expect(VOCALOIDS).toHaveLength(20);
     for (const id of VOCALOIDS) expect(readFileSync(avatarFile(id)).length, id).toBeGreaterThan(0);
-    // Invitados (pedido de GyroP, 8 nov. 2026; Meowl, sugerencia de Wiwi, 16 nov.): los de los videos y los especiales.
+    // Invitados (pedido de GyroP, 8 nov. 2026; Meowl, sugerencia de Wiwi, 16 nov.; Abo, el peluche de Ado, y Ado, 11 dic.): los de los videos y los especiales.
     expect(INVITADOS.sort()).toEqual(
-      ["donramon", "godzilla", "kafu", "lily", "mango", "meowl", "nero", "pina", "shaula", "ted"].sort(),
+      ["abo", "ado", "donramon", "godzilla", "kafu", "lily", "mango", "meowl", "nero", "pina", "shaula", "ted"].sort(),
     );
     for (const id of INVITADOS) {
       const l = S.luchadores[id]!;

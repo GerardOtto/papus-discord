@@ -76,6 +76,8 @@ interface RawQuestion {
   otras?: string[];
   aceptadas?: string[];
   dato?: string;
+  /** Papu que propuso la pregunta (sale debajo, en chico; Triple Baka de Nyrex, 11 dic. 2026). */
+  credito?: string;
 }
 
 /** Pregunta con imagen ya dibujada (content/trivia-generadas.json, imagenes): npm run trivia:imagenes la deja en assets/trivia/imagenes/. */
@@ -112,6 +114,8 @@ export interface Question {
   /** texto: respuestas que valen (incluye `answer`). */
   accepted: string[];
   fact?: string;
+  /** Papu que propuso la pregunta (se muestra debajo). */
+  credit?: string;
   /** Archivo de audio (ruta completa). */
   audio?: string;
   /** Imagen que se dibuja: figura del Vocaloid y cómo se muestra. */
@@ -241,6 +245,7 @@ function fromRaw(q: RawQuestion, topic: string): Question {
     wrong: kind === "opciones" ? q.otras! : [],
     accepted: kind === "texto" ? [q.respuesta, ...(q.aceptadas ?? [])] : [],
     ...(q.dato ? { fact: q.dato } : {}),
+    ...(q.credito ? { credit: q.credito } : {}),
   };
 }
 

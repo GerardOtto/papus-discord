@@ -4783,6 +4783,17 @@
       "temporada": "especial"
     },
     {
+      "id": "insignia-mod",
+      "nombre": "Mod del servidor",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🛡️",
+      "imagen": "insignias/mod.png",
+      "descripcion": "Para quienes cuidan el servidor como 🛡️ Mod (se postula con /postular). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial"
+    },
+    {
       "id": "insignia-supremo-teto",
       "nombre": "Fan supremo de Teto",
       "tipo": "insignia",
@@ -5114,6 +5125,8 @@
     {"id": "insignia-anillo-anon", "nombre": "Anillo de Anon", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-anon.png", "colores": ["#FFB34D"], "descripcion": "Anillo del color de Anon: llega solo al cumplir 5 días seguidos de boda con Anon (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["anon"]},
     {"id": "titulo-fiel-mango", "nombre": "Fiel a Mango9374", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "Fiel a Mango9374", "descripcion": "Llega sola al cumplir 5 días seguidos de boda con Mango9374 (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["mango"]},
     {"id": "insignia-anillo-mango", "nombre": "Anillo de Mango9374", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "💍", "imagen": "insignias/anillo-mango.png", "colores": ["#F2A33A"], "descripcion": "Anillo del color de Mango9374: llega solo al cumplir 5 días seguidos de boda con Mango9374 (renovando los votos). Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-03", "personajes": ["mango"]},
+    {"id": "insignia-carbon", "nombre": "Carbón", "tipo": "insignia", "rareza": "exclusivo", "origen": "arte", "valor": "🪨", "imagen": "insignias/carbon.png", "colores": ["#3A3A3A"], "descripcion": "Llega sola la primera vez que te sale carbón al abrir una cajita de Navidad: te portaste mal este año. Nunca se vende, no sale en sobres ni se intercambia. Va junto a tu nombre (hasta 3).", "temporada": "especial", "agregado": "2026-12-11"},
+    {"id": "titulo-ninos-malos", "nombre": "#1 en la lista de niños malos", "tipo": "titulo", "rareza": "exclusivo", "origen": "arte", "valor": "#1 en la lista de niños malos", "descripcion": "Lo tiene un solo Papu: el que más carbón ha sacado de las cajitas de Navidad. Si alguien junta más, se lo lleva. Nunca se vende, no sale en sobres ni se intercambia. Frase bajo tu nombre.", "temporada": "especial", "agregado": "2026-12-11"},
     {"id":"fondo-novios-teto-saludando","nombre":"Novia: Teto (saluda)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-saludando.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
     {"id":"fondo-novios-teto-corazon","nombre":"Novia: Teto (corazón)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-corazon.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},
     {"id":"fondo-novios-teto-emocionada","nombre":"Novia: Teto (¡sí, acepto!)","tipo":"fondo","rareza":"exclusivo","origen":"render","animado":true,"imagen":"fondos/novios/fondo-novios-teto-emocionada.png","efecto":"corazones","colores":["#1f0a11","#5e1d34","#FF8AC0"],"foto":"fondos/novios/fotos/altar.jpg","descripcion":"Teto de novia frente al altar. Llega sola al cumplir 7 días seguidos de boda (renovando los votos): una pose al azar, primero las que te faltan. Nunca se vende, no sale en sobres ni se intercambia. Foto: Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0.","temporada":"especial","agregado":"2026-12-03","personajes":["teto"],"temas":["bodas"]},

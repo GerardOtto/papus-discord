@@ -53,6 +53,8 @@ export interface Snapshot {
   /** Nombres visibles de las rarezas, los personajes y las temporadas que aparecen en `objetos` y `faltan`. */
   nombres: { rarezas: Record<string, string>; personajes: Record<string, string>; temporadas: Record<string, string> };
   equipado: Eleccion;
+  /** Cuántas insignias puede ponerse: 3, o 4 con membresía Baguette o más (`insigniaExtra`, PLAN §2). */
+  maxInsignias: number;
   /** La tarjeta actual (JPEG en base64), para que la página no empiece vacía. */
   tarjeta?: string;
 }
@@ -65,10 +67,10 @@ export function equipadoActual(coins: Pick<CoinService, "equipped">, userId: str
   return { ...e, insignias, lado: lado === "derecha" ? "derecha" : "izquierda" };
 }
 
-const aSnapshot = (o: Objeto): ObjetoSnapshot => ({ id: o.id, nombre: o.nombre, tipo: o.tipo, rareza: o.rareza, animado: !!o.animado, personajes: o.personajes ?? [], temporada: o.temporada });
+export const aSnapshot = (o: Objeto): ObjetoSnapshot => ({ id: o.id, nombre: o.nombre, tipo: o.tipo, rareza: o.rareza, animado: !!o.animado, personajes: o.personajes ?? [], temporada: o.temporada });
 
 /** Su colección y lo que le falta (en el orden del catálogo), y lo puesto. */
-export function snapshot(coins: Pick<CoinService, "equipped" | "owned" | "catalog">, userId: string, nombre: string, lado: string | null): Snapshot {
+export function snapshot(coins: Pick<CoinService, "equipped" | "owned" | "catalog">, userId: string, nombre: string, lado: string | null, maxInsignias = 3): Snapshot {
   const own = coins.owned(userId);
   const objetos = coins.catalog.filter((o) => own.has(o.id)).map(aSnapshot);
   const faltan = coins.catalog.filter((o) => !own.has(o.id)).map(aSnapshot);
@@ -78,14 +80,14 @@ export function snapshot(coins: Pick<CoinService, "equipped" | "owned" | "catalo
     nombres.temporadas[o.temporada] = TEMPORADA_NOMBRE[o.temporada] ?? o.temporada;
     for (const p of o.personajes) nombres.personajes[p] = PERSONAJE_NOMBRE[p] ?? p;
   }
-  return { nombre, objetos, faltan, nombres, equipado: equipadoActual(coins, userId, lado) };
+  return { nombre, objetos, faltan, nombres, equipado: equipadoActual(coins, userId, lado), maxInsignias };
 }
 
 /**
  * Lo elegido, solo con lo que el Papu tiene y del tipo correcto (lo demás se descarta). Devuelve las ranuras como las
- * usa la tarjeta (insignia1..3) y lo descartado.
+ * usa la tarjeta (insignia1..3, o ..4 con `maxInsignias` 4) y lo descartado.
  */
-export function elegidos(coins: Pick<CoinService, "owned" | "byId">, userId: string, e: Eleccion): { equipo: Map<string, Objeto>; descartados: string[] } {
+export function elegidos(coins: Pick<CoinService, "owned" | "byId">, userId: string, e: Eleccion, maxInsignias = 3): { equipo: Map<string, Objeto>; descartados: string[] } {
   const own = coins.owned(userId);
   const equipo = new Map<string, Objeto>();
   const descartados: string[] = [];
@@ -100,7 +102,7 @@ export function elegidos(coins: Pick<CoinService, "owned" | "byId">, userId: str
     const o = id ? valido(id, r) : null;
     if (o) equipo.set(r, o);
   }
-  [...new Set(e.insignias)].slice(0, 3).forEach((id) => {
+  [...new Set(e.insignias)].slice(0, maxInsignias).forEach((id) => {
     const o = valido(id, "insignia");
     if (o) equipo.set(`insignia${[...equipo.keys()].filter((k) => k.startsWith("insignia")).length + 1}`, o);
   });
@@ -108,9 +110,9 @@ export function elegidos(coins: Pick<CoinService, "owned" | "byId">, userId: str
 }
 
 /** Guarda lo elegido (solo lo que tiene). */
-export function aplicar(coins: Pick<CoinService, "owned" | "byId" | "equip">, userId: string, e: Eleccion): { descartados: string[] } {
-  const { equipo, descartados } = elegidos(coins, userId, e);
+export function aplicar(coins: Pick<CoinService, "owned" | "byId" | "equip">, userId: string, e: Eleccion, maxInsignias = 3): { descartados: string[] } {
+  const { equipo, descartados } = elegidos(coins, userId, e, maxInsignias);
   for (const r of RANURAS_SIMPLES) coins.equip(userId, r, equipo.get(r) ? [equipo.get(r)!.id] : null);
-  coins.equip(userId, "insignia", [...equipo.entries()].filter(([k]) => k.startsWith("insignia")).map(([, o]) => o.id));
+  coins.equip(userId, "insignia", [...equipo.entries()].filter(([k]) => k.startsWith("insignia")).map(([, o]) => o.id), maxInsignias);
   return { descartados };
 }

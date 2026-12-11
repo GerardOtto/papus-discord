@@ -33,6 +33,18 @@ export interface Consumible {
   usos: number;
 }
 
+/**
+ * Algo que se cambia en /intercambio como un consumible, pero no es del mercado negro (las cajitas de Navidad,
+ * src/navidad/): su dueño dice cuántas tiene y cómo pasarlas.
+ */
+export interface ConsumibleExtra {
+  id: string;
+  nombre: string;
+  emoji: string;
+  usos(userId: string): number;
+  transfer(fromId: string, toId: string, n: number): boolean;
+}
+
 export type CompraFail = "cerrado" | "no_existe" | "no_esta" | "ya_lo_tienes" | "no_alcanza";
 
 export interface Compra {
@@ -117,7 +129,41 @@ export class MercadoService {
 
   // ───────────────────────── inventario ─────────────────────────
 
+  private readonly extras = new Map<string, ConsumibleExtra>();
+
+  /** Suma algo que se cambia como consumible en /intercambio (cajitas de Navidad). */
+  registrarExtra(e: ConsumibleExtra): void {
+    this.extras.set(e.id, e);
+  }
+
+  /** Lo que se puede cambiar como consumible en /intercambio: los consumibles del mercado y los extras. */
+  cambiables(): { id: string; nombre: string; emoji: string }[] {
+    return [
+      ...this.d.settings.objetos.filter((o) => CONSUMIBLES.includes(o.efecto)).map((o) => ({ id: o.id, nombre: o.nombre, emoji: o.emoji })),
+      ...[...this.extras.values()].map((e) => ({ id: e.id, nombre: e.nombre, emoji: e.emoji })),
+    ];
+  }
+
+  /** ¿Se cambia como consumible en /intercambio? */
+  esCambiable(id: string): boolean {
+    const o = this.byId.get(id);
+    return this.extras.has(id) || (!!o && CONSUMIBLES.includes(o.efecto));
+  }
+
+  /** Premio (cajitas de Navidad): suma usos de un consumible. False si no es un consumible. */
+  darUsos(userId: string, objetoId: string, n: number, detalle: unknown = null): boolean {
+    const o = this.byId.get(objetoId);
+    if (!o || !CONSUMIBLES.includes(o.efecto) || n <= 0) return false;
+    transaction(this.d.db, () => {
+      this.d.db.prepare("INSERT INTO consumibles (user_id, objeto, usos) VALUES (?, ?, ?) ON CONFLICT(user_id, objeto) DO UPDATE SET usos = usos + excluded.usos").run(userId, o.id, n);
+      this.log(userId, o.id, "devolucion", 0, detalle);
+    });
+    return true;
+  }
+
   usos(userId: string, objetoId: string): number {
+    const extra = this.extras.get(objetoId);
+    if (extra) return extra.usos(userId);
     const r = this.d.db.prepare("SELECT usos FROM consumibles WHERE user_id = ? AND objeto = ?").get(userId, objetoId) as { usos: number } | undefined;
     return r?.usos ?? 0;
   }
@@ -167,6 +213,8 @@ export class MercadoService {
 
   /** Intercambio (src/intercambios/): pasa usos de un consumible de un Papu a otro. False si no tiene tantos. */
   transferUsos(fromId: string, toId: string, objetoId: string, n: number): boolean {
+    const extra = this.extras.get(objetoId);
+    if (extra) return n <= 0 || extra.transfer(fromId, toId, n);
     const o = this.byId.get(objetoId);
     if (!o || !CONSUMIBLES.includes(o.efecto)) return false;
     if (n <= 0) return true;

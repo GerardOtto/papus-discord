@@ -274,6 +274,27 @@
       "esquiva": ["Mmm… ¿me hablabas?", "No soy una muñeca de adorno. Solo me gusta estar quieta."],
       "cae": ["Por fin… a dormir…", "Ah, perdón… me quedé dormida…"],
       "gana": ["Ya todos duermen. Qué tranquilo.", "Te tengo un regalo. Es un bostezo. Contagioso."]
+    },
+    "ado": {
+      "inicio": ["¡Usseewa!", "Nadie ha visto mi cara… y hoy tampoco la van a ver."],
+      "especial": ["¡Que tiemble el Estadio Nacional!", "¡Usseewa, usseewa, usseewa!"],
+      "esquiva": ["¿Me buscabas? Solo ves mi silueta.", "Ni en Silent Hill me atraparon."],
+      "cae": ["Qué molesto… perder así…", "Mi voz… todavía no se rinde…"],
+      "gana": ["¡Usseewa! Y ahora, a seguir con el concierto.", "Grité sin perder la voz. Eso es técnica."]
+    },
+    "abo": {
+      "inicio": ["¡Gyaru!", "…(empieza a girar)", "…(te mira con la misma cara de siempre)"],
+      "especial": ["Shake yo booty, shake yo booty…", "…(gira, gira y gira)"],
+      "esquiva": ["¡Gyaru!", "…(sigue girando)"],
+      "cae": ["…(deja de girar)", "…gyaru…"],
+      "gana": ["¡Gyaru! (gira en señal de victoria)", "…(hace shake yo booty sobre la tornamesa)"]
+    },
+    "gyrop": {
+      "inicio": ["¡Papus! Hoy pelea el P.", "Nunca me ven… pero hoy sí me van a sentir."],
+      "especial": ["¿Y si borro el server?", "Esto no está en las notas del parche."],
+      "esquiva": ["Me desconecté justo a tiempo.", "Ups, estaba sincronizando datos."],
+      "cae": ["Mañana… sale un parche…", "Bueno… nada pagado es azar…"],
+      "gana": ["Gracias, Papus. Esto va a las notas del parche.", "Y ahora, ¡a renderizar el próximo video!"]
     }
   },
   "cruces": [
@@ -396,6 +417,21 @@
       "contra": [[{ "dice": "margarita", "texto": "Te pareces a mí… ¿tú también tienes sueño?" }, { "dice": "miku", "texto": "¡No! ¡Tengo un puerro y muchas ganas de pelear!" }]] },
     { "a": "haku", "b": "margarita",
       "contra": [[{ "dice": "margarita", "texto": "Te traje un regalo. Es un bostezo." }, { "dice": "haku", "texto": "Por fin alguien me entiende…" }]] },
+    { "a": "ado", "b": "miku",
+      "contra": [[{ "dice": "ado", "texto": "Crecí escuchándote… y ahora me toca pelear contigo." }, { "dice": "miku", "texto": "Prefiero cantar contigo, como en Sakura Biyori and Time Machine." }]] },
+    { "a": "ado", "b": "teto",
+      "contra": [[{ "dice": "teto", "texto": "¡Yo también quiero un dueto contigo!" }, { "dice": "ado", "texto": "Primero aprende a gritar." }]] },
+    { "a": "ado", "b": "abo",
+      "contra": [[{ "dice": "ado", "texto": "¿Abo? ¿Tú también contra mí?" }, { "dice": "abo", "texto": "¡Gyaru!" }]] },
+    { "a": "abo", "b": "pina",
+      "contra": [[{ "dice": "abo", "texto": "…(gira)" }, { "dice": "pina", "texto": "…" }]],
+      "con": [[{ "dice": "pina", "texto": "…" }, { "dice": "abo", "texto": "…(gira a su lado)" }]] },
+    { "a": "gyrop", "b": "teto",
+      "contra": [[{ "dice": "teto", "texto": "¿Tú? ¿Contra mí? ¡Si yo soy la cara del canal!" }, { "dice": "gyrop", "texto": "Y yo el P que nadie ve." }]] },
+    { "a": "gyrop", "b": "neru",
+      "contra": [[{ "dice": "gyrop", "texto": "Neru, ¿no eras la que moderaba?" }, { "dice": "neru", "texto": "Modero. Por eso te pego." }]] },
+    { "a": "gyrop", "b": "mango",
+      "contra": [[{ "dice": "mango", "texto": "Sea serio ve, GyroP." }, { "dice": "gyrop", "texto": "Los veo en el siguiente reel, Mango." }]] },
     { "a": "donramon", "b": "mango",
       "contra": [[{ "dice": "mango", "texto": "Sea serio ve, Don Ramón." }, { "dice": "donramon", "texto": "¡Serio el que me cobra la renta!" }]] }
   ]

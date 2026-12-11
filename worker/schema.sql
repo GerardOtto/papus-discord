@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS tarjeta_pedidos (
   hecho_at  INTEGER
 );
 CREATE INDEX IF NOT EXISTS tarjeta_pedidos_estado ON tarjeta_pedidos (estado);
+-- Pre-sets de la tarjeta (worker/src/tarjeta/presets.ts, 9 dic. 2026): 3 combinaciones guardadas por Papu, compartidas
+-- entre la web y el celular. Solo ids: el bot comprueba lo que tiene al guardar la tarjeta.
+CREATE TABLE IF NOT EXISTS tarjeta_presets (
+  papu_id        TEXT NOT NULL,
+  ranura         INTEGER NOT NULL,
+  datos          TEXT NOT NULL,
+  actualizado_at INTEGER NOT NULL,
+  PRIMARY KEY (papu_id, ranura)
+);
 
 -- Pronombres y género de #tus-roles (src/setup/identidad.ts): los roles que creó el worker (solo esos toca o borra)
 -- y cuál tiene cada Papu. `escrito` = escrito a mano (se borra cuando nadie lo tiene); 0 = de la lista del menú.
@@ -211,6 +220,9 @@ CREATE TABLE IF NOT EXISTS actividad_perfiles (
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
 );
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS actividad_perfiles_pedidos ON actividad_perfiles (pedido_at) WHERE pedido_at >= actualizado_at;
 
 CREATE TABLE IF NOT EXISTS actividad_aciertos (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -293,6 +305,9 @@ CREATE TABLE IF NOT EXISTS mundo_perfiles (
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
 );
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS mundo_perfiles_pedidos ON mundo_perfiles (pedido_at) WHERE pedido_at >= actualizado_at;
 
 -- Registro del chat de la plaza en Discord (#plaza-papus, solo lectura: decision de GyroP, 9 nov. 2026). La sala deja
 -- cada mensaje publicado (de un Papu o la respuesta de un Vocaloid) y el bot los publica en grupos (publicado = 1).
@@ -365,6 +380,26 @@ CREATE TABLE IF NOT EXISTS celular_sesiones (
   creado_at  INTEGER NOT NULL
 );
 
+-- Celular abierto fuera de Papus o por alguien que no es Papu (plan del 10 dic. 2026, app de Teto en la cuenta). Solo
+-- hay fila si afuera o invitado es 1: dentro de Papus nada cambia. invitado: no es del servidor, juega sin guardar nada.
+CREATE TABLE IF NOT EXISTS celular_contexto (
+  token      TEXT PRIMARY KEY,
+  afuera     INTEGER NOT NULL DEFAULT 0,
+  invitado   INTEGER NOT NULL DEFAULT 0,
+  guild_id   TEXT,
+  vence_at   INTEGER NOT NULL
+);
+-- Premios del celular ganados fuera de Papus: Teto da su XP ×multiplicadorAfuera (config/niveles.json).
+CREATE TABLE IF NOT EXISTS celular_premios_afuera (
+  premio_id  INTEGER PRIMARY KEY
+);
+-- Datos que deja la VM para el worker: invitaciones permanentes a Papus (general y de Némesis) y el enlace para
+-- instalar la app de Teto en la cuenta.
+CREATE TABLE IF NOT EXISTS papus_config (
+  clave      TEXT PRIMARY KEY,
+  valor      TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS celular_prefs (
   papu_id        TEXT PRIMARY KEY,
   tema           TEXT NOT NULL DEFAULT 'neru',
@@ -378,6 +413,15 @@ CREATE TABLE IF NOT EXISTS celular_perfiles (
   tarjeta        TEXT,
   pedido_at      INTEGER NOT NULL DEFAULT 0,
   actualizado_at INTEGER NOT NULL DEFAULT 0
+);
+-- Índice parcial (9 dic. 2026): la VM pregunta cada pocos segundos por los perfiles pedidos; sin él recorría la tabla entera
+-- en cada vuelta y las lecturas de D1 se acercaban al límite gratis de 5 millones al día.
+CREATE INDEX IF NOT EXISTS celular_perfiles_pedidos ON celular_perfiles (pedido_at) WHERE pedido_at > actualizado_at;
+-- Datos para dibujar la tarjeta del inicio en el teléfono, animada, con el mismo código del editor (10 dic. 2026). Los
+-- deja la VM junto al PNG de celular_perfiles, que queda de respaldo. Tabla aparte: D1 no agrega columnas con el esquema.
+CREATE TABLE IF NOT EXISTS celular_dibujos (
+  papu_id TEXT PRIMARY KEY,
+  datos   TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS celular_retos (

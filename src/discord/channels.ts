@@ -6,6 +6,8 @@ export const CHANNELS = {
   despedidas: "despedidas",
   general: "general",
   moderacion: "moderacion",
+  // Donde los 🛡️ Mod le escriben a GyroP bugs y comportamientos; lo lee todo el equipo (8 dic. 2026).
+  revisionMods: "revision-de-mods",
   registro: "registro-bots",
   hablaVocaloids: "habla-con-los-vocaloids",
   reportes: "reportes-y-reclamos",

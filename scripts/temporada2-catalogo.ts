@@ -167,7 +167,32 @@ const NUEVOS: FondoT2[] = [
   { id: "utau-trio", nombre: "Los UTAU", rareza: "epica", efecto: "luces-navidad", colores: ["#1A0A22", "#12203A"], pjs: ["modelo:ruko/presumido", "modelo:adachirei/emocionado"], descripcion: "Ruko y Adachi Rei: voces hechas por fans.", grupo: "Modelos nuevos" },
 ];
 
+// ───────────────────────── Modelos UTAU (11 dic. 2026) ─────────────────────────
+// Renders F2nd («Método actual») del UTAU Module Pack y de Gakupo 2.0 (Diva-a-Render; scripts/renders_utau.py).
+// Adachi Rei y Ruko: «Clásica» = sus renders de antes (adachirei_*, ruko_*), «Moderna» = los del pack (rukomoderna_*, adachireimoderna_*).
+// PROPUESTA: todavía no están en config/objetos.json (ni en la tienda ni en los sobres) hasta que GyroP los apruebe.
+
+const UTAU: FondoT2[] = [
+  { id: "defoko-original", nombre: "Defoko", rareza: "comun", efecto: "truenos", colores: ["#0E0A1C", "#2A1E4A", "#A98BEA"], pjs: ["modelo:defoko/feliz"], descripcion: "Uta Utane, la voz de prueba de UTAU.", grupo: "Modelos UTAU" },
+  { id: "defoko-saludo", nombre: "Defoko saluda", rareza: "rara", efecto: "sueno", colores: ["#120A24", "#3A2860", "#D8C8FF"], pjs: ["modelo:defoko/saludando"], descripcion: "Defoko con su boina de UTAU.", grupo: "Modelos UTAU" },
+  { id: "momo-original", nombre: "Momo", rareza: "comun", efecto: "corazones", colores: ["#2A0A1A", "#5A2240", "#F07AA6"], pjs: ["modelo:momo/feliz"], descripcion: "Momone Momo con su delantal.", grupo: "Modelos UTAU" },
+  { id: "momo-picara", nombre: "Momo pícara", rareza: "rara", efecto: "luces-navidad", colores: ["#1A0A14", "#3A1A2A"], pjs: ["modelo:momo/broma"], descripcion: "Momone Momo, siempre con una broma lista.", grupo: "Modelos UTAU" },
+  { id: "tei-original", nombre: "Tei", rareza: "comun", efecto: "nieve", colores: ["#14060A", "#3A0E18"], pjs: ["modelo:tei/feliz"], descripcion: "Sukone Tei, de pelo plateado y ojos rojos.", grupo: "Modelos UTAU" },
+  { id: "tei-yandere", nombre: "Tei te vigila", rareza: "rara", efecto: "incendio", colores: ["#C4123A", "#FF4A6A", "#FFB0C0"], pjs: ["modelo:tei/presumido"], descripcion: "Tei y su amor por Len, que da un poquito de miedo.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "ruko-moderna", nombre: "Ruko moderna", rareza: "comun", efecto: "truenos", colores: ["#0A0C1C", "#1A2A5A", "#5B8CFF"], pjs: ["modelo:rukomoderna/feliz"], descripcion: "Yokune Ruko con su traje moderno.", grupo: "Modelos UTAU" },
+  { id: "ruko-moderna-guino", nombre: "Ruko te guiña", rareza: "rara", efecto: "nieve", colores: ["#0A1230", "#27407A"], pjs: ["modelo:rukomoderna/broma"], descripcion: "Ruko moderna: un ojo rojo, otro azul.", grupo: "Modelos UTAU" },
+  { id: "adachirei-moderna", nombre: "Adachi Rei moderna", rareza: "comun", efecto: "fuego", colores: ["#FF7A2F", "#FFB020", "#FFE14D"], pjs: ["modelo:adachireimoderna/feliz"], descripcion: "Adachi Rei con su chaqueta moderna.", grupo: "Modelos UTAU" },
+  { id: "adachirei-moderna-orgullo", nombre: "Rei orgullosa", rareza: "rara", efecto: "truenos", colores: ["#1A0C06", "#4A2410", "#FFB020"], pjs: ["modelo:adachireimoderna/presumido"], descripcion: "Adachi Rei moderna, robot y orgullosa.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "gakupo-samurai", nombre: "Gakupo samurái", rareza: "comun", efecto: "pueblo", colores: ["#0C0A26", "#2E1E50", "#C9A8FF"], pjs: ["modelo:gakupo/presumido"], descripcion: "Kamui Gakupo con su kimono y sus sandalias.", grupo: "Modelos UTAU", ajustes: [{ escala: 0.86, dy: 22 }] },
+  { id: "gakupo-saludo", nombre: "Gakupo saluda", rareza: "rara", efecto: "sueno", colores: ["#0A0820", "#2A2050", "#C9B8FF"], pjs: ["modelo:gakupo/saludando"], descripcion: "Gakupo, el samurái morado, te saluda.", grupo: "Modelos UTAU" },
+  { id: "utau-chicas", nombre: "Las de UTAU", rareza: "epica", efecto: "corazones", colores: ["#1A0A22", "#3A1A40", "#F07AA6"], pjs: ["modelo:defoko/emocionado", "modelo:momo/saludando", "modelo:tei/feliz"], descripcion: "Defoko, Momo y Tei, juntas.", grupo: "Modelos UTAU" },
+  { id: "adachi-dos", nombre: "Dos Adachi", rareza: "epica", efecto: "fuego", colores: ["#FF7A2F", "#FFB020", "#FFE14D"], pjs: ["modelo:adachireimoderna/emocionado", "modelo:adachirei/feliz"], descripcion: "Adachi Rei clásica y moderna, frente a frente.", grupo: "Modelos UTAU", ajustes: [undefined, { escala: 0.86, dy: 18 }] },
+  { id: "coro-utau", nombre: "El coro UTAU", rareza: "legendaria", efecto: "luces-navidad", colores: ["#1A0A22", "#12203A"], pjs: ["modelo:tei/emocionado", "modelo:defoko/saludando", "modelo:momo/feliz", "modelo:rukomoderna/presumido", "modelo:adachireimoderna/saludando"], descripcion: "Tei, Defoko, Momo, Ruko y Adachi Rei: las voces hechas por fans.", grupo: "Modelos UTAU" },
+];
+
 export const FONDOS_T2: FondoT2[] = [...NAVIDAD, ...PECADOS, ...NUEVOS];
+/** Propuesta de los modelos UTAU: `npm run temporada2 -- --utau [--muestras <dir>]`. */
+export const FONDOS_UTAU: FondoT2[] = UTAU;
 
 // ───────────────────────── Novios (renovación de votos) ─────────────────────────
 // Tarjetas de novia o novio (GyroP, 3 dic. 2026; PLAN §3.2): una por pose, sin velo, de Diva-a-Render

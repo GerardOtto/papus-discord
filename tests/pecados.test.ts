@@ -224,6 +224,46 @@ describe("marcador en vivo de Gallerian", () => {
   });
 });
 
+describe("el aviso del día es el marcador (9 dic. 2026)", () => {
+  it("se edita el último aviso del anfitrión (no el del primer día) y cada 2 ediciones sale también en #general", async () => {
+    const { db, coins } = setup();
+    coins.adjust("a", "monedas", 300, "pelea 1 ganada");
+    let id = 0;
+    const enviados: { canal: string; id: string; texto: string }[] = [];
+    const ediciones: { id: string; texto: string }[] = [];
+    const canal = (c: string) => ({
+      id: c,
+      send: async (m: { content: string }) => {
+        const msg = { canal: c, id: `m${++id}`, texto: m.content };
+        enviados.push(msg);
+        return { id: msg.id };
+      },
+      messages: { fetch: async (mid: string) => ({ edit: async (m: { content: string }) => void ediciones.push({ id: mid, texto: m.content }) }) },
+    });
+    const deps = {
+      db, settings: { ...S, marcadorTambien: { canal: "general", cada: 2 } }, phrases: new Phrases(new DeckStore(db)), timeZone: TZ,
+      sendable: async (_b: unknown, c: string) => canal(c) as never, report: async () => {}, log: () => {}, canal: (n: string) => (n === "general" ? "g" : null),
+    };
+    const t0 = Date.UTC(2026, 10, 24, 4, 0);
+    await marcadorPecados(deps, "rk", t0); // marcador viejo: m1
+    const t12 = Date.UTC(2026, 10, 25, 15, 0); // 12:00 del último día
+    await publicarPecados(deps, "rk", "2026-11-25", t12); // aviso del día: m2
+    expect(enviados.map((e) => e.id)).toEqual(["m1", "m2"]);
+    expect(enviados[1]!.texto).toContain("Se actualiza");
+    expect(ediciones).toEqual([{ id: "m1", texto: expect.stringMatching(/mensaje más reciente/) }]);
+    await marcadorPecados(deps, "rk", t12 + 3_600_000);
+    expect(ediciones.at(-1)!.id).toBe("m2");
+    expect(enviados.filter((e) => e.canal === "g")).toHaveLength(0);
+    await marcadorPecados(deps, "rk", t12 + 2 * 3_600_000);
+    expect(ediciones.at(-1)!.id).toBe("m2");
+    const gen = enviados.filter((e) => e.canal === "g");
+    expect(gen).toHaveLength(1);
+    expect(gen[0]!.texto).toContain("<#rk>");
+    await marcadorPecados(deps, "rk", t12 + 3 * 3_600_000);
+    expect(enviados.filter((e) => e.canal === "g")).toHaveLength(1);
+  });
+});
+
 describe("Soberbia", () => {
   const soberbia = S.semanas.find((s) => s.id === "soberbia")!;
   it("la mejor racha de trivia difícil de la semana; empate para quien la logró primero", () => {
@@ -480,19 +520,36 @@ describe("Gula, Ira, Lujuria y Envidia (25 nov. 2026)", () => {
     expect(tablaLujuria(db, sem("lujuria"), TZ)).toEqual([{ userId: "a", puntos: 2 }]);
   });
 
-  it("Envidia: solo objetos que tuvo por primera vez; devolver y recuperar no suma", () => {
+  it("Envidia: objetos que le llegaron en la semana, aunque los tuviera antes; cada uno suma una vez", () => {
     const { db, coins, at } = setup(chile("2026-12-20"));
     const [o1, o2, o3] = loadCatalog().filter((o) => !o.premio && o.rareza === "comun");
-    coins.grant("a", o1!.id, "test"); // antes de la semana
+    coins.grant("a", o1!.id, "test"); // antes de la semana: no suma
+    coins.grant("c", o3!.id, "test");
+    coins.transferObjeto("c", "a", o3!.id, "intercambio #0"); // a lo tuvo antes de la semana
+    coins.transferObjeto("a", "c", o3!.id, "intercambio #0b");
     at(chile("2026-12-24"));
     coins.grant("a", o2!.id, "test");
-    coins.grant("b", o3!.id, "test");
-    coins.transferObjeto("a", "b", o1!.id, "intercambio #1"); // b lo tiene por primera vez
-    coins.transferObjeto("b", "a", o1!.id, "intercambio #2"); // a lo recupera: no cuenta
+    coins.transferObjeto("a", "b", o1!.id, "intercambio #1"); // b: +1
+    coins.transferObjeto("b", "a", o1!.id, "intercambio #2"); // a lo recupera en la semana: +1 (ya lo tenía antes)
+    coins.transferObjeto("a", "b", o1!.id, "intercambio #3"); // b otra vez el mismo: no vuelve a sumar
+    coins.transferObjeto("b", "a", o1!.id, "intercambio #4"); // a otra vez: tampoco
+    coins.transferObjeto("c", "a", o3!.id, "intercambio #5"); // a: +1 (lo había tenido antes del 24)
     expect(tablaEnvidia(db, sem("envidia"), TZ)).toEqual([
-      { userId: "b", puntos: 2 },
-      { userId: "a", puntos: 1 },
+      { userId: "a", puntos: 3 },
+      { userId: "b", puntos: 1 },
     ]);
+  });
+  it("Envidia: de intercambios entre Papus suman hasta 5 al día (las ofertas de los Vocaloids no tienen tope)", () => {
+    const { db, coins, at } = setup(chile("2026-12-24"));
+    const objs = loadCatalog().filter((o) => !o.premio && o.rareza === "comun").slice(0, 8);
+    for (const o of objs) coins.grant("a", o.id, "test");
+    for (const o of objs.slice(0, 7)) coins.transferObjeto("a", "b", o.id, "intercambio #9");
+    expect(tablaEnvidia(db, sem("envidia"), TZ).find((p) => p.userId === "b")?.puntos).toBe(5);
+    at(chile("2026-12-25"));
+    coins.transferObjeto("a", "b", objs[7]!.id, "intercambio #10");
+    for (const o of objs.slice(0, 7)) coins.transferObjeto("b", "c", o.id, "intercambio #11");
+    coins.transferObjeto("c", "b", objs[5]!.id, "intercambio #12"); // uno que ayer pasó el tope: hoy sí suma
+    expect(tablaEnvidia(db, sem("envidia"), TZ).find((p) => p.userId === "b")?.puntos).toBe(7);
   });
 });
 

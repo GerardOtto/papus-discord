@@ -241,7 +241,7 @@ export class PapusWorker {
     }
     const o = new Options(i.data!.options ?? []);
     if (bot === "miku") {
-      this.ownerOnly(user);
+      await this.ownerOnly(user, i.member?.roles ?? []);
       if (name === "votacion") return this.votacion(o);
       if (name === "estreno") return this.estreno(o);
       // #anuncios se juntó con #novedades (PLAN §8, 13 nov. 2026).
@@ -254,8 +254,14 @@ export class PapusWorker {
     throw new UserError("Ese comando no existe (¿quedó viejo?).");
   }
 
-  private ownerOnly(user: string): void {
-    if (user !== this.d.ownerId) throw new UserError("Eso solo lo usa GyroP 🎤");
+  /** GyroP o un 👑 Admin (8 dic. 2026, src/moderation/staff.ts): el rol se reconoce por su nombre («Admin»). */
+  private async ownerOnly(user: string, memberRoles: readonly string[]): Promise<void> {
+    if (user === this.d.ownerId) return;
+    if (memberRoles.length) {
+      const roles = await this.d.discord.call<{ id: string; name: string }[]>("miku", "GET", `/guilds/${this.d.guildId}/roles`);
+      if (roles.some((r) => memberRoles.includes(r.id) && channelKey(r.name) === "admin")) return;
+    }
+    throw new UserError("Eso solo lo usan GyroP y los admins 🎤");
   }
 
   // ───────────────────────── votaciones, calendario, anuncios (Miku) ─────────────────────────

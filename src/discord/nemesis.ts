@@ -254,12 +254,12 @@ export class NemesisDiscord {
 
   private async cancel(i: ChatInputCommandInteraction): Promise<void> {
     const owner = this.d.owners.has(i.user.id);
-    if (!owner && !(await this.d.isStaff?.(i.user.id))) return void (await i.reply({ content: "¡Cancelarla solo lo hacen GyroP y los Mods! 🥖", flags: MessageFlags.Ephemeral }));
+    if (!owner && !(await this.d.isStaff?.(i.user.id))) return void (await i.reply({ content: "¡Cancelarla solo lo hacen GyroP y los admins! 🥖", flags: MessageFlags.Ephemeral }));
     const res = this.s.cancel();
     if (!res) return void (await i.reply({ content: "No hay ninguna Ruleta de Némesis en curso.", flags: MessageFlags.Ephemeral }));
     this.clearTimers();
     this.mesa = null;
-    await this.annotate(res.duelo, `🚫 ${owner ? "GyroP" : "Un Mod"} canceló esta ruleta: le devolví a cada uno lo que puso.`);
+    await this.annotate(res.duelo, `🚫 ${owner ? "GyroP" : "Un admin"} canceló esta ruleta: le devolví a cada uno lo que puso.`);
     await i.reply({ content: `🚫 Ruleta cancelada: devolví ${fmt(res.devuelto)} Shaulitas.`, flags: MessageFlags.Ephemeral });
   }
 
@@ -421,7 +421,7 @@ export class NemesisDiscord {
       // Como la trivia normal (GyroP, 23 nov. 2026): arriba los dos Papus y el tiempo; abajo la pregunta en negrita y
       // las opciones como botones con su texto.
       const p = x.datos!.preguntas![x.turno]!;
-      return [this.juegoHeader(x), estado, `⏳ Tiempo: <t:${limite}:R>`, ...(lines.length ? ["", ...lines] : []), "", `🧠 **Trivia Vocaloid** · Pregunta ${x.turno + 1} de ${x.datos!.preguntas!.length}`, "", `**${p.texto}**`].join("\n").slice(0, 2000);
+      return [this.juegoHeader(x), estado, `⏳ Tiempo: <t:${limite}:R>`, ...(lines.length ? ["", ...lines] : []), "", `🧠 **Trivia Vocaloid** · Pregunta ${x.turno + 1} de ${x.datos!.preguntas!.length}`, "", `**${p.texto}**`, ...(p.credito ? [`-# 💡 Pregunta de ${p.credito}`] : [])].join("\n").slice(0, 2000);
     }
     return [this.juegoHeader(x), ...lines, pide, estado].join("\n").slice(0, 2000);
   }

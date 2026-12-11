@@ -1,6 +1,10 @@
 // Punto de entrada: arma las piezas y conecta los bots (las 4 chicas y los Vocaloids de conversacion con token). `npm start`.
+import { configurarCacheTarjetas } from "./levels/card-cache";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { loadNavidadSettings } from "./navidad/rules";
+import { NavidadService } from "./navidad/service";
+import { extrasDelDia } from "./ruleta/extras";
 import { STATE_FOLDERS, VideoCatalog } from "./catalog/videos";
 import { BOT_IDS, CHAT_BOT_IDS, CORE_BOT_IDS, loadConfig, loadDotEnv, type BotId } from "./config";
 import { openDb } from "./db/database";
@@ -27,7 +31,6 @@ import { loadLevelSettings } from "./levels/rules";
 import { loadLayout } from "./setup/layout";
 import { GeneralChat } from "./services/charla";
 import { ConversationService, type ChatPort } from "./services/conversation";
-import { mundoFromEnv } from "./mundo/puente";
 import { buildCalendar } from "./calendar/setup";
 import { channelKey } from "./discord/channels";
 import { Especiales, loadEspeciales } from "./services/especiales";
@@ -85,6 +88,8 @@ async function main(): Promise<void> {
   loadDotEnv();
   const config = loadConfig();
   const db = openDb(path.join(config.dataDir, "papus.sqlite"));
+  // Tarjetas dibujadas en disco (plan del 10 dic. 2026): se vacía en cada arranque.
+  configurarCacheTarjetas(config.dataDir);
   const engine = new EngineReader(config.engineDir, config.deliveryDir);
   const missing = engine.missing();
   if (missing.length) log(`⚠️ Faltan datos del motor: ${missing.join(", ")}`);
@@ -134,8 +139,11 @@ async function main(): Promise<void> {
   const beneficios = new BeneficiosBoda(weddings, weddings.settings);
   // Ruleta de los Papus (config/ruleta.json, PLAN §3.3): tiradas por misiones del dia; premios de XP y cuota extra.
   // La casilla del sobre da sobres comunes de la tienda (coins se crea abajo; sin tienda, la casilla no sale).
+  // Cajitas sorpresa de Navidad (config/navidad.json, 10 dic. 2026): la ruleta pide regalar una en esos días.
+  const navidadSettings = loadNavidadSettings();
   const roulette = new RouletteService({
     db,
+    extras: extrasDelDia(db, config.quotaTimeZone, navidadSettings),
     settings: loadRouletteSettings(),
     levels,
     quota,
@@ -204,7 +212,10 @@ async function main(): Promise<void> {
         tiene: (userId) => coins?.owned(userId) ?? new Set<string>(),
       })
     : null;
-  if (renovaciones) weddings.reservadas = () => renovaciones.reservadas();
+  if (renovaciones) {
+    weddings.reservadas = () => renovaciones.reservadas();
+    weddings.renovandoDe = (userId) => renovaciones.esperandoDe(userId);
+  }
   trivia.boda = beneficios;
   for (const x of [peleas, raids, carreras, nemesis]) if (x) x.boda = beneficios;
   log(`Trivia: ${trivia.total} preguntas`);
@@ -216,6 +227,12 @@ async function main(): Promise<void> {
   const mercado = coins && mercadoSettings.activo ? new MercadoService({ db, settings: mercadoSettings, coins, quota, roulette, trivia, weddings, timeZone: config.quotaTimeZone }) : null;
   if (mercado) {
     mercado.boda = beneficios;
+    // Bento de Tei (idea de kaffardlc, 8 dic. 2026): segunda pregunta en la renovación de votos.
+    const bento = mercado.byEfecto("bento");
+    if (bento && renovaciones) renovaciones.bento = { emoji: bento.emoji, nombre: bento.nombre, espera: bento.espera!, ...mercado.port("bento") };
+    // Anillo de Margarita (otra idea de kaffardlc): si no aparece a renovar, se gasta solo y da 24 h más.
+    const anillo = mercado.byEfecto("anillo");
+    if (anillo && renovaciones) renovaciones.anillo = { emoji: anillo.emoji, nombre: anillo.nombre, horas: anillo.horas!, ...mercado.port("anillo") };
     const atun = mercado.byEfecto("atun");
     const baguette = mercado.byEfecto("baguette");
     if (atun) roulette.useAtun({ giros: atun.giros!, ...mercado.port("atun") });
@@ -237,6 +254,13 @@ async function main(): Promise<void> {
   // Intercambios entre Papus (config/intercambios.json, PLAN §3.10): Shaulitas, XP, niveles, cuota, sobres, objetos
   // y consumibles, como las ofertas de Steam (sin tienda, no hay intercambios).
   const intercambioSettings = loadIntercambioSettings();
+  // Cajitas de Navidad: se abren con premios (XP, Shaulitas, sobres, cuota, tiradas y consumibles), se regalan y se
+  // intercambian como un consumible más (sin tienda, no hay cajitas).
+  const navidad =
+    coins && navidadSettings?.activo
+      ? new NavidadService({ db, settings: mercado ? loadNavidadSettings(undefined, new Set(mercado.cambiables().map((c) => c.id))) : navidadSettings, timeZone: config.quotaTimeZone, coins, levels, quota, roulette, mercado })
+      : null;
+  if (navidad && mercado) for (const e of navidad.consumiblesExtra()) mercado.registrarExtra(e);
   const intercambios = coins && intercambioSettings.activo ? new IntercambioService({ db, settings: intercambioSettings, coins, levels, quota, mercado, timeZone: config.quotaTimeZone }) : null;
   const queue = new RequestQueue({ concurrency: QUEUE_CONCURRENCY, maxWaitMs: MAX_WAIT_MS });
 
@@ -323,26 +347,8 @@ async function main(): Promise<void> {
             }
           : undefined,
     });
-  // Mundo de los Papus (Actividad 3D): un @ a un Vocaloid de la plaza se responde como en Discord; la plaza muestra
-  // el nivel y la cuota del dia de cada Papu.
-  const mundo = mundoFromEnv(process.env, {
-    makeConversation,
-    bots: config.activeBots,
-    owners,
-    stats: (id) => {
-      const { level, prestige } = levels.level(id);
-      const restante = quota.remaining(id);
-      const limite = quota.limitFor(id);
-      return {
-        nivel: level,
-        prestigio: prestige,
-        restante: Number.isFinite(restante) ? restante : null,
-        limite: Number.isFinite(limite) ? limite : null,
-        ruletas: roulette.status(id).left,
-      };
-    },
-    log,
-  });
+  // Mundo de los Papus (Actividad 3D): DESCONTINUADO el 9 dic. 2026 (GyroP). Ya no corre en la VM: sin puente, sin
+  // consultas a D1 (gastaba ~2 millones de lecturas al día) ni eventos. El código queda en src/mundo/ y worker/src/mundo/.
   app = new PapusApp({
     config,
     db,
@@ -368,6 +374,7 @@ async function main(): Promise<void> {
     founders: founderSettings(layout),
     everyoneRole: layout.rolesExtra.find((r) => r.todos)?.rol ?? null,
     modRole: layout.rolesExtra.find((r) => r.mod)?.rol ?? null,
+    adminRole: layout.rolesExtra.find((r) => r.admin)?.rol ?? null,
     survivorRole: layout.rolesExtra.find((r) => r.sobreviviente) ?? null,
     // Mango9374 (config/mango.json): a su @, los numeros del dia o una frase fija.
     mango: config.mangoToken ? new MangoService(loadMangoSettings()) : null,
@@ -410,10 +417,10 @@ async function main(): Promise<void> {
       const st = loadMemorizeSettings();
       return new MemorizePuente({ db, query, coins, comision: st.reto.comision, tamano: (id) => nombreTamano(st, id) });
     })(),
-    mundo,
     sorteo,
     peleas,
     raids,
+    navidad,
     carreras,
     nemesis,
     coins,
@@ -424,6 +431,7 @@ async function main(): Promise<void> {
     calendar: buildCalendar({ db, env: process.env, deliveryDir: config.deliveryDir, engineDir: config.engineDir }),
     log,
     makeConversation,
+    d1: d1FromEnv(process.env),
     visionMaxMB: visionChain && visionSettings ? visionSettings.maxMB : null,
     makeModeration: (port, exempt) => new ModerationService(new RuleSet(moderationSettings), strikes, phrases, port, exempt),
     makeGeneralChat: (port) =>

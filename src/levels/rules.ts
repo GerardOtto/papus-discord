@@ -33,6 +33,8 @@ export interface LevelSettings {
    * factor. Ver xpConRendimiento.
    */
   rendimientoDiario?: { tramos: { hasta?: number; factor: number }[] };
+  /** XP ganada fuera de Papus (app de Teto instalada en la cuenta; GyroP, 10 dic. 2026): este factor, al final, sin tope. */
+  multiplicadorAfuera?: number;
 }
 
 /** Ventana de XP multiplicada: /evento de GyroP o el estreno de un video. */

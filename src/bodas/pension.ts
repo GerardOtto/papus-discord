@@ -118,7 +118,7 @@ export class PensionService {
   /** Divorcios del Papu en el mes de `t` (hora de México), contando los que ya están en la tabla de bodas. */
   divorciosMes(userId: string, t = this.now()): number {
     const mes = this.day(t).slice(0, 7);
-    const rows = this.d.db.prepare("SELECT divorcio FROM bodas WHERE user_id = ? AND divorcio IS NOT NULL AND divorcio > ?").all(userId, t - 40 * DAY_MS) as { divorcio: number }[];
+    const rows = this.d.db.prepare("SELECT divorcio FROM bodas WHERE user_id = ? AND divorcio IS NOT NULL AND abandono IS NULL AND divorcio > ?").all(userId, t - 40 * DAY_MS) as { divorcio: number }[];
     return rows.filter((r) => this.day(r.divorcio).slice(0, 7) === mes).length;
   }
 

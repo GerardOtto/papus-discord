@@ -18,10 +18,10 @@ export const WEDDING_GROUPS = ["boda_adivinanza", "boda_acierto", "boda_desierta
  * content/frases/mango.json) y Némesis, la crupier de la Ruleta de Némesis (no es un bot: las publica Teto;
  * content/frases/nemesis.json). Si falta el archivo, no tiene frases.
  */
-export const EXTRA_PHRASE_BOTS = ["mango", "nemesis", "ofertas", "pecados", "divorcio", "renovacion"] as const;
+export const EXTRA_PHRASE_BOTS = ["mango", "nemesis", "ofertas", "pecados", "divorcio", "renovacion", "navidad"] as const;
 /** Divorcio con pensión (1 dic. 2026, content/frases/divorcio.json): Gallerian (Kaito), la cobradora (Neru), el chisme (Miku), Teto y Kaito con Piña. */
 /** Renovación de votos (3 dic. 2026, content/frases/renovacion.json): las dice el candidato de la boda. */
-const RENOVACION_GROUPS = ["oferta", "renovada", "fallo", "tarde", "vencida", "cumplida"];
+const RENOVACION_GROUPS = ["oferta", "renovada", "fallo", "tarde", "vencida", "cumplida", "abandono_aviso", "abandono"];
 const DIVORCIO_GROUPS = ["sentencia", "soborno_cubierto", "soborno_descubierto", "cobro", "saldada", "presume", "acumulado", "kaito_disculpa"];
 const NEMESIS_GROUPS = ["nemesis_reto", "nemesis_click", "nemesis_bang", "nemesis_ganador"];
 export type PhraseBot = BotId | (typeof EXTRA_PHRASE_BOTS)[number];
@@ -98,6 +98,9 @@ export const REQUIRED_GROUPS = {
   nemesis: NEMESIS_GROUPS,
   divorcio: DIVORCIO_GROUPS,
   renovacion: RENOVACION_GROUPS,
+  // Cajitas de Navidad (config/navidad.json, 10 dic. 2026; src/discord/navidad.ts): suelta/tomada/se_fue las dice el
+  // Vocaloid que deja el regalo; regalo y la Nochebuena, Teto.
+  navidad: ["suelta", "tomada", "se_fue", "regalo", "nino_malo", "nochebuena", "nochebuena_cierre"],
   // Ofertas de los Vocaloids en #centro-de-comercio (config/intercambios.json -> casa): las dice el Vocaloid que ofrece.
   ofertas: ["oferta_casa"],
   // Desafío de los 7 pecados (config/pecados.json): lo dice el anfitrión de la semana en #ranking.
@@ -111,6 +114,7 @@ export const REQUIRED_GROUPS = {
 
 export const REQUIRED_FIELDS: Record<string, string[]> = {
   "nemesis.nemesis_reto": ["de", "papu", "monedas"],
+  "neru.perdon": ["papu", "mod"],
   "ofertas.oferta_casa": ["objeto", "precio", "canal"],
   "nemesis.nemesis_click": ["papu"],
   "divorcio.sentencia": ["papu", "vocaloid", "monedas", "comida"],
@@ -120,6 +124,8 @@ export const REQUIRED_FIELDS: Record<string, string[]> = {
   "renovacion.tarde": ["papu"],
   "renovacion.vencida": ["papu"],
   "renovacion.cumplida": ["papu", "n"],
+  "renovacion.abandono_aviso": ["papu"],
+  "renovacion.abandono": ["papu"],
   "divorcio.soborno_cubierto": ["papu"],
   "divorcio.soborno_descubierto": ["papu", "vocaloid"],
   "divorcio.cobro": ["papu", "monedas", "acreedora"],
@@ -135,6 +141,13 @@ export const REQUIRED_FIELDS: Record<string, string[]> = {
   "pecados.soberbia_cierre": ["papu", "racha"],
   ...Object.fromEntries(["gula", "ira", "lujuria", "envidia", "pereza"].map((p) => [`pecados.${p}_cierre`, ["papu", "puntos"]])),
   ...Object.fromEntries(["soberbia", "gula", "ira", "lujuria", "envidia"].map((p) => [`pecados.${p}_avance`, ["papu"]])),
+  "navidad.suelta": ["caja"],
+  "navidad.tomada": ["papu", "caja"],
+  "navidad.se_fue": ["caja"],
+  "navidad.regalo": ["papu", "de", "caja"],
+  "navidad.nino_malo": ["papu", "n"],
+  "navidad.nochebuena": ["n", "grande", "chica"],
+  "navidad.nochebuena_cierre": ["n"],
   "teto.bienvenida": ["papu"],
   "teto.bienvenida_grupal": ["papus"],
   "teto.se_fue": ["papu"],
@@ -187,10 +200,13 @@ export type PhraseGroups = Record<string, string[]>;
 /**
  * Cuántas frases debe tener un grupo (CLAUDE.md regla 4: 30 a 40, para no repetir). Excepción de los 7 pecados (GyroP,
  * 25 nov. 2026): el cierre sale una sola vez por pecado (basta 1) y el progreso, una vez al día durante 7 días (7 a 10).
+ * También la Nochebuena de las cajitas de Navidad (sale una vez).
  */
 export function rangoFrases(bot: string, group: string): [number, number] {
   if (bot === "pecados" && group.endsWith("_cierre")) return [1, 40];
   if (bot === "pecados" && group.endsWith("_progreso")) return [7, 40];
+  // La Nochebuena sale una sola vez (cajitas de Navidad, 10 dic. 2026).
+  if (bot === "navidad" && group.startsWith("nochebuena")) return [1, 40];
   return [30, 40];
 }
 

@@ -5,7 +5,7 @@ import type { Casilla, Giro, Mision, Resultado, RuletaEstado, RuletaGiro } from 
 import type { MissionId } from "../ruleta/rules";
 import type { RouletteService, RouletteStatus, SpinResult } from "../ruleta/service";
 
-const ICONO: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙" };
+const ICONO: Record<MissionId, string> = { voz: "🎙️", mensajes: "💬", nivel: "🆙", trivia: "🧠", apuesta: "🎲", charla: "🎤", regalo: "🎁" };
 
 /** "75/120 min" -> 75 y 120 (la mision de subir de nivel: 0 o 1 de 1). */
 function avance(a: string, hecha: boolean): { actual: number; meta: number } {

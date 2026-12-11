@@ -13,11 +13,16 @@
 //   GET  /celular/api/trivia/sala?instancia=…  WebSocket a una sala privada de la trivia multijugador (Trivia del celular)
 //   GET  /celular/api/trivia/media/<archivo>   imagen o audio de una pregunta (los de /actividad/media/)
 //   GET  /celular/api/mini/<id>                miniatura de un objeto de la tienda (las de /tarjeta/mini/)
+//   GET|POST /celular/api/presets              los 3 pre-sets de Mi tarjeta (los mismos de la web; solo D1)
+// Fuera de Papus (plan del 10 dic. 2026: la app de Teto instalada en la cuenta abre este mismo celular) la sesión lleva
+// su contexto (celular_contexto): `afuera` = la XP vale ×0,5 y las apps de la economía van con candado; `invitado` = no
+// es de Papus, juega sin guardar nada y ve la invitación.
 // Todo lo que no es config/token/entrar pide la sesión en la cabecera x-celular-sesion. Las respuestas de los retos
 // nunca llegan a la página antes de resolverlos.
 import { Memorize, MEMORIZE_DEFAULT, MemorizeError } from "./memorize";
 import { JuegoError, Juegos } from "./juegos";
 import type { Sql } from "../../../src/cloud/sql";
+import { listarPresets, pedidoPresets } from "../tarjeta/presets";
 import {
   aciertosPorIntentos,
   buscarPersonaje,
@@ -35,16 +40,20 @@ import {
 import type { Identidad, Saludo } from "../actividad/identidad";
 import ajedrezConfig from "../../../config/ajedrez.json";
 import { Partidas, UserError as AjedrezError, type AjedrezSettings } from "../../../src/ajedrez/partidas";
-import { TEMAS, type DatosCelular, type EstadoSilueta, type EstadoVocaloidle, type Inicio, type Opcion, type Prefs, type Tema } from "./tipos";
+import { TEMAS, type DatosCelular, type DibujoTarjeta, type EstadoSilueta, type EstadoVocaloidle, type Inicio, type Opcion, type Prefs, type Tema } from "./tipos";
 
 export interface CelularDeps {
   sql: Sql;
   datos: DatosCelular;
   clientId?: string;
   clientSecret?: string;
+  /** Otras apps cuya Actividad es este celular (la de Teto, instalable en la cuenta; 10 dic. 2026). */
+  otrasApps?: { clientId: string; clientSecret?: string }[];
+  /** Servidor de los Papus: si la Actividad se abre en otro (o en un chat privado), la sesión es «afuera». */
+  guildId?: string;
   prueba?: boolean;
-  /** Quién es el Papu (Discord, o uno de prueba). */
-  identificar: (s: Saludo) => Promise<Identidad | { motivo: string } | null>;
+  /** Quién es el Papu (Discord, o uno de prueba). `usuario` = quien no es del servidor (entra como invitado). */
+  identificar: (s: Saludo) => Promise<Identidad | { motivo: string; usuario?: Identidad } | null>;
   /** Archivos estáticos del worker (imágenes de Silueta, por nombre). */
   asset?: (ruta: string) => Promise<Response>;
   /** #tus-roles (app Roles): lo resuelve el worker mismo, como los menús de Miku. */
@@ -61,6 +70,10 @@ const SAL_SILUETA = "papus-silueta-v1";
 /** Apps que piden cosas a Neru y cuántos pedidos sin resolver puede tener un Papu a la vez. */
 export const APPS_PEDIDO = ["tarjeta", "tienda", "mochila", "mercado", "donar", "roles", "comercio", "ruleta", "logros"] as const;
 const PEDIDOS_A_LA_VEZ = 4;
+/** Apps de la economía, solo dentro de Papus (plan del 10 dic. 2026): afuera salen con candado. */
+export const APPS_SOLO_PAPUS = ["tienda", "mochila", "mercado", "donar", "roles", "comercio", "ruleta"] as const;
+export const SOLO_EN_PAPUS = "Disponible en Tetociencia. 🔒";
+const SOLO_PAPUS_INVITADO = "Esto es para los Papus: entra al servidor y lo tienes. 🔒";
 /** Neru vuelve a dibujar la tarjeta como mucho una vez por minuto por Papu. */
 const PERFIL_CADA_MS = 60_000;
 
@@ -78,6 +91,10 @@ interface Sesion {
   papu_id: string;
   nombre: string;
   avatar: string;
+  /** 1 = abierto fuera de Papus. */
+  afuera: number | null;
+  /** 1 = no es de Papus (papu_id = invitado-<id>). */
+  invitado: number | null;
 }
 
 interface FilaReto {
@@ -127,7 +144,8 @@ export class Celular {
     const ruta = url.pathname.slice(PREFIX.length).replace(/\/+$/, "");
     const m = request.method;
 
-    if (ruta === "config" && m === "GET") return json({ clientId: this.d.clientId ?? null, prueba: !!this.d.prueba });
+    if (ruta === "config" && m === "GET")
+      return json({ clientId: this.d.clientId ?? null, clientIds: [this.d.clientId, ...(this.d.otrasApps ?? []).map((a) => a.clientId)].filter(Boolean), prueba: !!this.d.prueba });
     // Archivos públicos de otras partes del worker, por aquí porque el URL mapping de la Actividad apunta a /celular.
     const media = /^trivia\/media\/([\w-]{1,64}\.(?:webp|png|jpg|mp3|ogg|m4a))$/.exec(ruta);
     if (media && m === "GET") return this.archivo(`/actividad/media/${media[1]}`, "public, max-age=86400");
@@ -138,13 +156,51 @@ export class Celular {
       const instancia = url.searchParams.get("instancia") ?? "";
       if (!/^celular-[\w-]{1,100}$/.test(instancia) || !this.d.sala) return json({ error: "sala inválida" }, 400);
       if (request.headers.get("Upgrade") !== "websocket") return json({ error: "Se espera un WebSocket" }, 426);
-      return this.d.sala(instancia, request);
+      // La sala se arma de nuevo aquí: afuera e invitados los decide la sesión, nunca la página.
+      const s = await this.sesionToken(url.searchParams.get("sesion") ?? "");
+      const destino = new URL(`${url.origin}${url.pathname}`);
+      destino.searchParams.set("instancia", instancia);
+      if (s?.afuera) destino.searchParams.set("afuera", "1");
+      if (s?.invitado) destino.searchParams.set("invitados", "1");
+      return this.d.sala(instancia, new Request(destino.toString(), request));
     }
     if (ruta === "token" && m === "POST") return this.token(request);
     if (ruta === "entrar" && m === "POST") return this.entrar(request);
 
     const s = await this.sesion(request);
     if (!s) return json({ error: "Tu sesión venció. Cierra y vuelve a abrir el celular." }, 401);
+    const candado = this.candado(s, ruta);
+    if (candado) return json({ error: candado, candado: true }, 403);
+    if (ruta === "inicio" && m === "GET") return json(await this.inicio(s));
+    if (s.afuera && !s.invitado && m === "POST" && /^(vocaloidle|silueta|memorize\/|juegos\/)/.test(ruta)) {
+      // Ganado fuera de Papus: se marca el premio que deje para que Teto dé su XP ×0,5 (la VM espera 3 s antes de darla).
+      const desde = this.now();
+      const r = await this.rutaJuego(s, ruta, request, url);
+      await this.d.sql.run(
+        "INSERT OR IGNORE INTO celular_premios_afuera (premio_id) SELECT id FROM celular_premios WHERE papu_id = ? AND aplicado = 0 AND creado_at >= ?",
+        s.papu_id,
+        desde,
+      );
+      return r;
+    }
+    if (ruta === "prefs" && m === "POST" && s.invitado) return json(await this.leerPrefs(s.papu_id));
+    return this.rutaJuego(s, ruta, request, url);
+  }
+
+  /**
+   * Candado fuera de Papus y para invitados (plan del 10 dic. 2026): las apps de la economía son solo de Papus; un
+   * invitado además no reta a nadie ni pide nada a los bots. Devuelve el mensaje, o null si pasa.
+   */
+  private candado(s: Sesion, ruta: string): string | null {
+    if (!s.afuera && !s.invitado) return null;
+    const msg = s.invitado ? SOLO_PAPUS_INVITADO : SOLO_EN_PAPUS;
+    if (ruta === "roles") return msg;
+    if (s.invitado && (ruta === "pedido" || ruta === "presets" || ruta.endsWith("/retar") || ruta === "memorize/responder" || ruta === "ajedrez/responder")) return msg;
+    return null;
+  }
+
+  private async rutaJuego(s: Sesion, ruta: string, request: Request, url: URL): Promise<Response> {
+    const m = request.method;
     if (ruta === "inicio" && m === "GET") return json(await this.inicio(s));
     if (ruta === "prefs" && m === "POST") return this.prefs(s, request);
     if (ruta === "vocaloidle" && m === "GET") return json(await this.vocaloidle(s.papu_id));
@@ -161,6 +217,11 @@ export class Celular {
       return r.ok ? json({ mensaje: r.mensaje }) : json({ error: r.mensaje }, 400);
     }
     if (ruta === "ajedrez" || ruta.startsWith("ajedrez/")) return this.rutaAjedrez(s, ruta, request, url);
+    if (ruta === "presets" && m === "GET") return json({ presets: await listarPresets(this.d.sql, s.papu_id) });
+    if (ruta === "presets" && m === "POST") {
+      const r = await pedidoPresets(this.d.sql, s.papu_id, await request.json().catch(() => null), this.now());
+      return json(r.data, r.status);
+    }
     if (ruta === "pedido" && m === "POST") return this.pedido(s, request);
     const ped = /^pedido\/(\d{1,12})$/.exec(ruta);
     if (ped && m === "GET") return this.resultado(s, Number(ped[1]));
@@ -222,6 +283,7 @@ export class Celular {
       if (ruta === "memorize/retar") {
         const rival = b.rival as { id?: unknown; nombre?: unknown } | undefined;
         if (!rival || typeof rival.id !== "string" || !/^(\d{5,25}|prueba-\w{1,20})$/.test(rival.id)) throw new MemorizeError("Elige a un Papu.");
+        if (s.afuera && Number(b.apuesta ?? 0) > 0) throw new MemorizeError(`Las apuestas: ${SOLO_EN_PAPUS}`);
         return json(await this.memorize.retar({ id: s.papu_id, nombre: s.nombre }, { id: rival.id, nombre: String(rival.nombre ?? "Papu") }, String(b.tamano ?? ""), Number(b.apuesta ?? 0)));
       }
       if (ruta === "memorize/responder") {
@@ -250,6 +312,7 @@ export class Celular {
       if (ruta === "ajedrez/retar" && request.method === "POST") {
         const rival = body.rival as { id?: unknown; nombre?: unknown } | undefined;
         if (!rival || typeof rival.id !== "string" || !/^(\d{5,25}|prueba-\w{1,20})$/.test(rival.id)) throw new AjedrezError("Elige a un Papu.");
+        if (s.afuera && Number(body.apuesta ?? 0) > 0) throw new AjedrezError(`Las apuestas: ${SOLO_EN_PAPUS}`);
         const nombre = String(rival.nombre ?? "Papu").slice(0, 40);
         return json(await this.ajedrez.retar({ id: s.papu_id, nombre: s.nombre }, { id: rival.id, nombre }, Number(body.apuesta ?? 0)));
       }
@@ -270,13 +333,15 @@ export class Celular {
   // ───────────────────────── entrada ─────────────────────────
 
   private async token(request: Request): Promise<Response> {
-    if (!this.d.clientId || !this.d.clientSecret) return json({ error: "El celular aún no está configurado (falta el secreto de Neru)." }, 503);
-    const { code } = (await request.json().catch(() => ({}))) as { code?: string };
+    const { code, clientId } = (await request.json().catch(() => ({}))) as { code?: string; clientId?: string };
+    // La app que abrió el celular: la de Neru (Papus) o la de Teto (instalada en la cuenta).
+    const app = [{ clientId: this.d.clientId, clientSecret: this.d.clientSecret }, ...(this.d.otrasApps ?? [])].find((a) => a.clientId && a.clientId === (clientId ?? this.d.clientId));
+    if (!app?.clientId || !app.clientSecret) return json({ error: "El celular aún no está configurado (falta el secreto de la app)." }, 503);
     if (!code || code.length > 200) return json({ error: "Falta el código" }, 400);
     const r = await (this.d.fetchFn ?? fetch)("https://discord.com/api/v10/oauth2/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: this.d.clientId, client_secret: this.d.clientSecret, grant_type: "authorization_code", code }),
+      body: new URLSearchParams({ client_id: app.clientId, client_secret: app.clientSecret, grant_type: "authorization_code", code }),
     });
     const j = (await r.json().catch(() => ({}))) as { access_token?: string };
     if (!r.ok || !j.access_token) return json({ error: "Discord no aceptó el código" }, 401);
@@ -287,20 +352,39 @@ export class Celular {
     const saludo = (await request.json().catch(() => ({}))) as Saludo;
     const id = await this.d.identificar(saludo);
     if (!id) return json({ error: "Discord no me dijo quién eres. Cierra y vuelve a abrir el celular." }, 401);
-    if ("motivo" in id) return json({ error: id.motivo }, 403);
+    // Quien no es de Papus entra como invitado (plan del 10 dic. 2026); dentro de Papus eso no pasa (ya es miembro).
+    if ("motivo" in id && !id.usuario) return json({ error: id.motivo }, 403);
+    const invitado = "motivo" in id;
+    const quien = "motivo" in id ? { ...id.usuario!, id: `invitado-${id.usuario!.id}` } : id;
+    const guild = typeof saludo.guildId === "string" && /^\d{5,25}$/.test(saludo.guildId) ? saludo.guildId : null;
+    // Afuera: en otro servidor o en un chat privado (guildId null). Sin guildId en el saludo (celular viejo) = adentro.
+    const afuera = invitado || (!!this.d.guildId && saludo.guildId !== undefined && guild !== this.d.guildId);
     const now = this.now();
     await this.d.sql.run("DELETE FROM celular_sesiones WHERE vence_at < ?", now);
     const t = token();
     const vence = now + this.d.datos.settings.sesionHoras * 3_600_000;
-    await this.d.sql.run("INSERT INTO celular_sesiones (token, papu_id, nombre, avatar, vence_at, creado_at) VALUES (?, ?, ?, ?, ?, ?)", t, id.id, id.nombre, id.avatar, vence, now);
-    await this.pedirPerfil(id.id);
+    await this.d.sql.run("INSERT INTO celular_sesiones (token, papu_id, nombre, avatar, vence_at, creado_at) VALUES (?, ?, ?, ?, ?, ?)", t, quien.id, quien.nombre, quien.avatar, vence, now);
+    if (afuera) {
+      await this.d.sql.run("DELETE FROM celular_contexto WHERE vence_at < ?", now);
+      await this.d.sql.run("INSERT INTO celular_contexto (token, afuera, invitado, guild_id, vence_at) VALUES (?, 1, ?, ?, ?)", t, invitado ? 1 : 0, guild, vence);
+    }
+    if (!invitado) await this.pedirPerfil(quien.id);
     return json({ sesion: t, vence_at: vence });
   }
 
   private async sesion(request: Request): Promise<Sesion | null> {
-    const t = request.headers.get("x-celular-sesion") ?? "";
+    return this.sesionToken(request.headers.get("x-celular-sesion") ?? "");
+  }
+
+  private async sesionToken(t: string): Promise<Sesion | null> {
     if (!/^[\w-]{20,64}$/.test(t)) return null;
-    return (await this.d.sql.get<Sesion>("SELECT token, papu_id, nombre, avatar FROM celular_sesiones WHERE token = ? AND vence_at > ?", t, this.now())) ?? null;
+    return (
+      (await this.d.sql.get<Sesion>(
+        "SELECT s.token, s.papu_id, s.nombre, s.avatar, c.afuera, c.invitado FROM celular_sesiones s LEFT JOIN celular_contexto c ON c.token = s.token WHERE s.token = ? AND s.vence_at > ?",
+        t,
+        this.now(),
+      )) ?? null
+    );
   }
 
   /** Le pide a Neru la tarjeta y las Shaulitas (como mucho una vez por minuto). */
@@ -334,6 +418,7 @@ export class Celular {
       }
     })();
     if (!b || !APPS_PEDIDO.includes(b.app as (typeof APPS_PEDIDO)[number]) || !/^[a-z-]{1,24}$/.test(b.accion ?? "")) return json({ error: "pedido inválido" }, 400);
+    if (s.afuera && APPS_SOLO_PAPUS.includes(b.app as (typeof APPS_SOLO_PAPUS)[number])) return json({ error: SOLO_EN_PAPUS, candado: true }, 403);
     const abiertos = await this.d.sql.get<{ n: number }>("SELECT COUNT(*) AS n FROM celular_pedidos WHERE papu_id = ? AND estado IN ('pendiente', 'tomado') AND creado_at > ?", s.papu_id, this.now() - 60_000);
     if ((abiertos?.n ?? 0) >= PEDIDOS_A_LA_VEZ) return json({ error: "Neru va lento, espera un segundo." }, 429);
     const r = await this.d.sql.run(
@@ -357,8 +442,23 @@ export class Celular {
   // ───────────────────────── inicio y preferencias ─────────────────────────
 
   private async inicio(s: Sesion): Promise<Inicio> {
-    await this.pedirPerfil(s.papu_id);
-    const perfil = await this.d.sql.get<{ shaulitas: number | null; tarjeta: string | null }>("SELECT shaulitas, tarjeta FROM celular_perfiles WHERE papu_id = ?", s.papu_id);
+    if (!s.invitado) await this.pedirPerfil(s.papu_id);
+    const perfil = s.invitado
+      ? undefined
+      : await this.d.sql.get<{ shaulitas: number | null; tarjeta: string | null; dibujo: string | null }>(
+          "SELECT p.shaulitas, p.tarjeta, d.datos AS dibujo FROM celular_perfiles p LEFT JOIN celular_dibujos d ON d.papu_id = p.papu_id WHERE p.papu_id = ?",
+          s.papu_id,
+        );
+    const dibujo = (() => {
+      try {
+        return perfil?.dibujo ? (JSON.parse(perfil.dibujo) as DibujoTarjeta) : null;
+      } catch {
+        return null;
+      }
+    })();
+    // Invitación a Papus y enlace para instalar la app de Teto (los deja la VM): solo para el invitado.
+    const config = s.invitado ? await this.d.sql.all<{ clave: string; valor: string }>("SELECT clave, valor FROM papus_config WHERE clave IN ('invitacion', 'instalar')") : [];
+    const cfg = new Map(config.map((r) => [r.clave, r.valor]));
     const { dia, numero } = this.hoy();
     const reto = async (juego: string) => {
       const r = await this.fila(s.papu_id, juego, dia);
@@ -366,8 +466,9 @@ export class Celular {
     };
     return {
       papu: { id: s.papu_id, nombre: s.nombre, avatar: s.avatar },
+      contexto: { afuera: !!s.afuera, invitado: !!s.invitado, invitacion: cfg.get("invitacion") ?? null, instalar: cfg.get("instalar") ?? null },
       prefs: await this.leerPrefs(s.papu_id),
-      perfil: { shaulitas: perfil?.shaulitas ?? null, tarjeta: perfil?.tarjeta ?? null },
+      perfil: { shaulitas: perfil?.shaulitas ?? null, tarjeta: perfil?.tarjeta ?? null, dibujo },
       vocaloidle: await reto("vocaloidle"),
       silueta: await reto("silueta"),
       opciones: this.opciones,

@@ -1,7 +1,7 @@
 // Renderiza el cartel de invitación (assets/servidor/cartel.html -> cartel_invitacion.png, 1920x1080) y los cuadros
 // del ícono animado (assets/servidor/icono.html?t=ms -> PNG de 512x512); el GIF lo arma scripts/make_icono.py.
 // Usa el Chrome Headless Shell que descarga Remotion en el motor (como scripts/render-kofi.mjs).
-// Uso: node scripts/render-servidor.mjs [cartel] [icono]
+// Uso: node scripts/render-servidor.mjs [cartel] [icono] [banner] [banner2]
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,7 +36,17 @@ const shot = (page, query, out, width, height) => {
   if (!fs.existsSync(out) || fs.statSync(out).size === 0) throw new Error(`No se genero ${out}`);
 };
 
-const all = !process.argv.includes("cartel") && !process.argv.includes("icono");
+const all = !["cartel", "icono", "banner", "banner2"].some((a) => process.argv.includes(a));
+if (all || process.argv.includes("banner")) {
+  // Cartel del servidor (nivel 2 de mejoras): PNG para revisar y JPG para subir (Discord pide menos de 10 MB).
+  shot("assets/servidor/cartel_servidor.html", "", path.join(root, "assets/servidor/cartel_servidor.png"), 1920, 1080);
+  console.log("ok assets/servidor/cartel_servidor.png");
+}
+if (all || process.argv.includes("banner2")) {
+  // Versión con los renders de F2nd (el HTML lo genera scripts/cartel_f2nd.py).
+  shot("assets/servidor/cartel_servidor_f2nd.html", "", path.join(root, "assets/servidor/cartel_servidor_f2nd.png"), 1920, 1080);
+  console.log("ok assets/servidor/cartel_servidor_f2nd.png");
+}
 if (all || process.argv.includes("cartel")) {
   shot("assets/servidor/cartel.html", "", path.join(root, "assets/servidor/cartel_invitacion.png"), 1920, 1080);
   console.log("ok assets/servidor/cartel_invitacion.png");

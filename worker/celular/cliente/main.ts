@@ -2,7 +2,7 @@
 // con el SDK de la Actividad (app de Neru); fuera, solo en modo de prueba (wrangler dev con ACTIVIDAD_PRUEBA=1).
 // Siempre abre en el menú; cada app entra directo a jugar.
 import { DiscordSDK } from "@discord/embedded-app-sdk";
-import type { EstadoSilueta, EstadoVocaloidle, Inicio, Pista, Prefs, Tema } from "../../src/celular/tipos";
+import type { DibujoTarjeta, EstadoSilueta, EstadoVocaloidle, Inicio, Pista, Prefs, Tema } from "../../src/celular/tipos";
 import type { Dificultad, Pedido as PedidoSala, Vista } from "../../src/actividad/tipos";
 import { abrirAjedrez, cerrarAjedrez, verAlAbrir } from "./ajedrez";
 
@@ -13,10 +13,18 @@ type Pantalla = "inicio" | "vocaloidle" | "silueta" | "ajustes" | "trivia" | "ta
 let pantalla: Pantalla = "inicio";
 /** Cómo saluda a la sala de la trivia (el token de Discord o el Papu de prueba). */
 let saludoSala: PedidoSala | null = null;
+/** SDK de Discord (null en el modo de prueba): para abrir enlaces de la invitación. */
+let sdkDiscord: DiscordSDK | null = null;
+/** Apps de la economía: fuera de Papus van con candado (plan del 10 dic. 2026; las mismas que APPS_SOLO_PAPUS del worker). */
+const SOLO_PAPUS = new Set(["tienda", "mochila", "mercado", "donar", "roles", "comercio", "ruleta"]);
+/** Además, un invitado (no es de Papus) no tiene tarjeta ni logros. */
+const SOLO_MIEMBROS = new Set(["tarjeta", "logros"]);
 
 // ───────────────────────── utilidades ─────────────────────────
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+/** Texto escapado con las **negritas** de Discord como <b> (los «cómo se usa» del mercado vienen de Discord). */
+const negritas = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const fmt = (n: number) => new Intl.NumberFormat("es-CL").format(n);
 const azar = <T>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)]!;
 
@@ -111,7 +119,10 @@ function aplicarTema(p: Prefs): void {
 // ───────────────────────── entrada ─────────────────────────
 
 async function iniciar(): Promise<void> {
-  const cfg = (await fetch("api/config").then((r) => r.json())) as { clientId: string | null; prueba: boolean };
+  const cfg = (await fetch("api/config").then((r) => r.json())) as { clientId: string | null; clientIds?: string[]; prueba: boolean };
+  // La misma página es la Actividad de Neru (Papus) y la de Teto (instalada en la cuenta): <id de la app>.discordsays.com.
+  const deHost = /^(\d{5,25})\.discordsays\.com$/.exec(location.hostname)?.[1];
+  if (deHost && cfg.clientIds?.includes(deHost)) cfg.clientId = deHost;
   const params = new URLSearchParams(location.search);
   // En el celular Discord pone su barra («Neru» y «Salir») encima de la Actividad: se deja espacio arriba.
   if (params.get("platform") === "mobile" || (params.has("frame_id") && matchMedia("(pointer: coarse)").matches)) document.documentElement.classList.add("movil");
@@ -119,12 +130,14 @@ async function iniciar(): Promise<void> {
   if (params.has("frame_id")) {
     if (!cfg.clientId) return error("El celular todavía no está configurado.");
     const sdk = new DiscordSDK(cfg.clientId);
+    sdkDiscord = sdk;
     await sdk.ready();
     const { code } = await sdk.commands.authorize({ client_id: cfg.clientId, response_type: "code", state: "", prompt: "none", scope: ["identify", "guilds.members.read"] });
-    const tok = (await fetch("api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }).then((r) => r.json())) as { access_token?: string; error?: string };
+    const tok = (await fetch("api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, clientId: cfg.clientId }) }).then((r) => r.json())) as { access_token?: string; error?: string };
     if (!tok.access_token) return error(tok.error ?? "Discord no me dejó entrar.");
     await sdk.commands.authenticate({ access_token: tok.access_token });
-    saludo = { token: tok.access_token };
+    // guildId: dónde se abrió (null en un chat privado); fuera de Papus la XP vale ×0,5 y la economía va con candado.
+    saludo = { token: tok.access_token, guildId: sdk.guildId ?? null, enDiscord: true };
     saludoSala = { t: "hola", token: tok.access_token };
   } else if (cfg.prueba) {
     const nombre = prompt("Modo de prueba: ¿tu nombre?") || "Papu";
@@ -176,7 +189,7 @@ async function cargarInicio(intento = 0): Promise<void> {
   if (pantalla === "inicio") dibujarInicio();
   // Neru dibuja la tarjeta en unos segundos: se vuelve a pedir hasta que llega (máx. ~1 min).
   if (esperaTarjeta) clearTimeout(esperaTarjeta);
-  if (!inicio.perfil.tarjeta && intento < 15) esperaTarjeta = setTimeout(() => void cargarInicio(intento + 1).catch(() => {}), 4000);
+  if (!inicio.perfil.tarjeta && !inicio.contexto.invitado && intento < 15) esperaTarjeta = setTimeout(() => void cargarInicio(intento + 1).catch(() => {}), 4000);
 }
 
 // ───────────────────────── inicio ─────────────────────────
@@ -201,13 +214,33 @@ interface DefApp {
   punto?: boolean;
 }
 
+/** ¿Va con candado aquí? Fuera de Papus, la economía; de invitado, además la tarjeta y los logros. */
+function conCandado(id: string): boolean {
+  const c = inicio?.contexto;
+  if (!c) return false;
+  return (c.afuera && SOLO_PAPUS.has(id)) || (c.invitado && SOLO_MIEMBROS.has(id));
+}
+
 function iconoApp(a: DefApp): string {
   const tile = inicio?.prefs.iconos === "orig" ? a.orig : "var(--tile)";
   const lista = !a.abrir;
-  return `<button class="app${lista ? " apagada" : ""}" data-app="${a.id}">
+  const candado = conCandado(a.id);
+  return `<button class="app${lista || candado ? " apagada" : ""}" data-app="${a.id}">
     <div class="icono" style="background:${tile}"><img src="img/${a.icono}" alt="" style="filter:var(--tinte)" /></div>
-    ${a.punto ? '<i class="punto"></i>' : ""}${lista ? '<b class="pronto">Pronto</b>' : ""}
+    ${a.punto && !candado ? '<i class="punto"></i>' : ""}${lista ? '<b class="pronto">Pronto</b>' : candado ? '<b class="pronto">🔒 Servidor</b>' : ""}
     <span>${esc(a.nombre)}</span></button>`;
+}
+
+/** Invitación a Papus (solo la ve quien no es de Papus, dentro de su propio celular). */
+function invitacionHtml(): string {
+  const c = inicio!.contexto;
+  return `<div class="invitado"><p><b>Estás de invitado.</b> Juega lo que quieras: aquí nada se guarda. En Tetociencia ganas XP, Shaulitas y tu propia tarjeta.</p>
+    <div class="botones">${c.invitacion ? '<button class="primario" data-ir="invitacion">Entrar a Tetociencia</button>' : ""}${c.instalar ? '<button data-ir="instalar">Instalar el celular en tu cuenta</button>' : ""}</div></div>`;
+}
+
+function abrirEnlace(url: string): void {
+  if (sdkDiscord) void sdkDiscord.commands.openExternalLink({ url }).catch(() => window.open(url, "_blank"));
+  else window.open(url, "_blank");
 }
 
 function dibujarInicio(): void {
@@ -237,12 +270,18 @@ function dibujarInicio(): void {
     { id: "roles", nombre: "Roles", icono: "roles.svg", orig: "#DDF4F0", abrir: () => void abrirRoles() },
     { id: "ajustes", nombre: "Ajustes", icono: "roles.svg", orig: "#E6E2D6", abrir: () => abrirAjustes() },
   ];
-  const tarjeta = i.perfil.tarjeta ? `<img src="${esc(i.perfil.tarjeta)}" alt="Tu tarjeta de nivel" />` : `<div class="hueco brillo"><span>Neru está dibujando tu tarjeta</span><div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+  // El PNG de Neru sale primero y queda de respaldo; si llegan los datos del dibujo, el lienzo lo reemplaza, animado.
+  const tarjeta = i.contexto.invitado
+    ? ""
+    : i.perfil.tarjeta
+      ? `<img src="${esc(i.perfil.tarjeta)}" alt="Tu tarjeta de nivel" />${i.perfil.dibujo ? '<canvas aria-label="Tu tarjeta de nivel"></canvas>' : ""}`
+      :`<div class="hueco brillo"><span>Neru está dibujando tu tarjeta</span><div class="puntos" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   app.innerHTML = `
     <div class="barra"><div class="neruos">NeruOS</div><div class="derecha">
       <div class="monedas"><img src="img/moneda.png" alt="" /><span>${i.perfil.shaulitas == null ? "…" : fmt(i.perfil.shaulitas)}</span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden">Shaulitas</span></div>
       <div class="bateria">3 %</div></div></div>
-    <button class="tarjeta" aria-label="Tu tarjeta">${tarjeta}</button>
+    ${i.contexto.invitado ? invitacionHtml() : `<button class="tarjeta" aria-label="Tu tarjeta">${tarjeta}</button>`}
+    ${i.contexto.afuera && !i.contexto.invitado ? '<div class="nota afuera">Fuera de Tetociencia: la XP vale ×0,5 y la economía está en el servidor.</div>' : ""}
     <div class="neru"><img src="img/neru-meh.png" alt="Neru" /><p>${esc(azar(SALUDOS))}</p></div>
     <div class="seccion">Juegos</div>
     <div class="apps">${juegos.map(iconoApp).join("")}</div>
@@ -255,9 +294,67 @@ function dibujarInicio(): void {
   const aj = app.querySelector<HTMLElement>('[data-app="ajustes"] .icono');
   if (aj) aj.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2E2445" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>`;
   for (const a of [...juegos, ...tuyo]) {
-    app.querySelector(`[data-app="${a.id}"]`)?.addEventListener("click", () => (a.abrir ? a.abrir() : aviso(`${a.nombre} llega muy pronto al celular. Por ahora, úsalo con su comando en Discord.`)));
+    app.querySelector(`[data-app="${a.id}"]`)?.addEventListener("click", () =>
+      conCandado(a.id) ? aviso(i.contexto.invitado ? `${a.nombre} es para los Papus: entra al servidor y lo tienes. 🔒` : `${a.nombre}: disponible en Tetociencia. 🔒`) : a.abrir ? a.abrir() : aviso(`${a.nombre} llega muy pronto al celular. Por ahora, úsalo con su comando en Discord.`),
+    );
+  }
+  for (const b of app.querySelectorAll<HTMLButtonElement>("[data-ir]")) {
+    b.addEventListener("click", () => {
+      const url = b.dataset.ir === "invitacion" ? i.contexto.invitacion : i.contexto.instalar;
+      if (url) abrirEnlace(url);
+    });
   }
   app.querySelector(".tarjeta")?.addEventListener("click", () => void abrirTarjeta());
+  if (i.perfil.tarjeta && i.perfil.dibujo) void dibujarTarjetaInicio(i.perfil.dibujo);
+}
+
+// ───────────────────────── tarjeta del inicio, dibujada en el teléfono ─────────────────────────
+// 10 dic. 2026: el mismo dibujo del editor (/tarjeta/dibujo.js, src/levels/card.ts empaquetado), animado. Si algo
+// falla (teléfono viejo, archivo que no carga), se queda el PNG que dejó Neru.
+
+interface ModuloDibujo {
+  preparar(canvas: HTMLCanvasElement, datos: unknown): Promise<void>;
+  mostrar(eleccion: unknown, maxInsignias?: number): Promise<void>;
+}
+
+let cargandoDibujo: Promise<ModuloDibujo> | null = null;
+
+function moduloDibujo(): Promise<ModuloDibujo> {
+  cargandoDibujo ??= (async () => {
+    const w = window as unknown as { TarjetaDibujo?: ModuloDibujo };
+    // La fuente de las letras de adorno (en el editor la pone su @font-face).
+    const fuente = new FontFace("Noto Sans Math", "url(/tarjeta/a/fuentes/NotoSansMath-Regular.ttf)");
+    document.fonts.add(fuente);
+    const script = new Promise<void>((ok, mal) => {
+      if (w.TarjetaDibujo) return ok();
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = "/tarjeta/dibujo.js";
+      s.onload = () => ok();
+      s.onerror = () => mal(new Error("no cargó dibujo.js"));
+      document.head.append(s);
+    });
+    await Promise.all([script, fuente.load().catch(() => {})]);
+    if (!w.TarjetaDibujo) throw new Error("dibujo.js sin TarjetaDibujo");
+    return w.TarjetaDibujo;
+  })();
+  cargandoDibujo.catch(() => (cargandoDibujo = null));
+  return cargandoDibujo;
+}
+
+async function dibujarTarjetaInicio(d: DibujoTarjeta): Promise<void> {
+  const lienzo = app.querySelector<HTMLCanvasElement>(".tarjeta canvas");
+  if (!lienzo) return;
+  try {
+    const m = await moduloDibujo();
+    if (!lienzo.isConnected) return;
+    await m.preparar(lienzo, d.datos);
+    if (!lienzo.isConnected) return;
+    await m.mostrar(d.equipado, d.maxInsignias);
+    if (lienzo.isConnected) lienzo.closest(".tarjeta")?.classList.add("viva");
+  } catch {
+    /* se queda el PNG */
+  }
 }
 
 /** ♟️ Ajedrez (worker/celular/cliente/ajedrez.ts): le pasa lo que necesita del celular. */
@@ -512,7 +609,8 @@ function abrirTrivia(): void {
   app.innerHTML = `${cabeza("Trivia", "Teto pregunta, tú respondes", "#ff9db0")}${cargandoHtml("Llamando a Teto…")}`;
   alVolver();
   const instancia = `celular-${inicio.papu.id}-${Date.now().toString(36)}`;
-  const url = new URL(`api/trivia/sala?instancia=${encodeURIComponent(instancia)}`, location.href);
+  // La sesión va en la dirección (un WebSocket no lleva cabeceras): con ella el worker sabe si es afuera o invitado.
+  const url = new URL(`api/trivia/sala?instancia=${encodeURIComponent(instancia)}&sesion=${encodeURIComponent(sesion)}`, location.href);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   const yo = new WebSocket(url);
   ws = yo;
@@ -622,7 +720,7 @@ function dibujarTrivia(forzar = false): void {
       p.tipo === "opciones"
         ? `<div class="topciones">${p.opciones.map((o, k) => (cv?.luka?.includes(k) ? `<button disabled class="borrada">🩷 borrada por Luka</button>` : cv?.ocultas.includes(k) ? `<button disabled class="borrada">📱 borrada por Neru</button>` : `<button data-op="${k}">${esc(o)}</button>`)).join("")}</div>`
         : `<div class="elegir"><input id="tx" placeholder="Escribe tu respuesta…" autocomplete="off" /><button class="boton" id="enviar">Responder</button></div>`;
-    cuerpo = `<div class="ttiempo"><i id="tiempo"></i></div><div class="tpregunta">${esc(p.texto)}</div>${media}${respuestas}${consumiblesHtml(p.tipo === "opciones" && p.opciones.length >= 4)}`;
+    cuerpo = `<div class="ttiempo"><i id="tiempo"></i></div><div class="tpregunta">${esc(p.texto)}</div>${p.credito ? `<div class="tcredito">💡 Pregunta de ${esc(p.credito)}</div>` : ""}${media}${respuestas}${consumiblesHtml(p.tipo === "opciones" && p.opciones.length >= 4)}`;
   } else if (v.fase === "revelar" && v.revelar) {
     const r = v.revelar.resultados[v.yo];
     const ok = !!r?.ok;
@@ -689,204 +787,25 @@ function dibujarTrivia(forzar = false): void {
 }
 
 // ───────────────────────── Mi tarjeta ─────────────────────────
-
-interface ObjetoT {
-  id: string;
-  nombre: string;
-  tipo: string;
-  rareza: string;
-  animado: boolean;
-  personajes?: string[];
-  temporada?: string;
-}
-interface EleccionT {
-  fondo: string | null;
-  borde: string | null;
-  barra: string | null;
-  nombre: string | null;
-  aro: string | null;
-  titulo: string | null;
-  insignias: string[];
-  lado: "izquierda" | "derecha";
-}
-interface EstadoTarjeta {
-  objetos: ObjetoT[];
-  /** Lo que aún no tiene (filtro «No obtenidos», 2 dic. 2026): solo se mira, con un «?» encima. */
-  faltan?: ObjetoT[];
-  /** Nombres de las rarezas, personajes y temporadas (para los filtros; 28 nov. 2026). */
-  nombres?: { rarezas: Record<string, string>; personajes: Record<string, string>; temporadas: Record<string, string> };
-  equipado: EleccionT;
-  imagen: string;
-  mensaje?: string;
-}
-
-const TIPOS_T: { id: string; nombre: string }[] = [
-  { id: "todo", nombre: "Todo" },
-  { id: "fondo", nombre: "Fondos" },
-  { id: "aro", nombre: "Aros" },
-  { id: "borde", nombre: "Bordes" },
-  { id: "barra", nombre: "Barras" },
-  { id: "nombre", nombre: "Nombre" },
-  { id: "titulo", nombre: "Títulos" },
-  { id: "insignia", nombre: "Insignias" },
-];
-let tarjetaEstado: EstadoTarjeta | null = null;
-let tarjetaElegida: EleccionT | null = null;
-let tarjetaFiltro = "todo";
-/** Filtros de la lista (28 nov. 2026): nombre, rareza, personaje y temporada; estado «faltan» = No obtenidos (2 dic. 2026). */
-const tarjetaFiltros = { texto: "", rareza: "", personaje: "", temporada: "", estado: "" };
-const verFaltan = (st: EstadoTarjeta) => tarjetaFiltros.estado === "faltan" && !!st.faltan;
-const sinTildes = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-function objetosFiltrados(st: EstadoTarjeta): ObjetoT[] {
-  const f = tarjetaFiltros;
-  const q = sinTildes(f.texto.trim());
-  return (verFaltan(st) ? st.faltan! : st.objetos).filter(
-    (o) =>
-      (tarjetaFiltro === "todo" || o.tipo === tarjetaFiltro) &&
-      (!q || sinTildes(o.nombre).includes(q)) &&
-      (!f.rareza || o.rareza === f.rareza) &&
-      (!f.personaje || (o.personajes ?? []).includes(f.personaje)) &&
-      (!f.temporada || o.temporada === f.temporada),
-  );
-}
-
-function filtrosTarjetaHtml(st: EstadoTarjeta): string {
-  const n = st.nombres;
-  if (!n) return "";
-  const sel = (clave: "rareza" | "personaje" | "temporada", todos: string, opciones: Record<string, string>) => {
-    const ops = Object.entries(opciones).sort((a, b) => a[1].localeCompare(b[1], "es"));
-    if (ops.length < 2) return "";
-    return `<select class="tfiltro" data-filtro="${clave}"><option value="">${todos}</option>${ops.map(([id, nombre]) => `<option value="${esc(id)}" ${tarjetaFiltros[clave] === id ? "selected" : ""}>${esc(nombre)}</option>`).join("")}</select>`;
-  };
-  const estado = st.faltan
-    ? `<select class="tfiltro" data-filtro="estado"><option value="">✅ Obtenidos</option><option value="faltan" ${tarjetaFiltros.estado === "faltan" ? "selected" : ""}>❓ No obtenidos</option></select>`
-    : "";
-  return `<div class="tfiltros"><input class="tbuscar" type="search" placeholder="🔎 Buscar por nombre…" value="${esc(tarjetaFiltros.texto)}" />
-    ${estado}${sel("rareza", "Toda rareza", n.rarezas)}${sel("personaje", "Todo personaje", n.personajes)}${sel("temporada", "Toda temporada", n.temporadas)}</div>`;
-}
-let tarjetaImagen = "";
-let tarjetaNota = "";
-let vistaPendiente: ReturnType<typeof setTimeout> | null = null;
+// Plan del 10 dic. 2026: un solo editor de la tarjeta. El celular abre la página /tarjeta/ (la misma de la web) aquí
+// dentro, sin salir de Discord; la vista previa se dibuja en el teléfono, animada.
 
 async function abrirTarjeta(): Promise<void> {
   pantalla = "tarjeta";
-  app.innerHTML = `${cabeza("Mi tarjeta", "Toca para probar · Guardar la deja puesta", "#39C5BB")}${cargandoHtml("Buscando tus cosas…")}`;
+  app.innerHTML = `${cabeza("Mi tarjeta", "Toca tus objetos · Guardar la deja puesta", "#39C5BB")}${cargandoHtml("Abriendo tu tarjeta…")}`;
   alVolver();
+  let token: string | null = null;
   try {
-    tarjetaEstado = await pedir<EstadoTarjeta>("tarjeta", "estado");
+    token = (await pedir<{ token: string | null }>("tarjeta", "abrir")).token;
   } catch (e) {
     if (pantalla === "tarjeta") error((e as Error).message);
     return;
   }
-  tarjetaElegida = structuredClone(tarjetaEstado.equipado);
-  tarjetaImagen = tarjetaEstado.imagen;
-  tarjetaNota = "";
-  dibujarTarjeta();
-}
-
-function puesto(o: ObjetoT, e: EleccionT): boolean {
-  return o.tipo === "insignia" ? e.insignias.includes(o.id) : (e as unknown as Record<string, string | null>)[o.tipo] === o.id;
-}
-
-function dibujarTarjeta(): void {
-  const st = tarjetaEstado;
-  const e = tarjetaElegida;
-  if (pantalla !== "tarjeta" || !st || !e) return;
-  const lista = objetosFiltrados(st);
-  const cambiada = JSON.stringify(e) !== JSON.stringify(st.equipado);
-  app.innerHTML = `${cabeza("Mi tarjeta", "Toca para probar · Guardar la deja puesta", "#39C5BB")}
-    <div class="tarjeta" style="cursor:default"><img src="data:image/jpeg;base64,${tarjetaImagen}" alt="Tu tarjeta" /></div>
-    <div class="nota" style="margin-top:6px">${esc(tarjetaNota || (cambiada ? "Vista previa: aún no se guarda." : "Así sale hoy en /nivel."))}</div>
-    <div class="segmento"><button data-lado="izquierda" class="${e.lado === "izquierda" ? "activo" : ""}">Datos a la izquierda</button><button data-lado="derecha" class="${e.lado === "derecha" ? "activo" : ""}">Derecha</button></div>
-    <div class="chips">${TIPOS_T.map((t) => `<button data-tipo="${t.id}" class="${t.id === tarjetaFiltro ? "activo" : ""}">${t.nombre}</button>`).join("")}</div>
-    ${filtrosTarjetaHtml(st)}
-    <div class="minis">${minisHtml(lista, e, verFaltan(st))}</div>
-    <div class="acciones"><button class="boton suave" id="descartar" ${cambiada ? "" : "disabled"}>Descartar</button><button class="boton" id="guardar" ${cambiada ? "" : "disabled"}>Guardar</button></div>`;
+  if (pantalla !== "tarjeta") return;
+  if (!token) return error("No pude abrir tu tarjeta. Prueba de nuevo en un rato.");
+  app.innerHTML = `${cabeza("Mi tarjeta", "Toca tus objetos · Guardar la deja puesta", "#39C5BB")}
+    <iframe class="editor-tarjeta" src="/tarjeta/?embed=1&t=${encodeURIComponent(token)}" title="Mi tarjeta"></iframe>`;
   alVolver();
-  for (const b of app.querySelectorAll<HTMLButtonElement>("[data-tipo]")) b.onclick = () => ((tarjetaFiltro = b.dataset.tipo!), dibujarTarjeta());
-  for (const b of app.querySelectorAll<HTMLButtonElement>("[data-lado]")) b.onclick = () => ((e.lado = b.dataset.lado as EleccionT["lado"]), probar());
-  // Filtros: se redibuja solo la lista (así el buscador no pierde el foco mientras se escribe).
-  const refrescar = () => {
-    const minis = app.querySelector<HTMLElement>(".minis");
-    if (!minis) return;
-    minis.innerHTML = minisHtml(objetosFiltrados(st), e, verFaltan(st));
-    enlazarMinis(st, e);
-  };
-  const buscar = app.querySelector<HTMLInputElement>(".tbuscar");
-  if (buscar) buscar.oninput = () => ((tarjetaFiltros.texto = buscar.value), refrescar());
-  for (const s of app.querySelectorAll<HTMLSelectElement>("[data-filtro]")) s.onchange = () => ((tarjetaFiltros[s.dataset.filtro as "rareza" | "personaje" | "temporada" | "estado"] = s.value), refrescar());
-  enlazarMinis(st, e);
-  app.querySelector("#descartar")?.addEventListener("click", () => {
-    tarjetaElegida = structuredClone(st.equipado);
-    tarjetaImagen = st.imagen;
-    tarjetaNota = "";
-    dibujarTarjeta();
-  });
-  app.querySelector("#guardar")?.addEventListener("click", () => void guardarTarjeta());
-}
-
-function minisHtml(lista: ObjetoT[], e: EleccionT, faltan = false): string {
-  if (faltan && lista.length)
-    return lista.map((o) => `<button data-falta="${esc(o.nombre)}" class="falta" title="${esc(o.nombre)} (no lo tienes)"><img loading="lazy" src="api/mini/${esc(o.id)}" alt="" /><span class="q">?</span><span>${esc(o.nombre)}</span></button>`).join("");
-  if (faltan) return `<p class="nota">${tarjetaFiltros.texto || tarjetaFiltros.rareza || tarjetaFiltros.personaje || tarjetaFiltros.temporada ? "Nada coincide con esos filtros." : "¡Ya los tienes todos!"}</p>`;
-  if (lista.length) return lista.map((o) => `<button data-obj="${esc(o.id)}" class="${puesto(o, e) ? "puesto" : ""}" title="${esc(o.nombre)}"><img loading="lazy" src="api/mini/${esc(o.id)}" alt="" /><span>${esc(o.nombre)}</span></button>`).join("");
-  const filtrando = tarjetaFiltros.texto || tarjetaFiltros.rareza || tarjetaFiltros.personaje || tarjetaFiltros.temporada;
-  return `<p class="nota">${filtrando ? "Nada coincide con esos filtros." : "Aún no tienes de estos. Consíguelos en la Tienda."}</p>`;
-}
-
-function enlazarMinis(st: EstadoTarjeta, e: EleccionT): void {
-  for (const b of app.querySelectorAll<HTMLButtonElement>("[data-falta]")) b.onclick = () => aviso(`Aún no tienes «${b.dataset.falta}». Consíguelo en la Tienda.`);
-  for (const b of app.querySelectorAll<HTMLButtonElement>("[data-obj]")) {
-    b.onclick = () => {
-      const o = st.objetos.find((x) => x.id === b.dataset.obj);
-      if (!o) return;
-      if (o.tipo === "insignia") {
-        if (e.insignias.includes(o.id)) e.insignias = e.insignias.filter((x) => x !== o.id);
-        else if (e.insignias.length >= 3) return aviso("Máximo 3 insignias. Quita una primero.");
-        else e.insignias = [...e.insignias, o.id];
-      } else {
-        const r = e as unknown as Record<string, string | null>;
-        r[o.tipo] = r[o.tipo] === o.id ? null : o.id;
-      }
-      probar();
-    };
-  }
-}
-
-/** Vista previa real (la dibuja Neru), con un respiro para no pedir una por cada toque. */
-function probar(): void {
-  tarjetaNota = "Neru está dibujando…";
-  dibujarTarjeta();
-  if (vistaPendiente) clearTimeout(vistaPendiente);
-  vistaPendiente = setTimeout(() => {
-    const e = structuredClone(tarjetaElegida);
-    pedir<{ imagen: string; mensaje: string }>("tarjeta", "vista", { eleccion: e })
-      .then((r) => {
-        if (JSON.stringify(e) !== JSON.stringify(tarjetaElegida)) return;
-        tarjetaImagen = r.imagen;
-        tarjetaNota = r.mensaje;
-      })
-      .catch((err: Error) => (tarjetaNota = err.message))
-      .finally(() => dibujarTarjeta());
-  }, 700);
-}
-
-async function guardarTarjeta(): Promise<void> {
-  const b = app.querySelector<HTMLButtonElement>("#guardar");
-  if (b) ocupado(b, "Guardando…");
-  try {
-    const r = await pedir<EstadoTarjeta>("tarjeta", "guardar", { eleccion: tarjetaElegida });
-    tarjetaEstado = r;
-    tarjetaElegida = structuredClone(r.equipado);
-    tarjetaImagen = r.imagen;
-    tarjetaNota = r.mensaje ?? "¡Guardado!";
-    if (inicio) inicio.perfil.tarjeta = `data:image/jpeg;base64,${r.imagen}`;
-    aviso("¡Guardado!");
-  } catch (err) {
-    aviso((err as Error).message);
-  }
-  dibujarTarjeta();
 }
 
 // ───────────────────────── piezas comunes de las apps ─────────────────────────
@@ -999,7 +918,7 @@ function dibujarMercado(st: EstadoMercado, nota = ""): void {
            const falta = o.precio - st.ganadas;
            const estado = o.tiene ? "Ya lo tienes" : o.usosTuyos ? `Tienes ${o.usosTuyos} usos` : "";
            return `<div class="carta"><div class="carta-cab"><span class="emoji">${o.emoji}</span><div><b>${esc(o.nombre)}</b><small>${fmtN(o.precio)} Shaulitas${o.usos ? ` · ${o.usos} usos` : ""}${estado ? ` · ${estado}` : ""}</small></div></div>
-             <p>${esc(o.descripcion)}</p>${o.como ? `<p class="nota" style="text-align:left">${esc(o.como)}</p>` : ""}
+             <p>${esc(o.descripcion)}</p>${o.como ? `<p class="nota" style="text-align:left">${negritas(o.como)}</p>` : ""}
              <button class="boton" data-comprar="${esc(o.id)}" ${o.tiene || falta > 0 ? "disabled" : ""}>${o.tiene ? "Ya lo tienes" : falta > 0 ? `Te faltan ${fmtN(falta)}` : `Comprar por ${fmtN(o.precio)}`}</button></div>`;
          })
          .join("")}</div>`
@@ -1044,7 +963,7 @@ function dibujarMochila(st: EstadoMercado, nota = ""): void {
     ? st.consumibles
         .map(
           (c) => `<div class="carta"><div class="carta-cab"><span class="emoji">${c.emoji}</span><div><b>${esc(c.nombre)}</b><small>${c.usos === null ? "Para siempre" : `${c.usos} ${c.usos === 1 ? "uso" : "usos"}`}${c.activo ? " · activo" : ""}</small></div></div>
-          <p class="nota" style="text-align:left">${esc(c.como)}</p>${c.accion ? `<button class="boton" data-usar="${c.accion}" ${c.activo ? "disabled" : ""}>${c.activo ? "Ya está activo" : USAR[c.accion] ?? "Usar"}</button>` : ""}</div>`,
+          <p class="nota" style="text-align:left">${negritas(c.como)}</p>${c.accion ? `<button class="boton" data-usar="${c.accion}" ${c.activo ? "disabled" : ""}>${c.activo ? "Ya está activo" : USAR[c.accion] ?? "Usar"}</button>` : ""}</div>`,
         )
         .join("")
     : `<div class="resultado"><pre>No tienes consumibles. Se compran en el mercado negro, con Shaulitas ganadas.</pre></div>`;

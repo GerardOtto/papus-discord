@@ -47,6 +47,8 @@
     "godzilla": { "velocidad": 6, "arranque": 3, "resistencia": 9, "emoji": "godzilla_cara", "jugadas": [{ "texto": "dio un paso de 100 metros 🦖", "avance": 16 }, { "texto": "se entretuvo pisando la ciudad 🏙️", "avance": 1 }] },
     "shaula": { "velocidad": 7, "arranque": 6, "resistencia": 5, "emoji": "shaula_cara", "jugadas": [{ "texto": "saltó a lo alto de la Torre y bajó en picada ⭐", "avance": 15 }, { "texto": "se puso a buscar a su maestro 🔭", "avance": 1 }] },
     "pina": { "velocidad": 5, "arranque": 5, "resistencia": 8, "emoji": "pina_cara", "jugadas": [{ "texto": "rodó… es una piña 🍍", "avance": 13 }, { "texto": "se le enterraron las púas en el pasto 🍍", "avance": 0 }] },
-    "meowl": { "velocidad": 7, "arranque": 6, "resistencia": 5, "emoji": "meowl_cara", "jugadas": [{ "texto": "dijo «Very splendid!» y salió volando como búho 🎩", "avance": 15 }, { "texto": "se detuvo a tomar el té de las cinco ☕", "avance": 0 }] }
+    "meowl": { "velocidad": 7, "arranque": 6, "resistencia": 5, "emoji": "meowl_cara", "jugadas": [{ "texto": "dijo «Very splendid!» y salió volando como búho 🎩", "avance": 15 }, { "texto": "se detuvo a tomar el té de las cinco ☕", "avance": 0 }] },
+    "abo": { "velocidad": 6, "arranque": 6, "resistencia": 6, "emoji": "abo_cara", "jugadas": [{ "texto": "gritó «¡Gyaru!» y salió disparado girando 🌀", "avance": 15 }, { "texto": "se puso a hacer shake yo booty en plena pista 🍑", "avance": 1 }, { "texto": "se quedó girando en su sitio con la misma cara de siempre 🌀", "avance": 2 }] },
+    "ado": { "velocidad": 6, "arranque": 8, "resistencia": 4, "emoji": "ado_cara", "jugadas": [{ "texto": "gritó «¡Usseewa!» y salió disparada 💥", "avance": 15 }, { "texto": "se apagaron las luces del escenario y solo se veía su silueta 🌑", "avance": 1 }, { "texto": "Miku le cantó un pedacito de «Sakura Biyori and Time Machine» y aceleró 🌸", "avance": 13 }] }
   }
 }

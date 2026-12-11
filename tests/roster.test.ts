@@ -1,6 +1,6 @@
 ﻿// Roster de /pelea (GyroP, 2 dic. 2026): cuadrícula de caras para elegir luchadores y jefes.
 import { describe, expect, it } from "vitest";
-import { deshacer, elegidos, lugarActivo, nuevoRoster, opciones, pagina, paginas, POR_PAGINA, tocar } from "../src/peleas/roster";
+import { aleatorio, deshacer, elegidos, lugarActivo, nuevoRoster, opciones, pagina, paginas, POR_PAGINA, rellenar, tocar } from "../src/peleas/roster";
 import { rosterImage } from "../src/peleas/roster-image";
 import { avatarFile } from "../src/peleas/images";
 
@@ -33,12 +33,13 @@ describe("roster de /pelea", () => {
     expect(elegidos(r)).toEqual([null, null, null, null]);
   });
 
-  it("caben todos: 20 por página y la página se ajusta", () => {
+  it("caben todos: 15 por página y la página se ajusta", () => {
     const r = nuevoRoster("a", "u", "1vs1");
+    expect(POR_PAGINA).toBe(15);
     expect(paginas(luchadores.length)).toBe(2);
     expect(pagina(r, luchadores)).toHaveLength(POR_PAGINA);
     r.pagina = 5;
-    expect(pagina(r, luchadores)).toEqual(luchadores.slice(20));
+    expect(pagina(r, luchadores)).toEqual(luchadores.slice(15));
     expect(r.pagina).toBe(1);
     const todos = [0, 1].flatMap((p) => ((r.pagina = p), pagina(r, luchadores)));
     expect(todos).toEqual(luchadores);
@@ -59,6 +60,39 @@ describe("roster de /pelea", () => {
     // Sin jefe, se vuelve a elegir entre los jefes.
     tocar(r, "l3", luchadores, jefes);
     expect(opciones(r, luchadores, jefes)).toEqual(jefes);
+  });
+
+  it("🎲 Aleatorio llena el lugar que toca sin repetir y se puede deshacer", () => {
+    const r = nuevoRoster("a", "u", "1vs1");
+    tocar(r, "l0", luchadores, jefes);
+    expect(aleatorio(r, luchadores, jefes, () => 0)).toBeNull();
+    expect(elegidos(r)).toEqual(["l0", "l1"]);
+    expect(aleatorio(r, luchadores, jefes)).toMatch(/todos los lugares/);
+    deshacer(r);
+    expect(elegidos(r)).toEqual(["l0", null]);
+  });
+
+  it("🎲 Rellenar con aleatorios llena todos los vacíos; en la raid, el jefe entre los jefes y el equipo sin él", () => {
+    const r = nuevoRoster("a", "u", "jefe", 4);
+    tocar(r, "l3", luchadores, jefes);
+    tocar(r, "l9", luchadores, jefes);
+    tocar(r, "l9", luchadores, jefes); // sacarlo deja un hueco en medio
+    tocar(r, "l9", luchadores, jefes);
+    expect(rellenar(r, luchadores, jefes)).toBeNull();
+    const e = elegidos(r);
+    expect(e[0]).toBe("l3");
+    expect(e).not.toContain(null);
+    expect(new Set(e).size).toBe(e.length);
+    expect(e.slice(1)).not.toContain("l3");
+    expect(rellenar(r, luchadores, jefes)).toMatch(/todos los lugares/);
+
+    const sinJefe = nuevoRoster("b", "u", "jefe", 4);
+    for (let k = 0; k < 20; k++) {
+      sinJefe.lugares.forEach((l) => (l.elegido = null));
+      rellenar(sinJefe, luchadores, jefes);
+      expect(jefes).toContain(elegidos(sinJefe)[0]);
+      expect(new Set(elegidos(sinJefe)).size).toBe(5);
+    }
   });
 
   it("la imagen se dibuja con las caras de verdad y la marca del canal", async () => {

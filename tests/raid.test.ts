@@ -324,6 +324,122 @@ describe("los 4 pecados que faltaban (2 dic. 2026)", () => {
   });
 });
 
+describe("Ado, jefa de raid (11 dic. 2026)", () => {
+  const sims = (eq: string[], n = 400, vida = 60) => {
+    const jefe = jefeDeRaid(L("ado"), vida, r);
+    return Array.from({ length: n }, (_, k) => simulateRaid(s, r, jefe, eq.map(L), seededRng(900 + k)));
+  };
+
+  it("es especial (pelea en el 1vs1 y sale de jefa) con avatar, su habilidad es válida y Abo es luchador del 1vs1", () => {
+    expect(L("ado").grupo).toBe("especial");
+    expect(jefesPosibles(r, s)).toContain("ado");
+    expect(L("abo").grupo).toBe("especial");
+    const malo = { ...L("ado"), habilidad: { nombre: "x", descripcion: "y", mecanica: { tipo: "grito", probabilidad: 0.2, dano: 2, sube: 1, maximo: 3, frases: ["a"], inmunes: {} } } } as never;
+    expect(() => validarRaid(r, { ...s, luchadores: { ...s.luchadores, ado: malo } })).toThrow(/habilidad de ado/);
+  });
+
+  it("Usseewa: grita hasta 3 veces, cada vez más fuerte, a todos los que siguen en pie; Abo y Miku no lo sienten", () => {
+    const eq = ["abo", "miku", "teto", "neru"];
+    let gritos = 0;
+    for (const x of sims(eq)) {
+      const gs = x.turnos.flatMap((t) => t.eventos.flatMap((e) => (e.tipo === "grito" ? [e] : [])));
+      gritos += gs.length;
+      expect(gs.length).toBeLessThanOrEqual(3);
+      gs.forEach((e, k) => {
+        expect(e.nivel).toBe(k + 1);
+        expect(e.dano).toBe(2 + k);
+        expect(e.heroes).not.toContain(0);
+        expect(e.heroes).not.toContain(1);
+      });
+      for (const t of x.turnos) {
+        const e = t.eventos.find((e) => e.tipo === "grito") as { heroes: number[]; inmunes: number[] } | undefined;
+        // Les llega a todos los que siguen en pie (no solo al que pelea): quien termina el turno vivo lo oyó.
+        if (e) t.vidas.forEach((v, i) => v > 0 && expect([...e.heroes, ...e.inmunes]).toContain(i));
+      }
+    }
+    expect(gritos).toBeGreaterThan(0);
+    const ado = { nombre: "Ado", habilidad: L("ado").habilidad };
+    const [linea, ...dichos] = lineaEvento({ tipo: "grito", nivel: 2, dano: 3, heroes: [2], inmunes: [0, 1], danoJefe: 0 }, ado, ["Abo", "Miku", "Teto"], ["abo", "miku", "teto"]);
+    expect(linea).toContain("**Teto** **−3**");
+    expect(linea).toContain("no tiene orejas");
+    expect(dichos[0]).toBe("💬 **Ado: «¡Usseewa, usseewa, usseewa!»**");
+    expect(dichos).toContain("💬 **Miku: «¡Sakura Biyori and Time Machine otra vez!»**");
+  });
+
+  it("dueto con Miku: si Miku no está en el equipo la llama (hasta 2) y golpean juntas; si está, no", () => {
+    let duetos = 0;
+    for (const x of sims(["teto", "luka", "rin", "neru"])) {
+      const ev = x.turnos.flatMap((t) => t.eventos.flatMap((e) => (e.tipo === "dueto" ? [e] : [])));
+      duetos += ev.length;
+      expect(ev.length).toBeLessThanOrEqual(2);
+      for (const e of ev) expect(e.dano).toBeGreaterThanOrEqual(L("ado").ataque + r.ataqueExtra + L("miku").ataque - 2);
+    }
+    expect(duetos).toBeGreaterThan(0);
+    for (const x of sims(["teto", "miku", "rin", "neru"], 200)) expect(x.turnos.some((t) => t.eventos.some((e) => e.tipo === "dueto"))).toBe(false);
+    const [linea, ...dichos] = lineaEvento({ tipo: "dueto", heroe: 0, dano: 8 }, { nombre: "Ado", habilidad: L("ado").habilidad }, ["Teto"], ["teto"]);
+    expect(linea).toContain("«Sakura Biyori and Time Machine»");
+    expect(dichos).toEqual(["💬 **Ado: «Miku, ¿me ayudas? Como en Sakura Biyori and Time Machine.»**", "💬 **Miku: «¡Cantemos juntas otra vez!»**"]);
+  });
+
+  it("la vida de Ado se calibra cerca del objetivo", () => {
+    const rnd = seededRng(11);
+    const vida = calibrarVida(s, r, L("ado"), equipo.map(L), rnd, 300);
+    const p = probabilidades(s, r, jefeDeRaid(L("ado"), vida, r), equipo.map(L), 1500, rnd);
+    expect(p.jefe).toBeGreaterThan(r.objetivoJefe - 0.15);
+    expect(p.jefe).toBeLessThan(r.objetivoJefe + 0.15);
+  });
+});
+
+describe("Yairo Pi, jefe de raid (11 dic. 2026)", () => {
+  const sims = (eq: string[], n = 400, vida = 60) => {
+    const jefe = jefeDeRaid(L("gyrop"), vida, r);
+    return Array.from({ length: n }, (_, k) => simulateRaid(s, r, jefe, eq.map(L), seededRng(1300 + k)));
+  };
+
+  it("manda a pelear a Luka, Neru, Gumi, Haku, Miku o Teto, nunca a uno del equipo, hasta 4 veces", () => {
+    const eq = ["teto", "miku", "rin", "len"];
+    let invocados = 0;
+    for (const x of sims(eq)) {
+      const ev = x.turnos.flatMap((t) => t.eventos.flatMap((e) => (e.tipo === "invoca" ? [e] : [])));
+      invocados += ev.length;
+      expect(ev.length).toBeLessThanOrEqual(4);
+      for (const e of ev) {
+        expect(["luka", "neru", "gumi", "haku"]).toContain(e.vocaloid);
+        expect(e.dano).toBeGreaterThan(0);
+      }
+    }
+    expect(invocados).toBeGreaterThan(0);
+    const g = { nombre: "Yairo Pi", habilidad: L("gyrop").habilidad };
+    const [linea, ...dichos] = lineaEvento({ tipo: "invoca", vocaloid: "neru", heroe: 0, dano: 5 }, g, ["Teto"], ["teto"]);
+    expect(linea).toContain("manda a **Neru** a pelear");
+    expect(dichos).toEqual(["💬 **Yairo Pi: «Neru, suelta el celular y ve.»**", "💬 **Neru: «Ya voy, ya voy… (sin soltar el celular)»**"]);
+  });
+
+  it("reinicia el server una sola vez, bajo el 30 % de vida, y se cura el 40 %", () => {
+    let reinicios = 0;
+    for (const x of sims(equipo)) {
+      const rs = x.turnos.filter((t) => t.eventos.some((e) => e.tipo === "reinicia"));
+      expect(rs.length).toBeLessThanOrEqual(1);
+      for (const t of rs) {
+        reinicios++;
+        expect(t.eventos.find((e) => e.tipo === "reinicia")).toEqual({ tipo: "reinicia", cura: 24 });
+        expect(t.vidaJefe).toBeGreaterThan(24);
+      }
+    }
+    expect(reinicios).toBeGreaterThan(0);
+  });
+
+  it("su vida se calibra cerca del objetivo y tiene avatar", () => {
+    expect(L("gyrop").grupo).toBe("jefe");
+    expect(jefesPosibles(r, s)).toContain("gyrop");
+    const rnd = seededRng(11);
+    const vida = calibrarVida(s, r, L("gyrop"), equipo.map(L), rnd, 300);
+    const p = probabilidades(s, r, jefeDeRaid(L("gyrop"), vida, r), equipo.map(L), 1500, rnd);
+    expect(p.jefe).toBeGreaterThan(r.objetivoJefe - 0.15);
+    expect(p.jefe).toBeLessThan(r.objetivoJefe + 0.15);
+  });
+});
+
 describe("servicio de la raid", () => {
   function setup() {
     const db = memDb();

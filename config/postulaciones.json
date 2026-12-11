@@ -1,0 +1,23 @@
+{
+  "$comment": "Postulaciones a 🛡️ Mod (idea de los Papus en #ideas-y-opiniones, 8 dic. 2026; src/postulaciones/). /postular abre un formulario privado; la postulación llega a #moderación y solo GyroP acepta (Teto le da el rol) o rechaza. GyroP las abre y cierra con /postulaciones (Neru); 'abiertas' es el valor inicial. Hasta 5 preguntas (límite de Discord). 'corta' = una línea.",
+  "activo": true,
+  "abiertas": true,
+  "canal": "moderación",
+  "nivelMinimo": 40,
+  "diasEnServidor": 30,
+  "diasEntrePostulaciones": 30,
+  "sueldo": {
+    "$comment": "Sueldo de los 🛡️ Mod (GyroP, 8 dic. 2026; src/postulaciones/sueldo.ts): cada lunes, por la semana anterior (lunes a domingo, hora de Chile), 'monto' Shaulitas a cada Mod con al menos 'mensajesPorDia' mensajes en al menos 'dias' días distintos. Por estar presente, nunca por sancionar. Lo anuncia Neru en #revisión-de-mods.",
+    "activo": true,
+    "monto": 300,
+    "mensajesPorDia": 5,
+    "dias": 5
+  },
+  "$insignia": "Insignia «🛡️ Mod» (insignia-mod en config/objetos.json): Teto se la da para siempre a quien tenga el rol 🛡️ Mod o 👑 Admin.",
+  "insignia": "insignia-mod",
+  "preguntas": [
+    { "id": "edad", "texto": "¿Cuántos años tienes?", "corta": true, "max": 3, "obligatoria": true },
+    { "id": "porque", "texto": "¿Por qué quieres ser Mod?", "corta": false, "max": 1000, "obligatoria": true },
+    { "id": "pais", "texto": "¿De qué país eres?", "corta": true, "max": 60, "obligatoria": true }
+  ]
+}
