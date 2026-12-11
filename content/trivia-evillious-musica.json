@@ -1,0 +1,872 @@
+{
+ "$comment": "Más fragmentos de la música de Evillious (23 nov. 2026), de las versiones del motor; solo salen los de videos publicados.",
+ "$videos": [
+  "Conchita, la duquesa que se comió el mundo",
+  "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)",
+  "Gift, la princesa que traía el sueño",
+  "Heartbeat Clocktower, el corazón del reloj",
+  "Judgment of Corruption, el juez de la avaricia",
+  "La hija del mal, capítulo 1: La princesa de Lucifenia",
+  "La hija del mal, capítulo 3: El sirviente",
+  "La hija del mal, epílogo: Regret Message",
+  "La locura del duque Venomania",
+  "La sastre de Enbizaka, unas tijeras y tres mujeres",
+  "Número Ocho, el cañón de Nemesis"
+ ],
+ "preguntas": [],
+ "clips": [
+  {
+   "id": "evilm-clocktower-1",
+   "dificultad": "medio",
+   "archivo": "evilm-clocktower-1.mp3",
+   "fuente": "assets/music/clocktower.mp3",
+   "desde": 33.6,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Heartbeat Clocktower",
+   "otras": [
+    "Judgment of Corruption",
+    "Daughter of White",
+    "Regret Message"
+   ],
+   "dato": "Era «Heartbeat Clocktower» de mothy.",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "id": "evilm-clocktower-2",
+   "dificultad": "medio",
+   "archivo": "evilm-clocktower-2.mp3",
+   "fuente": "assets/music/clocktower.mp3",
+   "desde": 84.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Heartbeat Clocktower",
+   "otras": [
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Aku no Musume (Daughter of Evil)",
+    "The Muzzle of Nemesis"
+   ],
+   "dato": "Era «Heartbeat Clocktower» de mothy.",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "id": "evilm-clocktower-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-clocktower-3.mp3",
+   "fuente": "assets/music/clocktower.mp3",
+   "desde": 238.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Heartbeat Clocktower",
+   "otras": [
+    "Judgment of Corruption",
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Heartbeat Clocktower» de mothy.",
+   "video": "Heartbeat Clocktower, el corazón del reloj"
+  },
+  {
+   "id": "evilm-judgment-1",
+   "dificultad": "medio",
+   "archivo": "evilm-judgment-1.mp3",
+   "fuente": "assets/music/judgment.mp3",
+   "desde": 32.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Judgment of Corruption",
+   "otras": [
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Aku no Musume (Daughter of Evil)",
+    "Regret Message"
+   ],
+   "dato": "Era «Judgment of Corruption» de mothy.",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "id": "evilm-judgment-2",
+   "dificultad": "medio",
+   "archivo": "evilm-judgment-2.mp3",
+   "fuente": "assets/music/judgment.mp3",
+   "desde": 81.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Judgment of Corruption",
+   "otras": [
+    "Regret Message",
+    "Aku no Musume (Daughter of Evil)",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Judgment of Corruption» de mothy.",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "id": "evilm-judgment-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-judgment-3.mp3",
+   "fuente": "assets/music/judgment.mp3",
+   "desde": 135.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Judgment of Corruption",
+   "otras": [
+    "Aku no Musume (Daughter of Evil)",
+    "The Muzzle of Nemesis",
+    "Regret Message"
+   ],
+   "dato": "Era «Judgment of Corruption» de mothy.",
+   "video": "Judgment of Corruption, el juez de la avaricia"
+  },
+  {
+   "id": "evilm-conchita-1",
+   "dificultad": "medio",
+   "archivo": "evilm-conchita-1.mp3",
+   "fuente": "assets/music/conchita.mp3",
+   "desde": 24.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Evil Food Eater Conchita",
+   "otras": [
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Aku no Musume (Daughter of Evil)",
+    "Gift from the Princess who Brought Sleep"
+   ],
+   "dato": "Era «Evil Food Eater Conchita» de mothy.",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "id": "evilm-conchita-2",
+   "dificultad": "medio",
+   "archivo": "evilm-conchita-2.mp3",
+   "fuente": "assets/music/conchita.mp3",
+   "desde": 60.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Evil Food Eater Conchita",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Regret Message"
+   ],
+   "dato": "Era «Evil Food Eater Conchita» de mothy.",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "id": "evilm-conchita-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-conchita-3.mp3",
+   "fuente": "assets/music/conchita.mp3",
+   "desde": 140.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Evil Food Eater Conchita",
+   "otras": [
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Gift from the Princess who Brought Sleep",
+    "The Tailor of Enbizaka"
+   ],
+   "dato": "Era «Evil Food Eater Conchita» de mothy.",
+   "video": "Conchita, la duquesa que se comió el mundo"
+  },
+  {
+   "id": "evilm-venomania-1",
+   "dificultad": "medio",
+   "archivo": "evilm-venomania-1.mp3",
+   "fuente": "assets/music/venomania.mp3",
+   "desde": 26.9,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Lunacy of Duke Venomania",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Daughter of White",
+    "Gift from the Princess who Brought Sleep"
+   ],
+   "dato": "Era «The Lunacy of Duke Venomania» de mothy.",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "id": "evilm-venomania-2",
+   "dificultad": "medio",
+   "archivo": "evilm-venomania-2.mp3",
+   "fuente": "assets/music/venomania.mp3",
+   "desde": 67.2,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Lunacy of Duke Venomania",
+   "otras": [
+    "Judgment of Corruption",
+    "Daughter of White",
+    "Aku no Musume (Daughter of Evil)"
+   ],
+   "dato": "Era «The Lunacy of Duke Venomania» de mothy.",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "id": "evilm-venomania-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-venomania-3.mp3",
+   "fuente": "assets/music/venomania.mp3",
+   "desde": 190.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Lunacy of Duke Venomania",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Gift from the Princess who Brought Sleep",
+    "Daughter of White"
+   ],
+   "dato": "Era «The Lunacy of Duke Venomania» de mothy.",
+   "video": "La locura del duque Venomania"
+  },
+  {
+   "id": "evilm-enbizaka-1",
+   "dificultad": "medio",
+   "archivo": "evilm-enbizaka-1.mp3",
+   "fuente": "assets/music/enbizaka.mp3",
+   "desde": 40.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Tailor of Enbizaka",
+   "otras": [
+    "Aku no Musume (Daughter of Evil)",
+    "Evil Food Eater Conchita",
+    "Heartbeat Clocktower"
+   ],
+   "dato": "Era «The Tailor of Enbizaka» de mothy.",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "id": "evilm-enbizaka-2",
+   "dificultad": "medio",
+   "archivo": "evilm-enbizaka-2.mp3",
+   "fuente": "assets/music/enbizaka.mp3",
+   "desde": 102.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Tailor of Enbizaka",
+   "otras": [
+    "Aku no Musume (Daughter of Evil)",
+    "The Lunacy of Duke Venomania",
+    "The Muzzle of Nemesis"
+   ],
+   "dato": "Era «The Tailor of Enbizaka» de mothy.",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "id": "evilm-enbizaka-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-enbizaka-3.mp3",
+   "fuente": "assets/music/enbizaka.mp3",
+   "desde": 170.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Tailor of Enbizaka",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «The Tailor of Enbizaka» de mothy.",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "id": "evilm-enbizaka-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-enbizaka-4.mp3",
+   "fuente": "assets/music/enbizaka.mp3",
+   "desde": 238.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Tailor of Enbizaka",
+   "otras": [
+    "Regret Message",
+    "The Lunacy of Duke Venomania",
+    "Judgment of Corruption"
+   ],
+   "dato": "Era «The Tailor of Enbizaka» de mothy.",
+   "video": "La sastre de Enbizaka, unas tijeras y tres mujeres"
+  },
+  {
+   "id": "evilm-nemesis-1",
+   "dificultad": "medio",
+   "archivo": "evilm-nemesis-1.mp3",
+   "fuente": "assets/music/nemesis.mp3",
+   "desde": 33.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Muzzle of Nemesis",
+   "otras": [
+    "Heartbeat Clocktower",
+    "Regret Message",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «The Muzzle of Nemesis» de mothy.",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "id": "evilm-nemesis-2",
+   "dificultad": "medio",
+   "archivo": "evilm-nemesis-2.mp3",
+   "fuente": "assets/music/nemesis.mp3",
+   "desde": 82.5,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Muzzle of Nemesis",
+   "otras": [
+    "Heartbeat Clocktower",
+    "Gift from the Princess who Brought Sleep",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «The Muzzle of Nemesis» de mothy.",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "id": "evilm-nemesis-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-nemesis-3.mp3",
+   "fuente": "assets/music/nemesis.mp3",
+   "desde": 192.5,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "The Muzzle of Nemesis",
+   "otras": [
+    "Daughter of White",
+    "Evil Food Eater Conchita",
+    "Aku no Musume (Daughter of Evil)"
+   ],
+   "dato": "Era «The Muzzle of Nemesis» de mothy.",
+   "video": "Número Ocho, el cañón de Nemesis"
+  },
+  {
+   "id": "evilm-gift_sleep-1",
+   "dificultad": "medio",
+   "archivo": "evilm-gift_sleep-1.mp3",
+   "fuente": "assets/music/gift_sleep.mp3",
+   "desde": 33.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Gift from the Princess who Brought Sleep",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Heartbeat Clocktower",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «Gift from the Princess who Brought Sleep» de mothy.",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "id": "evilm-gift_sleep-2",
+   "dificultad": "medio",
+   "archivo": "evilm-gift_sleep-2.mp3",
+   "fuente": "assets/music/gift_sleep.mp3",
+   "desde": 84.6,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Gift from the Princess who Brought Sleep",
+   "otras": [
+    "Judgment of Corruption",
+    "The Lunacy of Duke Venomania",
+    "Heartbeat Clocktower"
+   ],
+   "dato": "Era «Gift from the Princess who Brought Sleep» de mothy.",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "id": "evilm-gift_sleep-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-gift_sleep-3.mp3",
+   "fuente": "assets/music/gift_sleep.mp3",
+   "desde": 197.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Gift from the Princess who Brought Sleep",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Aku no Musume (Daughter of Evil)",
+    "The Muzzle of Nemesis"
+   ],
+   "dato": "Era «Gift from the Princess who Brought Sleep» de mothy.",
+   "video": "Gift, la princesa que traía el sueño"
+  },
+  {
+   "id": "evilm-saga_dow_original-1",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_dow_original-1.mp3",
+   "fuente": "assets/music/saga_dow_original.mp3",
+   "desde": 57.7,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Regret Message",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Daughter of White» de mothy.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_original-2",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_dow_original-2.mp3",
+   "fuente": "assets/music/saga_dow_original.mp3",
+   "desde": 144.2,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "Judgment of Corruption",
+    "Evil Food Eater Conchita",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «Daughter of White» de mothy.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_original-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_original-3.mp3",
+   "fuente": "assets/music/saga_dow_original.mp3",
+   "desde": 240.3,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "Regret Message",
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Aku no Musume (Daughter of Evil)"
+   ],
+   "dato": "Era «Daughter of White» de mothy.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_original-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_original-4.mp3",
+   "fuente": "assets/music/saga_dow_original.mp3",
+   "desde": 336.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Judgment of Corruption",
+    "The Tailor of Enbizaka"
+   ],
+   "dato": "Era «Daughter of White» de mothy.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_balada-1",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_balada-1.mp3",
+   "fuente": "assets/music/saga_dow_balada.mp3",
+   "desde": 60.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión balada?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "Judgment of Corruption",
+    "The Lunacy of Duke Venomania",
+    "The Muzzle of Nemesis"
+   ],
+   "dato": "Era «Daughter of White» de mothy en versión balada.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_balada-2",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_balada-2.mp3",
+   "fuente": "assets/music/saga_dow_balada.mp3",
+   "desde": 150.9,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión balada?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "Aku no Musume (Daughter of Evil)",
+    "The Tailor of Enbizaka",
+    "Heartbeat Clocktower"
+   ],
+   "dato": "Era «Daughter of White» de mothy en versión balada.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_balada-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_balada-3.mp3",
+   "fuente": "assets/music/saga_dow_balada.mp3",
+   "desde": 251.5,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión balada?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "The Lunacy of Duke Venomania",
+    "Aku no Musume (Daughter of Evil)",
+    "Aku no Meshitsukai (Servant of Evil)"
+   ],
+   "dato": "Era «Daughter of White» de mothy en versión balada.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_dow_balada-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_dow_balada-4.mp3",
+   "fuente": "assets/music/saga_dow_balada.mp3",
+   "desde": 352.1,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión balada?",
+   "respuesta": "Daughter of White",
+   "otras": [
+    "Heartbeat Clocktower",
+    "The Lunacy of Duke Venomania",
+    "The Tailor of Enbizaka"
+   ],
+   "dato": "Era «Daughter of White» de mothy en versión balada.",
+   "video": "El pájaro que escuchó su oración (La hija del blanco, capítulo 1)"
+  },
+  {
+   "id": "evilm-saga_regret_original-1",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_regret_original-1.mp3",
+   "fuente": "assets/music/saga_regret_original_x0791.mp3",
+   "desde": 23.9,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Regret Message",
+   "otras": [
+    "Judgment of Corruption",
+    "Heartbeat Clocktower",
+    "Aku no Meshitsukai (Servant of Evil)"
+   ],
+   "dato": "Era «Regret Message» de mothy.",
+   "video": "La hija del mal, epílogo: Regret Message",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_regret_original-2",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_regret_original-2.mp3",
+   "fuente": "assets/music/saga_regret_original_x0791.mp3",
+   "desde": 59.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Regret Message",
+   "otras": [
+    "The Lunacy of Duke Venomania",
+    "Heartbeat Clocktower",
+    "Daughter of White"
+   ],
+   "dato": "Era «Regret Message» de mothy.",
+   "video": "La hija del mal, epílogo: Regret Message",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_regret_original-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_regret_original-3.mp3",
+   "fuente": "assets/music/saga_regret_original_x0791.mp3",
+   "desde": 99.7,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Regret Message",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Aku no Musume (Daughter of Evil)",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «Regret Message» de mothy.",
+   "video": "La hija del mal, epílogo: Regret Message",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_regret_original-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_regret_original-4.mp3",
+   "fuente": "assets/music/saga_regret_original_x0791.mp3",
+   "desde": 169.5,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Regret Message",
+   "otras": [
+    "Aku no Meshitsukai (Servant of Evil)",
+    "Evil Food Eater Conchita",
+    "Gift from the Princess who Brought Sleep"
+   ],
+   "dato": "Era «Regret Message» de mothy.",
+   "video": "La hija del mal, epílogo: Regret Message",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_original-1",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_doe_original-1.mp3",
+   "fuente": "assets/music/saga_doe_original_x0791.mp3",
+   "desde": 38.7,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Evil Food Eater Conchita",
+    "Gift from the Princess who Brought Sleep",
+    "Regret Message"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_original-2",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_doe_original-2.mp3",
+   "fuente": "assets/music/saga_doe_original_x0791.mp3",
+   "desde": 96.7,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Regret Message",
+    "The Lunacy of Duke Venomania",
+    "Daughter of White"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_original-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_original-3.mp3",
+   "fuente": "assets/music/saga_doe_original_x0791.mp3",
+   "desde": 161.1,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Evil Food Eater Conchita",
+    "The Lunacy of Duke Venomania",
+    "Regret Message"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_original-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_original-4.mp3",
+   "fuente": "assets/music/saga_doe_original_x0791.mp3",
+   "desde": 225.5,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Heartbeat Clocktower",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_orquesta-1",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_orquesta-1.mp3",
+   "fuente": "assets/music/saga_doe_orquesta_x0791.mp3",
+   "desde": 17.0,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Regret Message",
+    "The Muzzle of Nemesis",
+    "Heartbeat Clocktower"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_orquesta-2",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_orquesta-2.mp3",
+   "fuente": "assets/music/saga_doe_orquesta_x0791.mp3",
+   "desde": 70.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Regret Message",
+    "Judgment of Corruption",
+    "The Tailor of Enbizaka"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_orquesta-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_orquesta-3.mp3",
+   "fuente": "assets/music/saga_doe_orquesta_x0791.mp3",
+   "desde": 99.1,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Gift from the Princess who Brought Sleep",
+    "Evil Food Eater Conchita",
+    "Daughter of White"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_doe_orquesta-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_doe_orquesta-4.mp3",
+   "fuente": "assets/music/saga_doe_orquesta_x0791.mp3",
+   "desde": 120.4,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Musume (Daughter of Evil)",
+   "otras": [
+    "Evil Food Eater Conchita",
+    "The Tailor of Enbizaka",
+    "Gift from the Princess who Brought Sleep"
+   ],
+   "dato": "Era «Aku no Musume (Daughter of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 1: La princesa de Lucifenia",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_original-1",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_soe_original-1.mp3",
+   "fuente": "assets/music/saga_soe_original_x0791.mp3",
+   "desde": 34.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "Gift from the Princess who Brought Sleep",
+    "Aku no Musume (Daughter of Evil)",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_original-2",
+   "dificultad": "medio",
+   "archivo": "evilm-saga_soe_original-2.mp3",
+   "fuente": "assets/music/saga_soe_original_x0791.mp3",
+   "desde": 87.1,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Evil Food Eater Conchita",
+    "Heartbeat Clocktower"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_original-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_soe_original-3.mp3",
+   "fuente": "assets/music/saga_soe_original_x0791.mp3",
+   "desde": 145.1,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "Heartbeat Clocktower",
+    "Aku no Musume (Daughter of Evil)",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_original-4",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_soe_original-4.mp3",
+   "fuente": "assets/music/saga_soe_original_x0791.mp3",
+   "desde": 203.2,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "Regret Message",
+    "The Muzzle of Nemesis",
+    "Judgment of Corruption"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_orquesta-1",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_soe_orquesta-1.mp3",
+   "fuente": "assets/music/saga_soe_orquesta_x0791.mp3",
+   "desde": 17.9,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "The Tailor of Enbizaka",
+    "Judgment of Corruption",
+    "Evil Food Eater Conchita"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_orquesta-2",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_soe_orquesta-2.mp3",
+   "fuente": "assets/music/saga_soe_orquesta_x0791.mp3",
+   "desde": 44.8,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Aku no Musume (Daughter of Evil)",
+    "The Lunacy of Duke Venomania"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  },
+  {
+   "id": "evilm-saga_soe_orquesta-3",
+   "dificultad": "dificil",
+   "archivo": "evilm-saga_soe_orquesta-3.mp3",
+   "fuente": "assets/music/saga_soe_orquesta_x0791.mp3",
+   "desde": 74.7,
+   "dura": 7,
+   "pregunta": "🎧 ¿Qué canción de Evillious es este fragmento en versión orquesta?",
+   "respuesta": "Aku no Meshitsukai (Servant of Evil)",
+   "otras": [
+    "The Muzzle of Nemesis",
+    "Regret Message",
+    "The Tailor of Enbizaka"
+   ],
+   "dato": "Era «Aku no Meshitsukai (Servant of Evil)» de mothy en versión orquesta.",
+   "video": "La hija del mal, capítulo 3: El sirviente",
+   "tempo": 0.791
+  }
+ ],
+ "imagenes": []
+}

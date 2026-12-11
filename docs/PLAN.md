@@ -158,6 +158,19 @@ Calibrado con el historial real (13.241 mensajes del 16 al 20 oct.; propuesta vi
   vuelve al 1 con una ★ más; conserva la cuota de prestigio (20) y el rol de honor. Recompensas por estrellas: las define
   GyroP más adelante (idea: un addon de Mudae que diseña él).
 - **Curva**: XP para llegar al nivel N = 43 × (N − 1)^1,89 (el 2 pide 43; el 25, 17.461; el 99, 249.394).
+  **Curva continua entre prestigios (GyroP, 23 nov. 2026; sin anunciar)**: al prestigiar la XP vuelve a 0, pero la curva
+  sigue donde iba: en el prestigio p, el nivel N cuesta como el nivel p × 98 + N (`xpToReach(s, nivel, prestigio)`).
+  Del 1 al 2 en el prestigio 1 cuesta 4.832 XP (el 98→99 del 0, 4.788); el prestigio 1 completo, 675 mil XP; el 2,
+  1,06 millones. Los premios que valen «parte de un nivel» (boda, ruleta, trivia, sorteo, cuota sobrante, intercambio
+  de niveles) usan la curva del prestigio. Quienes ya habían prestigiado conservan nivel y barra: conversión única al
+  arrancar (`xpCurvaContinua`, marca `niveles:curva-continua`).
+  **Rendimiento decreciente del día (parche paliativo de GyroP, 23 nov. 2026)**: con la trivia sin límite el 23 nov. se
+  ganaron 683 mil XP (un día normal, 50-120 mil; un Papu subió del 46 al 95). Toda la XP ganada en el día pasa por tramos
+  de XP bruta (`rendimientoDiario` en `config/niveles.json`): hasta 3.000 ×1, hasta 8.000 ×0,6, hasta 20.000 ×0,3 y
+  después ×0,1 (`xpConRendimiento`). El casual (9 de cada 10 no pasan de 4.000 al día) no lo nota. La membresía se aplica
+  después, entera; el sorteo de GyroP y los intercambios no pasan por él. Trivia, ruleta y bodas muestran la XP real.
+  Recalculo único al conectar (marca `niveles:rendimiento-recalculo`, guarda antes/después por Papu): la XP ganada desde
+  el 23 nov. se rebaja como si el parche hubiera estado; nadie pierde prestigio (no baja de 0) ni el rol de honor.
 - **XP por mensaje** según palabras reales (sin enlaces, emojis personalizados ni menciones): 1 (0-1 palabra), 3 (2-3),
   6 (4-8), 10 (9-20), 14 (21+). **Espera de 2 s** entre mensajes que dan XP y **sin tope diario** (GyroP). Un mensaje
   igual a uno de los últimos 3 no da XP. Lo que borra Neru o AutoMod no da XP; **un machetazo quita la XP de ese día**, y con 2 o más activos no se gana XP
@@ -258,6 +271,68 @@ Para animar a jugar con las chicas. Todo en `config/bodas.json` y `content/bodas
 - **Límites**: quien está casado no juega hasta que termina su boda; no se repite esposa hasta 3 días después de la boda
   con ella; GyroP no juega. Las adivinanzas (10 por chica, sin repetir hasta agotarlas) salen de la ficha de cada una
   (regla 6); para agregar más basta con escribirlas en `content/bodas.json`.
+- **Pensión por divorcio (decisiones de GyroP, 1 dic. 2026; SUBIDA y ANUNCIADA el 1 dic. 2026)**: los Papus cobraban el premio
+  instantáneo y se divorciaban para volver a casarse. Ahora el divorcio pasa por el **Tribunal de Gallerian**
+  (`config/bodas.json` → `pension`, `src/bodas/pension.ts`, frases en `content/frases/divorcio.json`):
+  - **Monto**: 100 Shaulitas el primer divorcio del mes (hora de México); cada divorcio más del mes la duplica (tope
+    3.200). Se cuenta en la comida de quien cobra («12 baguettes»; Miku puerros, Luka latas de atún, Kaito helados,
+    Mango mangos…). `/divorcio` muestra el monto antes de confirmar.
+  - **Soborno**: botón para sobornar a Gallerian, **gratis** (GyroP, 1 dic. 2026; antes costaba el 30 % de la
+    pensión): la baja a la mitad, pero con un 30 % la Vocaloid se entera y se duplica.
+  - **Cobro**: 3 cuotas diarias (la primera al divorciarse, las otras a las 12:00 de México). **Neru, la cobradora**,
+    descuenta lo vencido de sus Shaulitas y deja un **recibo** (imagen, «Cobranzas Neru») en #casino. Si no le alcanza,
+    le **embarga el 50 %** de todo lo que gane (`CoinService.retener`) hasta ponerse al día. Mientras debe lleva el rol
+    «🥖 Deudor@ de baguettes» (con la comida de su ex); desde el 3.er divorcio del mes, «🏃 Divorciador@ serial».
+  - **En #general**: la ex anuncia el divorcio con **la foto de su boda rota** (el banner se rasga en dos y la mitad del
+    Papu queda en gris; dice cuánto duró y el récord del servidor), Kaito, como Gallerian, dicta la sentencia, y con
+    cada cobro Miku cuenta el chisme: «**{Vocaloid} le quitó X Shaulitas a su ex malagradecid@**», en 30 estilos
+    (noticiero, telenovela, corrido…; nombre elegido por GyroP en vez de «dote»).
+  - **Lo que se le quita al ex**: lo pagado se junta por Vocaloid y **se lo lleva su próximo espos@** al casarse; la
+    adivinanza lo anuncia («💰 Quien se case con Teto se lleva X Shaulitas…»).
+  - **Kaito**: la pensión la cobra **Piña** en el texto (a Piña no le molesta; solo texto, las Shaulitas van a lo que
+    se lleva el próximo espos@ de Kaito) y Kaito se disculpa con ella en público.
+  - **Revancha**: el ex no juega la adivinanza que deja la Vocaloid tras el divorcio.
+- **Beneficios de boda (decisiones de GyroP, 1 dic. 2026; SUBIDOS y ANUNCIADOS el 1 dic. 2026)**: mientras dura la boda (24 h;
+  se pierde al divorciarse), cada candidato da un beneficio (`config/bodas.json` → `beneficios`, `src/bodas/beneficios.ts`;
+  cada sistema recibe un `BodaPort` y pregunta por el suyo; el texto sale en la adivinanza y en el anuncio de la boda): Teto +1 tirada de la ruleta (cada día en que estuvo casado, aunque sea un rato: si la boda termina a media tarde, la tirada de ese día no se pierde; arreglo del 4 dic. 2026, caso de bblanxe; también cuenta como ganada para el Disquete de Adachi Rei); Miku 39 Shaulitas cada 39
+  mensajes; Luka elimina 1 alternativa en la trivia; Neru 15 % de descuento en el mercado negro; Gakupo devuelve la
+  mitad de las apuestas perdidas (1vs1 y raid); Kaito +5 % de Shaulitas de todas las fuentes; flower +10 s en las
+  preguntas de audio; IA +10 % de XP por participación; Haku: Némesis cobra el 10 % en vez del 20 %; Gumi +1 vida en
+  Ahorcado y Vocaloidle; Rin 1 boleto gratis en la raid; Len misiones de la ruleta al 75 %; Meiko +2 intentos y +25 % del
+  pozo en ¡Adivina, Papu! (antes las pistas por privado; cambiado el 1 dic.: las pistas salen a los 5 y 10 s); Adachi Rei +25 % al tope de Shaulitas por actividad; Ruko +25 % de XP de voz;
+  Defoko XP doble en Silueta y Vocaloidle; Momo 10 % de descuento en la tienda; Kanon salva la racha de la trivia
+  1 vez por partida; Anon +15 s en los retos contrarreloj del celular; Mango siempre da los números al primer intento.
+  Para todos: las apuestas por tu espos@ pagan +10 % (1vs1; 2vs2 y raid si está en el equipo elegido, o el boleto a que
+  sobrevive; carreras). Detalles: Rin =
+  el primer boleto de cada raid gratis hasta 50 Shaulitas; Meiko: 5 intentos en vez de 3 y el
+  pozo que gana sube un 25 % (se ve en el mensaje del acierto); Miku cuenta los mensajes con XP de la boda y reacciona 🩵; Kaito no suma en devoluciones ni intercambios;
+  Adachi Rei anota el día para que al recalcular no se quite lo ganado. Luka, flower y Kanon valen en `/trivia` y en la
+  Trivia del celular (la sala lee `celular_bodas`; ahí Kanon salva la racha solo, sin botón, y flower alarga el reloj
+  de la sala en las de audio). En el celular, Gumi y Anon los aplica el worker: Neru
+  deja las bodas vigentes en D1 (`celular_bodas`, `worker/src/celular/bodas.ts`); Defoko y el intento gratis de Gumi en
+  el Vocaloidle, Neru al dar la XP (`src/celular/puente.ts`). Maquetas de los gráficos:
+  https://claude.ai/artifact/CM733GXrLvg2hUZSSX6UTV (elegidas: foto rota, recibo y anuncio; la pantalla dividida con
+  «¡OBJECIÓN!»/K. O. queda para animar el 1vs1, proyecto aparte).
+- **Renovación de votos (decisiones de GyroP, 3 dic. 2026; SUBIDA y ANUNCIADA en #novedades el 3 dic.)**: premia la fidelidad. Cuando una
+  boda termina sola (sin divorcio), su candidato le propone renovar en #general (frase fija `renovacion.oferta`, botón
+  «Renovar votos»). El espos@ tiene **2 horas** para tocarlo; al tocarlo le sale, solo a él/ella, **una pregunta sobre
+  el candidato con 4 opciones y 15 segundos** (poco, para que no la busque), una sola oportunidad. Acierta: la boda
+  sigue **24 h más** con su beneficio, sin la XP de regalo ni la cuota (se gana jugando). Falla, no contesta o no toca
+  el botón: la boda termina (separación amistosa, sin tribunal ni pensión) y el candidato vuelve a las adivinanzas.
+  Mientras espera, nadie más se casa con él/ella (`WeddingService.reservadas`, también en `/boda`). Premios por días
+  seguidos: **5 días** = título «Fiel a…» y anillo del color del candidato (insignia; `npm run coleccion` los dibuja);
+  **7 días** = una tarjeta de novios al azar entre las poses del candidato, primero las que le faltan
+  (`fondo-novios-<bot>-<pose>`, 57: 12 novias × 4 poses y Kaito, Len y Gakupo × 3; solo quienes tienen modelo 3D)
+  y **luna de miel cumplida**: la boda termina sola y el candidato vuelve a las adivinanzas. Preguntas: las de
+  opciones de la trivia que nombran al candidato (sin audio, imagen, citas largas ni acertijos de emojis) y, para
+  Ruko, Defoko, Momo, Kanon, Anon y Mango, `content/bodas-renovacion.json` (solo lore). Código en
+  `src/bodas/renovacion.ts` y `src/bodas/preguntas.ts`; configuración en `config/bodas.json` → `renovacion`; tabla
+  `bodas_renovaciones` y columna `bodas.racha` (migración 43). Renders de novios: Diva-a-Render, cabeza y pelo F2nd
+  con el cuerpo de un módulo blanco de Mega Mix (GyroP permitió trajes de otro juego): White Dress de Miku sin velo
+  (elegido por GyroP) y White Blazer de Kaito; poses F2nd saluda, corazón, ¡sí, acepto! (reflejada en la tarjeta) y
+  tímida, y para los chicos el corazón de Rin. `pairs/_novios/generar.py`; en el bot, `assets/bodas/novios/<bot>/<pose>.png`
+  (900 px): el banner de boda usa uno al azar (`src/bodas/novios.ts`). Tarjetas: `npm run temporada2 -- --novios`
+  (cintura para arriba, foto del altar «Aisle for a Wedding», CC0, y corazones).
 
 ### 3.3 Ruleta de los Papus (decisiones de GyroP, 24 oct. 2026)
 
@@ -551,8 +626,8 @@ Todo en `config/peleas.json`; código en `src/peleas/` (`rules.ts` pelea y cuota
 
 - **Cuándo**: peleas automáticas a las **16:00 y 21:00 de México** (`zona` en `config/peleas.json`; desde el 8 nov. 2026,
   antes 14:00 y 21:00 de Chile, que en noviembre son 11:00 y 18:00 de México, en horario de clases) en **#⚔️・peleas** (si no existe, en #general), con
-  una pareja al azar que no repite la anterior, y **`/pelea [vocaloid1] [vocaloid2] [cancelar]`** de Teto (GyroP y los Mods)
-  en el canal donde se usa (con 32 luchadores, `vocaloid1` y `vocaloid2` se eligen con autocompletar). Una pelea a la vez.
+  una pareja al azar que no repite la anterior, y **`/pelea [modo] [cancelar]`** de Teto (GyroP y los Mods)
+  en el canal donde se usa (los luchadores se eligen en el roster con caras desde el 2 dic. 2026; antes, `vocaloid1` y `vocaloid2` con autocompletar). Una pelea a la vez.
 - **Luchadores (28, desde el 8 nov. 2026, pedido de GyroP)**: los 15 Vocaloids del servidor; 8 **invitados de los
   videos** del canal (Ted, Nero, Lily, Defoko, KAFU, Momone Momo, Kanon y Anon; imágenes del motor, salvo Anon y Kanon,
   recortadas de una misma ilustración con el mismo tamaño de cara; Mikuo, Luki, Gumiya y Meito se quitaron por decisión
@@ -833,6 +908,33 @@ frases fijas de Némesis en `content/frases/nemesis.json` (4 grupos de 30; las p
   cambia la racha (se calcula de las partidas terminadas, columna `casa` de la tabla `nemesis`). Los Papus activos se
   recuerdan en memoria: tras un reinicio, cuenta desde el siguiente mensaje.
 
+**Más desafíos en /nemesis (GyroP, 23 nov. 2026; sin subir)**: opción `juego` (ruleta por defecto). Uno a la vez en
+todo el servidor, como la ruleta; los Vocaloids solo desafían a la ruleta. `config/nemesis.json` → `juegos`,
+`src/nemesis/juegos.ts`, columnas `juego` y `datos` en `nemesis`.
+- **✊ Cachipún** (idea de Piña): apuesta de 10 a 100; los dos eligen en secreto (30 s; si no, Némesis elige al azar);
+  empate = otra ronda, hasta 5; si siguen empatados, se devuelve todo. Ganador: su apuesta + la del otro − 20 %.
+- **⚖️ Soborno a ciegas de Gallerian**: sin apuesta fija; cada uno elige en secreto un número del 1 al 10 (×10
+  Shaulitas, se paga al elegir; si no elige, el mínimo). Gana el más alto: recupera el suyo y se lleva el del otro
+  menos el 20 %. Empate: Gallerian se queda con los dos.
+- **🧠 Duelo de trivia**: 5 preguntas fáciles o medias de /trivia (solo texto), iguales para los dos, 20 s cada una;
+  gana quien acierta más; con los mismos aciertos, el más rápido en sus aciertos; empate exacto, se devuelve.
+- Pendiente: banners de cada juego (muestras primero) y el evento **Tribunal de Gallerian** (versión B: sobornos
+  secretos de todos en #casino; Gallerian «sospecha» del más alto y gana el segundo).
+
+**Banners (GyroP, 23 nov. 2026; sin subir)**: elegidos entre muestras (`scripts/muestras-banners.ts`,
+`muestras-alternativas.ts`, `data/muestras/`). Sin renders de Diva-a-Render: cuadros del PV de Judgment of Corruption en
+`assets/nemesis/pv` y manos de Twemoji (CC-BY 4.0) en `assets/nemesis/manos`. Los juegos nuevos de /nemesis llevan
+banner (`src/nemesis/juegos-banners.ts`): soborno A, duelo A («DUELO de Némesis», no «Cachipún»), trivia B; tribunal A
+y C al azar. **Regla de los alternativos**: solo salen si en el evento hay al menos un Papu con membresía (cualquier
+nivel): soborno B, duelo C, Ruleta de Némesis con el trono (retador o rival), peleas 1vs1 y 2vs2 en cartel y tarjetas de
+equipo (quien la lanza; `src/peleas/banner-alt.ts`) y la ruleta diaria de feria (quien gira, `estilo: "feria"`).
+Bodas y el GIF de las monedas quedan como estaban. Membresías con diseño propio: otra actualización.
+
+**Rankings (GyroP, 23 nov. 2026; sin subir)**: la imagen del ranking es ancha (1.900 px): nivel a la izquierda como
+siempre y, a la derecha, 🪙 Shaulitas (saldo actual) y 🃏 Colección (% de objetos conseguibles, sin regalos). Aparte,
+el **ranking de la trivia** (aciertos en fácil, media y difícil, `trivia_hitos`): `/ranking tipo:trivia` y junto al
+de las 12:00 en #ranking. Muestras: `node --import tsx scripts/muestras-ranking.ts <carpeta>`.
+
 ### 3.13 Ambiente casual de los Vocaloids (pedido de GyroP, 14 nov. 2026)
 
 Más interacciones casuales **sin comandos nuevos y sin gastar la cuota de nadie**. Todo se ajusta en
@@ -1107,6 +1209,13 @@ GyroP eligió las ideas de #ideas-y-opiniones y del #salón-de-la-fama (revisió
   apuesta opcional de 10 a 1.000 Shaulitas (Neru cobra a los dos al aceptar; el ganador se lleva las dos menos el
   10 %; tablas, se devuelven), 10 min de reloj por jugador; el worker valida las jugadas (tabla D1 `ajedrez_partidas`,
   `src/ajedrez/partidas.ts`) y la página pregunta cada 1,5 s (sin Durable Object nuevo). `config/ajedrez.json`.
+  **Espectadores** (GyroP, 2 dic. 2026): el menú del Ajedrez muestra «👀 En vivo» con las partidas entre otros Papus
+  (`Partidas.enVivo`, hasta 10) y cualquiera puede mirarlas desde que se aceptan hasta que terminan (no los retos):
+  tablero desde las blancas, los dos relojes con nombre, sin mover ni rendirse. «👀 N mirando» en la partida y en la lista
+  (tabla D1 `ajedrez_miradas`: cada consulta del espectador anota la hora, a lo más cada 4 s; cuenta los últimos 10 s).
+  El aviso del reto en #general trae el botón **«👀 Ver partida»**: Neru anota la partida en D1 (`ajedrez_ir`, vale 2 min)
+  y abre el celular, que entra directo a ella o la espera hasta 15 min si aún no la aceptan. SUBIDO y avisado por Neru
+  en #general el 2 dic. (`npm run decir -- <bot> <canal> "<texto>" [--apply]`, avisos sueltos por REST).
 - **Fondos de los PV reencuadrados** (GyroP: el personaje quedaba al centro, bajo los datos, o cortado): El harén,
   Gumina, El abrazo, El pasillo de las velas (otro momento, 190 s: completa, con la mano del duque; elegido por GyroP), El obi verde (290 s: sin el texto
   encima), Noche de nieve (69 s: en color y sin letra), El juez sonríe (con la sonrisa) y El banquete de Banica. Cada
@@ -1152,6 +1261,101 @@ GyroP eligió las ideas de #ideas-y-opiniones y del #salón-de-la-fama (revisió
 - **#centro-de-comercio**: cada anuncio de oferta lleva un JPG con las **cartas de los objetos** de la tarjeta que se
   entregan o se piden (`ofertaImage` en `src/coins/images.ts`), también en contraofertas, desde el celular y en las
   ofertas de los Vocaloids.
+
+### 3.18 Parche del 28 nov. 2026: ranking tablero, Memorize con retos, raid de jefe, juegos y logros (GyroP; SUBIDO y ANUNCIADO el 28 nov.)
+
+Propuestas y bocetos en el escritorio («Propuestas Papus 28 nov», PDF). Decisiones de GyroP del 28 nov.:
+
+- **Ranking diario = opción B (tablero)**: una imagen ancha con tres columnas iguales (⭐ nivel, 🪙 Shaulitas, 🃏
+  colección), cada una con minipodio y del 4.º al 10.º, y la tarjeta del patrocinador arriba a la derecha
+  (`renderRankingTablero` en `src/levels/ranking.ts`; reemplaza al ranking ancho del 23 nov.). Sin tienda, el de siempre.
+- **Cambios de puesto contra AYER** (▲ verde, ▼ rojo, = gris, NUEVO dorado si entró al top): cada publicación del día
+  (y /publicar-ranking) guarda el puesto de todos en cada ranking (`ranking_ediciones`, migración 38,
+  `src/levels/ediciones.ts`); se compara con la última edición de un día anterior; se guardan 30 días. También en el
+  ranking de la trivia y en /ranking (la fila propia, con borde).
+- **Memorize**: 8 tamaños en 4 dificultades (fácil 12 y 16, media 20 y 24, difícil 30 y 36, experto 42 y 48 cartas;
+  XP por tamaño y por intentos, `config/celular.json` → `memorize`). Caras: los 19 bots, Ted, Nero, Lily, KAFU y el arte
+  de los 7 pecados (30). **Retos contrarreloj** sin estar conectados a la vez: el retador juega primero, el rival juega
+  el MISMO tablero en 24 h (al aceptar le queda al menos 1 h), el rival no ve el tiempo a batir, +1 s por pareja
+  fallada (recomendación aceptada), gana el menor tiempo (empate: menos intentos; si no, se devuelve). Apuesta opcional
+  de 10 a 1.000 Shaulitas ganadas; Neru cobra y paga desde la VM (`src/celular/memorize-puente.ts`, comisión 10 %) y avisa
+  retos y resultados en #general. D1: `celular_memo` y `celular_memo_retos` (la tabla vieja `celular_memorize` se borra).
+- **Raid de jefe** (`src/peleas/raid.ts`, `raid-service.ts`, `raid-images.ts`, `src/discord/raids.ts`;
+  `config/peleas.json` → `raid`; migración 39): un jefe (los invitados especiales) contra 4 Vocaloids; en cada turno el
+  jefe se enfrenta a uno y a veces suelta un golpe en área. La vida del jefe se ajusta en cada raid para que gane cerca
+  del 45 %. **Una al día** (19:00, hora de México, en #casino); `/pelea modo:jefe` la lanzan los **Mods** cuando quieran
+  y en el canal donde lo usan; **Baguette y Celular 1 al día, Triple Baka 3** (`raids.dia` en config/membresias.json),
+  siempre en #casino. Apuestas **libres** (varios boletos por Papu, hasta 1.000 en total) a que gana el jefe, a que gana
+  el equipo o a que **un integrante sigue vivo al final**; la cuota es **fija** (simulando) y no cambia con lo apostado.
+  Solo Shaulitas ganadas, sin XP ni cuota (regla 1). **Seguro de Gakupo**: un uso asegura TODOS los boletos del Papu
+  en esa raid (también los que compre después) y devuelve completo cada boleto perdido; si la raid se cancela, vuelve el
+  uso (`raid_seguros`, migración 41). **GIF final** (`raidGif` en `src/peleas/images.ts`): del lado ganador caen
+  Shaulitas y sus caras laten con aro dorado; el jefe derrotado o cada integrante que cayó, en blanco y negro con cruz.
+  **Jefes propios con habilidad (30 nov. 2026, GyroP; SUBIDO y ANUNCIADO el 30 nov.; raid con jefe elegido: `/pelea modo:jefe` y el roster (GyroP y Mods, en el canal donde lo usan; hasta el 2 dic., la opción `jefe:`) o `npm run raid:lanzar -- <jefe> [canal]` en la nube)**: grupo `"jefe"` en config/peleas.json
+  (solo salen como jefe de raid: no pelean el 1vs1, no van en el equipo ni corren las carreras) y campo `habilidad`,
+  que entra en la simulación (la vida calibrada y las cuotas la cuentan) y se explica en el anuncio:
+  **Goku Ultra Instinto** (*Migatte no Gokui*: esquiva el primer golpe que le acierta cada integrante; pierde 2 de
+  agilidad por turno hasta 20), **Banica Conchita** (*Gula insaciable*: a veces se come al más débil, con 40 % de vida o
+  menos, y recupera el 60 % de la vida de ese integrante; hasta 2 por raid), **Sateriasis Venomania** (*Mírame a los ojos*:
+  a veces un integrante se pasa a su bando y ataca a sus compañeros; si el duque cae, el hechizo se rompe; si gana, los
+  hechizados no cuentan como vivos; Kaito, Len, Gakupo, Ted y Nero son inmunes, Kaito con su puñal envenenado; en el marcador el hechizado pasa debajo del duque, «💜 Miku (bajo el hechizo)», el recuadro destella morado el turno del hechizo y rosa si se rompe, y en el GIF final va en morado con «BAJO EL HECHIZO») y
+  **Shrek** (sin habilidad: tanque). Frases del relato sacadas de los guiones de los videos de Conchita y Venomania.
+  Avatares (en `assets/peleas/fuentes/`; nada de renders): Banica = el avatar de Meiko en la Gula de los pecados, Venomania = recorte del PV; **Goku y Shrek
+  con imagen de GyroP en `assets/peleas/fuentes/`. Equilibrio:
+  `node --import tsx scripts/raid-prueba.ts`.
+  **Diálogos y Gallerian (30 nov. 2026, GyroP)**: en el 1vs1, el 2vs2 y las raids, los personajes hablan en una línea
+  aparte, debajo del turno, en negrita y entre «» (`src/peleas/dialogos.ts`, `content/peleas-dialogos.json`): al empezar,
+  al usar su especial, al esquivar, al caer y al ganar, y cuando se cruzan ciertos personajes (Mesmerizer, el espejo de los
+  Kagamine, Negitoro, las derivadas, las primeras UTAU, las gemelas, Evillious…). Sin LLM y sin repetir frases en una
+  pelea. Las escenas de las habilidades de los jefes (`jefe`, `heroe`, `nota`) también salen como diálogo. Jefe nuevo:
+  **Gallerian Marlon** (*Soborno*: a veces soborna a un integrante, que deja de pelear y nadie lo ataca, pero cuenta como
+  vivo para los boletos gane quien gane; Gumi, la Número Ocho, y Miku, su hija, no se venden; destello dorado y
+  «SOBORNADO» en el GIF; avatar = el de Kaito en la Avaricia de los pecados). Arreglo: cancelar un 1vs1 apagaba las
+  raids (dejó congelada la de Banica); al reiniciar, la raid con apuestas abiertas se retoma con sus boletos.
+  **Los 4 pecados que faltaban y el roster (2 dic. 2026, GyroP; SUBIDO y ANUNCIADO en #novedades el 2 dic.)**: jefes nuevos con su habilidad (frases de
+  `content/personajes/pecados/`, avatares = los de evento de Rin, Gumi, Luka y Miku): **Riliane** (*¡Ahora,
+  arrodíllense!*: a veces un integrante se arrodilla 3 turnos y sus golpes no le hacen daño; hasta 3 por raid; Len, su
+  sirviente, y Kaito, su flechazo, no se arrodillan; 🙇 en el marcador, destello dorado), **Nemesis Sudou** (*Ira*: cada
+  cuarto de vida que pierde suma 1 de ataque, hasta 3; destello rojo), **Kayo Sudou** (*Envidia de Enbizaka*: le quita 1
+  de ataque al integrante con más ataque y se lo queda, una vez por objeto: el kimono rojo, el obi verde y la horquilla
+  amarilla; ✂️) y **Margarita Blankenheim** (*La princesa que trae el sueño*: duerme 3 turnos a un integrante, que no
+  pelea ni recibe golpes ni el área, nunca al último despierto; hasta 3; 💤, destello azul). Con estos son 9 jefes
+  propios, más los 6 invitados especiales. **Roster** (`src/peleas/roster.ts`, `src/peleas/roster-image.ts`,
+  `src/discord/roster.ts`): `/pelea` sin luchadores abre, en privado, una pantalla de «elige a tu luchador»: imagen con
+  los lugares arriba (P1 VS P2, los dos equipos o el jefe contra su equipo) y la cuadrícula de caras abajo, y un botón
+  por cara (con su emoji de las carreras) en el mismo orden; 20 por página con ◀️ ▶️, ↩️ Deshacer, ⚔️ ¡A pelear! y
+  Cancelar. Tocar una cara llena el lugar que toca; tocarla otra vez la saca; lo vacío sale al azar. Lo abren GyroP y
+  los Mods (1vs1, 2vs2 y raid: primero el jefe y después el equipo, en el canal donde están) y las membresías que eligen
+  luchadores (🥖 Baguette y más, y el prestigio; las raids de membresía siguen al azar). Las opciones viejas de `/pelea`
+  (`vocaloid1` a `vocaloid4` y `jefe`, con autocompletar) se quitaron el 2 dic., cuando GyroP probó el roster. Resuelve el tope de 25 opciones del autocompletar de Discord.
+  Imagen con la marca del canal (pedido de GyroP): fondo vino a violeta marino con cuadrícula y destellos, Fredoka con
+  contorno marino (título blanco y segunda línea rosa), taladros de Teto en rojo de la paleta, Teto presentando (presumida,
+  nerd, en shock al elegir jefe y riendo cuando está listo), el logo con las ondas y la franja de colores al pie (recursos de
+  `assets/actividad/web/`, que sí suben a la nube).
+- **Juegos del celular** (sin límite, XP de aciertos de trivia; `worker/src/celular/juegos.ts`, D1 `celular_juegos`):
+  🥖 Busca-baguettes (3 tamaños), 🔤 Ahorcado Vocaloid (personajes, invitados y personajes de los pecados), 🧱
+  Rompecabezas (3×3, 4×4, 5×5; el servidor comprueba los movimientos) y 🟡 Conecta 4 contra Teto, Miku o Luka (la jugada
+  del Vocaloid la piensa el servidor; difícil = 4 jugadas, por el límite de CPU del worker gratis). Conexiones quedó
+  fuera (GyroP). Conecta 4 entre Papus con apuesta: pendiente.
+- **Logros** (`config/logros.json`, `src/logros/service.ts`, `src/discord/logros.ts`, migración 40): 50 logros en 7
+  categorías (bronce 50, plata 150, oro 400 Shaulitas), medidos con la base y con contadores del celular. Retroactivos:
+  la primera revisión los reparte en silencio y le manda el resumen a GyroP; después Teto avisa en #general los de oro y
+  los secretos. `/logros [papu] [mostrar]`. La vitrina de 3 logros en la tarjeta queda pendiente (diseño de la tarjeta).
+- **Después del anuncio (28 nov., subido sin avisar)**: banner de la raid estilo «videojuego» (barra de vida gigante del
+  jefe con sus barritas de ataque, defensa y agilidad; `src/peleas/raid-banners.ts`, que guarda también los estilos A,
+  C y D que no se eligieron); **tope de 5 victorias por rival** en los logros de ajedrez y Némesis (`topePorRival` en
+  config/logros.json: un Papu propuso turnarse para perder con un amigo); app **🏅 Logros** en el celular (pedido a
+  Neru, `celularEstado` en `src/discord/logros.ts`).
+- **🧩 Rompecabezas de arrastrar** (28 nov., GyroP; `worker/src/celular/juegos.ts` → `armar`): piezas con pestañas
+  recortadas de una cara (480 px, `/celular/rc/`), amontonadas y encimadas abajo como un montón real (sin scroll); se
+  dejan donde sea de la mesa y, soltadas cerca de su lugar, encajan y quedan fijas (GyroP). 16, 36, 49 o 64 piezas
+  (36 = media); XP fija por dificultad (3, 5, 7 y 9: ya no hay «errores»); el servidor revisa
+  las jugadas y un tiempo mínimo (0,7 s por pieza). El de piezas deslizantes pasa a llamarse «Deslizante». Logros
+  `armar-1` y `armar-2`.
+- **Fuente de los nombres**: las letras de adorno (𝐤𝐚𝐭𝐡𝐲, 𝓜𝓲𝓴𝓾…) salían como cuadritos en la VM; Noto Sans Math va en
+  `assets/fuentes/` y se registra en `src/levels/card.ts` (lista `FONT`).
+- **Descartado por ahora**: Papus Wrapped (no está en la base con qué Vocaloid habla más cada Papu ni a qué hora;
+  los mensajes solo desde fines de oct.); mascota y expediciones (después).
 
 ## 4. Los cuatro bots
 
@@ -1224,6 +1428,20 @@ impide arrancar. Ids como en el motor (Adachi Rei = `adachirei`). Pasos para cre
   habla), `tema` (de qué habla) y `a` (a quién le pregunta con @).
   Código: `src/services/charla.ts`, `buildSpontaneousRequest` en `src/llm/prompt.ts` y `charlaPort` en `src/discord/app.ts`.
 
+### Sukone Tei (pedido de GyroP, 4 dic. 2026)
+Chatbot del Coro y luchadora del 1vs1 (también corre en las carreras). UTAU VIPPERLOID de 2channel, **yandere de Len**:
+dulce con una vuelta inquietante, y **yandere extrema cuando la "triggerean"**. El disparador es por **reglas fijas**
+(`src/llm/disparadores.ts`, no el LLM): coquetear con Len, decir que Len es de otra o tiene novia, que no la quiere, que
+lo olvide, o shippearlo con otra («Len x Miku»); emparejarlo con ella no cuenta. Entonces se le pasa una nota en «Para
+esta respuesta» y responde posesiva y escalofriante, con los límites de su ficha (`content/personajes/tei.md`: nada de
+amenazas reales, daño, armas, sangre, muerte, «muérete» ni nada sexual; hay Papus desde 14 años). Vale en las menciones,
+en la charla de #general y en el metiche. Sin bodas por ahora. Se descartan su objeto del pepino (sentido sexual en
+algunas wikis de fans) y su muletilla «死ね». Token `DISCORD_TOKEN_TEI`; lore en `content/lore-extra.json` (el motor la
+tiene en `characters.json` con renders, pero sin lore); avatar, banner y figura de la ilustración que eligió GyroP,
+sin fondo, en `assets/bots/fuentes/tei.png` (`python scripts/make_avatars.py tei`, paleta carmesí del repo); color
+🎨 Tei `#C4123A` en #tus-roles; cara de carreras `tei_cara`. En el 1vs1: vida 24, ataque 5, defensa 1, agilidad 40,
+especial «Len es mío»; diálogos y cruces con Len, Rin, Miku, Teto y Ruko en `content/peleas-dialogos.json`.
+
 ### Mango9374 (pedido de GyroP, 28 oct. 2026)
 Bot de broma que imita al Papu real **mango9374**, con su misma foto (Teto de peluche: al conectarse la copia de su
 perfil y la vuelve a copiar si él la cambia). No es un Vocaloid ni usa el LLM (regla 4). Desde el 31 oct. 2026 (GyroP)
@@ -1241,6 +1459,16 @@ participando) y **sus apuestas del 1vs1 de hoy** (peleas terminadas hoy, lo gana
 juego; con el Seguro de Gakupo lo devuelto no cuenta como perdido). A GyroP, además, las apuestas de todos (peleas,
 Papus, ganado, perdido y neto) y las Shaula-coins ganadas hoy y las que hay en los monederos. No gasta cuota. Responderle
 sin @ no cuenta.
+**Desde el 2 dic. 2026 (GyroP): todas las cifras y solo para quien lo llama.** Suma nivel, prestigio, XP total, puesto,
+rendimiento de la XP de hoy (si ya bajó por los tramos), logros y colección, y **las Shaulitas de hoy por juego**: lo
+que entró y salió en peleas, raids, carreras, Némesis, Tribunal, bodas y pensión, ajedrez, Memorize, adivinanzas,
+logros, tienda, mercado negro, intercambios y premios, con el balance y lo que sigue en juego (peleas, raid, carreras,
+Némesis). Sale del registro `movimientos` del monedero (`juegoDe` en `src/services/estadisticas.ts` decide el juego por
+el motivo; un motivo nuevo que no calce cae en «Otros»). A GyroP, lo mismo de todos, con cuántos Papus jugaron cada
+cosa y las peleas, raids, carreras, adivinanzas y logros de hoy. **Privado**, como los avisos de Teto («Solo tú puedes ver
+esto»): `/mango` (comando de su propia app) contesta en efímero. Un @ no admite respuesta efímera, así que Mango contesta
+con un botón **🥭 Ver mis números** que los muestra en efímero a quien lo toca (cada uno ve los suyos); el botón se borra
+cuando lo toca quien lo nombró, o a los 2 min. La frase (1 de cada 3 veces) sí sale **pública** en el canal: es la broma.
 No habla en la charla de #general ni juega trivia; desde el 12 nov. 2026 **sí juega bodas** (§3.2); faltarle el respeto se modera como con los Vocaloids.
 Token opcional `DISCORD_TOKEN_MANGO9374`; frases y usuario en `config/mango.json`; código `src/services/mango.ts` y
 `src/discord/mango.ts`.

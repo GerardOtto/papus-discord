@@ -11,14 +11,17 @@ const S = loadLevelSettings();
 const make = (excluded: string[] = []) => new LevelService({ db: memDb(), settings: S, timeZone: "America/Santiago", unranked: (id) => excluded.includes(id) });
 
 /** Primer dia de un ciclo del podio (dias desde 1970-01-01 multiplo de 5) desde `from`. */
-const cycleStart = (from: string) => days(from, 5).find((d) => (Date.parse(`${d}T00:00:00Z`) / 86_400_000) % 5 === 0)!;
+/** Días por ciclo del podio: los Vocaloids de a tres (con 19, 6 días). */
+const P = Math.floor(BOT_IDS.length / 3);
+const cycleStart = (from: string) => days(from, P).find((d) => (Date.parse(`${d}T00:00:00Z`) / 86_400_000) % P === 0)!;
 const days = (from: string, n: number) =>
   Array.from({ length: n }, (_, k) => new Date(Date.parse(`${from}T00:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10));
 
 describe("podio del ranking: Vocaloids que rotan", () => {
-  it("cada dia son tres distintos y en 5 dias seguidos de un ciclo pasan los 15 una sola vez", () => {
-    const seen = days(cycleStart("2026-10-18"), 5).flatMap((d) => podiumBots(d, BOT_IDS));
-    expect(new Set(seen).size).toBe(15);
+  it("cada dia son tres distintos y en un ciclo no se repite ninguno (con 19, queda fuera uno distinto cada ciclo)", () => {
+    const perCycle = Math.floor(BOT_IDS.length / 3);
+    const seen = days(cycleStart("2026-10-18"), perCycle).flatMap((d) => podiumBots(d, BOT_IDS));
+    expect(new Set(seen).size).toBe(perCycle * 3);
     for (const d of days("2026-10-01", 40)) expect(new Set(podiumBots(d, BOT_IDS)).size).toBe(3);
   });
 
@@ -28,9 +31,9 @@ describe("podio del ranking: Vocaloids que rotan", () => {
   });
 
   it("el orden cambia entre ciclos", () => {
-    const cycle = (from: string) => days(from, 5).flatMap((d) => podiumBots(d, BOT_IDS));
+    const cycle = (from: string) => days(from, P).flatMap((d) => podiumBots(d, BOT_IDS));
     const start = cycleStart("2026-10-18");
-    expect(cycle(start)).not.toEqual(cycle(days(start, 6)[5]!));
+    expect(cycle(start)).not.toEqual(cycle(days(start, P + 1)[P]!));
   });
 
   it("todos los Vocaloids tienen su figura para el podio", () => {

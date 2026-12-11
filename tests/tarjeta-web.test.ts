@@ -134,3 +134,44 @@ describe("personalizar la tarjeta en la web", () => {
     expect(await html.text()).toContain("Vista previa");
   });
 });
+
+describe("filtros de la lista de objetos (28 nov. 2026)", () => {
+  it("cada objeto trae rareza, personajes y temporada, y vienen sus nombres", async () => {
+    const { loadCatalog } = await import("../src/coins/rules");
+    const { snapshot } = await import("../src/coins/tarjeta-web");
+    const cat = loadCatalog();
+    const conPersonaje = cat.find((o) => o.personajes?.includes("adachirei"))!;
+    const own = new Set([conPersonaje.id, cat[0]!.id]);
+    const s = snapshot({ catalog: cat, owned: () => own, equipped: () => new Map() }, "x", "Ana", null);
+    expect(s.objetos.find((o) => o.id === conPersonaje.id)).toMatchObject({ personajes: expect.arrayContaining(["adachirei"]), temporada: conPersonaje.temporada });
+    expect(s.nombres.personajes.adachirei).toBe("Adachi Rei");
+    expect(Object.keys(s.nombres.rarezas).length).toBeGreaterThan(0);
+    expect(s.nombres.temporadas[conPersonaje.temporada]).not.toBe(conPersonaje.temporada); // el nombre, no el id
+  });
+});
+
+describe("filtro «No obtenidos» (2 dic. 2026)", () => {
+  it("faltan trae todo el catálogo que no tiene, sin repetir lo que tiene, y sus nombres para los filtros", async () => {
+    const { loadCatalog } = await import("../src/coins/rules");
+    const { snapshot } = await import("../src/coins/tarjeta-web");
+    const cat = loadCatalog();
+    const own = new Set([cat[0]!.id, cat[1]!.id]);
+    const s = snapshot({ catalog: cat, owned: () => own, equipped: () => new Map() }, "x", "Ana", null);
+    expect(s.objetos.map((o) => o.id)).toEqual([cat[0]!.id, cat[1]!.id]);
+    expect(s.faltan).toHaveLength(cat.length - 2);
+    expect(s.faltan.some((o) => own.has(o.id))).toBe(false);
+    for (const o of s.faltan) expect(s.nombres.temporadas[o.temporada]).toBeTruthy();
+  });
+
+  it("aunque la página pida un objeto que falta, no se pone", () => {
+    const { coins } = bot(worker(() => 0).fetchFn, () => 0);
+    const falta = snapshot(coins, PAPU, "Papu", null).faltan.find((o) => o.tipo === "borde")!;
+    expect(elegidos(coins, PAPU, { ...vacio(), borde: falta.id }).descartados).toEqual([falta.id]);
+  });
+
+  it("la página trae el filtro y el «?» encima", async () => {
+    const html = await (await worker(() => 1_800_000_000_000).fetchFn("https://web.test/tarjeta/")).text();
+    expect(html).toContain("No obtenidos");
+    expect(html).toContain('class="q">?</span>');
+  });
+});

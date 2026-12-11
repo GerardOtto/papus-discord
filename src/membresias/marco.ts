@@ -121,7 +121,7 @@ export function decorarMembresia(ctx: SKRSContext2D, w: number, h: number, m: Ma
 export function placaMembresia(ctx: SKRSContext2D, cx: number, y: number, m: MarcoMembresia, t = 0): void {
   ctx.save();
   const size = 17;
-  ctx.font = `900 ${size}px "Bahnschrift", "Segoe UI", sans-serif`;
+  ctx.font = `900 ${size}px "Bahnschrift", "Segoe UI", "Noto Sans", "Noto Sans Math", sans-serif`;
   const texto = m.nombre.toUpperCase();
   const mm = ctx.measureText(texto);
   const tw = mm.actualBoundingBoxRight + mm.actualBoundingBoxLeft;
@@ -185,7 +185,7 @@ export function placaMembresia(ctx: SKRSContext2D, cx: number, y: number, m: Mar
 function cinta(ctx: SKRSContext2D, w: number, m: MarcoMembresia): void {
   ctx.save();
   const size = Math.max(16, Math.round(w * 0.018));
-  ctx.font = `900 ${size}px "Bahnschrift", "Segoe UI", sans-serif`;
+  ctx.font = `900 ${size}px "Bahnschrift", "Segoe UI", "Noto Sans", "Noto Sans Math", sans-serif`;
   const texto = m.nombre.toUpperCase();
   const tw = ctx.measureText(texto).width;
   const L = tw + size * 3.2;

@@ -56,7 +56,7 @@ export interface Vista {
   retador: { id: string; nombre: string };
   rival: { id: string; nombre: string };
   apuesta: number;
-  /** Tu color (null si aún no se sortea o no juegas). */
+  /** Tu color (null si aún no se sortea o no juegas: espectador). */
   tuColor: Color | null;
   blanco: string | null;
   fen: string;
@@ -67,9 +67,19 @@ export interface Vista {
   ganador: string | null;
   motivo: string | null;
   venceAt: number | null;
+  /** Espectadores de los últimos segundos (solo en partidas en juego; 2 dic. 2026). */
+  mirando: number;
 }
 
 export class UserError extends Error {}
+
+/** Estados en los que cualquier Papu puede mirar la partida (con la apuesta ya aceptada, en juego o terminada). */
+const ESPECTABLE: EstadoPartida[] = ["aceptada", "jugando", "terminada"];
+/** Cuánto vale una mirada para el contador y cada cuánto se vuelve a anotar (menos escrituras en D1). */
+const MIRADA_MS = 10_000;
+const MIRADA_ANOTAR_MS = 4_000;
+/** Lo que vale la marca del botón «👀 Ver partida». */
+export const IR_MS = 120_000;
 
 const LETRAS = "abcdefghijkmnopqrstuvwxyz23456789";
 function nuevoId(): string {
@@ -127,6 +137,7 @@ export class Partidas {
       ganador: f.ganador,
       motivo: f.motivo,
       venceAt: f.estado === "reto" ? f.creado_at + this.s.retoMin * 60_000 : null,
+      mirando: 0,
     };
   }
 
@@ -162,10 +173,53 @@ export class Partidas {
 
   // ───────────────────────── consultas ─────────────────────────
 
+  /** Una partida. Los que no juegan pueden mirarla desde que se acepta (espectadores, 2 dic. 2026); los retos, no. */
   async ver(id: string, papu: string): Promise<Vista> {
     const f = await this.fila(id);
-    if (!f || (f.retador !== papu && f.rival !== papu)) throw new UserError("Esa partida no existe o no es tuya.");
-    return this.vista(await this.alDia(f), papu);
+    const juega = !!f && (f.retador === papu || f.rival === papu);
+    if (!f || (!juega && !ESPECTABLE.includes(f.estado))) throw new UserError("Esa partida no existe o ya no se puede ver.");
+    const v = this.vista(await this.alDia(f), papu);
+    if (v.estado !== "jugando") return v;
+    const now = this.now();
+    if (!juega)
+      await this.sql.run(
+        "INSERT INTO ajedrez_miradas (partida, papu, at) VALUES (?, ?, ?) ON CONFLICT (partida, papu) DO UPDATE SET at = excluded.at WHERE at < ?",
+        id,
+        papu,
+        now,
+        now - MIRADA_ANOTAR_MS,
+      );
+    v.mirando = (await this.sql.get<{ n: number }>("SELECT COUNT(*) AS n FROM ajedrez_miradas WHERE partida = ? AND at > ?", id, now - MIRADA_MS))?.n ?? 0;
+    return v;
+  }
+
+  /** La partida que el Papu pidió ver con el botón del aviso (y se borra al leerla). */
+  async irA(papu: string): Promise<string | null> {
+    const r = await this.sql.get<{ partida: string; at: number }>("SELECT partida, at FROM ajedrez_ir WHERE papu_id = ?", papu);
+    if (!r) return null;
+    await this.sql.run("DELETE FROM ajedrez_ir WHERE papu_id = ?", papu);
+    return r.at > this.now() - IR_MS ? r.partida : null;
+  }
+
+  /** Partidas entre otros Papus que se están jugando ahora (para mirarlas en vivo; 2 dic. 2026). */
+  async enVivo(papu: string, limite = 10): Promise<Vista[]> {
+    const filas = await this.sql.all<Fila>(
+      "SELECT * FROM ajedrez_partidas WHERE estado = 'jugando' AND retador <> ? AND rival <> ? ORDER BY actualizado_at DESC LIMIT ?",
+      papu,
+      papu,
+      limite,
+    );
+    const now = this.now();
+    await this.sql.run("DELETE FROM ajedrez_miradas WHERE at < ?", now - 3_600_000);
+    const cuenta = new Map(
+      (await this.sql.all<{ partida: string; n: number }>("SELECT partida, COUNT(*) AS n FROM ajedrez_miradas WHERE at > ? GROUP BY partida", now - MIRADA_MS)).map((r) => [r.partida, r.n]),
+    );
+    const out: Vista[] = [];
+    for (const f of filas) {
+      const g = await this.alDia(f);
+      if (g.estado === "jugando") out.push({ ...this.vista(g, papu), mirando: cuenta.get(g.id) ?? 0 });
+    }
+    return out;
   }
 
   /** Lo tuyo: retos que hiciste o te hicieron, partidas en curso y las últimas terminadas. */

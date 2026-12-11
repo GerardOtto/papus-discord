@@ -56,14 +56,38 @@ export class ActividadTrivia {
     return aplicados;
   }
 
+  /**
+   * Consumibles que gastó la Trivia del celular (23 nov. 2026): se descuentan de verdad aquí. Se marcan antes (como los
+   * aciertos); si ya no le quedaba (lo gastó en Discord a la vez), no pasa nada más.
+   */
+  private async consumos(): Promise<Set<string>> {
+    const rows = await this.d.query<{ id: number; papu_id: string; tipo: string }>(
+      `UPDATE actividad_consumos SET aplicado = 1 WHERE id IN (SELECT id FROM actividad_consumos WHERE aplicado = 0 ORDER BY id LIMIT ${LOTE}) RETURNING id, papu_id, tipo`,
+    );
+    const tocados = new Set<string>();
+    for (const r of rows.sort((a, b) => a.id - b.id)) {
+      this.d.trivia.consumirActividad(r.papu_id, r.tipo);
+      tocados.add(r.papu_id);
+    }
+    return tocados;
+  }
+
+  /** ¿Sonaba la Guitarra de flower en esa partida cuando acertó? (dobla la XP del acierto). */
+  private async guitarra(partida: string, papu: string, at: number): Promise<boolean> {
+    const r = await this.d.query<{ n: number }>("SELECT COUNT(*) AS n FROM actividad_consumos WHERE partida = ? AND papu_id = ? AND tipo = 'guitarra' AND creado_at <= ?", partida, papu, at);
+    return (r[0]?.n ?? 0) > 0;
+  }
+
   private async aplicar(): Promise<number> {
+    for (const id of await this.consumos()) await this.guardarConsumibles(id);
     // Se marcan primero (RETURNING): si Teto se cae a mitad, a lo sumo se pierde la XP de un lote, nunca se repite.
-    const rows = await this.d.query<{ id: number; partida: string; papu_id: string; pregunta: string; racha: number; canal: string | null }>(
-      `UPDATE actividad_aciertos SET aplicado = 1 WHERE id IN (SELECT id FROM actividad_aciertos WHERE aplicado = 0 ORDER BY id LIMIT ${LOTE}) RETURNING id, partida, papu_id, pregunta, racha, canal`,
+    const rows = await this.d.query<{ id: number; partida: string; papu_id: string; pregunta: string; racha: number; canal: string | null; creado_at: number }>(
+      `UPDATE actividad_aciertos SET aplicado = 1 WHERE id IN (SELECT id FROM actividad_aciertos WHERE aplicado = 0 ORDER BY id LIMIT ${LOTE}) RETURNING id, partida, papu_id, pregunta, racha, canal, creado_at`,
     );
     const tocados = new Map<string, string>();
     for (const r of rows.sort((a, b) => a.id - b.id)) {
-      const res = this.d.trivia.answerShared(r.papu_id, r.partida, r.pregunta, r.racha);
+      const factor = (await this.guitarra(r.partida, r.papu_id, r.creado_at)) ? 2 : 1;
+      const res = this.d.trivia.answerShared(r.papu_id, r.partida, r.pregunta, r.racha, factor);
       tocados.set(r.papu_id, r.partida);
       await this.d.query("UPDATE actividad_aciertos SET xp = ? WHERE id = ?", res.xp, r.id);
       if (res.change && this.onChange) await this.onChange(res.change, r.canal).catch(() => {});
@@ -79,7 +103,24 @@ export class ActividadTrivia {
     for (const r of rows) await this.guardarPerfil(r.papu_id);
   }
 
+  /** Usos de los consumibles de la trivia para la sala del celular. */
+  private async guardarConsumibles(papu: string): Promise<void> {
+    const c = this.d.trivia.consumiblesActividad(papu);
+    await this.d.query(
+      "INSERT INTO actividad_consumibles (papu_id, celular, guitarra, zanahoria, baguette, vidas, espera, actualizado_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(papu_id) DO UPDATE SET celular = excluded.celular, guitarra = excluded.guitarra, zanahoria = excluded.zanahoria, baguette = excluded.baguette, vidas = excluded.vidas, espera = excluded.espera, actualizado_at = excluded.actualizado_at",
+      papu,
+      c.celular,
+      c.guitarra,
+      c.zanahoria,
+      c.baguette,
+      c.vidas,
+      c.espera,
+      this.now() + 1,
+    );
+  }
+
   private async guardarPerfil(papu: string, partida: string | null = null): Promise<void> {
+    await this.guardarConsumibles(papu);
     const p = this.d.trivia.sharedProfile(papu, partida);
     await this.d.query(
       "INSERT INTO actividad_perfiles (papu_id, xp_base, tope, pedido_at, actualizado_at) VALUES (?, ?, ?, 0, ?) ON CONFLICT(papu_id) DO UPDATE SET xp_base = excluded.xp_base, tope = excluded.tope, actualizado_at = excluded.actualizado_at",

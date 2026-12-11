@@ -3,8 +3,11 @@
 // Las 4 chicas tienen tareas; Gakupo, Kaito, flower, IA, Haku, Gumi, Rin, Len, Meiko, Adachi Rei y Ruko solo conversan
 // (se conectan si tienen token).
 import {
+  ActionRowBuilder,
   ActivityType,
   AttachmentBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   ChannelType,
   ThreadAutoArchiveDuration,
   AutoModerationActionType,
@@ -40,6 +43,7 @@ import type { Phrases } from "../phrases/catalog";
 import type { DeckStore } from "../phrases/deck";
 import type { CalendarService } from "../calendar/service";
 import { emojiMarkup, linkEmojis } from "./emojis";
+import { buscarPapusPorNombre } from "./buscar-papus";
 import { specialRoleColor, type Especiales } from "../services/especiales";
 import { founderWindowOpen, needsFounder, type FounderSettings } from "../services/founders";
 import { GENERAL_CHAT_MS, type ChannelMessage, type CharlaPort, type CharlaTalker, type GeneralChat } from "../services/charla";
@@ -53,8 +57,10 @@ import type { LevelService } from "../levels/service";
 import { stripNickTag } from "../levels/rules";
 import { RuleSet } from "../moderation/rules";
 import { LevelsDiscord } from "./levels";
-import { publicarPecados } from "../pecados/discord";
+import { marcadorPecados, perfilPecados, publicarPecados, type PecadosDeps } from "../pecados/discord";
 import { Comentarista } from "../pecados/comentarista";
+import { Vigia } from "../pecados/vigia";
+import { entregarPremio } from "../pecados/premios";
 import { loadPecados } from "../pecados/rules";
 import { BodasDiscord } from "./bodas";
 import { RuletaDiscord } from "./ruleta";
@@ -64,14 +70,19 @@ import { IntercambiosDiscord } from "./intercambios";
 import type { IntercambioService } from "../intercambios/service";
 import type { MercadoService } from "../mercado/service";
 import { PeleasDiscord } from "./peleas";
+import { LogrosDiscord } from "./logros";
+import { LogrosService, loadLogrosSettings } from "../logros/service";
 import { CarrerasDiscord } from "./carreras";
 import { NemesisDiscord } from "./nemesis";
+import { TribunalDiscord } from "./tribunal";
+import { loadTribunalSettings, TribunalService } from "../tribunal/service";
 import type { NemesisService } from "../nemesis/service";
 import { TiendaDiscord } from "./tienda";
 import { toCardEquip } from "../coins/equip";
 import type { CardEquip } from "../levels/card";
 import { premiarPrestigio } from "../levels/prestigio";
 import { SalonDeLaFama } from "./salon";
+import { preguntasDuelo } from "../nemesis/juegos";
 import { TallerDiscord } from "./taller";
 import { FanartDiscord } from "./fanart";
 import { RedesStore } from "../fanart/redes";
@@ -86,6 +97,7 @@ import { textoDespedida } from "../services/despedidas";
 import { CumpleDiscord } from "./cumple";
 import type { CumpleService } from "../cumpleanos/service";
 import type { AjedrezPuente } from "../ajedrez/puente";
+import type { MemorizePuente } from "../celular/memorize-puente";
 import { pardonedFromLog, type MangoService } from "../services/mango";
 import { DayStats, papuText, serverText } from "../services/estadisticas";
 import type { ActividadTrivia } from "../trivia/actividad";
@@ -99,9 +111,13 @@ import type { TriviaService } from "../trivia/service";
 import type { RouletteService, SpinResult } from "../ruleta/service";
 import type { SorteoService } from "../sorteo/service";
 import type { PeleaService } from "../peleas/service";
+import type { RaidService } from "../peleas/raid-service";
 import type { CarreraService } from "../carreras/service";
 import type { Apostador } from "../carreras/images";
 import type { WeddingService } from "../bodas/service";
+import type { PensionService } from "../bodas/pension";
+import type { RenovacionService } from "../bodas/renovacion";
+import type { BeneficiosBoda } from "../bodas/beneficios";
 import type { ModerationSettings } from "../moderation/rules";
 import { isTrivialReply, mentionedBots, type ChatPort, type ConversationService } from "../services/conversation";
 import { pickImage, type ImageAttachment } from "../llm/image";
@@ -112,7 +128,13 @@ import { planWelcomeCleanup, type WelcomeMessage } from "../services/welcome-cle
 import { dayKey, nextDayStart } from "../time";
 import { CHANNELS, channelKey, chunk, findTextChannel } from "./channels";
 import { commandsFor, contextMenusFor, STRIKE_MENU, WARN_MENU } from "./commands";
+
+/** Botón «📱 Abrir el celular» de los avisos de Neru (retos de ajedrez). */
+const CELULAR_BOTON = "celular:abrir";
+/** Botón «👀 Ver partida» del aviso de un reto de ajedrez (2 dic. 2026): `ajedrez:ver:<id de la partida>`. */
+const AJEDREZ_VER = "ajedrez:ver:";
 import { TarjetaWeb } from "./tarjeta-web";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 /** GIFs de Neru (assets/neru), adjuntos debajo de sus avisos. */
@@ -153,6 +175,11 @@ const INTENTS: Record<BotId, GatewayIntentBits[]> = {
   meiko: [GatewayIntentBits.Guilds],
   adachirei: [GatewayIntentBits.Guilds],
   ruko: [GatewayIntentBits.Guilds],
+  defoko: [GatewayIntentBits.Guilds],
+  momo: [GatewayIntentBits.Guilds],
+  kanon: [GatewayIntentBits.Guilds],
+  anon: [GatewayIntentBits.Guilds],
+  tei: [GatewayIntentBits.Guilds],
 };
 
 const STATUS: Record<BotId, string> = {
@@ -171,6 +198,11 @@ const STATUS: Record<BotId, string> = {
   meiko: "🎤 la primera en el escenario",
   adachirei: "🤖 procesando… procesando…",
   ruko: "🌓 acercándose",
+  defoko: "💜 con la configuración por defecto",
+  momo: "🍑 sirviendo té de durazno",
+  kanon: "🖤 revisando la tarea de Anon",
+  anon: "🤍 comiendo pan",
+  tei: "💗 mirando a Len (de lejitos)",
 };
 
 const HISTORY_LINES = 5;
@@ -234,6 +266,12 @@ export interface AppDeps {
   vitrina: Map<string, string>;
   /** Bodas con las Vocaloids (src/bodas/; null = desactivadas). */
   weddings?: WeddingService | null;
+  /** Pensión por divorcio (src/bodas/pension.ts, 1 dic. 2026; null = divorcio gratis). */
+  pensiones?: PensionService | null;
+  /** Renovación de votos (src/bodas/renovacion.ts, 3 dic. 2026). */
+  renovaciones?: RenovacionService | null;
+  /** Beneficios de boda (src/bodas/beneficios.ts, 1 dic. 2026). */
+  beneficios?: BeneficiosBoda | null;
   /** Ruleta de los Papus (src/ruleta/; null = desactivada). */
   roulette?: RouletteService | null;
   /** Trivia de los Papus (src/trivia/; null = desactivada). */
@@ -248,6 +286,8 @@ export interface AppDeps {
   sorteo?: SorteoService | null;
   /** 1vs1 de los Vocaloids con apuestas de Shaulitas (src/peleas/; null = desactivado). */
   peleas?: PeleaService | null;
+  /** Raid de jefe (src/peleas/raid-service.ts; 28 nov. 2026; null = apagada). */
+  raids?: RaidService | null;
   /** Carreras de los Vocaloids con apuestas mutuas (src/carreras/; null = desactivado). PLAN §3.14. */
   carreras?: CarreraService | null;
   /** Ruleta de Némesis: ruleta rusa entre dos Papus con Shaulitas (src/nemesis/; null = desactivada). */
@@ -258,6 +298,8 @@ export interface AppDeps {
   cumple?: CumpleService | null;
   /** Ajedrez del celular: apuestas y avisos de Neru (src/ajedrez/puente.ts; null = sin Cloudflare o sin tienda). */
   ajedrez?: AjedrezPuente | null;
+  /** Retos del Memorize del celular: apuestas y avisos de Neru (src/celular/memorize-puente.ts; 28 nov. 2026). */
+  memorizeRetos?: MemorizePuente | null;
   /** Mercado negro: consumibles con Shaulitas (src/mercado/; null = desactivado). */
   mercado?: MercadoService | null;
   /** Intercambios entre Papus (src/intercambios/; null = desactivados). */
@@ -283,6 +325,10 @@ export class PapusApp {
   private actividadTimer: ReturnType<typeof setInterval> | null = null;
   private celularTimer: ReturnType<typeof setInterval> | null = null;
   private ajedrezTimer: ReturnType<typeof setInterval> | null = null;
+  private supremoTimer: ReturnType<typeof setInterval> | null = null;
+  /** Logros (28 nov. 2026): /logros y la revisión cada 10 min. */
+  private logros: LogrosDiscord | null = null;
+  private logrosTimer: ReturnType<typeof setInterval> | null = null;
   private celularPedidosTimer: ReturnType<typeof setInterval> | null = null;
   private mundoTimer: ReturnType<typeof setInterval> | null = null;
   private rolesTimer: ReturnType<typeof setInterval> | null = null;
@@ -297,6 +343,13 @@ export class PapusApp {
   private levels!: LevelsDiscord;
   /** Desafío semanal de los 7 pecados (config/pecados.json). */
   private readonly pecados = loadPecados();
+  /** Comentarios de los anfitriones de los 7 pecados (src/pecados/vigia.ts). */
+  private vigia: Vigia | null = null;
+  /** Biografías del evento de los pecados y las de siempre (content/perfiles-pecados.json y content/perfiles.json). */
+  private readonly biosPecados = {
+    evento: JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../content/perfiles-pecados.json"), "utf8")) as Record<string, string>,
+    base: JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../content/perfiles.json"), "utf8")) as Record<string, string>,
+  };
   private bodas: BodasDiscord | null = null;
   private ruleta: RuletaDiscord | null = null;
   private trivia: TriviaDiscord | null = null;
@@ -308,6 +361,7 @@ export class PapusApp {
   /** Emojis de la aplicación de Teto (nombre → "<:x:id>"): las caras de los corredores de las carreras. */
   private appEmojis = new Map<string, string>();
   private nemesis: NemesisDiscord | null = null;
+  private tribunal: TribunalDiscord | null = null;
   private tienda: TiendaDiscord | null = null;
   private cumple: CumpleDiscord | null = null;
   /** Taller de los Papus: /aportar (PLAN §2; necesita las membresías). */
@@ -332,11 +386,14 @@ export class PapusApp {
         ? new MangoDiscord({
             service: d.mango,
             token: d.config.mangoToken,
+            guildId: d.config.guildId,
             db: d.db,
             owners: d.owners,
             stats: { papu: (id) => papuText(this.dayStats.papu(id), names), server: () => serverText(this.dayStats.server()) },
             report: (t) => this.report(t),
             log: d.log,
+            casado: (id) => d.weddings?.weddingOf(id)?.bot === "mango",
+            otrosBotones: async (i) => (await this.bodas?.button(i)) ?? false,
           })
         : null;
   }
@@ -389,14 +446,17 @@ export class PapusApp {
       // Objetos de las Shaulitas en la tarjeta y bono por subir de nivel (PLAN §3.6).
       equipment: this.d.coins ? (userId) => this.cardEquip(userId) : undefined,
       onLevelUp: this.d.coins ? (change) => void this.d.coins!.onLevelChange(change) : undefined,
+      // 10 Shaulitas por nivel subido el 23 nov. (decisión de GyroP al recalcular el rendimiento del día).
+      remunerar: this.d.coins ? (id, n) => void this.d.coins!.adjust(id, "monedas", n * 10, `remuneración: ${n} niveles del 23 nov.`) : undefined,
       membresia: (roles) => marcoDe(this.d.membresias?.nivel(roles)),
       presentador: () => this.presentadorRanking(),
-      despuesDelRanking: (channelId, day) =>
-        publicarPecados(
-          { db: this.d.db, settings: this.pecados, phrases: this.d.phrases, timeZone: config.quotaTimeZone, sendable: (bot, id) => this.sendable(bot, id), report: (t) => this.report(t), log: this.d.log },
-          channelId,
-          day,
-        ),
+      // Ranking ancho y de la trivia (GyroP, 23 nov. 2026).
+      rankings: {
+        monedas: this.d.coins ? () => this.d.coins!.topMonedas() : undefined,
+        coleccion: this.d.coins ? () => this.d.coins!.topColeccion() : undefined,
+        trivia: this.d.trivia ? (l) => this.d.trivia!.topAciertos(l) : undefined,
+      },
+      despuesDelRanking: (channelId, day) => publicarPecados(this.pecadosDeps(), channelId, day),
       premioPrestigio: this.d.coins ? (userId, stars) => premiarPrestigio(this.d.levels.settings, this.d.coins!, this.d.membresias ?? null, userId, stars) : undefined,
       log: this.d.log,
     });
@@ -414,11 +474,30 @@ export class PapusApp {
         log: this.d.log,
       });
       this.d.coins.onGain = (userId, cantidad, motivo) => comentarista.onGain(userId, cantidad, motivo);
+      // Los demás anfitriones comentan lo que pasa en su semana (src/pecados/vigia.ts), con los mismos topes.
+      const coins = this.d.coins;
+      this.vigia = new Vigia({
+        db: this.d.db,
+        settings: this.pecados,
+        phrases: this.d.phrases,
+        timeZone: config.quotaTimeZone,
+        canal: (nombre) => findTextChannel(this.guild, nombre)?.id ?? null,
+        esBot: (userId) => Object.values(this.clients).some((c) => c.user?.id === userId) || this.mango?.client.user?.id === userId,
+        usarTope: (userId) => comentarista.usarTope(userId),
+        objeto: (id) => coins.byId.get(id)?.nombre ?? this.d.mercado?.byId.get(id)?.nombre ?? id,
+        sendable: (bot, channelId) => this.sendable(bot, channelId),
+        log: this.d.log,
+      });
     }
     if (this.d.weddings) {
       this.bodas = new BodasDiscord({
         ambient: (e) => this.ambientEvent(e),
         weddings: this.d.weddings,
+        pensiones: this.d.pensiones ?? null,
+        beneficios: this.d.beneficios ?? null,
+        renovaciones: this.d.renovaciones ?? null,
+        objetoNombre: (id) => this.d.coins?.catalog.find((o) => o.id === id)?.nombre ?? null,
+        monedas: this.d.coins ? (userId, n, motivo) => void this.d.coins!.adjust(userId, "monedas", n, motivo) : undefined,
         levels: this.d.levels,
         levelsDiscord: this.levels,
         quota: this.d.quota,
@@ -501,6 +580,7 @@ export class PapusApp {
         sendable: (bot, channelId) => this.sendable(bot, channelId),
         report: (text) => this.report(text),
         timeZone: config.quotaTimeZone,
+        raids: this.d.raids ?? null,
         // Cara de cada luchador en el marcador (los emojis de las carreras: aplicación de Teto o del servidor).
         cara: (id) => {
           const nombre = this.d.carreras?.settings.corredores[id]?.emoji;
@@ -536,11 +616,29 @@ export class PapusApp {
         log: this.d.log,
       });
     }
+    // Tribunal de Gallerian (config/tribunal.json, 23 nov. 2026): solo con la tienda (Shaulitas).
+    const tribunalSettings = this.d.coins ? loadTribunalSettings() : null;
+    if (this.d.coins && tribunalSettings?.activo) {
+      this.tribunal = new TribunalDiscord({
+        svc: new TribunalService({ db: this.d.db, settings: tribunalSettings, coins: this.d.coins }),
+        phrases: this.d.phrases,
+        guild: () => this.guild,
+        sendable: (channelId, bot) => this.sendable(bot, channelId),
+        botUserId: (bot) => this.clients[bot]?.user?.id,
+        owners: this.d.owners,
+        isStaff: (userId) => this.isStaff(userId),
+        timeZone: config.quotaTimeZone,
+        report: (text) => this.report(text),
+        log: this.d.log,
+      });
+    }
     if (this.d.nemesis) {
       this.nemesis = new NemesisDiscord({
         ambient: (e) => this.ambientEvent(e),
         membresia: (roles) => marcoDe(this.d.membresias?.nivel(roles)),
         svc: this.d.nemesis,
+        // Duelo de trivia (23 nov. 2026): las preguntas salen del banco de /trivia.
+        preguntasDuelo: (n) => preguntasDuelo(this.d.trivia?.banco() ?? [], n),
         phrases: this.d.phrases,
         owners: this.d.owners,
         isStaff: (userId) => this.isStaff(userId),
@@ -758,6 +856,8 @@ export class PapusApp {
         mercado: this.mercado,
         tienda: this.tienda,
         comercio: this.intercambios,
+        // Los logros se arman después (al conectar): se leen en el momento del pedido.
+        logros: { celularEstado: (userId) => (this.logros ? this.logros.celularEstado(userId) : { categorias: [], logros: [], premios: {} }) },
         ruleta: this.ruleta
           ? {
               celularEstado: (userId) => this.ruleta!.celularEstado(userId),
@@ -776,10 +876,7 @@ export class PapusApp {
           },
           donar: (fromId, toId, n) => this.donarDesdeCelular(fromId, toId, n),
         },
-        buscarPapus: async (q) => {
-          const found = await this.guild.members.search({ query: q, limit: 15 }).catch(() => null);
-          return found ? [...found.values()].filter((m) => !m.user.bot).map((m) => ({ id: m.id, nombre: stripNickTag(m.displayName) })) : [];
-        },
+        buscarPapus: (q) => this.buscarPapus(q),
       });
       celular.manejar = (p) => apps.manejar(p);
       // Pedidos de las apps (Mi tarjeta…): vuelta rápida, para que la página no espere.
@@ -803,22 +900,107 @@ export class PapusApp {
           .finally(() => (busy = false));
       }, ACTIVIDAD_MS);
     }
-    if (this.d.ajedrez) {
-      // Ajedrez (celular de Neru): cada 5 s Neru cobra y paga las apuestas y avisa retos y resultados en #general.
+    if (this.d.coins) {
+      // «Fan supremo» (23 nov. 2026): al arrancar y cada 10 min, la insignia a quien juntó todos los objetos de un
+      // Vocaloid; Teto lo celebra en #general (frase fija). Al arrancar también entrega las que ya correspondían.
+      const coins = this.d.coins;
+      const revisar = async () => {
+        const general = findTextChannel(this.guild, CHANNELS.general);
+        for (const userId of coins.conInventario()) {
+          for (const p of coins.revisarSupremos(userId)) {
+            const vocaloid = (this.d.characters as Record<string, { displayName: string } | undefined>)[p]?.displayName ?? p;
+            this.d.log(`👑 Fan supremo de ${vocaloid}: ${userId}`);
+            if (general)
+              await (await this.sendable("teto", general.id)).send({ content: this.d.phrases.pick("teto", "fan_supremo", { papu: `<@${userId}>`, vocaloid }), allowedMentions: { users: [userId] } });
+          }
+        }
+      };
+      void revisar().catch((e) => logError("fan supremo", e));
+      this.supremoTimer = setInterval(() => void revisar().catch((e) => logError("fan supremo", e)), 10 * 60_000);
+    }
+    // Logros (config/logros.json, 28 nov. 2026): métricas de la base y contadores del celular; premios en Shaulitas.
+    const logrosSettings = loadLogrosSettings();
+    if (logrosSettings.activo) {
+      const members = () => this.guild.members.cache;
+      const servicio = new LogrosService({
+        db: this.d.db,
+        settings: logrosSettings,
+        niveles: () => {
+          const out = new Map<string, { nivel: number; prestigio: number }>();
+          for (const r of this.d.db.prepare("SELECT user_id FROM niveles").all() as { user_id: string }[]) {
+            const l = this.d.levels.level(r.user_id);
+            out.set(r.user_id, { nivel: l.level, prestigio: l.prestige });
+          }
+          return out;
+        },
+        coleccion: this.d.coins ? () => this.d.coins!.topColeccion(100_000) : undefined,
+        shaulitas: this.d.coins ? () => this.d.coins!.topMonedas(100_000) : undefined,
+        pagar: this.d.coins ? (userId, n, motivo) => void this.d.coins!.adjust(userId, "monedas", n, motivo) : undefined,
+        cuenta: (userId) => {
+          const mb = members().get(userId);
+          return !!mb && !mb.user.bot && this.d.levels.ranked(userId);
+        },
+      });
+      this.logros = new LogrosDiscord({
+        logros: servicio,
+        db: this.d.db,
+        guild: () => this.guild,
+        sendable: (bot, channelId) => this.sendable(bot, channelId),
+        report: (text) => this.report(text),
+        papus: () => members().filter((m) => !m.user.bot).size,
+        log: this.d.log,
+      });
+      if (this.d.celular) this.d.celular.onPremio = (userId, juego) => servicio.contar(userId, juego);
+      const logros = this.logros;
+      let ocupadoL = false;
+      const vuelta = () => {
+        if (ocupadoL || this.stopping) return;
+        ocupadoL = true;
+        void logros
+          .revisar()
+          .catch((e) => logError("logros", e))
+          .finally(() => (ocupadoL = false));
+      };
+      // La primera vuelta espera a que esté la caché de miembros (el repaso de la hora la llena).
+      setTimeout(vuelta, 2 * 60_000);
+      this.logrosTimer = setInterval(vuelta, 10 * 60_000);
+    }
+    if (this.d.ajedrez || this.d.memorizeRetos) {
+      // Ajedrez y retos del Memorize (celular de Neru): cada 5 s Neru cobra y paga las apuestas y avisa retos y
+      // resultados en #general.
       const ajedrez = this.d.ajedrez;
+      const memo = this.d.memorizeRetos;
       let ocupadoAj = false;
       this.ajedrezTimer = setInterval(() => {
         if (ocupadoAj || this.stopping) return;
         ocupadoAj = true;
-        void ajedrez
-          .tick()
+        void Promise.all([
+          ajedrez?.tick().catch((e) => (logError("ajedrez", e), [])) ?? [],
+          memo?.tick().catch((e) => (logError("retos del Memorize", e), [])) ?? [],
+        ])
+          .then((l) => l.flat())
           .then(async (avisos) => {
             const general = avisos.length ? findTextChannel(this.guild, CHANNELS.general) : null;
             if (!general) return;
             const ch = await this.sendable("neru", general.id);
-            for (const a of avisos) await ch.send({ content: a.texto, allowedMentions: { users: a.menciones } });
+            for (const a of avisos)
+              await ch.send({
+                content: a.texto,
+                allowedMentions: { users: a.menciones },
+                // Reto: botón que abre el celular (pedido de GyroP, 22 nov. 2026).
+                // Y «Ver partida» para los que quieren mirarla (2 dic. 2026).
+                components:
+                  a.tipo === "reto"
+                    ? [
+                        new ActionRowBuilder<ButtonBuilder>().addComponents(
+                          new ButtonBuilder().setCustomId(CELULAR_BOTON).setStyle(ButtonStyle.Primary).setLabel("Abrir el celular").setEmoji("📱"),
+                          ...("partida" in a && a.partida ? [new ButtonBuilder().setCustomId(`${AJEDREZ_VER}${a.partida}`).setStyle(ButtonStyle.Secondary).setLabel("Ver partida").setEmoji("👀")] : []),
+                        ),
+                      ]
+                    : [],
+              });
           })
-          .catch((e) => logError("ajedrez", e))
+          .catch((e) => logError("avisos del celular", e))
           .finally(() => (ocupadoAj = false));
       }, 5000);
     }
@@ -918,6 +1100,7 @@ export class PapusApp {
       .then(() => this.carreras?.start())
       .catch((e) => logError("carreras", e));
     void this.nemesis?.start().catch((e) => logError("ruleta de Némesis", e));
+    void this.tribunal?.start().catch((e) => logError("Tribunal de Gallerian", e));
     // Mercado negro: rol del aviso y el mensaje de Neru (abre una hora al dia, a una hora sorpresa).
     void this.mercado?.start().catch((e) => logError("mercado negro", e));
     // Intercambios: el canal #centro-de-comercio (con su modo lento) y las ofertas vencidas.
@@ -937,6 +1120,8 @@ export class PapusApp {
     if (this.actividadTimer) clearInterval(this.actividadTimer);
     if (this.celularTimer) clearInterval(this.celularTimer);
     if (this.ajedrezTimer) clearInterval(this.ajedrezTimer);
+    if (this.supremoTimer) clearInterval(this.supremoTimer);
+    if (this.logrosTimer) clearInterval(this.logrosTimer);
     if (this.celularPedidosTimer) clearInterval(this.celularPedidosTimer);
     if (this.mundoTimer) clearInterval(this.mundoTimer);
     if (this.rolesTimer) clearInterval(this.rolesTimer);
@@ -948,6 +1133,7 @@ export class PapusApp {
     this.peleas?.stop();
     this.carreras?.stop();
     this.nemesis?.stop();
+    this.tribunal?.stop();
     await this.farewell().catch((e) => logError("despedida", e));
     this.touchLastSeen();
     await Promise.all([...this.d.config.activeBots.map((id) => this.clients[id].destroy()), this.mango?.stop()]);
@@ -1056,9 +1242,27 @@ export class PapusApp {
     if (!this.stopping) void this.peleas?.tick().catch((e) => logError("pelea automática", e));
     if (!this.stopping) void this.carreras?.tick().catch((e) => logError("carrera automática", e));
     if (!this.stopping) void this.nemesis?.tick().catch((e) => logError("ruleta de Némesis", e));
+    if (!this.stopping) void this.tribunal?.tick().catch((e) => logError("Tribunal de Gallerian", e));
     if (!this.stopping) void this.mercado?.tick().catch((e) => logError("mercado negro", e));
     if (!this.stopping) void this.intercambios?.tick().catch((e) => logError("intercambios", e));
     if (!this.stopping) void this.levels.publishDailyRanking().catch((e) => logError("ranking del día", e));
+    if (!this.stopping) void this.marcadorPecados().catch((e) => logError("marcador de los pecados", e));
+    if (!this.stopping) void this.vigia?.tick().catch((e) => logError("comentarios de los pecados", e));
+    if (!this.stopping)
+      void perfilPecados({
+        db: this.d.db,
+        settings: this.pecados,
+        timeZone: this.d.config.quotaTimeZone,
+        bios: this.biosPecados,
+        setPerfil: async (bot, perfil) => {
+          const client = this.clients[bot];
+          if (!client?.user) throw new Error(`${bot} no está conectado`);
+          const png = (file: string) => `data:image/png;base64,${readFileSync(path.resolve(import.meta.dirname, "../..", file)).toString("base64")}`;
+          await client.rest.patch(Routes.user(), { body: { avatar: png(perfil.avatar), ...(perfil.banner ? { banner: png(perfil.banner) } : {}) } });
+          if (perfil.bio) await client.rest.patch(Routes.currentApplication(), { body: { description: perfil.bio } });
+        },
+        log: this.d.log,
+      }).catch((e) => logError("perfil del anfitrión de los pecados", e));
     if (!this.stopping) void this.cumple?.tick().catch((e) => logError("cumpleaños", e));
     if (gap < HEARTBEAT_MS * 3) return;
     this.d.log(`El PC despertó tras ${Math.round(gap / 60_000)} min de suspensión`);
@@ -1129,11 +1333,29 @@ export class PapusApp {
       this.clients[id].on(Events.InteractionCreate, (i) => {
         if (i.isChatInputCommand()) void this.onCommand(id, i).catch((e) => logError(`comando /${i.commandName}`, e));
         else if (i.isAutocomplete() && (i.commandName === "pelea" || i.commandName === "aportar")) void this.peleas?.autocomplete(i).catch((e) => logError("autocompletar /pelea", e));
-        else if (i.isButton())
-          void (async () => (await this.trivia?.button(i)) || (await this.bodas?.button(i)) || (await this.ruleta?.button(i)) || (await this.sorteo?.button(i)) || (await this.peleas?.button(i)) || (await this.carreras?.button(i)) || (await this.nemesis?.button(i)) || (await this.mercado?.button(i)) || (await this.intercambios?.button(i)) || (await this.tienda?.button(i)) || (await this.taller?.button(i)) || (await this.fanart?.button(i)) || (await this.levels.button(i)))().catch((e) => logError(`botón ${i.customId}`, e));
+        else if (id === "neru" && i.isButton() && i.customId === CELULAR_BOTON)
+          // «📱 Abrir el celular» del aviso de un reto de ajedrez: abre la Actividad de Neru; el celular entra solo al
+          // menú de retos si hay uno recibido sin ver (worker/celular/cliente/main.ts, irAlRetoPendiente).
+          void i.launchActivity().catch(async (e) => {
+            logError("abrir el celular de Neru (botón)", e);
+            await i.reply({ content: "uy, el celular no quiso prender aquí. usa /celular o ábrelo desde 🚀 Actividades. 📱", flags: MessageFlags.Ephemeral }).catch(() => {});
+          });
+        else if (id === "neru" && i.isButton() && i.customId.startsWith(AJEDREZ_VER)) {
+          // «👀 Ver partida»: Neru anota la partida en D1 y abre el celular, que entra directo a ella (o la espera si
+          // todavía no la aceptan). La marca va a la par con la Actividad, que tarda más en cargar.
+          const partida = i.customId.slice(AJEDREZ_VER.length);
+          void Promise.all([
+            this.d.ajedrez?.marcarVer(i.user.id, partida).catch((e) => logError("ajedrez: ver partida", e)),
+            i.launchActivity().catch(async (e) => {
+              logError("abrir el celular de Neru (ver partida)", e);
+              await i.reply({ content: "uy, el celular no quiso prender aquí. usa /celular → ♟️ Ajedrez → 👀 En vivo. 📱", flags: MessageFlags.Ephemeral }).catch(() => {});
+            }),
+          ]);
+        } else if (i.isButton())
+          void (async () => (await this.trivia?.button(i)) || (await this.bodas?.button(i)) || (await this.ruleta?.button(i)) || (await this.sorteo?.button(i)) || (await this.peleas?.button(i)) || (await this.carreras?.button(i)) || (await this.nemesis?.button(i)) || (await this.tribunal?.button(i)) || (await this.mercado?.button(i)) || (await this.intercambios?.button(i)) || (await this.tienda?.button(i)) || (await this.taller?.button(i)) || (await this.fanart?.button(i)) || (await this.levels.button(i)))().catch((e) => logError(`botón ${i.customId}`, e));
         else if (i.isUserSelectMenu()) void (async () => (await this.sorteo?.userSelect(i)) || (await this.mercado?.userSelect(i)) || (await this.intercambios?.userSelect(i)))().catch((e) => logError(`menú ${i.customId}`, e));
         else if (i.isStringSelectMenu()) void (async () => (await this.mercado?.select(i)) || (await this.intercambios?.select(i)) || (await this.trivia?.select(i)) || (await this.tienda?.select(i)))().catch((e) => logError(`menú ${i.customId}`, e));
-        else if (i.isModalSubmit()) void (async () => (await this.peleas?.modal(i)) || (await this.carreras?.modal(i)) || (await this.trivia?.modal(i)) || (await this.intercambios?.modal(i)) || (await this.tienda?.modal(i)))().catch((e) => logError(`formulario ${i.customId}`, e));
+        else if (i.isModalSubmit()) void (async () => (await this.tribunal?.modal(i)) || (await this.peleas?.modal(i)) || (await this.carreras?.modal(i)) || (await this.trivia?.modal(i)) || (await this.intercambios?.modal(i)) || (await this.tienda?.modal(i)))().catch((e) => logError(`formulario ${i.customId}`, e));
         else if (id === "neru" && i.isMessageContextMenuCommand() && i.commandName === WARN_MENU)
           void this.warnFromMenu(i).catch((e) => logError("advertir (menú)", e));
         else if (id === "neru" && i.isMessageContextMenuCommand() && i.commandName === STRIKE_MENU)
@@ -1187,6 +1409,8 @@ export class PapusApp {
     const xpBase = await this.levels.onMessage(m.author.id, m.content, ctx).catch((e) => (logError("XP del mensaje", e), 0));
     // Ruleta: el mensaje pudo cumplir la mision de mensajes o la de subir de nivel (Teto avisa).
     void this.ruleta?.onActivity(m.author.id, ctx).catch((e) => logError("misiones de ruleta", e));
+    // Boda con Miku (1 dic. 2026): cada 39 mensajes con XP, 39 Shaulitas.
+    if (xpBase > 0) void this.bodas?.onMensaje(m.author.id, m.channelId, m.id).catch((e) => logError("boda con Miku", e));
 
     // GyroP publico en un canal de nivel: aviso en #vitrina (donde y para quien, nunca que).
     // (Los reportes van por tickets, /reporte: un aviso por ticket, no por mensaje.)
@@ -1394,6 +1618,10 @@ export class PapusApp {
       if (!this.tienda) return void (await i.reply({ content: "La tienda está cerrada por ahora. 🥖", flags: MessageFlags.Ephemeral }));
       return this.tienda.colorPropio(i);
     }
+    if (bot === "teto" && i.commandName === "logros") {
+      if (!this.logros) return void (await i.reply({ content: "Los logros están apagados por ahora. 🏅", flags: MessageFlags.Ephemeral }));
+      return this.logros.command(i);
+    }
     if (bot === "teto" && i.commandName === "pelea") {
       if (!this.peleas) return void (await i.reply({ content: "Las peleas están apagadas por ahora. 🥖", flags: MessageFlags.Ephemeral }));
       return this.peleas.pelea(i);
@@ -1405,6 +1633,10 @@ export class PapusApp {
     if (bot === "teto" && i.commandName === "carrera") {
       if (!this.carreras) return void (await i.reply({ content: "Las carreras están apagadas por ahora. 🏇", flags: MessageFlags.Ephemeral }));
       return this.carreras.carrera(i);
+    }
+    if (bot === "teto" && i.commandName === "tribunal") {
+      if (!this.tribunal) return void (await i.reply({ content: "El Tribunal de Gallerian está cerrado por ahora. ⚖️", flags: MessageFlags.Ephemeral }));
+      return this.tribunal.comando(i);
     }
     if (bot === "teto" && i.commandName === "nemesis") {
       if (!this.nemesis) return void (await i.reply({ content: "La Ruleta de Némesis está cerrada por ahora. 🔫", flags: MessageFlags.Ephemeral }));
@@ -1807,6 +2039,27 @@ export class PapusApp {
 
   // ───────────────────────── puertos ─────────────────────────
 
+  private pecadosDeps(): PecadosDeps {
+    const coins = this.d.coins;
+    return {
+      db: this.d.db,
+      settings: this.pecados,
+      phrases: this.d.phrases,
+      timeZone: this.d.config.quotaTimeZone,
+      sendable: (bot, id) => this.sendable(bot, id),
+      report: (t) => this.report(t),
+      log: this.d.log,
+      // Premios de cada semana (src/pecados/premios.ts): objetos, sobre y Shaulitas, solos al cierre.
+      premiar: coins ? (userId, puesto, s) => entregarPremio(coins, this.pecados, s, userId, puesto) : undefined,
+    };
+  }
+
+  /** Marcador en vivo del pecado de la semana en #ranking (lo edita el anfitrión cada 2 h; src/pecados/discord.ts). */
+  private async marcadorPecados(): Promise<void> {
+    const ch = findTextChannel(this.guild, "ranking");
+    if (ch) await marcadorPecados(this.pecadosDeps(), ch.id);
+  }
+
   private async sendable(bot: BotId, channelId: string): Promise<SendableChannels> {
     const ch = await this.clients[bot].channels.fetch(channelId);
     if (!ch?.isSendable()) throw new Error(`${bot} no puede escribir en el canal ${channelId}`);
@@ -2121,6 +2374,31 @@ export class PapusApp {
       : null;
   }
 
+  private miembrosCompletosAt = 0;
+
+  /**
+   * Papus por nombre para el celular (retar, donar, intercambiar). Busca en la lista de miembros con los nombres
+   * plegados (letras de adorno como «☆𝐤𝐚𝐭𝐡𝐲☆» se encuentran escribiendo «kathy»; 2 dic. 2026) y suma lo que
+   * encuentre la búsqueda de Discord. Si la lista en memoria está incompleta, la pide entera (como mucho cada 10 min).
+   */
+  private async buscarPapus(q: string): Promise<{ id: string; nombre: string }[]> {
+    const g = this.guild;
+    if (g.members.cache.size < g.memberCount - 2 && Date.now() - this.miembrosCompletosAt > 10 * 60_000) {
+      this.miembrosCompletosAt = Date.now();
+      await g.members.fetch().catch((e) => logError("lista de miembros para buscar Papus", e));
+    }
+    const discord = await g.members.search({ query: q, limit: 15 }).catch(() => null);
+    const todos = new Map(g.members.cache);
+    for (const [id, m] of discord ?? []) todos.set(id, m);
+    const papus = [...todos.values()]
+      .filter((m) => !m.user.bot)
+      .map((m) => ({ id: m.id, nombres: [m.displayName, m.user.globalName ?? "", m.user.username].filter(Boolean), m }));
+    const hallados = buscarPapusPorNombre(papus, q, 15);
+    // Lo que Discord encontró y el plegado no (raro: otra forma de escribir), al final.
+    for (const [id, m] of discord ?? []) if (!m.user.bot && !hallados.some((h) => h.id === id)) hallados.push({ id, nombres: [m.displayName], m });
+    return hallados.slice(0, 15).map((h) => ({ id: h.id, nombre: stripNickTag(h.m.displayName) }));
+  }
+
   /** Al volver (PLAN §9): bienvenida grupal, resumen de Neru y "ya volví" donde quedaron menciones sin responder. */
   private async reconnectTasks(lastSeen: number): Promise<void> {
     const members = await this.guild.members.fetch();
@@ -2227,6 +2505,7 @@ export class PapusApp {
       const missing = list.filter((mb) => !mb.user.bot && needsFounder(f, mb.roles.cache.map((r) => r.name))).map((mb) => mb.id);
       if (missing.length) await this.grantFounders(missing).catch((e) => logError("Fundador", e));
     }
+    await this.levels.recalcularRendimiento().catch((e) => logError("niveles (rendimiento)", e));
     await this.levels.sweep(list.values()).catch((e) => logError("niveles (repaso)", e));
     await this.syncTemporaryRoles().catch((e) => logError("roles temporales", e));
     for (const [id, rol] of this.d.especiales?.roles() ?? []) {

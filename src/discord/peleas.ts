@@ -46,14 +46,20 @@ import {
 } from "../peleas/rules";
 import type { Liquidacion, Pelea, PeleaService } from "../peleas/service";
 import { conRelato, tabla, type LuchadorMarcador } from "../peleas/marcador";
+import { Dialogo, loadDialogos, type DatosDialogos } from "../peleas/dialogos";
 import type { Phrases } from "../phrases/catalog";
 import { weekStart } from "../coins/rules";
 import { marcoDe } from "../membresias/marco";
+import { bannerPeleaAlt, type MiembroCard } from "../peleas/banner-alt";
 import type { NivelMembresia } from "../membresias/rules";
 import { viaLanzamiento, type LanzarPort } from "../membresias/service";
 import { dayKey } from "../time";
 import { avisoPing } from "./avisos";
 import { findTextChannel } from "./channels";
+import { RaidsDiscord } from "./raids";
+import { RosterDiscord } from "./roster";
+import type { ModoRoster } from "../peleas/roster";
+import type { RaidService } from "../peleas/raid-service";
 
 const PREFIX = "pelea:";
 const AUTO_KEY = "peleas:auto";
@@ -99,6 +105,8 @@ export interface PeleasDiscordDeps {
   timeZone: string;
   /** Emoji con la cara de un luchador (el de las carreras) para el marcador; null = sin cara. */
   cara?: (id: FighterId) => string | null;
+  /** Raid de jefe (src/peleas/raid.ts; 28 nov. 2026). Sin esto, /pelea modo:jefe no hace nada. */
+  raids?: RaidService | null;
   log: LogFn;
 }
 
@@ -114,7 +122,57 @@ export class PeleasDiscord {
   /** Quién lanzó la pelea en curso con su membresía o su prestigio (null = automática, GyroP o un Mod). */
   private lanzador: (Lanzador & { pelea: string }) | null = null;
 
-  constructor(private readonly d: PeleasDiscordDeps) {}
+  /** Raid de jefe (28 nov. 2026): usa los nombres, colores y caras de las peleas. */
+  readonly raids: RaidsDiscord | null;
+  /** Roster para elegir luchadores y jefes con sus caras (2 dic. 2026). */
+  readonly roster: RosterDiscord;
+
+  constructor(private readonly d: PeleasDiscordDeps) {
+    this.raids = d.raids
+      ? new RaidsDiscord({
+          raids: d.raids,
+          phrases: d.phrases,
+          db: d.db,
+          lanzar: d.lanzar,
+          guild: d.guild,
+          sendable: d.sendable,
+          report: d.report,
+          zone: () => this.zone,
+          timeZone: d.timeZone,
+          name: (id) => this.name(id),
+          color: (id) => this.colorOf(id),
+          fighters: () => this.fighters(),
+          cara: d.cara,
+          dialogos: this.dialogos ?? undefined,
+          log: d.log,
+        })
+      : null;
+    this.roster = new RosterDiscord({
+      name: (id) => this.name(id),
+      color: (id) => hex(this.colorOf(id)),
+      cara: d.cara,
+      avatar: avatarFile,
+      luchadores: () => [...this.fighters()].sort((a, b) => this.orden(a) - this.orden(b)),
+      jefes: () => this.raids?.jefesDisponibles() ?? [],
+      equipoRaid: () => this.raids?.equipoRaid() ?? 4,
+      lanzar: (i, modo, elegidos) => this.desdeRoster(i, modo, elegidos),
+    });
+  }
+
+  /** Diálogos de las peleas (content/peleas-dialogos.json); sin el archivo, se pelea sin diálogos. */
+  private get dialogos(): DatosDialogos | null {
+    if (this.dialogosCache === undefined) {
+      try {
+        this.dialogosCache = loadDialogos();
+      } catch (e) {
+        logError("diálogos de las peleas", e);
+        this.dialogosCache = null;
+      }
+    }
+    return this.dialogosCache;
+  }
+
+  private dialogosCache: DatosDialogos | null | undefined = undefined;
 
   private get s(): PeleaService {
     return this.d.peleas;
@@ -133,6 +191,13 @@ export class PeleasDiscord {
     return c ?? parseInt((this.s.settings.luchadores[id]?.color ?? "#ffb020").slice(1), 16);
   }
 
+  /** Orden del roster: los Vocaloids del servidor, después los invitados y al final los especiales (como en la config). */
+  private orden(id: FighterId): number {
+    const g = this.s.settings.luchadores[id]?.grupo;
+    const k = Object.keys(this.s.settings.luchadores).indexOf(id);
+    return (g === "especial" ? 2000 : g === "invitado" ? 1000 : 0) + k;
+  }
+
   /** Vocaloids que pueden pelear: los de la config que tienen avatar. */
   private fighters(): FighterId[] {
     return this.s.fighters.filter((b) => existsSync(avatarFile(b)));
@@ -142,6 +207,7 @@ export class PeleasDiscord {
 
   /** Al conectar: devuelve lo apostado en peleas que quedaron a medias (reinicio) y avisa en su banner. */
   async start(): Promise<void> {
+    await this.raids?.start().catch((e) => logError("raids", e));
     for (const { pelea, devueltas } of this.s.recover()) {
       const total = devueltas.reduce((a, x) => a + x.cantidad, 0);
       if (pelea.canal && pelea.mensaje) {
@@ -155,11 +221,19 @@ export class PeleasDiscord {
     }
   }
 
+  /** Al apagar el bot: las peleas y las raids. */
   stop(): void {
+    this.raids?.stop();
     this.stopped = true;
+    this.clearTimers();
+  }
+
+  /** Temporizadores de la pelea en curso (cancelarla no toca las raids). */
+  private clearTimers(): void {
     if (this.closeTimer) clearTimeout(this.closeTimer);
     if (this.lastCallTimer) clearTimeout(this.lastCallTimer);
     if (this.totalsTimer) clearTimeout(this.totalsTimer);
+    this.closeTimer = this.lastCallTimer = this.totalsTimer = null;
   }
 
   /** Zona de los horarios de las peleas (config/peleas.json -> zona; si no, la de la cuota). */
@@ -169,6 +243,7 @@ export class PeleasDiscord {
 
   /** Cada minuto: si toca una pelea automatica (en la zona de config/peleas.json), la abre en su canal. */
   async tick(now = Date.now()): Promise<void> {
+    if (!this.stopped) await this.raids?.tick(now).catch((e) => logError("raid automática", e));
     if (this.stopped || !this.s.settings.horarios.length) return;
     const hhmm = clockIn(new Date(now), this.zone);
     if (!this.s.settings.horarios.includes(hhmm)) return;
@@ -186,14 +261,14 @@ export class PeleasDiscord {
   }
 
   /**
-   * Los dos lados de /pelea: 1vs1 (vocaloid1 vs vocaloid2) o 2vs2 (vocaloid1 y vocaloid2 vs vocaloid3 y vocaloid4). Lo
-   * que falte sale al azar sin repetir a nadie. `elige` = false: todo al azar. Devuelve el motivo si algo no sirve.
+   * Los dos lados de una pelea: 1vs1 (pedidos[0] vs pedidos[1]) o 2vs2 (pedidos[0] y [1] vs [2] y [3]). Lo que falte
+   * (null) sale al azar sin repetir a nadie. Devuelve el motivo si algo no sirve.
    */
-  private sides(i: ChatInputCommandInteraction, elige: boolean): { pair: [FighterId, FighterId] } | { error: string } {
+  private sides(modo: string, pedidos: (FighterId | null)[]): { pair: [FighterId, FighterId] } | { error: string } {
     const ids = this.fighters();
-    const dos = i.options.getString("modo") === "2vs2";
+    const dos = modo === "2vs2";
     if (dos && ids.length < 4) return { error: "Faltan luchadores para un 2vs2." };
-    const pedidos = elige ? ["vocaloid1", "vocaloid2", ...(dos ? ["vocaloid3", "vocaloid4"] : [])].map((o) => this.resolve(i.options.getString(o))) : [];
+    pedidos = Array.from({ length: dos ? 4 : 2 }, (_, k) => pedidos[k] ?? null);
     for (const x of pedidos) if (x && !ids.includes(x)) return { error: `${this.name(x)} no está entre los luchadores (o le falta su avatar).` };
     const elegidos = pedidos.filter((x): x is FighterId => !!x);
     if (new Set(elegidos).size !== elegidos.length) return { error: "Elige luchadores distintos." };
@@ -214,9 +289,9 @@ export class PeleasDiscord {
     return { pair: [equipo(four[0]!, four[1]!), equipo(four[2]!, four[3]!)] };
   }
 
-  // ───────────────────────── /pelea (GyroP) ─────────────────────────
+  // ───────────────────────── /pelea ─────────────────────────
 
-  /** Opciones de /pelea mientras GyroP escribe: luchadores con avatar cuyo nombre o id contiene lo escrito. */
+  /** Opción «luchador» de /aportar mientras se escribe: luchadores con avatar cuyo nombre o id contiene lo escrito. */
   async autocomplete(i: AutocompleteInteraction): Promise<void> {
     const q = nameKey(String(i.options.getFocused()));
     const list = this.fighters()
@@ -227,75 +302,101 @@ export class PeleasDiscord {
     await i.respond(list.map((f) => ({ name: f.name, value: f.id })));
   }
 
-  /** Id de un luchador a partir de lo que escribio GyroP (el id del autocompletar o el nombre a mano). */
-  private resolve(text: string | null): FighterId | null {
-    if (!text) return null;
-    const ids = this.fighters();
-    if (ids.includes(text)) return text;
-    const k = nameKey(text);
-    return ids.find((id) => nameKey(this.name(id)) === k || id === k) ?? text;
+
+  /** GyroP o un Mod. */
+  private async esStaff(userId: string): Promise<boolean> {
+    return this.d.owners.has(userId) || !!(await this.d.isStaff?.(userId));
   }
 
+  /** Con qué lanza un Papu sin ser GyroP ni Mod (membresía o prestigio), o null si hoy ya no puede. */
+  private async viaDe(userId: string) {
+    const l = this.d.lanzar;
+    if (!l) return null;
+    const n = await l.nivel(userId);
+    const day = dayKey(new Date(), this.d.timeZone);
+    return { l, n, via: viaLanzamiento(l, n, l.prestigio(userId), userId, "pelea", day, weekStart(day)) };
+  }
+
+  /**
+   * /pelea. Quien puede elegir a los luchadores (GyroP, los Mods y desde 🥖 Baguette) arma la pelea en el roster
+   * (2 dic. 2026: cuadrícula de caras con botones); el resto la lanza al azar.
+   */
   async pelea(i: ChatInputCommandInteraction): Promise<void> {
-    const owner = this.d.owners.has(i.user.id);
-    if (!owner && !(await this.d.isStaff?.(i.user.id))) return this.peleaMembresia(i);
+    const staff = await this.esStaff(i.user.id);
+    const modo = i.options.getString("modo") ?? "1vs1";
+    // Raid de jefe (28 nov. 2026): los Mods la lanzan donde quieran; las membresías, en #casino y al azar.
+    if (modo === "jefe") {
+      if (!this.raids) return void (await i.reply({ content: "Las raids de jefe están apagadas por ahora. 👹", flags: MessageFlags.Ephemeral }));
+      if (staff && !i.options.getBoolean("cancelar") && this.raids.puedeLanzar()) return this.roster.abrir(i, "jefe");
+      return this.raids.comando(i, staff);
+    }
     if (i.options.getBoolean("cancelar")) {
+      if (!staff) return void (await i.reply({ content: this.d.lanzar ? "Cancelar peleas es solo de GyroP y los Mods. 🥖" : "¡Eso solo lo usan GyroP y los Mods! 🥖", flags: MessageFlags.Ephemeral }));
       const res = this.s.cancel();
       if (!res) return void (await i.reply({ content: "No hay ninguna pelea en curso.", flags: MessageFlags.Ephemeral }));
-      this.stop();
-      this.stopped = false;
-      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${owner ? "GyroP" : "Un Mod"} canceló esta pelea: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
+      // Solo los temporizadores de la pelea: stop() también apaga las raids (30 nov. 2026: dejó congelada la de Banica).
+      this.clearTimers();
+      await this.banner?.edit({ content: `${this.banner.content}\n\n🚫 ${this.d.owners.has(i.user.id) ? "GyroP" : "Un Mod"} canceló esta pelea: le devolví a cada Papu lo que apostó.`, components: [] }).catch(() => {});
       this.banner = null;
       const total = res.devueltas.reduce((a, x) => a + x.cantidad, 0);
       return void (await i.reply({ content: `🚫 Pelea cancelada: devolví ${fmt(total)} Shaulitas a ${res.devueltas.length} Papus.`, flags: MessageFlags.Ephemeral }));
     }
-    if (this.s.active()) return void (await i.reply({ content: "Ya hay una pelea en curso: espera a que termine (o cancélala con `cancelar`).", flags: MessageFlags.Ephemeral }));
-    const lados = this.sides(i, true);
-    if ("error" in lados) return void (await i.reply({ content: lados.error, flags: MessageFlags.Ephemeral }));
-    const pair = lados.pair;
+    if (!this.s.active()) {
+      const puede = staff || (await this.viaDe(i.user.id))?.via?.elige;
+      if (puede) return this.roster.abrir(i, modo === "2vs2" ? "2vs2" : "1vs1");
+    }
     await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const ok = await this.launch(i.channelId, pair[0], pair[1]);
-    await i.editReply({ content: ok ? `⚔️ ¡Pelea lanzada! ${this.name(pair[0])} vs ${this.name(pair[1])}.` : "No pude lanzarla (¿ya hay otra en curso?)." });
+    await i.editReply({ content: await this.lanzarPelea(i.user.id, staff, modo, [], i.channelId) });
+  }
+
+  /** «¡A pelear!» del roster: lo mismo que /pelea con esos luchadores (se vuelven a revisar los permisos). */
+  private async desdeRoster(i: ButtonInteraction, modo: ModoRoster, elegidos: (FighterId | null)[]): Promise<string> {
+    const staff = await this.esStaff(i.user.id);
+    if (modo !== "jefe") return this.lanzarPelea(i.user.id, staff, modo, elegidos, i.channelId);
+    if (!staff) return "Elegir el jefe de la raid es solo de GyroP y los Mods. 👹";
+    if (!this.raids) return "Las raids de jefe están apagadas por ahora. 👹";
+    return this.raids.lanzarElegida(i.channelId, elegidos[0] ?? null, elegidos.slice(1));
   }
 
   /**
-   * /pelea de un Papu con membresía (PLAN §2): según su nivel lanza 1 a 3 peleas al día, al azar o eligiendo a los
-   * luchadores; el premio de prestigio da 1 a la semana eligiendo. Va siempre a #casino, con «lanzada por @Papu».
+   * Lanza un 1vs1 o un 2vs2 y devuelve el texto para quien lo pidió. GyroP y los Mods: en el canal donde están. Un Papu
+   * con membresía (PLAN §2): según su nivel lanza 1 a 3 peleas al día, al azar o eligiendo a los luchadores; el premio
+   * de prestigio da 1 a la semana eligiendo. Va siempre a #casino, con «lanzada por @Papu».
    */
-  private async peleaMembresia(i: ChatInputCommandInteraction): Promise<void> {
-    const l = this.d.lanzar;
-    const reply = (content: string) => i.reply({ content, flags: MessageFlags.Ephemeral });
-    if (!l) return void (await reply("¡Eso solo lo usan GyroP y los Mods! 🥖"));
-    if (i.options.getBoolean("cancelar")) return void (await reply("Cancelar peleas es solo de GyroP y los Mods. 🥖"));
-    const n = await l.nivel(i.user.id);
-    const day = dayKey(new Date(), this.d.timeZone);
-    const via = viaLanzamiento(l, n, l.prestigio(i.user.id), i.user.id, "pelea", day, weekStart(day));
+  private async lanzarPelea(userId: string, staff: boolean, modo: string, pedidos: (FighterId | null)[], canal: string): Promise<string> {
+    if (staff) {
+      if (this.s.active()) return "Ya hay una pelea en curso: espera a que termine (o cancélala con `cancelar`).";
+      const lados = this.sides(modo, pedidos);
+      if ("error" in lados) return lados.error;
+      const [a, b] = lados.pair;
+      const ok = await this.launch(canal, a, b);
+      return ok ? `⚔️ ¡Pelea lanzada! ${this.name(a)} vs ${this.name(b)}.` : "No pude lanzarla (¿ya hay otra en curso?).";
+    }
+    const v = await this.viaDe(userId);
+    if (!v) return "¡Eso solo lo usan GyroP y los Mods! 🥖";
+    const { l, n, via } = v;
     if (!via) {
       const dia = n?.peleas.dia ?? 0;
-      return void (await reply(
-        dia
-          ? `Ya lanzaste tus **${dia}** ${dia === 1 ? "pelea" : "peleas"} de hoy. ¡Mañana hay más! ⚔️`
-          : "Lanzar peleas es un beneficio de las **membresías** de Ko-fi (y del **prestigio**: 1 por semana). Mira #💎・membresías. ⚔️",
-      ));
+      return dia
+        ? `Ya lanzaste tus **${dia}** ${dia === 1 ? "pelea" : "peleas"} de hoy. ¡Mañana hay más! ⚔️`
+        : "Lanzar peleas es un beneficio de las **membresías** de Ko-fi (y del **prestigio**: 1 por semana). Mira #💎・membresías. ⚔️";
     }
-    if (this.s.active()) return void (await reply("Ya hay una pelea en curso: espera a que termine. ⚔️"));
+    if (this.s.active()) return "Ya hay una pelea en curso: espera a que termine. ⚔️";
     const ch = findTextChannel(this.d.guild(), this.s.settings.canal, this.s.settings.respaldo);
-    if (!ch) return void (await reply(`No encontré #${this.s.settings.canal}.`));
-    const pidio = ["vocaloid1", "vocaloid2", "vocaloid3", "vocaloid4"].some((o) => i.options.getString(o));
-    const lados = this.sides(i, via.elige);
-    if ("error" in lados) return void (await reply(lados.error));
+    if (!ch) return `No encontré #${this.s.settings.canal}.`;
+    const lados = this.sides(modo, via.elige ? pedidos : []);
+    if ("error" in lados) return lados.error;
     const pair = lados.pair;
     const last = this.s.lastPair();
-    if (via.elige && last && new Set([...pair, ...last]).size === 2) return void (await reply("Esa pareja acaba de pelear: elige otra. ⚔️"));
-    const nota = !via.elige && pidio ? `\n-# Con ${n ? `${n.emoji} ${n.nombre}` : "tu nivel"} los luchadores salen al azar (desde 🥖 Baguette los eliges).` : "";
-    await i.deferReply({ flags: MessageFlags.Ephemeral });
-    l.membresias.anotarLanzamiento(i.user.id, via.key, via.day);
-    const ok = await this.launch(ch.id, pair[0], pair[1], { userId: i.user.id, nivel: via.via === "prestigio" ? null : n, prestigio: via.via === "prestigio" }).catch((e) => {
+    if (via.elige && last && new Set([...pair, ...last]).size === 2) return "Esa pareja acaba de pelear: elige otra. ⚔️";
+    const nota = !via.elige ? `\n-# Con ${n ? `${n.emoji} ${n.nombre}` : "tu nivel"} los luchadores salen al azar (desde 🥖 Baguette los eliges).` : "";
+    l.membresias.anotarLanzamiento(userId, via.key, via.day);
+    const ok = await this.launch(ch.id, pair[0], pair[1], { userId, nivel: via.via === "prestigio" ? null : n, prestigio: via.via === "prestigio" }).catch((e) => {
       logError("pelea lanzada", e);
       return false;
     });
-    if (!ok) l.membresias.devolverLanzamiento(i.user.id, via.key, via.day);
-    await i.editReply({ content: ok ? `⚔️ ¡Lanzaste **${this.name(pair[0])}** vs **${this.name(pair[1])}** en <#${ch.id}>!${nota}` : "No pude lanzarla (¿ya hay otra en curso?). No se te descontó." });
+    if (!ok) l.membresias.devolverLanzamiento(userId, via.key, via.day);
+    return ok ? `⚔️ ¡Lanzaste **${this.name(pair[0])}** vs **${this.name(pair[1])}** en <#${ch.id}>!${nota}` : "No pude lanzarla (¿ya hay otra en curso?). No se te descontó.";
   }
 
   // ───────────────────────── banner y apuestas ─────────────────────────
@@ -304,6 +405,11 @@ export class PeleasDiscord {
   private async avatarOf(id: FighterId): Promise<Buffer> {
     if (!esEquipo(id)) return readFileSync(avatarFile(id));
     return teamAvatar(miembros(id).map((x) => ({ avatar: readFileSync(avatarFile(x)), color: hex(this.colorOf(x)) })));
+  }
+
+  /** Los luchadores de un equipo, cada uno con su avatar (banner alternativo del 2vs2). */
+  private miembrosCard(id: FighterId): MiembroCard[] {
+    return miembros(id).map((x) => ({ name: this.name(x), color: hex(this.colorOf(x)), avatar: readFileSync(avatarFile(x)) }));
   }
 
   /** Ficha del banner. Equipo: la vida sumada y el promedio de ataque, defensa y agilidad. */
@@ -315,7 +421,7 @@ export class PeleasDiscord {
 
   /** Máximos de las barras; en un 2vs2, la vida se compara contra la de dos. */
   private statMax(dos = false): StatMax {
-    const all = Object.values(this.s.settings.luchadores);
+    const all = Object.values(this.s.settings.luchadores).filter((l) => l.grupo !== "jefe");
     return {
       vida: Math.max(...all.map((l) => l!.vida)) * (dos ? 2 : 1),
       ataque: Math.max(...all.map((l) => l!.ataque)),
@@ -370,7 +476,11 @@ export class PeleasDiscord {
     if (!p) return false;
     this.lanzador = por ? { ...por, pelea: p.id } : null;
     try {
-      const png = await bannerImage(await this.card(a, p.cuotas[0]), await this.card(b, p.cuotas[1]), this.statMax(esEquipo(a)), marcoDe(por?.nivel));
+      // Banner alternativo (GyroP, 23 nov. 2026): solo si quien la lanzó tiene membresía; si no, el de siempre.
+      const [ca, cb] = [await this.card(a, p.cuotas[0]), await this.card(b, p.cuotas[1])];
+      const png = por?.nivel
+        ? await bannerPeleaAlt(ca, cb, this.statMax(esEquipo(a)), esEquipo(a) ? [this.miembrosCard(a), this.miembrosCard(b)] : undefined)
+        : await bannerImage(ca, cb, this.statMax(esEquipo(a)), marcoDe(por?.nivel));
       const ch = await this.d.sendable("teto", channelId);
       // Etiqueta a los que eligieron el aviso de peleas en #tus-roles (solo al publicar: editar no vuelve a etiquetar).
       const ping = avisoPing(this.d.guild(), "peleas");
@@ -421,6 +531,8 @@ export class PeleasDiscord {
 
   /** Botones del banner. Devuelve false si el boton no es de aqui. */
   async button(i: ButtonInteraction): Promise<boolean> {
+    if (await this.roster.button(i)) return true;
+    if (this.raids && (await this.raids.button(i))) return true;
     if (!i.customId.startsWith(PREFIX)) return false;
     const [, action, id, lado] = i.customId.split(":") as [string, string, string, FighterId | undefined];
     const p = this.s.get(id);
@@ -477,6 +589,7 @@ export class PeleasDiscord {
 
   /** Cuadro de la cantidad. Devuelve false si no es de aqui. */
   async modal(i: ModalSubmitInteraction): Promise<boolean> {
+    if (this.raids && (await this.raids.modal(i))) return true;
     if (!i.customId.startsWith(`${PREFIX}m:`)) return false;
     const [, , id, lado] = i.customId.split(":") as [string, string, string, FighterId];
     const raw = i.fields.getTextInputValue("cantidad").replace(/[.\s]/g, "");
@@ -551,13 +664,28 @@ export class PeleasDiscord {
     const msg = await ch.send({ embeds: [this.embedMarcador(p, inicio, null, [], 0, neutral)], allowedMentions: { parse: [] } });
     const relato: string[] = [];
     const step = this.s.settings.pelea.lineaMs;
+    // Diálogos (30 nov. 2026): aparte, debajo del turno, en negrita y entre «».
+    const dlg = new Dialogo(this.dialogos ?? { personajes: {}, cruces: [] }, (id) => this.name(id));
     for (const x of pasos) {
       await sleep(step);
       if (this.stopped) return;
       const a = A[x.par[0]]!, b = B[x.par[1]]!;
       const n: Nombres = { nombres: [this.name(a), this.name(b)], luchadores: [this.s.fighter(a), this.s.fighter(b)] };
       const fuera = x.caen.map(([k, i]) => `💀 ¡**${this.name((k === 0 ? A : B)[i]!)}** queda fuera!`);
-      relato.push([turnLine(x.t, n), ...fuera].join(" · "));
+      const dichos: string[] = [];
+      if (x.t.n === 1) {
+        // Al empezar: lo que se dicen los compañeros (2vs2) y, si no hay cruce entre los rivales, alguien saluda.
+        if (A.length > 1) dichos.push(...dlg.cruceEquipo(A), ...dlg.cruceEquipo(B));
+        const c = dlg.cruce(a, b, "contra");
+        dichos.push(...(c.length ? c : [dlg.momento(Math.random() < 0.5 ? a : b, "inicio") ?? ""]));
+      } else dichos.push(...dlg.cruce(a, b, "contra"));
+      for (const [k, who] of [[0, a], [1, b]] as const) if (x.t.acciones[k] === "especial") dichos.push(dlg.momento(who, "especial") ?? "");
+      if (x.t.esquivo[0]) dichos.push(dlg.momento(a, "esquiva") ?? "");
+      else if (x.t.esquivo[1]) dichos.push(dlg.momento(b, "esquiva") ?? "");
+      // Quien cae: en el 2vs2 vienen en `caen`; en el 1vs1, el que se quedó sin vida.
+      const caidos = A.length > 1 ? x.caen.map(([k, i]) => (k === 0 ? A : B)[i]!) : ([a, b] as const).filter((_, k) => x.t.vida[k]! <= 0);
+      for (const c of caidos) dichos.push(dlg.momento(c, "cae", true) ?? "");
+      relato.push([turnLine(x.t, n), ...fuera].join(" · "), ...dichos.filter(Boolean).slice(0, 3));
       // Tabla arriba y, debajo, el relato línea por línea como antes (GyroP, 18 nov. 2026).
       const ultimo = relato;
       await msg.edit({ embeds: [this.embedMarcador(p, x.vidas, x.par, ultimo, x.t.n, neutral)] }).catch((e) => logError("turno de la pelea", e));
@@ -566,8 +694,12 @@ export class PeleasDiscord {
     if (this.stopped) return;
     const fin = esEquipo(p.a) ? finalLineTeams(r as ResultadoEquipos, [this.name(p.a), this.name(p.b)]) : finalLine(r as Resultado, { nombres: [this.name(p.a), this.name(p.b)], luchadores: [this.s.fighter(p.a), this.s.fighter(p.b)] });
     relato.push(fin);
-    this.s.setRelato(id, relato.join("\n"));
     const winner = r.ganador === 0 ? p.a : p.b;
+    // Lo que dice el ganador (en el 2vs2, uno de los dos).
+    const quienes = miembros(winner);
+    const habla = dlg.momento(quienes[Math.floor(Math.random() * quienes.length)]!, "gana", true);
+    if (habla) relato.push(habla);
+    this.s.setRelato(id, relato.join("\n"));
     const last = pasos[pasos.length - 1]!;
     const titulo = `🏆 ¡${this.name(winner)} ${esEquipo(winner) ? "ganan" : "gana"}!`;
     await msg.edit({ embeds: [this.embedMarcador(p, last.vidas, null, relato, last.t.n, this.colorOf(winner), titulo)], components: [this.botonRelato(id)] }).catch((e) => logError("final de la pelea", e));
@@ -627,6 +759,9 @@ export class PeleasDiscord {
     }
     // Seguro de Gakupo (mercado negro): recuperaron su apuesta.
     if (asegurados.length) out.push(`🍆 Gakupo le devolvió su apuesta a ${asegurados.map((x) => `<@${x.userId}> (${fmt(x.cantidad)})`).join(", ")}.`);
+    // Boda con Gakupo (1 dic. 2026): recuperaron una parte.
+    const casados = sinSeguro.filter((x) => x.pago > 0);
+    if (casados.length) out.push(`💜 Por su boda con Gakupo, recuperan la mitad: ${casados.map((x) => `<@${x.userId}> (${fmt(x.pago)})`).join(", ")}.`);
     // Cuando es la proxima pelea automatica (pedido de los Papus: "a veces no alcanzamos a llegar").
     const next = nextSlotAt(this.s.settings.horarios, this.zone, Date.now());
     if (next) {

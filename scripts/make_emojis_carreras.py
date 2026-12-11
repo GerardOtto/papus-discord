@@ -33,6 +33,8 @@ MOTOR = {
     **{f"{lid}_cara": v for lid, v in pa.MOTOR.items()},
 }
 COMPARTIDAS = {"anon_cara": "anon", "kanon_cara": "kanon"}
+# Caras desde una imagen del repo (no está en el motor): Sukone Tei, la ilustración que eligió GyroP (4 dic. 2026).
+REPO = {"tei_cara": (os.path.join(pa.ROOT, "assets", "bots", "fuentes", "tei.png"), 0.51, 0.137, 0.40)}
 CIRCULO = {"donramon_cara": "donramon", "godzilla_cara": "godzilla", "shaula_cara": "shaula", "mango_cara": "mango", "meowl_cara": "meowl"}
 
 
@@ -78,6 +80,8 @@ def main():
         items.append((name, from_motor(*args)))
     for name, lid in COMPARTIDAS.items():
         items.append((name, from_shared(lid)))
+    for name, (path, cx, cy, side) in REPO.items():
+        items.append((name, fit(pa.square(Image.open(path).convert("RGBA"), cx, cy, side))))
     for name, lid in CIRCULO.items():
         items.append((name, circle(Image.open(os.path.join(LUCHADORES, f"{lid}.png")))))
     items.append(("pina_cara", pina()))

@@ -59,6 +59,11 @@ const CHEER: Record<BotId, string> = {
   meiko: "🎤",
   adachirei: "🤖",
   ruko: "🌓",
+  defoko: "💜",
+  momo: "🍑",
+  kanon: "🖤",
+  anon: "🤍",
+  tei: "💗",
 };
 /** Nombre de cada tema de la trivia (Zanahoria de Gumi). */
 const TEMAS: Record<string, string> = {
@@ -114,6 +119,7 @@ export class TriviaDiscord {
     const castigo = this.t.settings.limites.castigo;
     const free = castigo ? castigo.desdePartida - 1 : Infinity;
     const back = `<t:${Math.ceil(info.resetsAt / 1000)}:R>`;
+    if (this.t.settings.limites.sinLimite) return `-# ⭐ Partida ${info.run} de hoy · la XP de la trivia no tiene límite: ¡a jugar! 🎉`;
     if (info.cost > 0) return `-# 💸 Partida ${info.run} de hoy: te costó **${fmt(info.cost)} XP**. Las gratis vuelven ${back}.`;
     if (!info.withXp && info.run > free - 3) return `-# 🎮 Partida ${info.run} de hoy, sin XP. ⚠️ Desde la ${free + 1}, cada partida te quita XP (y el doble cada vez).`;
     if (!info.withXp) return `-# 🎮 Ya jugaste tus ${max} partidas con XP de hoy: esta va por la racha y la diversión. La XP vuelve ${back}.`;
@@ -172,7 +178,7 @@ export class TriviaDiscord {
       "",
       `**${q.text}**`,
       q.kind === "texto" ? "-# Toca el botón y escribe tu respuesta." : "",
-      `⏳ Tiempo: <t:${Math.ceil(s.deadline / 1000)}:R>`,
+      `⏳ Tiempo: <t:${Math.ceil(s.deadline / 1000)}:R>${s.flower ? ` (💜 +${s.flower} s por tu boda con flower)` : ""}`,
       this.limits(info),
       // Mercado negro: Guitarra de flower sonando y tema de la siguiente elegido con la Zanahoria de Gumi.
       ex.guitar ? "-# 🎸 La Guitarra de flower suena: tus aciertos de esta partida dan el doble de XP." : "",
@@ -184,11 +190,13 @@ export class TriviaDiscord {
       q.kind === "opciones"
         ? s.options.map((o, k) => {
             // Las que borró el Celular de Neru quedan tachadas y sin poder tocarse.
-            const gone = s.hidden?.includes(k);
+            // La de Luka (boda, 1 dic. 2026) también.
+            const luka = s.luka === k;
+            const gone = s.hidden?.includes(k) || luka;
             return new ActionRowBuilder<ButtonBuilder>().addComponents(
               new ButtonBuilder()
                 .setCustomId(`trivia:o:${s.nonce}:${k}`)
-                .setLabel(gone ? "📱 borrada por Neru" : o.slice(0, 80))
+                .setLabel(luka ? "🩷 borrada por Luka" : gone ? "📱 borrada por Neru" : o.slice(0, 80))
                 .setEmoji(LETTERS[k]!)
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(!!gone),
@@ -198,7 +206,7 @@ export class TriviaDiscord {
     // Consumibles del mercado negro, en una sola fila (Discord admite 5 filas: 4 opciones + esta).
     const extras: ButtonBuilder[] = [];
     // Celular de Neru: borra dos opciones incorrectas, una vez por pregunta.
-    if (ex.celular && q.kind === "opciones" && s.options.length >= 4 && !s.hidden?.length)
+    if (ex.celular && q.kind === "opciones" && s.options.length - (s.luka !== undefined ? 1 : 0) >= 3 && !s.hidden?.length)
       extras.push(new ButtonBuilder().setCustomId(`trivia:c:${s.nonce}`).setLabel(`Borrar 2 (${ex.celular})`).setEmoji("📱").setStyle(ButtonStyle.Primary));
     // Guitarra de flower: doble XP el resto de la partida (solo en las partidas que dan XP).
     if (ex.guitarra && !ex.guitar && info.withXp) extras.push(new ButtonBuilder().setCustomId(`trivia:g:${s.nonce}`).setLabel(`XP doble (${ex.guitarra})`).setEmoji("🎸").setStyle(ButtonStyle.Primary));
@@ -240,6 +248,19 @@ export class TriviaDiscord {
    */
   private salvageScreen(res: Extract<AnswerResult, { kind: "salvable" }>): Payload {
     const q = res.question;
+    if (res.kanon) {
+      // Boda con Kanon (1 dic. 2026): salva la racha una vez por partida, gratis.
+      const lines = [
+        res.reason === "tiempo" ? `⌛ **¡Se acabó el tiempo!** Era **${q.answer}**.` : `❌ **Incorrecto.** Era **${q.answer}**.`,
+        q.fact ? `-# ${q.fact}` : "",
+        "",
+        `🖤 **Kanon:** «¿En serio, espos@? Concéntrate.» Te salva la racha de **${res.streak}** (una vez por partida, sin gastar nada).`,
+        `⏳ Decide <t:${Math.ceil(res.deadline / 1000)}:R>; si no, la partida termina.`,
+      ].filter((l, k) => l !== "" || k > 1);
+      const go = new ButtonBuilder().setCustomId(`trivia:b:${res.nonce}`).setLabel("Seguir (Kanon)").setEmoji("🖤").setStyle(ButtonStyle.Success);
+      const stop = new ButtonBuilder().setCustomId(`trivia:x:${res.nonce}`).setLabel("Terminar aquí").setEmoji("🏁").setStyle(ButtonStyle.Secondary);
+      return { content: lines.join("\n"), components: [new ActionRowBuilder<ButtonBuilder>().addComponents(go, stop)], files: [], attachments: [] };
+    }
     const usos = res.gasta ? ` Gastas **1 uso** (te quedan ${res.usos}); en esta partida podrás seguir ${res.vidas === 1 ? "esta última vez" : `hasta ${res.vidas} veces`}.` : ` Ya la usaste en esta partida: puedes seguir ${res.vidas === 1 ? "esta última vez" : `${res.vidas} veces más`} sin gastar otro uso.`;
     const content = [
       res.reason === "tiempo" ? `⌛ **¡Se acabó el tiempo!** Era **${q.answer}**.` : `❌ **Incorrecto.** Era **${q.answer}**.`,

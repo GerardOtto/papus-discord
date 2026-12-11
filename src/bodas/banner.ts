@@ -14,7 +14,9 @@ export const BANNER_STYLES = 3;
 export interface BannerData {
   /** 0 altar, 1 arco de flores, 2 foto de recuerdo. */
   style: number;
-  bride: { name: string; color: string; figure: Buffer | null };
+  /** `medio`: parte de arriba que se muestra (0-1): los renders de novios, de medio cuerpo (GyroP, 3 dic. 2026). */
+  /** `espejo`: reflejada (el novio que se inclina hacia el Papu, GyroP 3 dic. 2026). */
+  bride: { name: string; color: string; figure: Buffer | null; medio?: number; espejo?: boolean };
   /** Figuras de los demas Vocaloids (fondo). */
   crowd: Buffer[];
   papu: { name: string; avatar: Buffer | null };
@@ -297,11 +299,12 @@ function altar(ctx: SKRSContext2D, d: BannerData, img: Loaded): void {
   crowd(ctx, img.crowd.slice(0, 8), { x: 0, y: 170, w: W, h: 520 }, 7, 0.55);
   ctx.fillStyle = "rgba(10,20,30,0.28)";
   ctx.fillRect(0, 0, W, H);
-  figure(ctx, img.bride, { x: 30, bottom: H, maxW: 600, maxH: 590, align: "left" }, "#ffffff");
   // El Papu, con espacio entre los dos; el corazon va en su aro (nunca sobre la cara de la novia).
   const ax = 790;
   const ay = 480;
   const ar = 112;
+  // La novia alineada hacia el Papu, a la misma distancia que en el arco (GyroP, 3 dic. 2026).
+  figure(ctx, img.bride, { x: ax - ar - 70, bottom: H, maxW: 600, maxH: 590, align: "right" }, "#ffffff");
   avatar(ctx, img.papu, ax, ay, ar, gradient(ctx, ax - ar, 0, ar * 2, [c, "#ffffff", c]), "#ffffff");
   ctx.save();
   ctx.fillStyle = "#FF5C93";
@@ -349,10 +352,12 @@ function arch(ctx: SKRSContext2D, d: BannerData, img: Loaded): void {
       ctx.globalAlpha = 1;
     }
   }
-  figure(ctx, img.bride, { x: W / 2 - 60, bottom: H - 40, maxW: 560, maxH: 560, align: "right" }, shade(c, 0.5));
+  // De medio cuerpo llega al borde de abajo (si no, el corte quedaría flotando).
   const ax = W / 2 + 200;
   const ay = 350;
   const ar = 110;
+  // Pegada a la foto del Papu (el borde transparente del render queda bajo el avatar; GyroP, 3 dic. 2026).
+  figure(ctx, img.bride, { x: ax - ar - 70, bottom: d.bride.medio ? H : H - 40, maxW: 560, maxH: d.bride.medio ? 600 : 560, align: "right" }, shade(c, 0.5));
   avatar(ctx, img.papu, ax, ay, ar, gradient(ctx, ax - ar, 0, ar * 2, [c, "#ffffff", c]), shade(c, 0.5));
   // Anillos al lado del Papu.
   ctx.save();
@@ -408,7 +413,8 @@ function photo(ctx: SKRSContext2D, d: BannerData, img: Loaded): void {
   ctx.fillStyle = gradient(ctx, 0, 0, pw, [shade(c, 0.1), shade(c, 0.6), shade(c, 0.1)]);
   ctx.fillRect(0, 0, pw, ph);
   crowd(ctx, img.crowd.slice(0, 6), { x: 0, y: 40, w: pw, h: 300 }, 6, 0.55);
-  figure(ctx, img.bride, { x: 20, bottom: ph, maxW: 380, maxH: 470, align: "left" }, "#ffffff");
+  // Alineada a la derecha, hasta la foto del Papu (antes quedaba un hueco; GyroP, 3 dic. 2026).
+  figure(ctx, img.bride, { x: fw / 2 + 190 - 108 - 55, bottom: ph, maxW: 420, maxH: 470, align: "right" }, "#ffffff");
   ctx.restore();
   avatar(ctx, img.papu, 190, 10, 108, gradient(ctx, 80, 0, 220, [c, "#ffffff", c]), "#ffffff");
   ctx.textAlign = "center";
@@ -428,11 +434,35 @@ function photo(ctx: SKRSContext2D, d: BannerData, img: Loaded): void {
   profile(ctx, d, 940, 320, 600, true);
 }
 
+/** La parte de arriba de la figura (medio cuerpo; sin `medio`, entera), reflejada si `espejo`. */
+function medioCuerpo(img: Image | null, medio: number | undefined, espejo = false): Image | null {
+  if (!img || ((!medio || medio >= 1) && !espejo)) return img;
+  const h = Math.round(img.height * (medio && medio < 1 ? medio : 1));
+  const c = createCanvas(img.width, h);
+  const ctx = c.getContext("2d");
+  if (espejo) {
+    ctx.translate(img.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.drawImage(img, 0, 0, img.width, h, 0, 0, img.width, h);
+  if (!medio || medio >= 1) return c as unknown as Image;
+  // El recorte del render es de cuerpo entero: a medio cuerpo sobra el ancho de la falda (corazón de las chicas,
+  // hasta 73 px vacíos). Se quita lo vacío del lado del Papu para que quede a la misma distancia (GyroP, 3 dic. 2026).
+  const px = ctx.getImageData(0, 0, img.width, h).data;
+  let right = img.width;
+  busca: for (; right > 1; right--) for (let y = 0; y < h; y += 2) if (px[(y * img.width + right - 1) * 4 + 3]! > 20) break busca;
+  const w = Math.min(img.width, right + 5);
+  if (w >= img.width) return c as unknown as Image;
+  const t = createCanvas(w, h);
+  t.getContext("2d").drawImage(c, 0, 0, w, h, 0, 0, w, h);
+  return t as unknown as Image;
+}
+
 export async function renderWeddingBanner(d: BannerData): Promise<Buffer> {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext("2d");
   const [bride, papu, ...others] = await Promise.all([load(d.bride.figure), load(d.papu.avatar), ...d.crowd.map(load)]);
-  const img: Loaded = { bride: bride ?? null, papu: papu ?? null, crowd: others.filter((x): x is Image => !!x) };
+  const img: Loaded = { bride: medioCuerpo(bride ?? null, d.bride.medio, d.bride.espejo), papu: papu ?? null, crowd: others.filter((x): x is Image => !!x) };
   const style = ((d.style % BANNER_STYLES) + BANNER_STYLES) % BANNER_STYLES;
   [altar, arch, photo][style]!(ctx, d, img);
   if (d.membresia) decorarMembresia(ctx, W, H, d.membresia);

@@ -24,6 +24,8 @@ export interface AvisoAjedrez {
   texto: string;
   /** A quién se etiqueta (el retado, en un reto). */
   menciones: string[];
+  /** La partida (para el botón «👀 Ver partida» del reto). */
+  partida?: string;
 }
 
 export interface AjedrezPuenteDeps {
@@ -48,6 +50,12 @@ export class AjedrezPuente {
 
   private anotarCobro(id: string, papus: string[]): void {
     kvSet(this.d.db, `ajedrez:cobro:${id}`, papus.join(","));
+  }
+
+  /** Botón «👀 Ver partida» del aviso del reto: anota en D1 qué partida abre el celular de ese Papu (2 dic. 2026). */
+  async marcarVer(papu: string, partida: string): Promise<void> {
+    if (!/^[a-z0-9]{6,20}$/.test(partida)) return;
+    await this.d.query("INSERT INTO ajedrez_ir (papu_id, partida, at) VALUES (?, ?, ?) ON CONFLICT (papu_id) DO UPDATE SET partida = excluded.partida, at = excluded.at", papu, partida, this.now());
   }
 
   /** Una vuelta: cobra, paga y arma los avisos. Devuelve los avisos para #general. */
@@ -107,12 +115,17 @@ export class AjedrezPuente {
     const out: AvisoAjedrez[] = [];
     const apuesta = f.apuesta ? ` por **${f.apuesta}** Shaulitas` : "";
     if (f.avisada < 1 && f.estado === "reto") {
-      out.push({ tipo: "reto", texto: `♟️ <@${f.retador}> retó a <@${f.rival}> a una partida de ajedrez${apuesta}. Acéptala en 📱 el celular de Neru → ♟️ Ajedrez (vence en ${this.d.settings.retoMin} min).`, menciones: [f.rival] });
+      out.push({ tipo: "reto", texto: `♟️ <@${f.retador}> retó a <@${f.rival}> a una partida de ajedrez${apuesta}. Acéptala en 📱 el celular de Neru → ♟️ Ajedrez (vence en ${this.d.settings.retoMin} min). Si empieza, cualquiera la puede mirar en vivo ahí mismo 👀.`, menciones: [f.rival], partida: f.id });
       await this.d.query("UPDATE ajedrez_partidas SET avisada = 1 WHERE id = ? AND avisada < 1", f.id);
     }
     if (f.avisada < 2 && f.estado === "terminada" && (!f.apuesta || f.pagada)) {
       const motivo = MOTIVO_TEXTO[f.motivo ?? ""] ?? f.motivo ?? "";
       const jugadas = Math.ceil((f.jugadas ? f.jugadas.split(" ").length : 0) / 2);
+      // Quién le ganó a quién (Ira de los 7 pecados): una vez por partida.
+      if (f.ganador && f.ganador !== "tablas")
+        this.d.db
+          .prepare("INSERT OR IGNORE INTO ajedrez_resultados (id, ganador, perdedor, jugadas, at) VALUES (?, ?, ?, ?, ?)")
+          .run(f.id, f.ganador, f.ganador === f.retador ? f.rival : f.retador, jugadas, f.actualizado_at || this.now());
       const texto =
         f.ganador === "tablas"
           ? `♟️ Tablas entre **${f.nombre_retador}** y **${f.nombre_rival}** (${motivo}, ${jugadas} jugadas).${f.apuesta ? " Cada uno recuperó su apuesta." : ""}`

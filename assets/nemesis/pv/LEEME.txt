@@ -1,0 +1,3 @@
+Cuadros del PV de «Judgment of Corruption» (mothy, Akuno-P) usados en los banners de /nemesis y del Tribunal de Gallerian.
+nunca/codicia/sonrisa: sacados de los b-roll del motor (assets/broll/broll_judg_*.mp4); nemesis_trono/nemesis_cerca: cuadros que mandó GyroP (23 nov. 2026).
+GyroP asume el riesgo de licencias de los personajes (CLAUDE.md).

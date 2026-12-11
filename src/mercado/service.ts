@@ -2,7 +2,8 @@
 // Shaulitas, que se ganan jugando), usos y el PC de Adachi Rei. Todo el estado vive en SQLite (migración 16) y en kv (la
 // apertura manual de GyroP). Sin Discord: src/discord/mercado.ts muestra el mercado, /consumibles y el aviso de Neru.
 import type { WeddingService } from "../bodas/service";
-import type { CoinService, Wallet } from "../coins/service";
+import type { BodaPort } from "../bodas/beneficios";
+import { conDescuento, type CoinService, type Wallet } from "../coins/service";
 import { kvDelete, kvGet, kvSet, transaction, type Db } from "../db/database";
 import type { Quota } from "../quota/quota";
 import type { RouletteService } from "../ruleta/service";
@@ -60,6 +61,8 @@ export interface ReinicioPc {
 export class MercadoService {
   private readonly now: () => number;
   readonly byId: Map<string, ObjetoMercado>;
+  /** Beneficio de boda (1 dic. 2026): casado con Neru, descuento en el mercado negro. */
+  boda?: BodaPort;
 
   constructor(private readonly d: MercadoServiceDeps) {
     this.now = d.now ?? Date.now;
@@ -193,6 +196,11 @@ export class MercadoService {
 
   // ───────────────────────── comprar ─────────────────────────
 
+  /** Lo que paga ese Papu: con la boda con Neru, con su descuento. */
+  precioPara(userId: string, o: ObjetoMercado): number {
+    return conDescuento(o.precio, this.boda?.valor(userId, "neru", "descuento") ?? 0);
+  }
+
   /**
    * Compra en el mercado (solo abierto): se paga con Shaulitas (se ganan jugando; nada pagado da cuota
    * ni XP, regla 1). Consumibles: suma sus usos; adornos: van a la colección; rol: se lo pone Discord.
@@ -205,14 +213,15 @@ export class MercadoService {
     if (!this.vitrina(now).some((x) => x.id === o.id)) return { ok: false, motivo: "no_esta" };
     return transaction(this.d.db, () => {
       if (this.tiene(userId, o)) return { ok: false as const, motivo: "ya_lo_tienes" as const };
-      const wallet = this.d.coins.spend(userId, o.precio, `mercado ${o.id}`);
+      const precio = this.precioPara(userId, o);
+      const wallet = this.d.coins.spend(userId, precio, `mercado ${o.id}`);
       if (!wallet) return { ok: false as const, motivo: "no_alcanza" as const };
       if (CONSUMIBLES.includes(o.efecto))
         this.d.db
           .prepare("INSERT INTO consumibles (user_id, objeto, usos) VALUES (?, ?, ?) ON CONFLICT(user_id, objeto) DO UPDATE SET usos = usos + excluded.usos")
           .run(userId, o.id, o.usos!);
       if (o.efecto === "objeto") this.d.coins.grant(userId, o.objeto!, "mercado");
-      this.log(userId, o.id, "compra", o.precio);
+      this.log(userId, o.id, "compra", precio);
       return { ok: true as const, objeto: o, usos: this.usos(userId, o.id), rol: o.efecto === "rol" ? o.rol! : null, wallet };
     });
   }

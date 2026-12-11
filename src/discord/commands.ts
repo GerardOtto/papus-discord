@@ -34,6 +34,11 @@ const VOCALOID_CHOICES = (
     ["meiko", "Meiko"],
     ["adachirei", "Adachi Rei"],
     ["ruko", "Ruko"],
+    ["defoko", "Defoko"],
+    ["momo", "Momo"],
+    ["kanon", "Kanon"],
+    ["anon", "Anon"],
+    ["tei", "Tei"],
   ] satisfies [BotId, string][]
 ).map(([value, name]) => ({ name, value }));
 
@@ -89,8 +94,23 @@ export function commandsFor(
           .setName("divorcio")
           .setDescription("Te divorcias de tu Vocaloid: conservas la XP y la cuota, pero pierdes el rol")
           .toJSON(),
-        new SlashCommandBuilder().setName("ranking").setDescription("Ranking de Papus por nivel, con tu puesto (solo lo ves tú)").toJSON(),
+        new SlashCommandBuilder()
+          .setName("ranking")
+          .setDescription("Rankings de Papus (nivel, Shaulitas y colección, o la trivia), con tu puesto (solo lo ves tú)")
+          .addStringOption((o) =>
+            o
+              .setName("tipo")
+              .setDescription("Cuál ver (si no eliges, nivel, Shaulitas y colección)")
+              .addChoices({ name: "🏆 Nivel, Shaulitas y colección", value: "general" }, { name: "🧠 Trivia (fácil, media y difícil)", value: "trivia" }),
+          )
+          .toJSON(),
         new SlashCommandBuilder().setName("ruleta").setDescription("Tus misiones del día y la ruleta de premios (hasta 3 tiradas al día)").toJSON(),
+        new SlashCommandBuilder()
+          .setName("logros")
+          .setDescription("Tus logros (o los de otro Papu): lo que llevas en cada categoría y sus premios")
+          .addUserOption((o) => o.setName("papu").setDescription("Ver los de otro Papu"))
+          .addBooleanOption((o) => o.setName("mostrar").setDescription("Que lo vean todos en el canal (si no, solo tú)"))
+          .toJSON(),
         new SlashCommandBuilder()
           .setName("trivia")
           .setDescription("Trivia Vocaloid en fácil, media o difícil: gana XP, supera todas y llévate un sobre")
@@ -184,10 +204,27 @@ export function commandsFor(
         // Ruleta de Némesis (config/nemesis.json, PLAN §3.12): los límites de la apuesta los revisa el código.
         new SlashCommandBuilder()
           .setName("nemesis")
-          .setDescription("Ruleta de Némesis: desafía a un Papu a la ruleta rusa por Shaulitas")
+          .setDescription("Desafíos de Némesis: ruleta, cachipún, soborno de Gallerian o duelo de trivia contra un Papu")
+          .addStringOption((o) =>
+            o
+              .setName("juego")
+              .setDescription("Qué desafío (si no eliges, la ruleta)")
+              .addChoices(
+                { name: "🔫 Ruleta de Némesis", value: "ruleta" },
+                { name: "✊ Cachipún (piedra, papel o tijera)", value: "cachipun" },
+                { name: "⚖️ Soborno a ciegas de Gallerian", value: "soborno" },
+                { name: "🧠 Duelo de trivia", value: "trivia" },
+              ),
+          )
           .addUserOption((o) => o.setName("rival").setDescription("A quién desafías"))
           .addIntegerOption((o) => o.setName("apuesta").setDescription("Shaulitas que pone cada uno").setMinValue(1).setMaxValue(100_000))
           .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la ruleta en curso y devolver todo (GyroP y Mods)"))
+          .toJSON(),
+        // Tribunal de Gallerian (23 nov. 2026, src/discord/tribunal.ts): GyroP y los Mods lo abren a mano.
+        new SlashCommandBuilder()
+          .setName("tribunal")
+          .setDescription("Tribunal de Gallerian: abrir un juicio de sobornos aquí (GyroP y Mods)")
+          .addBooleanOption((o) => o.setName("cerrar").setDescription("Cerrar ya el juicio abierto y dar el fallo"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("monedas")
@@ -223,14 +260,16 @@ export function commandsFor(
           .toJSON(),
         new SlashCommandBuilder()
           .setName("pelea")
-          .setDescription("Lanza un 1vs1 o un 2vs2 con apuestas de Shaulitas en #casino (membresías, prestigio, GyroP y Mods)")
-          .addStringOption((o) => o.setName("modo").setDescription("1vs1 (por defecto) o 2vs2: se apuesta por un equipo").addChoices({ name: "1vs1", value: "1vs1" }, { name: "2vs2 (equipos)", value: "2vs2" }))
-          // Autocompletar: son más de 25 luchadores (Vocaloids e invitados), el tope de opciones fijas de Discord.
-          .addStringOption((o) => o.setName("vocaloid1").setDescription("Primer luchador; en 2vs2, del equipo 1 (vacío = al azar; elegir es de 🥖 Baguette y más)").setAutocomplete(true))
-          .addStringOption((o) => o.setName("vocaloid2").setDescription("Segundo luchador; en 2vs2, compañero del 1 (vacío = al azar)").setAutocomplete(true))
-          .addStringOption((o) => o.setName("vocaloid3").setDescription("Solo 2vs2: primero del equipo 2 (vacío = al azar)").setAutocomplete(true))
-          .addStringOption((o) => o.setName("vocaloid4").setDescription("Solo 2vs2: segundo del equipo 2 (vacío = al azar)").setAutocomplete(true))
-          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la pelea en curso y devolver lo apostado (GyroP y Mods)"))
+          .setDescription("1vs1, 2vs2 o raid de jefe con apuestas de Shaulitas (membresías, prestigio, GyroP y Mods)")
+          .addStringOption((o) =>
+            o
+              .setName("modo")
+              .setDescription("1vs1 (por defecto), 2vs2 (por equipos) o jefe (raid: varios contra uno)")
+              .addChoices({ name: "1vs1", value: "1vs1" }, { name: "2vs2 (equipos)", value: "2vs2" }, { name: "Jefe (raid: varios contra uno)", value: "jefe" }),
+          )
+          // Los luchadores y el jefe se eligen en el roster con las caras de todos (2 dic. 2026); las opciones
+          // vocaloid1-4 y jefe (con autocompletar) se quitaron cuando GyroP lo probó.
+          .addBooleanOption((o) => o.setName("cancelar").setDescription("Cancelar la pelea (con modo jefe, la raid) en curso y devolver lo apostado (GyroP y Mods)"))
           .toJSON(),
         new SlashCommandBuilder()
           .setName("cumple")

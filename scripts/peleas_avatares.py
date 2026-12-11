@@ -2,7 +2,7 @@
 Los Vocaloids del servidor usan su avatar de bot (assets/bots/<id>_avatar.png); aqui van los que no son bots:
 - personajes del motor (imagenes de Proyecto1/assets/characters, solo lectura): cara recortada sobre su paleta;
 - imagen propia en assets/peleas/fuentes/<id>.png (o .jpg/.webp) para los invitados especiales sin imagen en el motor
-  (Don Ramon, Godzilla, Shaula): se centra el contenido visible en un cuadrado;
+  (Don Ramon, Godzilla, Shaula; Banica = avatar de Meiko en la Gula de los 7 pecados; Venomania = recorte del PV): se centra el contenido visible en un cuadrado;
 - la Pina (la fruta), dibujada aqui mismo.
 Uso: python scripts/peleas_avatares.py [ids]   (--hoja: ademas, hoja de contacto en data/peleas-avatares.png)
 Un luchador sin avatar no pelea (el bot lo salta), asi que se puede configurar antes de tener su imagen."""
@@ -25,7 +25,7 @@ MOTOR = {
     "ted": ("ted", "neutral.png", 0.470, 0.170, 0.45),
     "nero": ("nero", "neutral.png", 0.500, 0.420, 0.85),
     "lily": ("lily", "feliz.png", 0.300, 0.080, 0.30),
-    "defoko": ("defoko", "feliz.png", 0.450, 0.380, 0.80),
+    "defoko": ("defoko", "feliz.png", 0.450, 0.320, 0.86),  # cámara más arriba: cabeza completa (GyroP, 23 nov. 2026)
     "kafu": ("kafu", "feliz.png", 0.600, 0.470, 0.78),
     "momo": ("momo", "feliz.png", 0.420, 0.320, 0.78),
 }

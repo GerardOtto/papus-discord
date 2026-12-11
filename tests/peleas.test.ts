@@ -11,7 +11,8 @@ import { PeleaService } from "../src/peleas/service";
 import { memDb, seededRng } from "./helpers";
 
 const S = loadPeleaSettings();
-const IDS = Object.keys(S.luchadores);
+/** Los que pelean el 1vs1 (los jefes propios de la raid, grupo "jefe", no; van en tests/raid.test.ts). */
+const IDS = Object.keys(S.luchadores).filter((id) => S.luchadores[id]!.grupo !== "jefe");
 /** Los 15 Vocaloids del servidor (bots); los demás son invitados. */
 const VOCALOIDS = IDS.filter((id) => BOT_IDS.includes(id as BotId));
 const INVITADOS = IDS.filter((id) => !VOCALOIDS.includes(id));
@@ -25,12 +26,14 @@ function setup(settings: PeleaSettings = S) {
 }
 
 describe("reglas del 1vs1", () => {
-  it("la config carga con los 15 Vocaloids y los invitados, con sus movimientos", () => {
-    expect(VOCALOIDS).toHaveLength(15);
+  it("la config carga con los 20 Vocaloids y los invitados, con sus movimientos", () => {
+    // Defoko, Momo, Kanon y Anon son Vocaloids del servidor desde el 23 nov. 2026 y siguen en el grupo de invitados.
+    // Sukone Tei desde el 4 dic. 2026.
+    expect(VOCALOIDS).toHaveLength(20);
     for (const id of VOCALOIDS) expect(readFileSync(avatarFile(id)).length, id).toBeGreaterThan(0);
     // Invitados (pedido de GyroP, 8 nov. 2026; Meowl, sugerencia de Wiwi, 16 nov.): los de los videos y los especiales.
     expect(INVITADOS.sort()).toEqual(
-      ["anon", "defoko", "donramon", "godzilla", "kafu", "kanon", "lily", "mango", "meowl", "momo", "nero", "pina", "shaula", "ted"].sort(),
+      ["donramon", "godzilla", "kafu", "lily", "mango", "meowl", "nero", "pina", "shaula", "ted"].sort(),
     );
     for (const id of INVITADOS) {
       const l = S.luchadores[id]!;
@@ -75,7 +78,7 @@ describe("reglas del 1vs1", () => {
   it("un luchador Papu (npm run peleas:papu: estadísticas en el promedio) queda equilibrado contra todos", () => {
     const s = { ...S, apuestas: { ...S.apuestas, simulaciones: 600 } };
     const rnd = seededRng(2);
-    const todos = Object.values(S.luchadores).map((l) => l!);
+    const todos = IDS.map((id) => S.luchadores[id]!);
     const prom = (k: "vida" | "ataque" | "defensa" | "agilidad") => Math.round(todos.reduce((a, l) => a + l[k], 0) / todos.length);
     const papu = { ...todos[0]!, nombre: "Papu", papu: "1", vida: prom("vida"), ataque: prom("ataque"), defensa: prom("defensa"), agilidad: prom("agilidad"), acciones: undefined, movimientos: { ataque: ["x"], bloqueo: ["x"], esquiva: ["x"], especial: { nombre: "Poder Papu", texto: "x", dano: 8 } } };
     const ps = IDS.map((b) => winChance(s, papu, S.luchadores[b]!, rnd));
@@ -293,12 +296,12 @@ describe("2 contra 2 (idea de Wicho, salón de la fama; GyroP, 18 nov. 2026)", (
 });
 
 describe("/pelea registra el 2vs2 (18 nov. 2026)", () => {
-  it("trae modo (1vs1 o 2vs2) y los cuatro luchadores", async () => {
+  it("trae modo (1vs1, 2vs2 o jefe) y cancelar; los luchadores se eligen en el roster (2 dic. 2026)", async () => {
     const { commandsFor } = await import("../src/discord/commands");
     const pelea = (commandsFor("teto", [], []) as { name: string; options?: { name: string; choices?: { value: string }[] }[] }[]).find((c) => c.name === "pelea")!;
     const nombres = pelea.options!.map((o) => o.name);
-    expect(nombres).toEqual(expect.arrayContaining(["modo", "vocaloid1", "vocaloid2", "vocaloid3", "vocaloid4", "cancelar"]));
-    expect(pelea.options!.find((o) => o.name === "modo")!.choices!.map((c) => c.value)).toEqual(["1vs1", "2vs2"]);
+    expect(nombres).toEqual(["modo", "cancelar"]);
+    expect(pelea.options!.find((o) => o.name === "modo")!.choices!.map((c) => c.value)).toEqual(["1vs1", "2vs2", "jefe"]);
   });
 });
 

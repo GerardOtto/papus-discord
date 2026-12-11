@@ -13,6 +13,8 @@ const INAUGURAL_KEY = "bodas:inaugural";
 const LAUNCH_KEY = "bodas:lanzada";
 /** Chicas que se acaban de divorciar y deben dejar otra adivinanza (en orden). */
 const AFTER_DIVORCE_KEY = "bodas:tras_divorcio";
+/** El ultimo ex de cada chica (no juega su adivinanza de revancha). */
+const EX_KEY = "bodas:ex:";
 /** Despues de un divorcio, la chica sabe por un rato que ya no esta casada (el historial del canal aun habla de su ex). */
 const DIVORCE_NOTE_MS = 24 * 3_600_000;
 /** Una hora del dia que se paso (bots apagados) ya no se usa: la oportunidad se pierde. */
@@ -33,6 +35,8 @@ export interface ActiveRiddle {
   attempts: Record<string, number>;
   /** Papus a quienes ya se les dijo "contesta en el hilo". */
   reminded: string[];
+  /** La revancha tras un divorcio: el ex no la juega (GyroP, 1 dic. 2026). */
+  vetado?: string | null;
 }
 
 /**
@@ -62,6 +66,8 @@ export interface Wedding {
   xp: number;
   /** Momento del divorcio (null = la boda duro sus 24 h o sigue). */
   divorcedAt: number | null;
+  /** Dia de matrimonio seguido (1 = la boda por adivinanza; cada renovacion de votos suma 1; 3 dic. 2026). */
+  racha: number;
 }
 
 export type GuessResult =
@@ -73,6 +79,8 @@ export type GuessResult =
   | { kind: "casado"; with: BrideId }
   /** Se caso con esta misma hace menos de `diasSinRepetir` dias. */
   | { kind: "repite" }
+  /** Es la revancha de su ex: no juega. */
+  | { kind: "ex" }
   /** No cuenta (no hay adivinanza, es GyroP o un mensaje vacio). */
   | { kind: "ignorado" };
 
@@ -85,9 +93,10 @@ interface Row {
   fin: number;
   xp: number;
   divorcio: number | null;
+  racha?: number;
 }
 
-const toWedding = (r: Row): Wedding => ({ id: r.id, bot: r.bot as BrideId, userId: r.user_id, name: r.nombre, startedAt: r.inicio, endsAt: r.fin, xp: r.xp, divorcedAt: r.divorcio ?? null });
+const toWedding = (r: Row): Wedding => ({ id: r.id, bot: r.bot as BrideId, userId: r.user_id, name: r.nombre, startedAt: r.inicio, endsAt: r.fin, xp: r.xp, divorcedAt: r.divorcio ?? null, racha: r.racha ?? 1 });
 
 export interface WeddingServiceDeps {
   db: Db;
@@ -179,7 +188,7 @@ export class WeddingService {
    * `force` = la inaugural.
    */
   pickBride(online: readonly BrideId[], force: BrideId | null = null, t = this.now()): BrideId | null {
-    const married = new Set(this.weddings(t).map((w) => w.bot));
+    const married = new Set([...this.weddings(t).map((w) => w.bot), ...(this.reservadas?.() ?? [])]);
     const ok = (b: BrideId) => online.includes(b) && !married.has(b) && (this.d.riddles[b]?.length ?? 0) > 0;
     if (force) return ok(force) ? force : null;
     const girls = Object.keys(this.d.settings.chicas) as BrideId[];
@@ -209,7 +218,8 @@ export class WeddingService {
    */
   opened(r: { bot: BrideId; index: number; channelId: string; messageId: string; threadId: string | null }, kind: RiddleKind = "normal"): ActiveRiddle {
     const t = this.now();
-    const active: ActiveRiddle = { ...r, startedAt: t, endsAt: t + this.d.settings.duracionMinutos * 60_000, attempts: {}, reminded: [] };
+    const vetado = kind === "divorcio" ? kvGet(this.d.db, `${EX_KEY}${r.bot}`) : null;
+    const active: ActiveRiddle = { ...r, startedAt: t, endsAt: t + this.d.settings.duracionMinutos * 60_000, attempts: {}, reminded: [], vetado };
     this.save(active);
     if (kind === "normal" || kind === "inaugural") kvSet(this.d.db, `bodas:hoy:${this.day(t)}`, String(this.countToday(t) + 1));
     if (kind === "inaugural") kvSet(this.d.db, INAUGURAL_KEY, String(t));
@@ -238,6 +248,7 @@ export class WeddingService {
     if (!r || t >= r.endsAt || isOwner || !text.trim()) return { kind: "ignorado" };
     const married = this.weddingOf(userId, t);
     if (married) return { kind: "casado", with: married.bot };
+    if (r.vetado && r.vetado === userId) return { kind: "ex" };
     if (this.repeats(userId, r.bot, t)) return { kind: "repite" };
     const used = r.attempts[userId] ?? 0;
     if (used >= this.d.settings.intentos) return { kind: "sin_intentos", last: false };
@@ -270,11 +281,22 @@ export class WeddingService {
 
   // ───────────────────────── bodas ─────────────────────────
 
-  /** Registra la boda (dura `horas`). */
-  marry(bot: BrideId, userId: string, name: string, xp: number, t = this.now()): Wedding {
+  /** Registra la boda (dura `horas`). `racha` = dia de matrimonio seguido (las renovaciones de votos pasan el que toca). */
+  marry(bot: BrideId, userId: string, name: string, xp: number, t = this.now(), racha = 1): Wedding {
     const endsAt = t + this.d.settings.horas * 3_600_000;
-    const res = this.d.db.prepare("INSERT INTO bodas (bot, user_id, nombre, inicio, fin, xp) VALUES (?, ?, ?, ?, ?, ?)").run(bot, userId, name, t, endsAt, xp);
-    return { id: Number(res.lastInsertRowid), bot, userId, name, startedAt: t, endsAt, xp, divorcedAt: null };
+    const res = this.d.db.prepare("INSERT INTO bodas (bot, user_id, nombre, inicio, fin, xp, racha) VALUES (?, ?, ?, ?, ?, ?, ?)").run(bot, userId, name, t, endsAt, xp, racha);
+    return { id: Number(res.lastInsertRowid), bot, userId, name, startedAt: t, endsAt, xp, divorcedAt: null, racha };
+  }
+
+  /**
+   * Candidat@s apartad@s aunque su boda ya termino: esperan la respuesta de su espos@ a la renovacion de votos
+   * (src/bodas/renovacion.ts). No salen en adivinanzas ni se pueden elegir con /boda.
+   */
+  reservadas?: () => readonly BrideId[];
+
+  /** Casad@ o esperando la renovacion de votos: no esta disponible. */
+  ocupada(bot: BrideId, t = this.now()): boolean {
+    return this.weddings(t).some((w) => w.bot === bot) || (this.reservadas?.() ?? []).includes(bot);
   }
 
   // ───────────────────────── divorcio ─────────────────────────
@@ -289,6 +311,7 @@ export class WeddingService {
     if (!w) return null;
     this.d.db.prepare("UPDATE bodas SET fin = ?, divorcio = ? WHERE id = ?").run(t, t, w.id);
     this.setAfterDivorce([...this.afterDivorceQueue().filter((b) => b !== w.bot), w.bot]);
+    kvSet(this.d.db, `${EX_KEY}${w.bot}`, userId);
     return { ...w, endsAt: t, divorcedAt: t };
   }
 
@@ -303,7 +326,7 @@ export class WeddingService {
   /** Chica recien divorciada que debe dejar otra adivinanza ahora (si no hay otra abierta y esta conectada). */
   afterDivorce(online: readonly BrideId[], t = this.now()): BrideId | null {
     if (this.active()) return null;
-    const married = new Set(this.weddings(t).map((w) => w.bot));
+    const married = new Set([...this.weddings(t).map((w) => w.bot), ...(this.reservadas?.() ?? [])]);
     return this.afterDivorceQueue().find((b) => online.includes(b) && !married.has(b) && (this.d.riddles[b]?.length ?? 0) > 0) ?? null;
   }
 
@@ -312,6 +335,19 @@ export class WeddingService {
     const row = this.d.db.prepare("SELECT * FROM bodas WHERE bot = ? ORDER BY inicio DESC LIMIT 1").get(bot) as Row | undefined;
     const w = row ? toWedding(row) : null;
     return w && w.divorcedAt !== null && w.endsAt <= t && t - w.divorcedAt < DIVORCE_NOTE_MS ? w : null;
+  }
+
+  /** Cuenta un mensaje del Papu durante su boda (Miku: Shaulitas cada 39). Devuelve cuántos lleva. */
+  contarMensaje(weddingId: number): number {
+    const key = `bodas:mensajes:${weddingId}`;
+    const n = Number(kvGet(this.d.db, key) ?? 0) + 1;
+    kvSet(this.d.db, key, String(n));
+    return n;
+  }
+
+  /** La boda más corta que terminó en divorcio (ms), para el récord de la foto rota. */
+  recordDivorcio(): number | null {
+    return (this.d.db.prepare("SELECT MIN(divorcio - inicio) AS ms FROM bodas WHERE divorcio IS NOT NULL").get() as { ms: number | null }).ms;
   }
 
   /** Bodas vigentes. */
@@ -323,6 +359,11 @@ export class WeddingService {
     return this.weddings(t).find((w) => w.userId === userId) ?? null;
   }
 
+  /** ¿Estuvo casado con `bot` en algún momento entre `desde` y `hasta` (ms)? (también si se divorció en medio). */
+  casadoEntre(userId: string, bot: BrideId, desde: number, hasta: number): boolean {
+    return !!this.d.db.prepare("SELECT 1 FROM bodas WHERE user_id = ? AND bot = ? AND inicio < ? AND fin > ?").get(userId, bot, hasta, desde);
+  }
+
   /** Se caso con esa chica hace menos de `diasSinRepetir` dias. */
   repeats(userId: string, bot: BrideId, t = this.now()): boolean {
     const since = t - this.d.settings.diasSinRepetir * 86_400_000;
@@ -332,6 +373,16 @@ export class WeddingService {
   /** Bodas que ya terminaron y a las que Teto todavia no les quito el rol. */
   ended(t = this.now()): Wedding[] {
     return (this.d.db.prepare("SELECT * FROM bodas WHERE fin <= ? AND rol_quitado = 0").all(t) as unknown as Row[]).map(toWedding);
+  }
+
+  /** Bodas que terminaron solas (sin divorcio) entre `desde` y `t` (renovacion de votos). */
+  endedSince(desde: number, t = this.now()): Wedding[] {
+    return (this.d.db.prepare("SELECT * FROM bodas WHERE fin > ? AND fin <= ? AND divorcio IS NULL ORDER BY fin").all(desde, t) as unknown as Row[]).map(toWedding);
+  }
+
+  byId(id: number): Wedding | null {
+    const r = this.d.db.prepare("SELECT * FROM bodas WHERE id = ?").get(id) as unknown as Row | undefined;
+    return r ? toWedding(r) : null;
   }
 
   roleRemoved(id: number): void {

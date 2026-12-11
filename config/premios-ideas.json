@@ -1,16 +1,144 @@
 {
-  "$comment": "Premio por ideas incorporadas (pedido de GyroP, 18 nov. 2026): 'porIdea' Shaulitas por CADA idea de un Papu que llegó al servidor en esta actualización (PLAN §3.16; las de antes no cuentan, decisión de GyroP). Teto las paga una sola vez al arrancar (src/coins/premios.ts guarda en la base qué 'ronda' ya pagó a quién: cambiar la lista de una ronda ya pagada no vuelve a pagar) y deja el detalle en #registro-bots. Para una actualización nueva, otra clave en 'rondas'. Las ideas de GyroP (placa de membresía, patrocinador del ranking) no cuentan.",
+  "$comment": "Premio por ideas incorporadas (pedido de GyroP, 18 nov. 2026): 'porIdea' Shaulitas por CADA idea de un Papu que llegó al servidor en esta actualización (PLAN §3.16; las de antes no cuentan, decisión de GyroP). Teto las paga una sola vez al arrancar (src/coins/premios.ts guarda en la base qué 'ronda' ya pagó a quién: cambiar la lista de una ronda ya pagada no vuelve a pagar) y deja el detalle en #registro-bots. Para una actualización nueva, otra clave en 'rondas'. Las ideas de GyroP (placa de membresía, patrocinador del ranking) no cuentan. Las rondas «-reportes» pagan 'porIdea' una vez por Papu que reportó en #reportes-y-reclamos un error que se corrigió (GyroP, 3 dic. 2026).",
   "porIdea": 100,
   "rondas": {
     "2026-11-18": [
-      { "id": "817245658514980864", "nombre": "Nyrex", "ideas": ["🥭 de Mango", "Némesis en los números de Mango"] },
-      { "id": "745422224109862924", "nombre": "☆Soul_Chaser☆", "ideas": ["cumpleaños de Vocaloids y Papus", "insignia «Fan de Ruko»"] },
-      { "id": "545054807463821313", "nombre": "🍍♡Piña♡🍍", "ideas": ["ofertas de los Vocaloids"] },
-      { "id": "972182598312935445", "nombre": "Wicho el Bicho", "ideas": ["peleas 2 contra 2"] },
-      { "id": "1207431352870502481", "nombre": "Mango9374", "ideas": ["ajedrez"] },
-      { "id": "1038683087653052426", "nombre": "wiwi", "ideas": ["cumpleaños en #tus-roles"] },
-      { "id": "878809485500645429", "nombre": "Yukina.j6", "ideas": ["Némesis en los números de Mango"] },
-      { "id": "1338431848417591388", "nombre": "Flor_fino", "ideas": ["canal de despedidas"] }
+      {
+        "id": "817245658514980864",
+        "nombre": "Nyrex",
+        "ideas": [
+          "🥭 de Mango",
+          "Némesis en los números de Mango"
+        ]
+      },
+      {
+        "id": "745422224109862924",
+        "nombre": "☆Soul_Chaser☆",
+        "ideas": [
+          "cumpleaños de Vocaloids y Papus",
+          "insignia «Fan de Ruko»"
+        ]
+      },
+      {
+        "id": "545054807463821313",
+        "nombre": "🍍♡Piña♡🍍",
+        "ideas": [
+          "ofertas de los Vocaloids"
+        ]
+      },
+      {
+        "id": "972182598312935445",
+        "nombre": "Wicho el Bicho",
+        "ideas": [
+          "peleas 2 contra 2"
+        ]
+      },
+      {
+        "id": "1207431352870502481",
+        "nombre": "Mango9374",
+        "ideas": [
+          "ajedrez"
+        ]
+      },
+      {
+        "id": "1038683087653052426",
+        "nombre": "wiwi",
+        "ideas": [
+          "cumpleaños en #tus-roles"
+        ]
+      },
+      {
+        "id": "878809485500645429",
+        "nombre": "Yukina.j6",
+        "ideas": [
+          "Némesis en los números de Mango"
+        ]
+      },
+      {
+        "id": "1338431848417591388",
+        "nombre": "Flor_fino",
+        "ideas": [
+          "canal de despedidas"
+        ]
+      }
+    ],
+    "2026-11-23": [
+      {
+        "id": "817245658514980864",
+        "nombre": "Nyrex",
+        "ideas": [
+          "Momo y Defoko (y más Vocaloids) para platicar y casarse"
+        ]
+      },
+      {
+        "id": "972182598312935445",
+        "nombre": "Wicho el Bicho",
+        "ideas": [
+          "ranking de Shaulitas en /ranking"
+        ]
+      },
+      {
+        "id": "545054807463821313",
+        "nombre": "🍍♡Piña♡🍍",
+        "ideas": [
+          "cachipún entre Papus en /nemesis"
+        ]
+      }
+    ],
+    "2026-11-23b": [
+      {
+        "id": "745422224109862924",
+        "nombre": "☆Soul_Chaser☆",
+        "ideas": [
+          "más cajitas musicales en la trivia"
+        ]
+      },
+      {
+        "id": "545054807463821313",
+        "nombre": "🍍♡Piña♡🍍",
+        "ideas": [
+          "insignia «Super fan» (Fan supremo)"
+        ]
+      }
+    ],
+    "2026-12-03": [
+      {
+        "id": "1038683087653052426",
+        "nombre": "wiwi",
+        "ideas": [
+          "guía de consumibles"
+        ]
+      }
+    ],
+    "2026-12-03-reportes": [
+      {
+        "id": "817245658514980864",
+        "nombre": "Nyrex",
+        "ideas": [
+          "error: Liar Dancer cantada por Miku (es Teto)"
+        ]
+      },
+      {
+        "id": "811672713889972235",
+        "nombre": "kaffardlc",
+        "ideas": [
+          "error: Liar Dancer cantada por Miku (es Teto)"
+        ]
+      },
+      {
+        "id": "545054807463821313",
+        "nombre": "🍍♡Piña♡🍍",
+        "ideas": [
+          "error: «Aro de la orgullo»"
+        ]
+      },
+      {
+        "id": "972182598312935445",
+        "nombre": "Wicho el Bicho",
+        "ideas": [
+          "error: el Tribunal de Gallerian no avisaba"
+        ]
+      }
     ]
   }
 }

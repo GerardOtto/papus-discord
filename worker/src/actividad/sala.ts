@@ -2,10 +2,10 @@
 // canal). Recibe a los Papus por WebSocket, comprueba quien es cada uno con Discord, mueve la sala (juego.ts) con su
 // reloj y guarda los aciertos en D1 para que Teto les de su XP (src/trivia/actividad.ts). Sin LLM (regla 4).
 import poolJson from "./pool.json";
-import { Sala } from "./juego";
+import { Sala, SIN_BODA, type BodaSala, type SalaDeps } from "./juego";
 import { identificar } from "./identidad";
 import { xpDeAcierto, type Perfil } from "./perfil";
-import type { Pedido, Pool } from "./tipos";
+import type { Pedido, Pool, TipoConsumible } from "./tipos";
 
 export interface SalaEnv {
   DB: D1Database;
@@ -24,12 +24,13 @@ export class SalaTrivia implements DurableObject {
   private canal: string | null = null;
   private partida = "";
   private faseAnterior = "sala";
+  private readonly deps: SalaDeps;
 
   constructor(
     private readonly state: DurableObjectState,
     private readonly env: SalaEnv,
   ) {
-    this.sala = new Sala({
+    this.deps = {
       pool: POOL.preguntas,
       xp: (papu, racha) => {
         const p = this.perfiles.get(papu);
@@ -38,7 +39,8 @@ export class SalaTrivia implements DurableObject {
         p.tope -= xp;
         return xp;
       },
-    });
+    };
+    this.sala = new Sala(this.deps);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -46,6 +48,8 @@ export class SalaTrivia implements DurableObject {
     const url = new URL(request.url);
     const canal = url.searchParams.get("canal");
     if (canal && /^\d{5,25}$/.test(canal)) this.canal = canal;
+    // Trivia del celular (sala privada de un Papu): con los consumibles de la trivia (23 nov. 2026).
+    if ((url.searchParams.get("instancia") ?? "").startsWith("celular-")) this.deps.consumibles = true;
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     server.accept();
     this.sockets.set(server, null);
@@ -83,9 +87,15 @@ export class SalaTrivia implements DurableObject {
       if (!res.ok) return this.enviar(ws, { error: res.motivo });
       this.sockets.set(ws, p.id);
       await this.pedirPerfil(p.id);
+      await this.leerConsumibles([p.id]);
       return this.despues();
     }
     let aviso: string | undefined;
+    if (m.t === "usar") {
+      const res = this.sala.usar(id, m.tipo, m.categoria);
+      if (!res.ok) aviso = res.motivo;
+      else if (res.gasto) await this.gastar(id, m.tipo);
+    }
     if (m.t === "configurar") this.sala.configurar(id, m);
     else if (m.t === "empezar") aviso = this.sala.empezar(id).motivo;
     else if (m.t === "responder") this.sala.responder(id, m.nonce, m);
@@ -105,6 +115,42 @@ export class SalaTrivia implements DurableObject {
     await this.leerPerfiles([papu]);
   }
 
+  /** Usos de los consumibles de la trivia (los deja Teto en D1). Solo en la sala del celular. */
+  private async leerConsumibles(ids: string[]): Promise<void> {
+    if (!this.deps.consumibles || !ids.length) return;
+    const rows = await this.env.DB.prepare(`SELECT * FROM actividad_consumibles WHERE papu_id IN (${ids.map(() => "?").join(",")})`)
+      .bind(...ids)
+      .all<{ papu_id: string; celular: number; guitarra: number; zanahoria: number; baguette: number; vidas: number; espera: number }>();
+    // Beneficios de boda (1 dic. 2026): Neru deja las bodas vigentes en celular_bodas.
+    const bodas = new Map<string, BodaSala>();
+    const filas = await this.env.DB.prepare(`SELECT papu_id, bot, valores FROM celular_bodas WHERE hasta > ? AND papu_id IN (${ids.map(() => "?").join(",")})`)
+      .bind(Date.now(), ...ids)
+      .all<{ papu_id: string; bot: string; valores: string }>()
+      .catch(() => null);
+    for (const f of filas?.results ?? []) {
+      let v: Record<string, number> = {};
+      try {
+        v = JSON.parse(f.valores) as Record<string, number>;
+      } catch {
+        /* sin números */
+      }
+      bodas.set(f.papu_id, { luka: f.bot === "luka" ? (v.quita ?? 0) : 0, flower: f.bot === "flower" ? (v.segundos ?? 0) : 0, kanon: f.bot === "kanon" ? (v.salva ?? 0) : 0 });
+    }
+    const vistos = new Set<string>();
+    for (const r of rows.results) {
+      vistos.add(r.papu_id);
+      this.sala.setConsumibles(r.papu_id, { usos: { celular: r.celular, guitarra: r.guitarra, zanahoria: r.zanahoria, baguette: r.baguette }, vidas: r.vidas, espera: r.espera, boda: bodas.get(r.papu_id) ?? SIN_BODA });
+    }
+    // Sin datos todavía (Teto los deja en unos segundos): sin usos.
+    for (const id of ids) if (!vistos.has(id)) this.sala.setConsumibles(id, { usos: { celular: 0, guitarra: 0, zanahoria: 0, baguette: 0 }, vidas: 0, espera: 10, boda: bodas.get(id) ?? SIN_BODA });
+  }
+
+  /** Un uso gastado: Teto lo descuenta de verdad del inventario (src/trivia/actividad.ts). */
+  private async gastar(papu: string, tipo: TipoConsumible): Promise<void> {
+    await this.env.DB.prepare("INSERT INTO actividad_consumos (partida, papu_id, tipo, creado_at) VALUES (?, ?, ?, ?)").bind(this.partida, papu, tipo, Date.now()).run();
+    await this.env.DB.prepare(`UPDATE actividad_consumibles SET ${tipo} = MAX(0, ${tipo} - 1) WHERE papu_id = ?`).bind(papu).run();
+  }
+
   /** Lee de D1 los perfiles que Teto ya calculo (solo los mas nuevos que los que tiene la sala). */
   private async leerPerfiles(ids: string[]): Promise<void> {
     if (!ids.length) return;
@@ -122,7 +168,11 @@ export class SalaTrivia implements DurableObject {
     const fase = this.sala.fase;
     if (fase === "pregunta" && this.faseAnterior !== "pregunta" && this.faseAnterior !== "revelar") this.partida = `${Date.now().toString(36)}-${this.state.id.toString().slice(0, 8)}`;
     // Al empezar cada pregunta se refrescan los perfiles (Teto pudo recalcularlos al aplicar la XP).
-    if (fase === "pregunta" && this.faseAnterior !== "pregunta") this.state.waitUntil(this.leerPerfiles(this.sala.ids()).catch(() => {}));
+    if (fase === "pregunta" && this.faseAnterior !== "pregunta") {
+      this.state.waitUntil(this.leerPerfiles(this.sala.ids()).catch(() => {}));
+      // Los usos de los consumibles también (Teto los deja unos segundos después de entrar).
+      this.state.waitUntil(this.leerConsumibles(this.sala.ids()).catch(() => {}));
+    }
     this.faseAnterior = fase;
     const aciertos = this.sala.sacarAciertos();
     if (aciertos.length) {

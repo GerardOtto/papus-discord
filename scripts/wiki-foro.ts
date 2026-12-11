@@ -8,7 +8,7 @@ import { channelKey } from "../src/discord/channels";
 
 export interface WikiMensaje {
   key: string;
-  embeds: { title: string; description: string; color: number; footer?: { text: string } }[];
+  embeds: { title?: string; description: string; color: number; footer?: { text: string } }[];
 }
 
 export interface WikiForo {
@@ -38,7 +38,7 @@ export async function publicarWikiForo(w: WikiForo): Promise<string | null> {
   }
   if (!w.apply) {
     w.mensajes.forEach((m, i) => {
-      const len = m.embeds.reduce((n, e) => n + e.description.length + e.title.length, 0);
+      const len = m.embeds.reduce((n, e) => n + e.description.length + (e.title?.length ?? 0), 0);
       const ya = i === 0 ? !!threadId : !!threadId && !!kvGet(db, `${w.clave}:${m.key}`);
       console.log(`• #${foro.name} «${w.titulo}» · ${m.key}: ${ya ? "editar" : "publicar"} (${len} caracteres)`);
     });

@@ -2,7 +2,195 @@
   "$comment": "Celular de Neru (PLAN §3.15). inicio = día del reto n.º 1 (hora de México). XP de los juegos diarios: aciertos de trivia según los intentos (tramos [hasta N intentos, aciertos]; después, minimo). silueta.bloques = tamaño del pixelado (px sobre 384) por intento fallido; el último nivel es la imagen clara.",
   "inicio": "2026-11-17",
   "zonaHoraria": "America/Mexico_City",
-  "xp": { "tramos": [[3, 3], [6, 2]], "minimo": 1 },
-  "silueta": { "lado": 384, "bloques": [48, 32, 22, 14, 8], "imagenesPorPersonaje": 4 },
-  "sesionHoras": 12
+  "xp": {
+    "tramos": [
+      [
+        3,
+        3
+      ],
+      [
+        6,
+        2
+      ]
+    ],
+    "minimo": 1
+  },
+  "silueta": {
+    "lado": 384,
+    "bloques": [
+      48,
+      32,
+      22,
+      14,
+      8
+    ],
+    "imagenesPorPersonaje": 4
+  },
+  "sesionHoras": 12,
+  "$memorize": "🃏 Memorize (23 nov. 2026; tamaños y retos desde el 28 nov.): cada tamaño tiene su dificultad, sus columnas en el teléfono y su XP (aciertos de trivia según los intentos: [hasta N intentos, aciertos]; con más, minimo). Sin límite de partidas. penalizacionSeg = segundos que suma cada pareja fallada al tiempo de un reto. reto: apuesta opcional en Shaulitas ganadas (Neru cobra a los dos y paga al ganador las dos menos la comision), 'horas' para que el rival lo juegue. Las caras salen de los avatares de los Vocaloids, los invitados de las peleas (Ted, Nero, Lily, KAFU) y el arte de los 7 pecados (npm run celular).",
+  "memorize": {
+    "penalizacionSeg": 1,
+    "tamanos": [
+      {
+        "id": "f12",
+        "dificultad": "facil",
+        "cartas": 12,
+        "columnas": 4,
+        "tramos": [
+          [
+            8,
+            2
+          ]
+        ],
+        "minimo": 1
+      },
+      {
+        "id": "f16",
+        "dificultad": "facil",
+        "cartas": 16,
+        "columnas": 4,
+        "tramos": [
+          [
+            10,
+            3
+          ],
+          [
+            14,
+            2
+          ]
+        ],
+        "minimo": 1
+      },
+      {
+        "id": "m20",
+        "dificultad": "media",
+        "cartas": 20,
+        "columnas": 4,
+        "tramos": [
+          [
+            14,
+            4
+          ],
+          [
+            19,
+            3
+          ]
+        ],
+        "minimo": 2
+      },
+      {
+        "id": "m24",
+        "dificultad": "media",
+        "cartas": 24,
+        "columnas": 4,
+        "tramos": [
+          [
+            16,
+            5
+          ],
+          [
+            21,
+            4
+          ],
+          [
+            27,
+            3
+          ]
+        ],
+        "minimo": 2
+      },
+      {
+        "id": "d30",
+        "dificultad": "dificil",
+        "cartas": 30,
+        "columnas": 5,
+        "tramos": [
+          [
+            20,
+            6
+          ],
+          [
+            26,
+            5
+          ],
+          [
+            33,
+            4
+          ]
+        ],
+        "minimo": 3
+      },
+      {
+        "id": "d36",
+        "dificultad": "dificil",
+        "cartas": 36,
+        "columnas": 6,
+        "tramos": [
+          [
+            24,
+            7
+          ],
+          [
+            31,
+            6
+          ],
+          [
+            39,
+            5
+          ]
+        ],
+        "minimo": 4
+      },
+      {
+        "id": "e42",
+        "dificultad": "experto",
+        "cartas": 42,
+        "columnas": 6,
+        "tramos": [
+          [
+            28,
+            8
+          ],
+          [
+            36,
+            7
+          ],
+          [
+            45,
+            6
+          ]
+        ],
+        "minimo": 5
+      },
+      {
+        "id": "e48",
+        "dificultad": "experto",
+        "cartas": 48,
+        "columnas": 6,
+        "tramos": [
+          [
+            32,
+            10
+          ],
+          [
+            41,
+            9
+          ],
+          [
+            51,
+            8
+          ]
+        ],
+        "minimo": 6
+      }
+    ],
+    "reto": {
+      "apuesta": {
+        "minima": 10,
+        "maxima": 1000
+      },
+      "comision": 0.1,
+      "horas": 24
+    }
+  }
 }

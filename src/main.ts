@@ -14,6 +14,7 @@ import { GpuMonitor, nvidiaSmiSampler, SmartRouter } from "./llm/router";
 import { LLMUsage } from "./llm/usage";
 import { log, logError } from "./log";
 import { dayKey } from "./time";
+import { conPersonaje, loadPecados } from "./pecados/rules";
 import { loadModerationSettings, RuleSet } from "./moderation/rules";
 import { StrikeStore } from "./moderation/strikes";
 import { Phrases } from "./phrases/catalog";
@@ -45,16 +46,24 @@ import { loadSorteoSettings } from "./sorteo/rules";
 import { SorteoService } from "./sorteo/service";
 import { loadPeleaSettings } from "./peleas/rules";
 import { PeleaService } from "./peleas/service";
+import { validarRaid } from "./peleas/raid";
+import { RaidService } from "./peleas/raid-service";
 import { loadCarreraSettings, loadFrasesCarrera } from "./carreras/rules";
 import { CarreraService } from "./carreras/service";
 import { loadNemesisSettings } from "./nemesis/rules";
 import { NemesisService } from "./nemesis/service";
 import { WeddingService } from "./bodas/service";
+import { PensionService } from "./bodas/pension";
+import { BeneficiosBoda } from "./bodas/beneficios";
+import { bancoVotos, loadPreguntasExtra } from "./bodas/preguntas";
+import { RenovacionService } from "./bodas/renovacion";
+import type { BrideId } from "./bodas/rules";
 import { loadQuestions, loadTriviaSettings } from "./trivia/rules";
 import { actividadFromEnv } from "./trivia/actividad";
 import { puenteFromEnv } from "./celular/puente";
 import { CumpleService, loadCumpleSettings } from "./cumpleanos/service";
 import { AjedrezPuente, loadAjedrezSettings } from "./ajedrez/puente";
+import { loadMemorizeSettings, MemorizePuente, nombreTamano } from "./celular/memorize-puente";
 import { d1FromEnv } from "./cloud/d1";
 import { TriviaService } from "./trivia/service";
 import { loadMercadoSettings } from "./mercado/rules";
@@ -121,6 +130,8 @@ async function main(): Promise<void> {
   const quota = new Quota(db, (id, now) => levels.limitFor(id, now), config.quotaTimeZone, { has: (id) => owners.has(id) || especiales.unlimited(id) }, levels.settings.donadosMax);
   // Bodas con las Vocaloids (config/bodas.json, PLAN §3.2): adivinanzas fijas, revisadas por el codigo.
   const weddings = new WeddingService({ db, settings: loadWeddingSettings(), riddles: loadRiddles(), decks });
+  // Beneficios de boda (config/bodas.json -> beneficios, 1 dic. 2026): cada sistema pregunta por el suyo.
+  const beneficios = new BeneficiosBoda(weddings, weddings.settings);
   // Ruleta de los Papus (config/ruleta.json, PLAN §3.3): tiradas por misiones del dia; premios de XP y cuota extra.
   // La casilla del sobre da sobres comunes de la tienda (coins se crea abajo; sin tienda, la casilla no sale).
   const roulette = new RouletteService({
@@ -129,6 +140,7 @@ async function main(): Promise<void> {
     levels,
     quota,
     giveSobres: loadCoinSettings().activo ? (id, n) => coins?.giveSobres(id, "comun", n) : undefined,
+    boda: beneficios,
     timeZone: config.quotaTimeZone,
   });
   // Shaulitas (config/monedas.json y config/objetos.json, PLAN §3.6): solo adornan la tarjeta (regla 1). Lo ganado
@@ -148,6 +160,11 @@ async function main(): Promise<void> {
       })
     : null;
   if (coins) levels.afterAward = (userId) => coins.sync(userId, 1);
+  levels.boda = beneficios;
+  if (coins) coins.boda = beneficios;
+  // Pensión por divorcio (config/bodas.json -> pension, 1 dic. 2026): Neru embarga parte de lo que gana quien debe.
+  const pensiones = coins && weddings.settings.pension ? new PensionService({ db, settings: weddings.settings, coins }) : null;
+  if (coins && pensiones) coins.retener = (userId, cantidad) => pensiones.embargo(userId, cantidad);
   // Membresías de Ko-fi (config/membresias.json, PLAN §2): XP, lanzar peleas y bodas, sobres temáticos elegibles,
   // recuperar objetos de vitrinas pasadas y descuento (necesita la tienda).
   const membresias = coins ? new MembresiaService({ db, settings: loadMembresiaSettings(), coins }) : null;
@@ -156,6 +173,9 @@ async function main(): Promise<void> {
   // 1vs1 de los Vocaloids (config/peleas.json, PLAN §3.7): apuestas solo con Shaulitas (sin tienda, no hay peleas).
   const peleaSettings = loadPeleaSettings();
   const peleas = coins && peleaSettings.activo ? new PeleaService({ db, settings: peleaSettings, coins }) : null;
+  // Raid de jefe (config/peleas.json -> raid; 28 nov. 2026): usa los luchadores y las apuestas de las peleas.
+  if (peleaSettings.raid) validarRaid(peleaSettings.raid, peleaSettings);
+  const raids = peleas && peleaSettings.raid?.activo ? new RaidService({ db, settings: peleaSettings, raid: peleaSettings.raid, coins: coins! }) : null;
   // Carreras de los Vocaloids (config/carreras.json, PLAN §3.14): apuestas mutuas solo con Shaulitas (sin tienda, no hay).
   const carreraSettings = loadCarreraSettings();
   const carreras =
@@ -168,7 +188,25 @@ async function main(): Promise<void> {
   // Trivia de los Papus (config/trivia.json, PLAN §3.4): preguntas fijas revisadas por el codigo; XP por acierto.
   const triviaSettings = loadTriviaSettings();
   // Superar todas las preguntas de una dificultad da su sobre de la tienda (comun, raro o legendario).
-  const trivia = new TriviaService({ db, settings: triviaSettings, questions: loadQuestions(triviaSettings), levels, giveSobre: coins ? (id, tipo, n) => coins.giveSobres(id, tipo, n) : undefined, timeZone: config.quotaTimeZone });
+  const triviaQuestions = loadQuestions(triviaSettings);
+  const trivia = new TriviaService({ db, settings: triviaSettings, questions: triviaQuestions, levels, giveSobre: coins ? (id, tipo, n) => coins.giveSobres(id, tipo, n) : undefined, timeZone: config.quotaTimeZone });
+  // Renovación de votos (config/bodas.json -> renovacion, 3 dic. 2026; PLAN §3.2): al terminar la boda sin divorcio, una
+  // pregunta sobre el candidato (trivia que lo nombra + content/bodas-renovacion.json) para seguir 24 h más.
+  const renovaciones = weddings.settings.renovacion
+    ? new RenovacionService({
+        db,
+        weddings,
+        settings: weddings.settings.renovacion,
+        banco: bancoVotos(Object.keys(weddings.settings.chicas) as BrideId[], triviaQuestions, loadPreguntasExtra()),
+        dar: coins ? (userId, id) => coins.grant(userId, id, "renovación de votos") : undefined,
+        existe: coins ? (id) => coins.catalog.some((o) => o.id === id) : () => false,
+        conPrefijo: (p) => (coins ? coins.catalog.filter((o) => o.id.startsWith(p)).map((o) => o.id) : []),
+        tiene: (userId) => coins?.owned(userId) ?? new Set<string>(),
+      })
+    : null;
+  if (renovaciones) weddings.reservadas = () => renovaciones.reservadas();
+  trivia.boda = beneficios;
+  for (const x of [peleas, raids, carreras, nemesis]) if (x) x.boda = beneficios;
   log(`Trivia: ${trivia.total} preguntas`);
   // Hitos de aciertos (7 nov. 2026): una sola vez, quienes ya tenian avance reciben los sobres de los hitos que pasaron.
   for (const h of trivia.seedMilestones()) log(`🎁 Trivia: hitos iniciales de ${h.userId} en ${h.level}: ${h.aciertos} aciertos → ${h.sobres} sobre(s)`);
@@ -177,12 +215,15 @@ async function main(): Promise<void> {
   const mercadoSettings = loadMercadoSettings();
   const mercado = coins && mercadoSettings.activo ? new MercadoService({ db, settings: mercadoSettings, coins, quota, roulette, trivia, weddings, timeZone: config.quotaTimeZone }) : null;
   if (mercado) {
+    mercado.boda = beneficios;
     const atun = mercado.byEfecto("atun");
     const baguette = mercado.byEfecto("baguette");
     if (atun) roulette.useAtun({ giros: atun.giros!, ...mercado.port("atun") });
     const helado = mercado.byEfecto("helado");
     if (helado) coins!.useHelado({ extra: helado.extra!, ...mercado.port("helado") });
     if (peleas && mercado.byEfecto("seguro")) peleas.useSeguro({ ...mercado.port("seguro"), devolver: (id) => mercado.devolver(id, "seguro") });
+    // El mismo Seguro de Gakupo cubre los boletos de la raid de jefe (28 nov. 2026).
+    if (raids && mercado.byEfecto("seguro")) raids.useSeguro({ ...mercado.port("seguro"), devolver: (id) => mercado.devolver(id, "seguro") });
     trivia.useConsumables({
       baguette: baguette ? { vidas: baguette.vidas!, espera: baguette.espera!, ...mercado.port("baguette") } : undefined,
       celular: mercado.byEfecto("celular") ? mercado.port("celular") : undefined,
@@ -229,7 +270,9 @@ async function main(): Promise<void> {
   };
   writeStatus();
   setInterval(writeStatus, 60_000).unref();
-  const personas = new PersonaLibrary();
+  // 7 pecados: los anfitriones hablan con su personalidad de evento (content/personajes/pecados/) mientras duren los perfiles.
+  const pecados = loadPecados();
+  const personas = new PersonaLibrary(undefined, (bot) => conPersonaje(pecados, bot, dayKey(new Date(), config.quotaTimeZone)));
   const privacy = new PrivacyGuard(loadPrivacySettings());
 
   const today = () =>
@@ -330,12 +373,29 @@ async function main(): Promise<void> {
     mango: config.mangoToken ? new MangoService(loadMangoSettings()) : null,
     vitrina: vitrinaChannels(layout),
     weddings,
+    pensiones,
+    beneficios,
+    renovaciones,
     roulette,
     trivia,
     // Trivia multijugador (Actividad de Discord): Teto aplica la XP de sus aciertos desde la base D1 del worker.
     actividad: actividadFromEnv(process.env, trivia),
     // Celular de Neru (PLAN §3.15): Neru aplica la XP de los retos del dia y deja el perfil de cada Papu en D1.
-    celular: trivia ? puenteFromEnv(process.env, { trivia }) : null,
+    celular: (() => {
+      const p = puenteFromEnv(process.env, { trivia });
+      if (p) {
+        // Beneficios de boda en el celular (1 dic. 2026): Defoko y Gumi aquí; Gumi y Anon en el worker.
+        p.boda = beneficios;
+        p.bodas = () =>
+          weddings.weddings().map((w) => ({
+            papu: w.userId,
+            bot: w.bot,
+            hasta: w.endsAt,
+            valores: Object.fromEntries(Object.entries(weddings.settings.beneficios?.[w.bot] ?? {}).filter(([, v]) => typeof v === "number")) as Record<string, number>,
+          }));
+      }
+      return p;
+    })(),
     // Cumpleaños (config/cumpleanos.json): los de los Papus están en D1 (los registran en #tus-roles, con el worker).
     cumple: new CumpleService({ db, query: d1FromEnv(process.env), settings: loadCumpleSettings(), timeZone: config.quotaTimeZone }),
     // Ajedrez del celular de Neru (config/ajedrez.json): Neru cobra y paga las apuestas y avisa en #general.
@@ -343,9 +403,17 @@ async function main(): Promise<void> {
       const query = d1FromEnv(process.env);
       return query && coins ? new AjedrezPuente({ db, query, coins, settings: loadAjedrezSettings() }) : null;
     })(),
+    // Retos del Memorize del celular (config/celular.json, 28 nov. 2026): Neru cobra y paga las apuestas y avisa en #general.
+    memorizeRetos: (() => {
+      const query = d1FromEnv(process.env);
+      if (!query || !coins) return null;
+      const st = loadMemorizeSettings();
+      return new MemorizePuente({ db, query, coins, comision: st.reto.comision, tamano: (id) => nombreTamano(st, id) });
+    })(),
     mundo,
     sorteo,
     peleas,
+    raids,
     carreras,
     nemesis,
     coins,
@@ -415,6 +483,7 @@ async function main(): Promise<void> {
         },
         log,
       });
+      service.boda = beneficios;
       const aviso = loadLayout().avisosPapu?.avisos.find((a) => a.id === "adivinanzas")?.rol ?? null;
       return { service, rolSabelotodo: settings.semanal.rol, rolAviso: aviso };
     },

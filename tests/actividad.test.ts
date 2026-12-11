@@ -17,7 +17,8 @@ import { memDb, seededRng } from "./helpers";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const POOL = pool as unknown as Pool;
-const S = loadTriviaSettings();
+// Estas pruebas revisan los límites de XP de la trivia; la config real los tiene apagados (sinLimite, 23 nov. 2026).
+const S = (() => { const s = loadTriviaSettings(); s.limites.sinLimite = false; return s; })();
 const LS = loadLevelSettings();
 
 const op = (id: string, extra: Partial<PreguntaPool> = {}): PreguntaPool => ({
@@ -282,7 +283,7 @@ describe("pool de prueba de la Actividad", () => {
       else expect(q.aceptadas, q.id).toContain(q.respuesta);
       expect(q.segundos, q.id).toBeGreaterThan(0);
       if (q.media) {
-        expect(q.media.archivo, q.id).toMatch(/^[0-9a-f]{16}\.(mp3|webp|png)$/);
+        expect(q.media.archivo, q.id).toMatch(/^[0-9a-f]{16}\.(mp3|webp|png|jpg)$/);
         const file = path.join(ROOT, "worker/public/actividad/media", q.media.archivo);
         if (existsSync(path.join(ROOT, "worker/public/actividad"))) expect(existsSync(file), file).toBe(true);
       }
@@ -371,5 +372,34 @@ describe("XP de la trivia multijugador", () => {
     expect(perfil.xp_base).toBeGreaterThan(0);
     expect(perfil.tope).toBe(0);
     expect(perfil.actualizado_at).toBeGreaterThan(NOON - 5);
+  });
+
+  it("consumibles de la Trivia del celular: Teto descuenta lo gastado, la Guitarra dobla la XP y deja los usos a la sala", async () => {
+    const d1 = openDb(":memory:");
+    d1.exec(readFileSync(path.join(ROOT, "worker/schema.sql"), "utf8"));
+    const query = async <T>(sql: string, ...params: unknown[]) => d1.prepare(sql).all(...(params as never[])) as T[];
+    const db = memDb();
+    const NOON = Date.parse("2026-11-23T12:00:00-03:00");
+    const levels = new LevelService({ db, settings: LS, timeZone: "America/Santiago" });
+    const questions: Question[] = ["a", "b"].map((id) => ({ id, kind: "opciones", topic: "t", level: "facil", text: "?", answer: "x", wrong: ["y", "z", "w"], accepted: [] }));
+    const trivia = new TriviaService({ db, settings: S, questions, levels, timeZone: "America/Santiago", now: () => NOON });
+    const usos: Record<string, number> = { celular: 2, guitarra: 1, zanahoria: 3, baguette: 1 };
+    const port = (k: string) => ({ usos: () => usos[k]!, consume: () => (usos[k]! > 0 ? (usos[k]!--, true) : false) });
+    trivia.useConsumables({ celular: port("celular"), guitarra: port("guitarra"), zanahoria: port("zanahoria"), baguette: { ...port("baguette"), vidas: 2, espera: 10 } });
+    const act = new ActividadTrivia({ query, trivia, now: () => NOON });
+    // Partida con la Guitarra (usada antes del acierto) y otra sin ella, misma racha.
+    d1.prepare("INSERT INTO actividad_consumos (partida, papu_id, tipo, creado_at) VALUES ('con', 'ana', 'guitarra', ?)").run(NOON - 10);
+    const ins = d1.prepare("INSERT INTO actividad_aciertos (partida, papu_id, pregunta, dificultad, racha, canal, creado_at) VALUES (?, 'ana', ?, 'facil', 1, NULL, ?)");
+    ins.run("sin", "a", NOON);
+    ins.run("con", "b", NOON);
+    await act.sync();
+    expect(usos.guitarra).toBe(0);
+    const [sin, con] = d1.prepare("SELECT xp FROM actividad_aciertos ORDER BY id").all() as { xp: number }[];
+    expect(con!.xp).toBe(2 * sin!.xp);
+    const c = d1.prepare("SELECT celular, guitarra, zanahoria, baguette, vidas FROM actividad_consumibles WHERE papu_id = 'ana'").get();
+    expect(c).toMatchObject({ celular: 2, guitarra: 0, zanahoria: 3, baguette: 1, vidas: 2 });
+    // Un consumo se descuenta una sola vez.
+    await act.sync();
+    expect(usos.guitarra).toBe(0);
   });
 });

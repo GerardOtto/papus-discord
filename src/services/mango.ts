@@ -39,9 +39,10 @@ export class MangoService {
   ) {}
 
   /** Que contesta a un @ (sin limite al dia): GyroP, los totales; un Papu, sus numeros o, a veces, una frase. */
-  answer(isOwner: boolean): MangoAnswer {
+  answer(isOwner: boolean, casado = false): MangoAnswer {
     if (isOwner) return { kind: "totales" };
-    if (this.random() >= this.settings.probabilidadFrase) return { kind: "numeros" };
+    // Su espos@ (beneficio de boda, 1 dic. 2026) siempre recibe sus números.
+    if (casado || this.random() >= this.settings.probabilidadFrase) return { kind: "numeros" };
     const f = this.settings.frases;
     return { kind: "frase", text: f[Math.min(f.length - 1, Math.floor(this.random() * f.length))]! };
   }

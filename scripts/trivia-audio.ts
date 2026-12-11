@@ -25,7 +25,8 @@ let missing = 0;
 for (const c of loadAudioClips()) {
   const out = path.join(AUDIO_DIR, c.archivo);
   if (!ALL && existsSync(out)) continue;
-  const src = path.join(engine, c.fuente);
+  // «repo:...» = archivo del propio repo (las cajitas musicales, data/cajitas/audio, 23 nov. 2026); si no, del motor.
+  const src = c.fuente.startsWith("repo:") ? path.join(ROOT, c.fuente.slice(5)) : path.join(engine, c.fuente);
   if (!existsSync(src)) {
     console.log(`⚠️ falta en el motor: ${c.fuente} (${c.id})`);
     missing++;

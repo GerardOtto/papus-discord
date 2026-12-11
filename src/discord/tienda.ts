@@ -30,7 +30,7 @@ import type { BotId } from "../config";
 import { kvDelete, kvGet, kvSet, type Db } from "../db/database";
 import { toCardEquip } from "../coins/equip";
 import { coleccionSheet, menuTiendaImage, monederoImage, stackImages, sobreGif, TIENDA_DIR, vitrinaImage } from "../coins/images";
-import { RAREZA_NOMBRE, RAREZAS_REGALO, TIPO_NOMBRE, TIPOS, TIPOS_SOBRE, addDays, priceOf, sobreKind, weekday, type Objeto, type Tipo, type TipoSobre } from "../coins/rules";
+import { RAREZA_NOMBRE, esRegalo, TIPO_NOMBRE, TIPOS, TIPOS_SOBRE, addDays, priceOf, sobreKind, weekday, type Objeto, type Tipo, type TipoSobre } from "../coins/rules";
 import { conDescuento, type CoinService, type SobreResult } from "../coins/service";
 import { nombreTema } from "../coins/temas";
 import { stripNickTag } from "../levels/rules";
@@ -55,7 +55,7 @@ const DIAS = ["el domingo", "el lunes", "el martes", "el miércoles", "el jueves
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** "24 de noviembre" (día AAAA-MM-DD). */
 const fecha = (day: string) => `${Number(day.slice(8, 10))} de ${MESES[Number(day.slice(5, 7)) - 1]}`;
-const RAREZA_ICONO: Record<string, string> = { comun: "⬜", rara: "🟦", epica: "🟪", legendaria: "🟨", mitica: "🌈", fundador: "⭐", membresia: "💎", contrabando: "🕶️", prestigio: "🌟" };
+const RAREZA_ICONO: Record<string, string> = { comun: "⬜", rara: "🟦", epica: "🟪", legendaria: "🟨", mitica: "🌈", fundador: "⭐", membresia: "💎", contrabando: "🕶️", prestigio: "🌟", exclusivo: "❤️", milenario: "🍷" };
 
 /** Kawaiimojis de los botones: emojis propios de la app de Teto (no ocupan lugares del servidor). Sin ellos, estos. */
 const ICONOS = ["moneda", "tienda", "sobre", "mochila", "tarjeta", "ayuda", "banco", "mundo", "volver", "probar", "ok", "monedero"] as const;
@@ -722,7 +722,7 @@ export class TiendaDiscord {
     const head = this.header(userId);
     const own = this.c.owned(userId);
     const w = this.c.wallet(userId);
-    const objs = this.c.catalog.filter((o) => o.tipo === tipo && (!RAREZAS_REGALO.includes(o.rareza) || own.has(o.id)));
+    const objs = this.c.catalog.filter((o) => o.tipo === tipo && (!esRegalo(o) || own.has(o.id)));
     const name = (await this.d.guild().members.fetch(userId).catch(() => null))?.displayName;
     const [mon, sheet] = await this.serial(async () => [
       await monederoImage(stripNickTag(name ?? "Papu"), w, this.c.settings.sobre.garantiaEpica, this.c.settings.ganar.topeActividad),

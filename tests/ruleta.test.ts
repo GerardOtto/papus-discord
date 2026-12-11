@@ -109,6 +109,20 @@ describe("servicio de la ruleta", () => {
     expect(t.r.spin("a")).toBeNull();
   });
 
+  it("la XP de la ruleta no pasa por el rendimiento decreciente del día (25 nov. 2026)", () => {
+    const soloXp: RouletteSettings = { ...S, premios: S.premios.filter((p) => p.tipo === "xp").slice(0, 1) };
+    const t = setup(soloXp);
+    t.levels.grant("a", 50_000, NOON); // un juego ya lo dejó en el tramo más bajo
+    t.talk("a", S.misiones.mensajes);
+    const antes = t.levels.store.get("a").xp;
+    const bruta = t.levels.store.bruta("a", t.day());
+    const r = t.r.spin("a")!;
+    expect(r.xp).toBeGreaterThan(0);
+    expect(t.levels.store.get("a").xp - antes).toBe(r.xp);
+    expect(r.xp).toBe(prizeXp(soloXp, LS, soloXp.premios[0]!, antes, 1)); // entera
+    expect(t.levels.store.bruta("a", t.day())).toBe(bruta); // y no cuenta para los tramos
+  });
+
   it("solo cuentan los mensajes que dan XP (sin repetidos ni sin espera)", () => {
     const t = setup();
     for (let i = 0; i < 50; i++) t.levels.onMessage("a", "el mismo mensaje", NOON + i * 3000);

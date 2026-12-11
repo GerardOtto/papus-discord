@@ -8,7 +8,7 @@ import * as gifencModule from "gifenc";
 import { FONT, fitText, gradient, rainbowAt, roundRect, sparkles } from "../levels/card";
 import { centerText } from "./arte";
 import { coleccionImage } from "./equip";
-import { RAREZA_COLOR, RAREZA_NOMBRE, TIPO_NOMBRE, type Objeto, type Rareza } from "./rules";
+import { MILENARIO, MILENARIO_BORDE, RAREZA_COLOR, RAREZA_NOMBRE, TIPO_NOMBRE, type Objeto, type Rareza } from "./rules";
 import type { Wallet } from "./service";
 
 const { applyPalette, GIFEncoder, quantize } = "quantize" in gifencModule && typeof gifencModule.quantize === "function" ? gifencModule : gifencModule.default;
@@ -16,7 +16,7 @@ const { applyPalette, GIFEncoder, quantize } = "quantize" in gifencModule && typ
 export const TIENDA_DIR = path.resolve(import.meta.dirname, "../../assets/tienda");
 const BOTS_DIR = path.resolve(import.meta.dirname, "../../assets/bots");
 const INK = "#3B2346";
-const OSCURO: Record<Rareza, string> = { comun: "#3B4250", rara: "#0C3D3A", epica: "#2E1250", legendaria: "#4A3200", mitica: "#3A0F27", fundador: "#3A2E10", membresia: "#4A1426", contrabando: "#16300C", prestigio: "#4A3A08", exclusivo: "#4A0E1A" };
+const OSCURO: Record<Rareza, string> = { comun: "#3B4250", rara: "#0C3D3A", epica: "#2E1250", legendaria: "#4A3200", mitica: "#3A0F27", fundador: "#3A2E10", membresia: "#4A1426", contrabando: "#16300C", prestigio: "#4A3A08", exclusivo: "#4A0E1A", milenario: "#3A0610" };
 const fmt = (n: number) => new Intl.NumberFormat("es-CL").format(n);
 const cache = new Map<string, Promise<Image | null>>();
 
@@ -57,12 +57,17 @@ function wrapLines(ctx: SKRSContext2D, text: string, maxW: number, maxLines: num
 }
 
 /** Píldora centrada con el texto centrado de verdad; la letra se achica si no cabe. */
-function pill(ctx: SKRSContext2D, text: string, cx: number, cy: number, o: { size: number; min: number; maxW: number; h: number; bg: string | ReturnType<typeof gradient>; fg: string }) {
+function pill(ctx: SKRSContext2D, text: string, cx: number, cy: number, o: { size: number; min: number; maxW: number; h: number; bg: string | ReturnType<typeof gradient>; fg: string; borde?: string }) {
   fitFont(ctx, text, o.maxW - o.h, o.size, o.min);
   const w = Math.min(o.maxW, ctx.measureText(text).width + o.h);
   roundRect(ctx, cx - w / 2, cy - o.h / 2, w, o.h, o.h / 2);
   ctx.fillStyle = o.bg as string;
   ctx.fill();
+  if (o.borde) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = o.borde;
+    ctx.stroke();
+  }
   ctx.fillStyle = o.fg;
   centerText(ctx, text, cx, cy);
 }
@@ -94,7 +99,7 @@ async function carta(ctx: SKRSContext2D, o: Objeto, x: number, y: number, w: num
   ctx.restore();
   roundRect(ctx, x, y, w, h, 20);
   ctx.lineWidth = 5;
-  ctx.strokeStyle = o.rareza === "mitica" ? rainbowAt(ctx, x, w, 0) : color;
+  ctx.strokeStyle = o.rareza === "mitica" ? rainbowAt(ctx, x, w, 0) : o.rareza === "milenario" ? rainbowAt(ctx, x, w, 0, MILENARIO) : color;
   ctx.stroke();
   const pad = 14, inner = w - pad * 2, cx = x + w / 2;
   const artH = Math.min(inner, Math.round(h * 0.46));
@@ -132,6 +137,7 @@ async function carta(ctx: SKRSContext2D, o: Objeto, x: number, y: number, w: num
   pill(ctx, RAREZA_NOMBRE[o.rareza].toUpperCase(), cx, cy + chipH / 2, {
     size: 13, min: 9, maxW: inner, h: chipH,
     bg: o.rareza === "mitica" ? rainbowAt(ctx, x, w, 0) : color,
+    borde: o.rareza === "milenario" ? MILENARIO_BORDE : undefined,
     fg: o.rareza === "comun" || o.rareza === "legendaria" || o.rareza === "fundador" || o.rareza === "membresia" || o.rareza === "prestigio" || o.rareza === "contrabando" || o.rareza === "exclusivo" ? OSCURO[o.rareza] : "#ffffff",
   });
   cy += chipH + gap;

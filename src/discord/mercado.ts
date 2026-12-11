@@ -256,13 +256,16 @@ export class MercadoDiscord {
     if (!o || !this.m.vitrina().some((x) => x.id === id)) return this.menuScreen(userId, "Ese objeto ya no está en la vitrina de hoy.");
     const ganadas = this.ganadas(userId);
     const tiene = this.m.tiene(userId, o);
-    const falta = o.precio - ganadas;
-    const why = tiene ? "✅ Ya lo tienes." : falta > 0 ? `💸 Te faltan **${fmt(falta)}** Shaulitas.` : `Después te quedarían **${fmt(ganadas - o.precio)}** Shaulitas.`;
+    // Casado con Neru: su descuento (beneficio de boda, 1 dic. 2026).
+    const precio = this.m.precioPara(userId, o);
+    const rebaja = precio < o.precio ? ` (💛 boda con Neru: antes ${fmt(o.precio)})` : "";
+    const falta = precio - ganadas;
+    const why = tiene ? "✅ Ya lo tienes." : falta > 0 ? `💸 Te faltan **${fmt(falta)}** Shaulitas.` : `Después te quedarían **${fmt(ganadas - precio)}** Shaulitas.`;
     return {
       ...NOFILES,
       content: [
         header,
-        `${o.emoji} **${o.nombre}** · **${fmt(o.precio)}** Shaulitas${o.usos ? ` · ${o.usos} usos` : ""}`,
+        `${o.emoji} **${o.nombre}** · **${fmt(precio)}** Shaulitas${rebaja}${o.usos ? ` · ${o.usos} usos` : ""}`,
         o.descripcion,
         o.efecto in COMO ? `-# ${COMO[o.efecto]}` : "",
         "",
@@ -271,7 +274,7 @@ export class MercadoDiscord {
       ]
         .filter((l, k) => l !== "" || k > 3)
         .join("\n"),
-      components: [this.row(this.btn(`comprar:${o.id}`, `Comprar por ${fmt(o.precio)}`, "🕶️", ButtonStyle.Success, tiene || falta > 0), this.btn("menu", "Volver", "⬅️"))],
+      components: [this.row(this.btn(`comprar:${o.id}`, `Comprar por ${fmt(precio)}`, "🕶️", ButtonStyle.Success, tiene || falta > 0), this.btn("menu", "Volver", "⬅️"))],
     };
   }
 
@@ -415,8 +418,8 @@ export class MercadoDiscord {
     else if (o.efecto === "disquete" || o.efecto === "machete") extra = `\nEs tuyo para siempre: ${COMO[o.efecto]}`;
     else extra = `\nAhora tienes **${r.usos} ${r.usos === 1 ? "uso" : "usos"}**. ${COMO[o.efecto] ?? ""}`;
     await i.editReply(await this.itemScreen(i.user.id, id, `🕶️ **Trato hecho.** Neru te pasó ${o.emoji} **${o.nombre}** por debajo de la mesa.${extra}\n`));
-    this.d.log(`🕶️ Mercado negro: ${i.user.id} compró ${o.id} por ${o.precio}`);
-    await this.d.report(`🕶️ <@${i.user.id}> compró ${o.emoji} **${o.nombre}** en el mercado negro (${fmt(o.precio)} Shaulitas; le quedan ${fmt(r.wallet.monedas)}).`);
+    this.d.log(`🕶️ Mercado negro: ${i.user.id} compró ${o.id} por ${this.m.precioPara(i.user.id, o)}`);
+    await this.d.report(`🕶️ <@${i.user.id}> compró ${o.emoji} **${o.nombre}** en el mercado negro (${fmt(this.m.precioPara(i.user.id, o))} Shaulitas; le quedan ${fmt(r.wallet.monedas)}).`);
   }
 
   /** Micrófono de Meiko: hoy la misión de voz de la ruleta pide menos. */
@@ -517,7 +520,7 @@ export class MercadoDiscord {
           id: o.id,
           nombre: o.nombre,
           emoji: o.emoji,
-          precio: o.precio,
+          precio: this.m.precioPara(userId, o),
           usos: o.usos ?? null,
           descripcion: o.descripcion,
           como: COMO[o.efecto] ?? null,
@@ -571,8 +574,8 @@ export class MercadoDiscord {
     } else if (o.efecto === "objeto") extra = " Ya está en tu colección: póntelo en Mi tarjeta.";
     else if (o.efecto === "disquete" || o.efecto === "machete") extra = ` Es tuyo para siempre: ${COMO[o.efecto]}`;
     else extra = ` Ahora tienes ${r.usos} ${r.usos === 1 ? "uso" : "usos"}.`;
-    this.d.log(`🕶️ Mercado negro (celular): ${userId} compró ${o.id} por ${o.precio}`);
-    await this.d.report(`🕶️ <@${userId}> compró ${o.emoji} **${o.nombre}** en el mercado negro desde el celular (${fmt(o.precio)} Shaulitas; le quedan ${fmt(r.wallet.monedas)}).`);
+    this.d.log(`🕶️ Mercado negro (celular): ${userId} compró ${o.id} por ${this.m.precioPara(userId, o)}`);
+    await this.d.report(`🕶️ <@${userId}> compró ${o.emoji} **${o.nombre}** en el mercado negro desde el celular (${fmt(this.m.precioPara(userId, o))} Shaulitas; le quedan ${fmt(r.wallet.monedas)}).`);
     return `Trato hecho. Neru te pasó ${o.emoji} ${o.nombre} por debajo de la mesa.${extra}`;
   }
 

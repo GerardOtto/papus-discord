@@ -2,6 +2,7 @@
 // apuesta, el reparto (el ganador se lleva las dos apuestas menos la tajada de Némesis) y de quién es cada turno.
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { JUEGOS_DEFAULT, type Juego, type JuegosSettings } from "./juegos";
 
 export interface NemesisSettings {
   activo: boolean;
@@ -16,6 +17,8 @@ export interface NemesisSettings {
   pausaMs: number;
   /** Desafíos de los Vocaloids a Papus activos (14 nov. 2026); sin la sección, no desafían. */
   bots?: NemesisBotSettings;
+  /** Cachipún, soborno a ciegas y duelo de trivia (23 nov. 2026); sin la sección, valores por defecto. */
+  juegos: JuegosSettings;
 }
 
 export interface NemesisBotSettings {
@@ -44,6 +47,8 @@ const REPO_ROOT = path.resolve(import.meta.dirname, "../..");
 
 export function loadNemesisSettings(file = path.join(REPO_ROOT, "config/nemesis.json")): NemesisSettings {
   const s = JSON.parse(readFileSync(file, "utf8")) as NemesisSettings;
+  const j = (s.juegos ?? {}) as Partial<JuegosSettings>;
+  s.juegos = { cachipun: { ...JUEGOS_DEFAULT.cachipun, ...j.cachipun }, soborno: { ...JUEGOS_DEFAULT.soborno, ...j.soborno }, trivia: { ...JUEGOS_DEFAULT.trivia, ...j.trivia } };
   const { minima, maxima } = s.apuesta ?? ({} as NemesisSettings["apuesta"]);
   if (!(Number.isInteger(minima) && minima > 0 && Number.isInteger(maxima) && maxima >= minima)) throw new Error("config/nemesis.json: apuesta.minima > 0 y maxima >= minima (enteros)");
   if (!(s.tajada >= 0 && s.tajada < 1)) throw new Error("config/nemesis.json: tajada va de 0 a menos de 1");
@@ -60,13 +65,20 @@ export function loadNemesisSettings(file = path.join(REPO_ROOT, "config/nemesis.
 }
 
 /** ¿Vale esta apuesta? (entera, entre minima y maxima, y que le alcancen las ganadas). */
-export function checkApuesta(s: NemesisSettings, cantidad: number, ganadas: number): { ok: true } | { ok: false; motivo: string } {
-  const { minima, maxima } = s.apuesta;
+export function checkApuesta(s: NemesisSettings, cantidad: number, ganadas: number, juego: Juego = "ruleta"): { ok: true } | { ok: false; motivo: string } {
+  const { minima, maxima } = limitesApuesta(s, juego);
   if (!Number.isInteger(cantidad) || cantidad <= 0) return { ok: false, motivo: `Escribe un número entero de Shaulitas (de ${minima} a ${maxima}).` };
   if (cantidad < minima) return { ok: false, motivo: `La apuesta mínima es de ${minima} Shaulitas.` };
   if (cantidad > maxima) return { ok: false, motivo: `La apuesta máxima es de ${maxima} Shaulitas.` };
   if (cantidad > ganadas) return { ok: false, motivo: `No te alcanza: tienes ${ganadas} Shaulitas.` };
   return { ok: true };
+}
+
+/** Límites de la apuesta de cada juego (el cachipún, más bajos: idea de Piña). El soborno no tiene apuesta fija. */
+export function limitesApuesta(s: NemesisSettings, juego: Juego): { minima: number; maxima: number } {
+  if (juego === "cachipun") return s.juegos.cachipun.apuesta;
+  if (juego === "soborno") return { minima: s.juegos.soborno.valor, maxima: s.juegos.soborno.valor * s.juegos.soborno.maximo };
+  return s.apuesta;
 }
 
 /** Reparto: Némesis se queda `tajada` de la apuesta del perdedor; el ganador recibe el resto y la suya. */

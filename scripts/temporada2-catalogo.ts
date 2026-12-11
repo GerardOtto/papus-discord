@@ -27,8 +27,8 @@ export interface FondoT2 {
    * terceros no se usan en objetos de la tienda.
    */
   foto?: { fuente: string; y: number; oscurecer?: number; credito: string };
-  /** Ajuste por personaje (mismo orden que `pjs`): px a la derecha, px hacia abajo y factor de tamaño. */
-  ajustes?: ({ dx?: number; dy?: number; escala?: number } | undefined)[];
+  /** Ajuste por personaje (mismo orden que `pjs`): px a la derecha, px hacia abajo, factor de tamaño y reflejo horizontal. */
+  ajustes?: ({ dx?: number; dy?: number; escala?: number; espejo?: boolean } | undefined)[];
   /** Franja horizontal (px) donde se reparten los personajes; por defecto la derecha de la tarjeta. */
   zona?: [number, number];
 }
@@ -45,6 +45,8 @@ const FOTO = {
   salon: { fuente: "bg_ben_salon_victoriano", y: 0.5, oscurecer: 0.45, credito: "Salón de una mansión: Wikimedia Commons, CC0" },
   cabana: { fuente: "bg_wrath_real_bosque", y: 0.62, oscurecer: 0.3, credito: "Cabaña en un bosque nevado: Wikimedia Commons, CC0" },
   bosque: { fuente: "bg_wrath_real_nieve", y: 0.45, oscurecer: 0.15, credito: "Bosque de noche bajo las estrellas: Wikimedia Commons, CC BY-SA 3.0" },
+  // Fotos guardadas en este repo (no en el motor): "papus:<ruta>".
+  altar: { fuente: "papus:assets/coleccion/fotos/novios-altar.jpg", y: 0.5, oscurecer: 0.12, credito: "Aisle for a Wedding (Unsplash): Wikimedia Commons, CC0" },
   cerezos: { fuente: "bg_wrath_real_cerezo", y: 0.35, oscurecer: 0.45, credito: "Avenida de cerezos en flor: Wikimedia Commons, CC BY-SA 4.0 (AndyScott)" },
 } as const;
 
@@ -167,6 +169,33 @@ const NUEVOS: FondoT2[] = [
 
 export const FONDOS_T2: FondoT2[] = [...NAVIDAD, ...PECADOS, ...NUEVOS];
 
+// ───────────────────────── Novios (renovación de votos) ─────────────────────────
+// Tarjetas de novia o novio (GyroP, 3 dic. 2026; PLAN §3.2): una por pose, sin velo, de Diva-a-Render
+// (pairs/_novios/generar.py) en assets/bodas/novios/<bot>/<pose>.png. No son de la temporada 2 ni de la tienda: se ganan
+// con 7 días de casado (una pose al azar, primero las que faltan). `npm run temporada2 -- --novios`.
+
+const POSES_NOVIA: [pose: string, nombre: string][] = [["saludando", "saluda"], ["corazon", "corazón"], ["emocionada", "¡sí, acepto!"], ["timida", "tímida"]];
+const POSES_NOVIO: [pose: string, nombre: string][] = [["saludando", "saluda"], ["emocionada", "¡sí, acepto!"], ["corazon", "corazón"]];
+const CHICOS = new Set(["kaito", "len", "gakupo"]);
+
+export const FONDOS_NOVIOS: FondoT2[] = BOTS.flatMap(([id, nombre, color]) =>
+  (CHICOS.has(id) ? POSES_NOVIO : POSES_NOVIA).map(
+    ([pose, pn]): FondoT2 => ({
+      id: `fondo-novios-${id}-${pose}`,
+      nombre: `${CHICOS.has(id) ? "Novio" : "Novia"}: ${nombre} (${pn})`,
+      rareza: "legendaria",
+      efecto: "corazones",
+      colores: [tono(color, 0.14), tono(color, 0.42), "#FF8AC0"],
+      pjs: [`novios:${id}/${pose}`],
+      descripcion: `${nombre} ${CHICOS.has(id) ? "de novio" : "de novia"}: por 7 días de casad@ seguidos.`,
+      grupo: "Novios",
+      // Más cerca (GyroP: «un poco más de zoom»); la pose emocionada, reflejada (mira hacia el texto).
+      ajustes: [{ escala: 1.75, dy: -4, espejo: pose === "emocionada" }],
+      foto: FOTO.altar,
+    }),
+  ),
+);
+
 // ───────────────────────── Arte propio (bordes, barras, aros y nombres) ─────────────────────────
 
 export interface ArteT2 {
@@ -215,9 +244,9 @@ export const ARTE_T2: ArteT2[] = [
   { id: "borde-ira", nombre: "Marco de la ira", tipo: "borde", rareza: "rara", descripcion: "Ira: marco de su color con el rayo de Nemesis." },
   { id: "aro-ira", nombre: "Aro de la ira", tipo: "aro", rareza: "epica", animado: true, descripcion: "Ira: el rayo de Nemesis gira alrededor de tu avatar." },
   { id: "barra-ira", nombre: "Barra de la ira", tipo: "barra", rareza: "rara", descripcion: "Ira: barra de su color con el rayo de Nemesis." },
-  { id: "borde-orgullo", nombre: "Marco de la orgullo", tipo: "borde", rareza: "rara", descripcion: "Orgullo: marco de su color con la corona de la hija del mal." },
-  { id: "aro-orgullo", nombre: "Aro de la orgullo", tipo: "aro", rareza: "epica", animado: true, descripcion: "Orgullo: la corona de la hija del mal gira alrededor de tu avatar." },
-  { id: "barra-orgullo", nombre: "Barra de la orgullo", tipo: "barra", rareza: "rara", descripcion: "Orgullo: barra de su color con la corona de la hija del mal." },
+  { id: "borde-orgullo", nombre: "Marco del orgullo", tipo: "borde", rareza: "rara", descripcion: "Orgullo: marco de su color con la corona de la hija del mal." },
+  { id: "aro-orgullo", nombre: "Aro del orgullo", tipo: "aro", rareza: "epica", animado: true, descripcion: "Orgullo: la corona de la hija del mal gira alrededor de tu avatar." },
+  { id: "barra-orgullo", nombre: "Barra del orgullo", tipo: "barra", rareza: "rara", descripcion: "Orgullo: barra de su color con la corona de la hija del mal." },
   { id: "papel-de-regalo", nombre: "Papel de regalo", tipo: "borde", rareza: "comun", descripcion: "Papel rojo con rayas doradas y un moño." },
   { id: "galleta-de-jengibre", nombre: "Galleta de jengibre", tipo: "borde", rareza: "comun", descripcion: "Borde de galleta con glaseado en zigzag." },
   { id: "tejado-nevado", nombre: "Tejado nevado", tipo: "borde", rareza: "rara", descripcion: "Nieve acumulada arriba, con carámbanos." },

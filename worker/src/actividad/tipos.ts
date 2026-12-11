@@ -61,6 +61,8 @@ export interface ResultadoVista {
   xp: number | null;
   opcion?: number;
   texto?: string;
+  /** Falló, pero Kanon le salvó la racha (boda, 1 dic. 2026). */
+  kanon?: boolean;
 }
 
 export interface Vista {
@@ -72,6 +74,7 @@ export interface Vista {
   jugadores: JugadorVista[];
   /** Cuantas preguntas hay para cada eleccion (para la pantalla de la sala). */
   disponibles: Record<Eleccion, number>;
+  consumibles?: ConsumiblesVista;
   pregunta?: {
     n: number;
     nonce: string;
@@ -112,4 +115,26 @@ export type Pedido =
   | { t: "configurar"; modo?: Modo; eleccion?: Eleccion }
   | { t: "empezar" }
   | { t: "responder"; nonce: string; opcion?: number; texto?: string }
-  | { t: "otra" };
+  | { t: "otra" }
+  | { t: "usar"; tipo: TipoConsumible; categoria?: string };
+
+/** Consumibles del mercado negro en la Trivia del celular (23 nov. 2026). */
+export type TipoConsumible = "celular" | "guitarra" | "zanahoria" | "baguette";
+
+/** Lo que ve el Papu de sus consumibles (solo en la sala del celular). */
+export interface ConsumiblesVista {
+  usos: Record<TipoConsumible, number>;
+  /** La Guitarra suena en esta partida (XP doble). */
+  guitarra: boolean;
+  /** Opciones que borró el Celular de Neru en la pregunta en pantalla. */
+  ocultas: number[];
+  /** La que borró Luka (boda, 1 dic. 2026). */
+  luka: number[];
+  /** Kanon todavía puede salvarle la racha en esta partida (boda). */
+  kanon: boolean;
+  /** Temas que quedan (para la Zanahoria) y el que ya eligió para la siguiente. */
+  temas: { categoria: string; n: number }[];
+  zanahoria: string | null;
+  /** Falló y puede seguir con la Baguette: cuántas veces más y cuánto le queda para decidir (ms). */
+  seguir: { vidas: number; restante: number } | null;
+}

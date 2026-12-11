@@ -1,0 +1,5 @@
+Respaldo del 25 nov. 2026, antes de los perfiles de los 7 pecados.
+fotos/: avatar y banner navideños (los que vuelven al terminar cada semana).
+fotos-evento-actual/: fotos de Gallerian y Riliane ya subidas a Discord.
+personajes/: personalidades (content/personajes/<bot>.md) tal como estaban.
+perfiles.json: biografías de Discord de los 7 anfitriones.

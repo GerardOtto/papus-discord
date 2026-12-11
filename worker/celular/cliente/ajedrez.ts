@@ -31,10 +31,13 @@ interface EstadoAjedrez {
   comision: number;
   rivales: Rival[];
   mias: Vista[];
+  /** Partidas entre otros Papus que se pueden mirar (espectadores, 2 dic. 2026). */
+  enVivo?: Vista[];
 }
 
 const COLOR = "#8fd3ff";
-const PIEZA: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+// ︎ pide la versión de texto: sin él, varios celulares dibujan ♟ como emoji (negro para los dos colores).
+const PIEZA: Record<string, string> = { k: "♚︎", q: "♛︎", r: "♜︎", b: "♝︎", n: "♞︎", p: "♟︎" };
 const NIVEL = { 1: "Fácil", 2: "Media", 3: "Difícil" } as const;
 const NOMBRES: Record<string, string> = { teto: "Teto", miku: "Miku", luka: "Luka", neru: "Neru", kaito: "Kaito", rin: "Rin", len: "Len", gumi: "Gumi", meiko: "Meiko", gakupo: "Gakupo", ia: "IA", adachirei: "Adachi Rei", haku: "Haku", flower: "flower", ruko: "Ruko" };
 const MOTIVO: Record<string, string> = {
@@ -53,6 +56,14 @@ let ctx: CtxAjedrez;
 let sondeo: ReturnType<typeof setInterval> | null = null;
 let reloj: ReturnType<typeof setInterval> | null = null;
 let estado: EstadoAjedrez | null = null;
+/** Partida que hay que abrir al entrar (botón «👀 Ver partida» de #general) y la que se espera que empiece. */
+let pedida: string | null = null;
+let esperando: string | null = null;
+let esperandoHasta = 0;
+
+export function verAlAbrir(id: string): void {
+  pedida = id;
+}
 
 export function cerrarAjedrez(): void {
   if (sondeo) clearInterval(sondeo);
@@ -151,6 +162,20 @@ export async function abrirAjedrez(c: CtxAjedrez, nota = ""): Promise<void> {
     return ctx.alVolver();
   }
   if (!ctx.enPantalla()) return;
+  if (pedida) {
+    const id = pedida;
+    pedida = null;
+    const mia = estado.mias.find((v) => v.id === id);
+    // Tuya y todavía de reto: el menú (para aceptarla). Si no, se abre; si aún no empieza, se espera aquí.
+    if (!(mia && mia.estado === "reto")) {
+      const v = await ctx.api<Vista>(`ajedrez/partida?id=${encodeURIComponent(id)}`).catch(() => null);
+      if (!ctx.enPantalla()) return;
+      if (v) return void contraPapu(id);
+      esperando = id;
+      esperandoHasta = Date.now() + 15 * 60_000;
+      nota = "Esa partida todavía no empieza (o ya no está). Si la aceptan en los próximos minutos, se abre sola aquí. 👀";
+    }
+  }
   dibujarMenu(nota);
 }
 
@@ -176,6 +201,21 @@ function tarjetaPartida(v: Vista): string {
   return `<div class="aj-partida"><p>${linea}</p><div class="aj-fila">${botones}</div></div>`;
 }
 
+/** Partida de otros dos Papus que se puede mirar. */
+function tarjetaEnVivo(v: Vista): string {
+  const { blancas, negras } = jugadores(v);
+  const apuesta = v.apuesta ? ` · 🪙 ${v.apuesta}` : "";
+  const n = Math.ceil(v.jugadas.length / 2);
+  return `<div class="aj-partida"><p>♔ <b>${ctx.esc(blancas)}</b> contra ♚ <b>${ctx.esc(negras)}</b>${apuesta} · ${n} ${n === 1 ? "jugada" : "jugadas"}${v.mirando ? ` · 👀 ${v.mirando}` : ""}</p><div class="aj-fila"><button class="boton" data-ver="${v.id}">👀 Mirar</button></div></div>`;
+}
+
+/** Nombres de quien lleva blancas y negras. */
+function jugadores(v: Vista): { blancas: string; negras: string } {
+  const b = v.blanco === v.rival.id ? v.rival : v.retador;
+  const n = b === v.retador ? v.rival : v.retador;
+  return { blancas: b.nombre, negras: n.nombre };
+}
+
 function dibujarMenu(nota = ""): void {
   const e = estado!;
   const rivales = e.rivales
@@ -187,6 +227,7 @@ function dibujarMenu(nota = ""): void {
     <p class="nota">Cada uno tiene ${e.relojMin} min para toda la partida. Pueden apostar de ${e.apuesta.minima} a ${e.apuesta.maxima} Shaulitas: el ganador se lleva las dos menos el ${Math.round(e.comision * 100)} % (en tablas, cada uno recupera la suya). Neru avisa el reto en #general.</p>
     <button class="boton" id="retar">♟️ Retar a un Papu</button>
     ${e.mias.length ? `<div class="aj-partidas">${e.mias.map(tarjetaPartida).join("")}</div>` : ""}
+    ${e.enVivo?.length ? `<div class="seccion">👀 En vivo</div><div class="aj-partidas">${e.enVivo.map(tarjetaEnVivo).join("")}</div>` : ""}
     <div class="seccion">Contra un Vocaloid</div>
     <p class="nota">Se juega aquí mismo, sin apuesta ni premios: para practicar.</p>
     <div class="ajedrez-rivales">${rivales}</div>`;
@@ -206,18 +247,29 @@ function dibujarMenu(nota = ""): void {
         b.disabled = false;
       }
     };
-  // Mientras haya retos pendientes, el menú se refresca solo (para ver si aceptaron).
-  if (e.mias.some((v) => v.estado === "reto" || v.estado === "aceptada"))
-    sondeo = setInterval(async () => {
-      if (!ctx.enPantalla() || document.querySelector(".hoja")) return;
-      const n = await ctx.api<EstadoAjedrez>("ajedrez").catch(() => null);
-      if (!n || !ctx.enPantalla()) return;
-      const empezo = n.mias.find((v) => v.estado === "jugando" && estado!.mias.some((x) => x.id === v.id && x.estado !== "jugando"));
-      estado = n;
-      if (empezo) return void contraPapu(empezo.id);
-      cerrarAjedrez();
-      dibujarMenu();
-    }, 3000);
+  // El menú se refresca solo: cada 3 s con retos pendientes (para ver si aceptaron) y cada 10 s para la lista de
+  // partidas en vivo. Solo se redibuja si algo cambió.
+  if (esperando && Date.now() > esperandoHasta) esperando = null;
+  const pendiente = !!esperando || e.mias.some((v) => v.estado === "reto" || v.estado === "aceptada");
+  const firma = (x: EstadoAjedrez) => JSON.stringify([x.mias.map((v) => [v.id, v.estado]), (x.enVivo ?? []).map((v) => [v.id, v.jugadas.length])]);
+  sondeo = setInterval(async () => {
+    if (!ctx.enPantalla() || document.querySelector(".hoja")) return;
+    const n = await ctx.api<EstadoAjedrez>("ajedrez").catch(() => null);
+    if (!n || !ctx.enPantalla()) return;
+    const empezo = n.mias.find((v) => v.estado === "jugando" && estado!.mias.some((x) => x.id === v.id && x.estado !== "jugando"));
+    const cambio = firma(n) !== firma(estado!);
+    estado = n;
+    if (empezo) return void contraPapu(empezo.id);
+    // La partida que se quería mirar ya empezó (se espera hasta 15 min: reto de 10 + Neru cobrando).
+    if (esperando && n.enVivo?.some((v) => v.id === esperando)) {
+      const id = esperando;
+      esperando = null;
+      return void contraPapu(id);
+    }
+    if (!cambio) return;
+    cerrarAjedrez();
+    dibujarMenu();
+  }, pendiente ? 3000 : 10_000);
 }
 
 function retar(): void {
@@ -314,6 +366,8 @@ async function contraPapu(id: string): Promise<void> {
     return void abrirAjedrez(ctx, (e as Error).message);
   }
   const yo = ctx.yo().id;
+  // Espectador: no juega en esta partida (2 dic. 2026). Mira desde las blancas y no puede mover ni rendirse.
+  const mira = v.retador.id !== yo && v.rival.id !== yo;
   const otro = () => (v.retador.id === yo ? v.rival : v.retador);
   const ultima = (): Tablero["ultima"] => {
     if (!v.jugadas.length) return null;
@@ -328,21 +382,29 @@ async function contraPapu(id: string): Promise<void> {
     const corre = Date.now() - leidoAt;
     const rel = { ...v.relojes };
     if (v.estado === "jugando") rel[v.turno] = Math.max(0, rel[v.turno] - corre);
-    const mio = v.estado === "jugando" && v.turno === lado && !enviando;
+    const mio = !mira && v.estado === "jugando" && v.turno === lado && !enviando;
+    const nombres = jugadores(v);
     const t: Tablero = { pos, lado, puede: mio, ultima: ultima(), alJugar: (j) => void mover(j) };
     let txt = "";
     if (v.estado === "aceptada") txt = "Neru está cobrando las apuestas…";
+    else if (mira && v.estado === "jugando") txt = `Le toca a ${v.turno === "w" ? nombres.blancas : nombres.negras}${enJaque(pos) ? " · ¡jaque!" : ""}`;
     else if (v.estado === "jugando") txt = v.turno === lado ? `Te toca${enJaque(pos) ? " · ¡jaque!" : ""}` : `Le toca a ${otro().nombre}…`;
-    else if (v.estado === "terminada") txt = v.ganador === "tablas" ? `Tablas (${MOTIVO[v.motivo ?? ""] ?? ""}).` : `${v.ganador === yo ? "¡Ganaste! 🎉" : `Ganó ${otro().nombre}.`} (${MOTIVO[v.motivo ?? ""] ?? ""})`;
+    else if (v.estado === "terminada" && v.ganador === "tablas") txt = `Tablas (${MOTIVO[v.motivo ?? ""] ?? ""}).`;
+    else if (mira && v.estado === "terminada") txt = `Ganó ${v.ganador === v.blanco ? nombres.blancas : nombres.negras}. (${MOTIVO[v.motivo ?? ""] ?? ""})`;
+    else if (v.estado === "terminada") txt = `${v.ganador === yo ? "¡Ganaste! 🎉" : `Ganó ${otro().nombre}.`} (${MOTIVO[v.motivo ?? ""] ?? ""})`;
     else txt = MOTIVO[v.motivo ?? ""] ?? v.estado;
     const relojDe = (c: Color, quien: string) => `<div class="ajedrez-reloj${v.estado === "jugando" && v.turno === c ? " corre" : ""}"><span>${ctx.esc(quien)}</span><b>${mmss(rel[c])}</b></div>`;
     const arriba = lado === "w" ? "b" : "w";
-    ctx.app.innerHTML = `${ctx.cabeza(`Contra ${otro().nombre}`, v.apuesta ? `Apuesta: ${v.apuesta} Shaulitas cada uno` : "Sin apuesta", COLOR)}
-      ${relojDe(arriba, otro().nombre)}
+    const titulo = mira ? `${nombres.blancas} contra ${nombres.negras}` : `Contra ${otro().nombre}`;
+    const sub = `${mira ? "👀 Mirando en vivo · " : ""}${v.apuesta ? `Apuesta: ${v.apuesta} Shaulitas cada uno` : "Sin apuesta"}`;
+    const salir = `<button class="boton suave" id="salir">Volver</button>`;
+    ctx.app.innerHTML = `${ctx.cabeza(titulo, sub, COLOR)}
+      ${relojDe(arriba, mira ? `♚ ${nombres.negras}` : otro().nombre)}
       ${tableroHtml(t)}
-      ${relojDe(lado, "Tú")}
+      ${relojDe(lado, mira ? `♔ ${nombres.blancas}` : "Tú")}
       <p class="ajedrez-estado">${ctx.esc(txt)}</p>
-      <div class="aj-fila">${v.estado === "jugando" ? `<button class="boton suave" id="rendirse">Rendirse</button>` : `<button class="boton suave" id="salir">Volver</button>`}</div>`;
+      ${v.estado === "jugando" && v.mirando ? `<p class="nota ajedrez-mirando">👀 ${v.mirando} ${v.mirando === 1 ? "Papu mirando" : "Papus mirando"}</p>` : ""}
+      <div class="aj-fila">${v.estado === "jugando" && !mira ? `<button class="boton suave" id="rendirse">Rendirse</button>` : salir}</div>`;
     ctx.alVolver();
     conectarTablero(t, dibujar);
     ctx.app.querySelector("#salir")?.addEventListener("click", () => void abrirAjedrez(ctx));

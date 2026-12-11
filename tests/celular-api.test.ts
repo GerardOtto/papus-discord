@@ -337,5 +337,11 @@ describe("celular: ajedrez (18 nov. 2026)", () => {
     const j = await json<{ jugadas: string[] }>(await pedir("ajedrez/jugar", { id: reto.id, jugada: "e2e4" }, blanco));
     expect(j.jugadas).toEqual(["e2e4"]);
     expect((await pedir(`ajedrez/partida?id=${reto.id}`, undefined, negro)).status).toBe(200);
+    // Un tercer Papu la ve en «En vivo» y la puede mirar (2 dic. 2026), pero no mover.
+    db.prepare("INSERT INTO celular_sesiones (token, papu_id, nombre, avatar, vence_at, creado_at) VALUES (?, ?, 'Mirón', 'a.png', ?, ?)").run("sesion-del-miron-123456789", "111222333444555666", T0 + 3_600_000, T0);
+    const visto = await json<{ enVivo: { id: string }[] }>(await pedir("ajedrez", undefined, "sesion-del-miron-123456789"));
+    expect(visto.enVivo.map((x) => x.id)).toEqual([reto.id]);
+    expect((await pedir(`ajedrez/partida?id=${reto.id}`, undefined, "sesion-del-miron-123456789")).status).toBe(200);
+    expect((await pedir("ajedrez/jugar", { id: reto.id, jugada: "e7e5" }, "sesion-del-miron-123456789")).status).toBe(400);
   });
 });

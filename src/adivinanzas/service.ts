@@ -6,6 +6,7 @@
 // y el primero se lleva el rol decorativo 🧠 Sabelotodo. Lo revisa el código, nunca el LLM (regla 4); solo da
 // Shaulitas ganadas, nada de XP ni cuota (regla 1).
 import { isCorrect } from "../bodas/answer";
+import type { BodaPort } from "../bodas/beneficios";
 import type { BotId } from "../config";
 import { kvGet, kvSet, transaction, type Db } from "../db/database";
 import type { DeckStore } from "../phrases/deck";
@@ -309,6 +310,19 @@ export class AdivinanzasService {
    * Un mensaje de un Papu (ya pasó la moderación). true = era un intento de la adivinanza y ya se atendió (no va a
    * los Vocaloids); false = charla normal.
    */
+  /** Beneficios de boda (GyroP, 1 dic. 2026): con Meiko, intentos de más y una parte extra del pozo. */
+  boda?: BodaPort;
+
+  /** Intentos por adivinanza de este Papu (los de la config + los de su boda con Meiko). */
+  intentosDe(userId: string): number {
+    return this.s.intentos + (this.boda?.valor(userId, "meiko", "intentos") ?? 0);
+  }
+
+  /** Lo extra que le da Meiko a su espos@ sobre el pozo `premio` (0 si no está casad@ con ella). */
+  extraMeiko(userId: string, premio: number): number {
+    return Math.floor(premio * (this.boda?.valor(userId, "meiko", "pozo") ?? 0));
+  }
+
   async onMessage(m: MensajePapu): Promise<boolean> {
     if (!this.s.activo) return false;
     const f = this.abierta();
@@ -321,7 +335,7 @@ export class AdivinanzasService {
     const respondeA = m.repliedTo === f.message_id;
     if (!esIntento(this.s, m.text, respondeA)) return false;
     const usados = (this.d.db.prepare("SELECT n FROM adivinanzas_intentos WHERE adivinanza = ? AND user_id = ?").get(f.id, m.authorId) as { n: number } | undefined)?.n ?? 0;
-    if (usados >= this.s.intentos) {
+    if (usados >= this.intentosDe(m.authorId)) {
       if (respondeA) await this.d.port.reaccionar(f.bot, m.channelId, m.messageId, "🚫").catch(() => {});
       return respondeA;
     }
@@ -346,7 +360,9 @@ export class AdivinanzasService {
     if (this.cerrando.has(f.id)) return;
     this.cerrando.add(f.id);
     try {
-      const premio = this.premio(f, ms);
+      const pozo = this.premio(f, ms);
+      const extra = this.extraMeiko(m.authorId, pozo);
+      const premio = pozo + extra;
       const ok = transaction(this.d.db, () => {
         const r = this.d.db
           .prepare("UPDATE adivinanzas SET cerrada_at = ?, ganador = ?, nombre = ?, premio = ?, ms = ? WHERE id = ? AND cerrada_at IS NULL")
@@ -362,7 +378,7 @@ export class AdivinanzasService {
       const tiempo = mmss(ms);
       const frase = fill(this.d.frases.acierto[this.d.decks.next("adivinanzas.acierto", this.d.frases.acierto.length)]!, { papu: `<@${m.authorId}>`, premio: fmt(premio), respuesta: a.r[0]! });
       const image = await this.d.render.ganador({ avatar: this.d.avatar(f.bot), color: this.d.colors[f.bot] ?? "#39C5BB", papu: m.authorName, respuesta: a.r[0]!, tiempo, premio, hoy, dorada: !!f.dorada });
-      const content = `🎉 ${frase}\n-# ✅ **${a.r[0]}** · a los ${tiempo} · +${fmt(premio)} Shaulitas · hoy lleva ${hoy}/${this.s.maxPremiosDia}`;
+      const content = `🎉 ${frase}\n-# ✅ **${a.r[0]}** · a los ${tiempo} · +${fmt(premio)} Shaulitas${extra ? ` (${fmt(extra)} de Meiko por la boda)` : ""} · hoy lleva ${hoy}/${this.s.maxPremiosDia}`;
       await this.d.port.responder(f.bot, m.channelId, m.messageId, { content, image }).catch(() => {});
       this.d.log?.(`🧩 ${m.authorName} adivinó «${a.r[0]}» a los ${tiempo}: +${premio}`);
     } finally {

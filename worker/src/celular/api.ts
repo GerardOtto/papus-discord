@@ -15,6 +15,8 @@
 //   GET  /celular/api/mini/<id>                miniatura de un objeto de la tienda (las de /tarjeta/mini/)
 // Todo lo que no es config/token/entrar pide la sesión en la cabecera x-celular-sesion. Las respuestas de los retos
 // nunca llegan a la página antes de resolverlos.
+import { Memorize, MEMORIZE_DEFAULT, MemorizeError } from "./memorize";
+import { JuegoError, Juegos } from "./juegos";
 import type { Sql } from "../../../src/cloud/sql";
 import {
   aciertosPorIntentos,
@@ -57,7 +59,7 @@ const PREFIX = "/celular/api/";
 const SAL_VOCALOIDLE = "papus-vocaloidle-v1";
 const SAL_SILUETA = "papus-silueta-v1";
 /** Apps que piden cosas a Neru y cuántos pedidos sin resolver puede tener un Papu a la vez. */
-export const APPS_PEDIDO = ["tarjeta", "tienda", "mochila", "mercado", "donar", "roles", "comercio", "ruleta"] as const;
+export const APPS_PEDIDO = ["tarjeta", "tienda", "mochila", "mercado", "donar", "roles", "comercio", "ruleta", "logros"] as const;
 const PEDIDOS_A_LA_VEZ = 4;
 /** Neru vuelve a dibujar la tarjeta como mucho una vez por minuto por Papu. */
 const PERFIL_CADA_MS = 60_000;
@@ -87,13 +89,29 @@ export class Celular {
   private readonly now: () => number;
   private readonly completos: PersonajeCompleto[];
   private readonly opciones: { vocaloidle: Opcion[]; silueta: Opcion[] };
+  /** 🃏 Memorize (23 nov. 2026). */
+  private readonly memorize: Memorize;
   /** Ajedrez entre Papus (config/ajedrez.json; 18 nov. 2026). */
   private readonly ajedrez: Partidas;
+  /** Busca-baguettes, Ahorcado, Rompecabezas y Conecta 4 (28 nov. 2026). */
+  private readonly juegos: Juegos;
 
   constructor(private readonly d: CelularDeps) {
     this.now = d.now ?? Date.now;
     this.ajedrez = new Partidas(d.sql, ajedrezConfig as unknown as AjedrezSettings, { now: this.now });
     this.completos = d.datos.personajes.filter(completo);
+    this.memorize = new Memorize({ sql: d.sql, cartas: d.datos.memorize ?? [], settings: { ...MEMORIZE_DEFAULT, ...d.datos.settings.memorize }, now: this.now });
+    this.juegos = new Juegos({
+      sql: d.sql,
+      // Ahorcado: los nombres de los personajes del Vocaloidle, con su empresa como pista.
+      palabras: [
+        ...d.datos.personajes.filter((p) => p.nombre.length >= 3).map((p) => ({ palabra: p.nombre, pista: p.empresa ? `Personaje · ${p.empresa}` : "Personaje" })),
+        ...(d.datos.ahorcado ?? []),
+      ],
+      imagenes: (d.datos.memorize ?? []).map((c) => c.archivo),
+      imagenesGrandes: d.datos.rompecabezas ?? [],
+      now: this.now,
+    });
     const nombre = new Map(d.datos.personajes.map((p) => [p.id, p.nombre]));
     const orden = (a: Opcion, b: Opcion) => a.nombre.localeCompare(b.nombre, "es");
     this.opciones = {
@@ -131,6 +149,8 @@ export class Celular {
     if (ruta === "prefs" && m === "POST") return this.prefs(s, request);
     if (ruta === "vocaloidle" && m === "GET") return json(await this.vocaloidle(s.papu_id));
     if (ruta === "vocaloidle" && m === "POST") return this.intentoVocaloidle(s.papu_id, request);
+    if (ruta === "memorize" || ruta.startsWith("memorize/")) return this.rutaMemorize(s, ruta, request);
+    if (ruta.startsWith("juegos/") && m === "POST") return this.rutaJuegos(s, ruta, request);
     if (ruta === "silueta" && m === "GET") return json(await this.silueta(s.papu_id));
     if (ruta === "silueta" && m === "POST") return this.intentoSilueta(s.papu_id, request);
     if (ruta === "silueta/imagen" && m === "GET") return this.imagenSilueta(s.papu_id, Number(url.searchParams.get("nivel")));
@@ -147,6 +167,76 @@ export class Celular {
     return json({ error: "no encontrado" }, 404);
   }
 
+  // ───────────────────────── juegos repetibles (28 nov. 2026) ─────────────────────────
+
+  private async rutaJuegos(s: Sesion, ruta: string, request: Request): Promise<Response> {
+    try {
+      const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const id = String(b.id ?? "");
+      const dia = this.hoy().dia;
+      const J = this.juegos;
+      switch (ruta) {
+        case "juegos/baguettes/nueva":
+          return json(await J.nuevaBaguettes(s.papu_id, String(b.nivel ?? "facil")));
+        case "juegos/baguettes/abrir":
+          return json(await J.abrirBaguettes(s.papu_id, id, Number(b.pos), dia));
+        case "juegos/ahorcado/nuevo":
+          return json(await J.nuevoAhorcado(s.papu_id));
+        case "juegos/ahorcado/letra":
+          return json(await J.letraAhorcado(s.papu_id, id, String(b.letra ?? ""), dia));
+        case "juegos/rompecabezas/nuevo":
+          return json(await J.nuevoRompecabezas(s.papu_id, Number(b.lado ?? 3)));
+        case "juegos/rompecabezas/resolver":
+          return json(await J.resolverRompecabezas(s.papu_id, id, b.movimientos, dia));
+        case "juegos/armar/nuevo":
+          return json(await J.nuevoArmar(s.papu_id, String(b.nivel ?? "facil")));
+        case "juegos/armar/resolver":
+          return json(await J.resolverArmar(s.papu_id, id, b.jugadas, dia));
+        case "juegos/conecta4/nuevo":
+          return json(await J.nuevoConecta4(s.papu_id, String(b.nivel ?? "facil")));
+        case "juegos/conecta4/jugar":
+          return json(await J.jugarConecta4(s.papu_id, id, Number(b.col), dia));
+      }
+      return json({ error: "no encontrado" }, 404);
+    } catch (e) {
+      if (e instanceof JuegoError) return json({ error: e.message }, 400);
+      throw e;
+    }
+  }
+
+  // ───────────────────────── 🃏 Memorize (23 y 28 nov. 2026) ─────────────────────────
+
+  private async rutaMemorize(s: Sesion, ruta: string, request: Request): Promise<Response> {
+    const st = { ...MEMORIZE_DEFAULT, ...this.d.datos.settings.memorize };
+    try {
+      if (ruta === "memorize" && request.method === "GET")
+        return json({ tamanos: this.memorize.tamanosDisponibles(), penalizacionSeg: st.penalizacionSeg, reto: st.reto, retos: await this.memorize.mios(s.papu_id) });
+      if (request.method !== "POST") return json({ error: "no encontrado" }, 404);
+      const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+      const id = String(b.id ?? "");
+      if (ruta === "memorize/nueva") return json(await this.memorize.nueva(s.papu_id, String(b.tamano ?? "f16")));
+      if (ruta === "memorize/voltear") {
+        const r = await this.memorize.voltear(s.papu_id, id, Number(b.pos), this.hoy().dia);
+        return json(r, "error" in r ? 400 : 200);
+      }
+      if (ruta === "memorize/retar") {
+        const rival = b.rival as { id?: unknown; nombre?: unknown } | undefined;
+        if (!rival || typeof rival.id !== "string" || !/^(\d{5,25}|prueba-\w{1,20})$/.test(rival.id)) throw new MemorizeError("Elige a un Papu.");
+        return json(await this.memorize.retar({ id: s.papu_id, nombre: s.nombre }, { id: rival.id, nombre: String(rival.nombre ?? "Papu") }, String(b.tamano ?? ""), Number(b.apuesta ?? 0)));
+      }
+      if (ruta === "memorize/responder") {
+        const accion = String(b.accion);
+        if (accion !== "aceptar" && accion !== "rechazar") throw new MemorizeError("No sé hacer eso.");
+        return json(await this.memorize.responder(s.papu_id, id, accion));
+      }
+      if (ruta === "memorize/jugar") return json(await this.memorize.jugarReto(s.papu_id, id));
+      return json({ error: "no encontrado" }, 404);
+    } catch (e) {
+      if (e instanceof MemorizeError) return json({ error: e.message }, 400);
+      throw e;
+    }
+  }
+
   // ───────────────────────── ajedrez (18 nov. 2026) ─────────────────────────
 
   private async rutaAjedrez(s: Sesion, ruta: string, request: Request, url: URL): Promise<Response> {
@@ -155,7 +245,7 @@ export class Celular {
       const body = request.method === "POST" ? ((await request.json().catch(() => ({}))) as Record<string, unknown>) : {};
       const id = String(body.id ?? url.searchParams.get("id") ?? "");
       if (ruta === "ajedrez" && request.method === "GET")
-        return json({ activo: cfg.activo, apuesta: cfg.apuesta, relojMin: cfg.relojMin, comision: cfg.comision, rivales: cfg.rivales, mias: await this.ajedrez.mias(s.papu_id) });
+        return json({ activo: cfg.activo, apuesta: cfg.apuesta, relojMin: cfg.relojMin, comision: cfg.comision, rivales: cfg.rivales, mias: await this.ajedrez.mias(s.papu_id), enVivo: await this.ajedrez.enVivo(s.papu_id), irA: url.searchParams.has("ir") ? await this.ajedrez.irA(s.papu_id) : null });
       if (ruta === "ajedrez/partida" && request.method === "GET") return json(await this.ajedrez.ver(id, s.papu_id));
       if (ruta === "ajedrez/retar" && request.method === "POST") {
         const rival = body.rival as { id?: unknown; nombre?: unknown } | undefined;
