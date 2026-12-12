@@ -116,7 +116,9 @@ Una vez, a mano (o en Claude Code, en el PC: `/instalar-informe`, que sigue esto
    git -C ~/papus/informes config user.email "informes@papus.invalid"
    ```
 4. En el `.env` del PC: `INFORMES_DIR=/home/papus/papus/informes` (la ruta del clon en el servidor) y `nube\nube.cmd subir`.
-5. Probar una vez en el servidor: `cd ~/papus/app && npm run informe -- --horas 8 --subir`.
+5. Probar una vez en el servidor: `cd ~/papus/app && npm run informe -- --horas 8 --subir`. No pedir más de 24 h en el
+   servidor: #general tiene ~6.000 mensajes al día y una semana (~45.000) dejó la VM sin memoria (11 dic. 2026). Un
+   informe largo se hace en el PC.
 6. El timer (9:00, 15:00 y 21:00 de Chile; cada informe cubre desde el anterior):
    ```
    sudo tee /etc/systemd/system/papus-informe.service > /dev/null <<EOT
@@ -130,7 +132,10 @@ Una vez, a mano (o en Claude Code, en el PC: `/instalar-informe`, que sigue esto
    User=$USER
    WorkingDirectory=$HOME/papus/app
    Environment=TZ=America/Santiago
-   ExecStart=/usr/local/bin/node --disable-warning=ExperimentalWarning --import tsx scripts/informe.ts --desde-ultimo --subir
+   # La VM tiene 1 GB y los bots van primero: si el informe se pasa, systemd lo corta a él (8 h de #general ≈ 140 MB).
+   MemoryMax=320M
+   Nice=10
+   ExecStart=/usr/local/bin/node --max-old-space-size=256 --disable-warning=ExperimentalWarning --import tsx scripts/informe.ts --desde-ultimo --subir
    StandardOutput=append:$HOME/papus/app/data/informe.log
    StandardError=inherit
    EOT
