@@ -1,12 +1,13 @@
 {
-  "$comment": "Informe de canales para la revisión automática (npm run informe; README). Canales por nombre sin emoji (channelKey) e incluye sus hilos. Las conversaciones con los Vocaloids quedan fuera a propósito: sus alucinaciones son parte del humor (decisión de GyroP, 11 dic. 2026).",
+  "$comment": "Informe de canales para la revisión automática (npm run informe; README). Canales por nombre sin emoji (channelKey) e incluye sus hilos. Las conversaciones con los Vocaloids quedan fuera a propósito: sus alucinaciones son parte del humor (decisión de GyroP, 11 dic. 2026). #general (~6.000 mensajes al día) entra solo alrededor de cada alarma (⚠️, las reglas fijas; cuentan todas): ventanaAlarmaMinutos antes y después, y las ventanas que se tocan quedan en un solo bloque (decisión de GyroP, 11 dic. 2026).",
   "horas": 8,
+  "ventanaAlarmaMinutos": 15,
   "canales": [
     { "nombre": "reportes-y-reclamos", "para": "bugs y reclamos de los Papus" },
     { "nombre": "ideas-y-opiniones", "para": "sugerencias de los Papus" },
     { "nombre": "registro-bots", "para": "errores y avisos de los bots" },
     { "nombre": "pruebas-bots", "para": "pruebas de los bots" },
     { "nombre": "moderacion", "para": "acciones de moderación y mal comportamiento" },
-    { "nombre": "general", "para": "mal comportamiento (lenguaje libre)" }
+    { "nombre": "general", "para": "mal comportamiento (lenguaje libre): solo alrededor de cada alarma", "soloAlarmas": true }
   ]
 }

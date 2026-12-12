@@ -12,10 +12,14 @@ import { flagGeneral, type GeneralMessage } from "./general";
 export interface InformeChannel {
   nombre: string;
   para: string;
+  /** Solo entran los mensajes alrededor de cada alarma (⚠️), no el canal entero: #general (~6.000 mensajes al día). */
+  soloAlarmas?: boolean;
 }
 
 export interface InformeSettings {
   horas: number;
+  /** Minutos antes y después de cada alarma que entran en un canal con soloAlarmas. */
+  ventanaAlarmaMinutos: number;
   canales: InformeChannel[];
 }
 
@@ -23,9 +27,15 @@ export function loadInformeSettings(file = path.join(path.resolve(import.meta.di
   const raw = JSON.parse(readFileSync(file, "utf8")) as Partial<InformeSettings>;
   const horas = Number(raw.horas ?? 8);
   if (!Number.isFinite(horas) || horas <= 0) throw new Error("config/informe.json: horas debe ser un número mayor que 0");
-  const canales = (raw.canales ?? []).map((c) => ({ nombre: channelKey(String(c.nombre)), para: String(c.para ?? "") }));
+  const ventanaAlarmaMinutos = Number(raw.ventanaAlarmaMinutos ?? 15);
+  if (!Number.isFinite(ventanaAlarmaMinutos) || ventanaAlarmaMinutos < 0) throw new Error("config/informe.json: ventanaAlarmaMinutos debe ser 0 o más");
+  const canales = (raw.canales ?? []).map((c) => ({
+    nombre: channelKey(String(c.nombre)),
+    para: String(c.para ?? ""),
+    ...(c.soloAlarmas ? { soloAlarmas: true } : {}),
+  }));
   if (!canales.length) throw new Error("config/informe.json: faltan canales");
-  return { horas, canales };
+  return { horas, ventanaAlarmaMinutos, canales };
 }
 
 /** Canal del informe al que pertenece un canal o hilo de Discord (por su nombre o el de su canal padre), o null. */
@@ -99,14 +109,46 @@ export function renderInforme(input: InformeInput): string {
       lines.push("Sin mensajes en este periodo.");
       continue;
     }
-    for (const m of own) {
+    const entry = (m: InformeMessage) => {
       const replied = m.replyToId ? byId.get(m.replyToId) : undefined;
       const to = replied ? ` ↪ ${short(replied.authorId)}` : "";
       const thread = channelKey(m.channel) === c.nombre ? "" : ` [hilo "${m.channel}"]`;
-      lines.push(`- ${flaggedIds.has(m.id) ? "⚠️ " : ""}${stamp(m.createdAt)}${thread} **${names.get(m.authorId)}**${to}: ${line(m)}`);
+      return `- ${flaggedIds.has(m.id) ? "⚠️ " : ""}${stamp(m.createdAt)}${thread} **${names.get(m.authorId)}**${to}: ${line(m)}`;
+    };
+    if (!c.soloAlarmas) {
+      for (const m of own) lines.push(entry(m));
+      continue;
+    }
+    const min = input.settings.ventanaAlarmaMinutos;
+    const blocks = alarmWindows(own, flaggedIds, min);
+    const alarms = own.filter((m) => flaggedIds.has(m.id)).length;
+    if (!blocks.length) {
+      lines.push(`${own.length} mensajes, sin alarmas.`);
+      continue;
+    }
+    lines.push(`${own.length} mensajes; solo entran los ${min} min antes y después de cada alarma (${alarms} ${alarms === 1 ? "alarma" : "alarmas"}).`);
+    for (const b of blocks) {
+      lines.push("", `### ${stamp(b[0]!.createdAt)} a ${stamp(b.at(-1)!.createdAt)} (${b.length} mensajes)`, "");
+      for (const m of b) lines.push(entry(m));
     }
   }
   return `${lines.join("\n")}\n`;
+}
+
+/**
+ * Mensajes alrededor de cada alarma: los que caen a `minutes` minutos o menos de una alarma, en bloques; si dos
+ * ventanas se tocan, quedan en un solo bloque. `sorted` va por hora.
+ */
+export function alarmWindows<T extends { id: string; createdAt: number }>(sorted: readonly T[], flaggedIds: ReadonlySet<string>, minutes: number): T[][] {
+  const span = minutes * 60_000;
+  const ranges: [number, number][] = [];
+  for (const m of sorted) {
+    if (!flaggedIds.has(m.id)) continue;
+    const last = ranges.at(-1);
+    if (last && m.createdAt - span <= last[1]) last[1] = m.createdAt + span;
+    else ranges.push([m.createdAt - span, m.createdAt + span]);
+  }
+  return ranges.map(([from, to]) => sorted.filter((m) => m.createdAt >= from && m.createdAt <= to)).filter((b) => b.length > 0);
 }
 
 function who(m: GeneralMessage, input: Pick<InformeInput, "bots" | "owners">): string {
