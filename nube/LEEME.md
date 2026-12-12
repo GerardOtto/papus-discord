@@ -132,10 +132,10 @@ Una vez, a mano (o en Claude Code, en el PC: `/instalar-informe`, que sigue esto
    User=$USER
    WorkingDirectory=$HOME/papus/app
    Environment=TZ=America/Santiago
-   # La VM tiene 1 GB y los bots van primero: si el informe se pasa, systemd lo corta a él (8 h de #general ≈ 140 MB).
-   MemoryMax=320M
+   # La VM tiene 1 GB y los bots van primero: si el informe se pasa, systemd lo corta a él (24 h usan ~125 MB).
+   MemoryMax=200M
    Nice=10
-   ExecStart=/usr/local/bin/node --max-old-space-size=256 --disable-warning=ExperimentalWarning --import tsx scripts/informe.ts --desde-ultimo --subir
+   ExecStart=/usr/local/bin/node --max-old-space-size=160 --disable-warning=ExperimentalWarning --import tsx scripts/informe.ts --desde-ultimo --subir
    StandardOutput=append:$HOME/papus/app/data/informe.log
    StandardError=inherit
    EOT
