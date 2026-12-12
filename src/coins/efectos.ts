@@ -3,7 +3,7 @@
 // (`delante`: copos o chispas que pasan por encima), para que se vea con profundidad. Los personajes son un PNG
 // transparente (assets/coleccion/fondos/t2/<id>.png) que se dibuja entre las dos capas (src/coins/equip.ts).
 // t va de 0 a 1 y la animación cierra en bucle (todo lo que se mueve da vueltas enteras en ese tiempo).
-import type { SKRSContext2D } from "@napi-rs/canvas";
+import { createCanvas, type Image, type SKRSContext2D } from "@napi-rs/canvas";
 import { CARD_H, CARD_W, FONT } from "../levels/card";
 
 const TAU = Math.PI * 2;
@@ -20,6 +20,11 @@ export interface Efecto {
    */
   sobreFoto?: EfectoPaint;
   delante?: EfectoPaint;
+  /**
+   * Opcional: cómo se dibuja la capa de los personajes (por defecto, tal cual). Para escenas donde el personaje se mueve
+   * (Abo girando, 11 dic. 2026).
+   */
+  personajes?: (ctx: SKRSContext2D, t: number, capa: Image, colores: string[]) => void;
 }
 
 /** Números pseudoaleatorios fijos (la misma escena en cada cuadro y en cada tarjeta). */
@@ -915,6 +920,125 @@ const estrellas: Efecto = {
   },
 };
 
+// ¡Gyaru! (pedido de GyroP, 11 dic. 2026: «un fondo mítico de Abo diciendo Gyaru!»). Abo, el peluche de Ado que el
+// fandom latino volvió caótico y travieso, solo dice «¡Gyaru!» y en los memes gira y gira (#giragira): aquí da una vuelta
+// entera por bucle, con su globo rebotando; atrás, rayos de manga y palabrADOs flotando.
+const PALABRADOS = ["ADOrable", "tornADO", "helADO", "ADOquín", "ADOrar", "pescADO"];
+const PALABRAS_GYARU = repetir(semillas(PALABRADOS.length, 90210), 2);
+const CAJA_CAPA = new WeakMap<Image, { cx: number; arriba: number; abajo: number }>();
+
+/** Centro y alto de lo opaco de la capa (se mide una vez por imagen). */
+function cajaCapa(capa: Image): { cx: number; arriba: number; abajo: number } {
+  const ya = CAJA_CAPA.get(capa);
+  if (ya) return ya;
+  const c = createCanvas(W / 4, H / 4), x = c.getContext("2d");
+  x.drawImage(capa, 0, 0, W / 4, H / 4);
+  const d = x.getImageData(0, 0, W / 4, H / 4).data;
+  let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let y = 0; y < H / 4; y++)
+    for (let px = 0; px < W / 4; px++)
+      if (d[(y * (W / 4) + px) * 4 + 3]! > 40) {
+        x0 = Math.min(x0, px);
+        x1 = Math.max(x1, px);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+  const caja = x1 >= x0 ? { cx: ((x0 + x1 + 1) / 2) * 4, arriba: y0 * 4, abajo: (y1 + 1) * 4 } : { cx: W * 0.75, arriba: 40, abajo: H };
+  CAJA_CAPA.set(capa, caja);
+  return caja;
+}
+/** Rayos de manga que giran despacio (12 cuñas de dos colores: el giro de 1/6 de vuelta cierra el bucle). */
+function rayosGyaru(ctx: SKRSContext2D, t: number, c: string, d: string, alfa: number) {
+  const cx = W * 0.74, cy = H * 0.45;
+  for (let k = 0; k < 12; k++) {
+    const a0 = (k / 12 + t / 6) * TAU;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, W, a0, a0 + TAU / 24);
+    ctx.closePath();
+    ctx.fillStyle = rgba(k % 2 ? c : d, alfa);
+    ctx.fill();
+  }
+}
+let cajaGyaru = { cx: W * 0.74, arriba: 44, abajo: H };
+
+const gyaru: Efecto = {
+  nombre: "¡Gyaru!",
+  atras: (ctx, t, [a = "#0E1838", b = "#1E4A6A", c = "#2FA7B8", d = "#FF5FA2"]) => {
+    cielo(ctx, a, b);
+    rayosGyaru(ctx, t, c, d, 0.2);
+    halo(ctx, W * 0.74, H * 0.45, 280, rgba(c, 0.55));
+    halo(ctx, W * 0.74, H * 0.45, 150, "rgba(255,255,255,0.35)");
+    // palabrADOs flotando hacia arriba.
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    PALABRAS_GYARU.forEach(([x0, y0, r], i) => {
+      const p = frac(y0! + t / 2);
+      ctx.font = `bold ${18 + Math.round(r! * 10)}px ${FONT}`;
+      ctx.fillStyle = `rgba(255,255,255,${0.22 * Math.sin(p * Math.PI)})`;
+      ctx.fillText(PALABRADOS[Math.floor(i / 2)]!, 40 + x0! * (W - 80), H + 20 - p * (H + 40));
+    });
+    ctx.restore();
+  },
+  sobreFoto: (ctx, t, [, , c = "#2FA7B8", d = "#FF5FA2"]) => rayosGyaru(ctx, t, c, d, 0.12),
+  personajes: (ctx, t, capa) => {
+    const caja = (cajaGyaru = cajaCapa(capa));
+    // Una vuelta entera por bucle (#giragira): se angosta, se da vuelta y vuelve; salta un poco en cada media vuelta.
+    const giro = Math.cos(t * TAU), salto = Math.abs(Math.sin(t * TAU)) * 10;
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(caja.cx, Math.min(H - 8, caja.abajo - 6), 70 * (0.55 + 0.45 * Math.abs(giro)), 9, 0, 0, TAU);
+    ctx.fill();
+    ctx.translate(caja.cx, -salto);
+    ctx.scale(Math.abs(giro) < 0.02 ? 0.02 * Math.sign(giro || 1) : giro, 1);
+    // Un poco más claro: el peluche es azul marino y la tarjeta oscurece el fondo detrás del texto.
+    ctx.filter = "brightness(1.3) saturate(1.1)";
+    ctx.drawImage(capa, -caja.cx, 0, W, H);
+    ctx.restore();
+  },
+  delante: (ctx, t, [, , c = "#2FA7B8", d = "#FF5FA2"]) => {
+    // Globo «¡GYARU!» a la derecha de Abo, que rebota dos veces por bucle.
+    const bx = Math.min(W - 92, cajaGyaru.cx + 150), by = Math.max(66, cajaGyaru.arriba + 50);
+    const k = 1 + 0.09 * Math.abs(Math.sin(t * 2 * TAU));
+    ctx.save();
+    ctx.translate(bx, by);
+    ctx.rotate(0.08 * Math.sin(t * 2 * TAU));
+    ctx.scale(k, k);
+    ctx.shadowColor = "rgba(0,0,0,0.45)";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 84, 38, 0, 0, TAU);
+    ctx.moveTo(-50, 24);
+    ctx.lineTo(-92, 58);
+    ctx.lineTo(-24, 34);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = c;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 84, 38, 0, 0, TAU);
+    ctx.stroke();
+    ctx.font = `900 34px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#0E1838";
+    ctx.strokeText("¡GYARU!", 0, 2);
+    ctx.fillStyle = d;
+    ctx.fillText("¡GYARU!", 0, 2);
+    ctx.restore();
+    // Chispas de travesura alrededor del globo.
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4 + 0.12) * TAU, on = 0.5 + 0.5 * Math.sin((t * 2 + i / 4) * TAU);
+      chispazo(ctx, bx + Math.cos(a) * 110, by + Math.sin(a) * 52, 5 + on * 4, "#FFFFFF", on);
+    }
+  },
+};
+
 export const EFECTOS: Record<string, Efecto> = {
   sakura,
   playa,
@@ -930,4 +1054,5 @@ export const EFECTOS: Record<string, Efecto> = {
   corazones,
   monedas,
   sueno,
+  gyaru,
 };

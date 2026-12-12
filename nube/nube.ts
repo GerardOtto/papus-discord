@@ -170,7 +170,13 @@ async function sincronizar(): Promise<void> {
 
 async function subirEnv(): Promise<boolean> {
   const home = await remoteText("echo $HOME");
-  const text = rewriteEnv(readFileSync(path.join(ROOT, ".env"), "utf8"), { ENGINE_DIR: "../motor", DELIVERY_DIR: `${home}/papus/entrega` });
+  // Servidor armado con preparar --sin-local (sin Ollama): PAPUS_SIN_LOCAL=1 apaga el proveedor local y nvidia-smi.
+  const sinOllama = (await remoteText("command -v ollama >/dev/null 2>&1 && echo si || echo no")) === "no";
+  const text = rewriteEnv(readFileSync(path.join(ROOT, ".env"), "utf8"), {
+    ENGINE_DIR: "../motor",
+    DELIVERY_DIR: `${home}/papus/entrega`,
+    PAPUS_SIN_LOCAL: sinOllama ? "1" : "0",
+  });
   const before = await remoteText("sha1sum ~/papus/app/.env 2>/dev/null | cut -c1-40");
   if (before === hashOf(Buffer.from(text))) return say("✔ .env: sin cambios"), false;
   await remote("umask 077 && cat > ~/papus/app/.env", { input: Buffer.from(text) });

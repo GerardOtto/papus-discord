@@ -1070,7 +1070,7 @@
       "nombre": "Abo",
       "color": "#2FA7B8",
       "grupo": "especial",
-      "por": "Invitado especial (idea de Nyrex por su Triple Baka, 11 dic. 2026): el peluche de Ado (mercancía de sus giras), que los fans llaman «Abo» y ponen a girar en tornamesas en mil memes, sobre todo «Gyaru!» y «Shake yo booty»; hasta tiene sello de verificado (video de Ado, 8 oct. 2026). Es de felpa: aguanta y absorbe golpes, pega suave y, como siempre está girando, cuesta atinarle. No habla: pone la misma cara de siempre.",
+      "por": "Invitado especial (idea de Nyrex por su Triple Baka, 11 dic. 2026): el peluche de Ado con la cara de Chando, su alter ego chibi, que el fandom latino llama «Abo». Es caótico y travieso: siempre anda tramando algo, aparece donde menos lo esperas y solo dice «¡Gyaru!» (con eso los fans arman los palabrADOs). En los memes gira y gira (#giragira) o hace «Shake yo booty»; hasta tiene sello de verificado (video de Ado, 8 oct. 2026). Es de felpa: aguanta y absorbe golpes, pega suave y, como siempre está girando, cuesta atinarle. Pone la misma cara de siempre.",
       "vida": 31,
       "ataque": 4,
       "defensa": 3,
@@ -1083,7 +1083,7 @@
       },
       "movimientos": {
         "ataque": [
-          "se lanza girando desde la tornamesa",
+          "aparece de la nada donde nadie lo esperaba y embiste",
           "grita «¡Gyaru!» y embiste con la cabeza de felpa",
           "gira y golpea con la rosa azul"
         ],
@@ -1093,12 +1093,12 @@
           "ni se inmuta y pone la misma cara de siempre"
         ],
         "esquiva": [
-          "gira en la tornamesa y el golpe pasa de largo",
+          "gira y gira y el golpe pasa de largo",
           "da tantas vueltas que nadie le atina"
         ],
         "especial": {
           "nombre": "Shake yo booty",
-          "texto": "suena «Shake yo booty», se sube a la tornamesa y menea, gira y menea hasta marear a su rival",
+          "texto": "suena «Shake yo booty» y menea, gira y menea hasta marear a su rival",
           "dano": 8
         }
       }

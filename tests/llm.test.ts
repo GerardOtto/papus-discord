@@ -149,6 +149,12 @@ describe("buildProviders", () => {
     expect(providers.map((p) => p.name)).toEqual(["local", "groq", "openrouter"]);
     expect(skipped).toEqual(["gemini", "cloudflare"]);
   });
+
+  it("con PAPUS_SIN_LOCAL=1 (la VM) no arma el local ni lo cuenta como omitido", () => {
+    const { providers, skipped } = buildProviders(loadLLMSettings(), { PAPUS_SIN_LOCAL: "1", GROQ_API_KEY: "a" });
+    expect(providers.map((p) => p.name)).toEqual(["groq"]);
+    expect(skipped).toEqual(["gemini", "openrouter", "cloudflare"]);
+  });
 });
 
 describe("RequestQueue", () => {

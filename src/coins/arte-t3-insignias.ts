@@ -1,10 +1,16 @@
 // Insignias dibujadas de la próxima temporada (propuesta, 11 dic. 2026; GyroP: «continúa con las insignias y los
 // títulos»). Como las de la temporada 2: 128×128, un disco con un objeto encima, van junto al nombre (hasta 3).
-// Senbonzakura y los personajes nuevos (T3) y el verano, con los mismos objetos que sus bordes y aros. Sin renders.
-import type { SKRSContext2D } from "@napi-rs/canvas";
+// Senbonzakura y los personajes nuevos (T3) y el verano, con los mismos objetos que sus bordes y aros.
+// Segunda tanda (mismo día; GyroP: «más variantes…»): cuchillos y bento de Tei, berenjena y zanahoria con Twemoji
+// (CC BY 4.0, assets/coleccion/stock/CREDITOS.md), «Fan supremo» de las chicas nuevas, variantes de paleta y los
+// objetos de mano del visor DIVA (assets/coleccion/insignias/t3/props, renders del juego: solo con Shaulitas).
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { createCanvas, Image, type SKRSContext2D } from "@napi-rs/canvas";
 import { gradient } from "../levels/card";
 import { concha, farolillo, flor, ORO, petalo } from "./arte-t3";
-import { atun, baguette, berenjena, corona, dango, durazno, nota, pollito, puerro, uchiwa, zanahoria } from "./arte-t3-mas";
+import { atun, baguette, corona, dango, durazno, nota, pollito, puerro, uchiwa } from "./arte-t3-mas";
+import { corazonSupremo } from "./insignia-supremo";
 
 const TAU = Math.PI * 2;
 type Dibujo = (ctx: SKRSContext2D) => void;
@@ -31,6 +37,27 @@ function en(ctx: SKRSContext2D, x: number, y: number, giro: number, escala: numb
   ctx.translate(x, y);
   ctx.rotate(giro);
   ctx.scale(escala, escala);
+  fn();
+  ctx.restore();
+}
+
+/** Imagen de assets/ cargada una vez (sin esperas: los dibujos son síncronos). */
+function asset(rel: string): Image {
+  const img = new Image();
+  img.src = readFileSync(path.resolve(import.meta.dirname, "../../assets", rel));
+  return img;
+}
+const CUCHILLO = asset("coleccion/stock/cuchillo.png");
+const BENTO = asset("coleccion/stock/bento.png");
+const BERENJENA = asset("coleccion/stock/berenjena.png");
+const ZANAHORIA = asset("coleccion/stock/zanahoria.png");
+
+/** Sombra suave debajo de lo que se dibuje. */
+function sombra(ctx: SKRSContext2D, fn: () => void, blur = 6) {
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.4)";
+  ctx.shadowBlur = blur;
+  ctx.shadowOffsetY = 2;
   fn();
   ctx.restore();
 }
@@ -149,12 +176,23 @@ const T3: Record<string, Dibujo> = {
     en(ctx, 64, 68, 0, 1, () => durazno(ctx, 36));
   },
   "insignia-zanahoria": (ctx) => {
-    disco(ctx, "#2E6A3A", "#7FCB4B");
-    en(ctx, 64, 64, Math.PI * 0.62, 1, () => zanahoria(ctx, 92));
+    // Un manojo de tres zanahorias en abanico (Twemoji 🥕), como las que GUMI siempre trae.
+    disco(ctx, "#CFF5C0", "#3DBE5C");
+    // Twemoji: la punta abajo a la izquierda; girada -45° queda de pie (hojas arriba).
+    for (const [giro, s, dx] of [[-0.42, 0.78, -15], [0.42, 0.78, 15], [0, 0.92, 0]] as const) {
+      sombra(ctx, () => en(ctx, 64 + dx, 66, giro - Math.PI / 4, s, () => ctx.drawImage(ZANAHORIA, -42, -42, 84, 84)));
+    }
+    ctx.fillStyle = "#FFFFFF";
+    destello(ctx, 98, 34, 7);
+    destello(ctx, 30, 44, 5);
   },
   "insignia-berenjena": (ctx) => {
-    disco(ctx, "#D8C8F0", "#8E5BD8");
-    en(ctx, 66, 64, -Math.PI * 0.3, 1, () => berenjena(ctx, 90));
+    // La berenjena de Gakupo (Twemoji 🍆) con brillo y una cinta de samurái lila.
+    disco(ctx, "#EADFFF", "#8E5BD8");
+    sombra(ctx, () => ctx.drawImage(BERENJENA, 20, 20, 88, 88));
+    ctx.fillStyle = "#FFFFFF";
+    destello(ctx, 96, 36, 8);
+    destello(ctx, 34, 92, 5);
   },
   "insignia-candado": (ctx) => {
     disco(ctx, "#3A1030", "#8A2A5A");
@@ -342,7 +380,7 @@ const VERANO: Record<string, Dibujo> = {
     disco(ctx, "#B8F0FF", "#4FB8E8");
     en(ctx, 58, 76, 0, 1, () => pollito(ctx, 30, 0));
   },
-  "insignia-atun": (ctx) => {
+  "insignia-atun-de-luka": (ctx) => {
     disco(ctx, "#2A5A9A", "#0E2A5A");
     dentro(ctx, () => {
       ctx.strokeStyle = "rgba(255,255,255,0.25)";
@@ -355,11 +393,11 @@ const VERANO: Record<string, Dibujo> = {
     });
     en(ctx, 68, 66, -0.2, 1, () => atun(ctx, 80));
   },
-  "insignia-baguette": (ctx) => {
+  "insignia-baguette-de-teto": (ctx) => {
     disco(ctx, "#FFE0E8", "#E05A7A");
     en(ctx, 64, 64, -Math.PI / 4, 1, () => baguette(ctx, 100));
   },
-  "insignia-puerro": (ctx) => {
+  "insignia-puerro-de-miku": (ctx) => {
     disco(ctx, "#C8F5F0", "#39C5BB");
     en(ctx, 66, 62, -Math.PI / 4, 1.8, () => puerro(ctx, 46));
   },
@@ -472,4 +510,174 @@ const VERANO: Record<string, Dibujo> = {
   },
 };
 
-export const INSIGNIAS_T3: Record<string, Dibujo> = { ...T3, ...VERANO };
+// ───────────────────────── Tei: cuchillos y bento ─────────────────────────
+
+/** El cuchillo (Twemoji 🔪) con la hoja hacia arriba a la derecha; `espejo` lo da vuelta (hoja arriba a la izquierda). */
+function cuchillo(ctx: SKRSContext2D, x: number, y: number, lado: number, espejo = false, giro = 0) {
+  en(ctx, x, y, giro, 1, () => {
+    if (espejo) ctx.scale(-1, 1);
+    ctx.rotate(-Math.PI / 2);
+    ctx.drawImage(CUCHILLO, -lado / 2, -lado / 2, lado, lado);
+  });
+}
+
+function corazonRosa(ctx: SKRSContext2D, x: number, y: number, s: number, color = "#FF5A8A") {
+  corazon(ctx, x, y, s);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+const TEI: Record<string, Dibujo> = {
+  "insignia-cuchillo-de-tei": (ctx) => {
+    disco(ctx, "#2A0612", "#7A1426");
+    for (const [x, y, s] of [[34, 38, 7], [92, 96, 6], [28, 86, 5], [98, 30, 4]] as const) corazonRosa(ctx, x, y, s, "#FF8AB0");
+    sombra(ctx, () => cuchillo(ctx, 64, 64, 84));
+    // Brillo rosado en la hoja: ahí se refleja Len.
+    ctx.strokeStyle = "rgba(255,170,200,0.9)";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(62, 58);
+    ctx.lineTo(86, 34);
+    ctx.stroke();
+  },
+  "insignia-cuchillo-con-mono": (ctx) => {
+    disco(ctx, "#FFE0EC", "#E285B2");
+    sombra(ctx, () => cuchillo(ctx, 64, 64, 84));
+    // Moño rosa donde el mango se junta con la hoja.
+    ctx.fillStyle = "#FF4F8B";
+    for (const sg of [-1, 1]) {
+      ctx.beginPath();
+      ctx.ellipse(58 + sg * 10, 70 + sg * 10, 11, 6, Math.PI / 4 + 0.5 * sg, 0, TAU);
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.arc(58, 70, 5, 0, TAU);
+    ctx.fillStyle = "#C2185B";
+    ctx.fill();
+    for (const [x, y, s] of [[96, 92, 6], [32, 34, 5]] as const) corazonRosa(ctx, x, y, s);
+  },
+  "insignia-cuchillos-cruzados": (ctx) => {
+    disco(ctx, "#1A0610", "#5A0A22", "oro");
+    sombra(ctx, () => {
+      cuchillo(ctx, 64, 60, 80);
+      cuchillo(ctx, 64, 60, 80, true);
+    });
+    sombra(ctx, () => corazonRosa(ctx, 64, 82, 22, "#E0284E"));
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("LEN", 64, 80);
+  },
+  "insignia-bento-de-tei": (ctx) => {
+    disco(ctx, "#FFF0F5", "#F28AB0");
+    sombra(ctx, () => ctx.drawImage(BENTO, 23, 27, 82, 82));
+    // La notita del bento: «para Len».
+    sombra(ctx, () => corazonRosa(ctx, 94, 36, 16, "#FF4F8B"), 4);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Len", 94, 35);
+  },
+};
+
+// ───────────────────────── «Fan supremo» de las chicas nuevas ─────────────────────────
+
+/** Las mismas que las del catálogo (src/coins/insignia-supremo.ts, diseño A de GyroP), del color de cada una. */
+export const SUPREMO_NUEVAS: Record<string, string> = { defoko: "#A98BEA", momo: "#F07AA6", kanon: "#B18CFF", anon: "#FFB34D", tei: "#C4123A" };
+const SUPREMO: Record<string, Dibujo> = Object.fromEntries(
+  Object.entries(SUPREMO_NUEVAS).map(([p, color]) => {
+    const img = new Image();
+    img.src = corazonSupremo(color);
+    return [`insignia-supremo-${p}`, (ctx: SKRSContext2D) => ctx.drawImage(img, 0, 0, 128, 128)];
+  }),
+);
+
+// ───────────────────────── Objetos de mano del visor DIVA ─────────────────────────
+
+/** Escala para que lo opaco de la imagen quede dentro de un círculo de radio `r` (centrada en 128×128). */
+function ajuste(img: Image, r: number): number {
+  const c = createCanvas(img.width, img.height), x = c.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, img.width, img.height).data;
+  let max = 1;
+  for (let y = 0; y < img.height; y += 2)
+    for (let px = 0; px < img.width; px += 2)
+      if (d[(y * img.width + px) * 4 + 3]! > 20) max = Math.max(max, Math.hypot(px - img.width / 2, y - img.height / 2));
+  return r / max;
+}
+
+/** Disco del color del personaje con el objeto del juego (render en diagonal o de pie) y su sombra. */
+function prop(archivo: string, a: string, b: string): Dibujo {
+  const img = asset(`coleccion/insignias/t3/props/${archivo}.png`);
+  let k = 0; // la escala se mide al primer dibujo (la imagen ya está decodificada)
+  return (ctx) => {
+    if (!k) k = ajuste(img, 51);
+    disco(ctx, a, b);
+    const g = ctx.createRadialGradient(50, 44, 4, 64, 64, 58);
+    g.addColorStop(0, "rgba(255,255,255,0.45)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(64, 64, 55, 0, TAU);
+    ctx.fill();
+    const w = img.width * k, h = img.height * k;
+    sombra(ctx, () => ctx.drawImage(img, 64 - w / 2, 64 - h / 2, w, h), 5);
+  };
+}
+
+export const PROPS_DIVA: Record<string, [string, string]> = {
+  atun: ["#FFD6EA", "#E06AA8"], puerro: ["#D2F7F3", "#39C5BB"], baguette: ["#FFD8D8", "#E8334A"], telefono: ["#FFF3B8", "#E8B820"],
+  dango: ["#D8E6FF", "#3478F6"], helado: ["#D8E6FF", "#5A8CF0"], abanico: ["#FFE6F2", "#C25A92"], caramelo: ["#FFF6C8", "#F7C531"],
+  botella: ["#ECE6FA", "#9A8CCB"], leche: ["#FFE0E4", "#D9465A"], manzana: ["#FFF0C8", "#E8A317"], onigiri: ["#FFE2E0", "#C0383E"],
+  oso: ["#FFF6C8", "#E0B020"], bebida: ["#FFF6CC", "#F2C200"],
+};
+const PROPS: Record<string, Dibujo> = Object.fromEntries(Object.entries(PROPS_DIVA).map(([id, [a, b]]) => [`insignia-diva-${id}`, prop(id, a, b)]));
+
+// ───────────────────────── Variantes de paleta ─────────────────────────
+
+/** Variante: el dibujo base pasado por un filtro de color (y en espejo si hace falta). */
+function filtrada(base: Dibujo, filtro: string, espejo = false): Dibujo {
+  return (ctx) => {
+    const c = createCanvas(128, 128), x = c.getContext("2d");
+    base(x);
+    ctx.save();
+    ctx.filter = filtro;
+    if (espejo) {
+      ctx.translate(128, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(c, 0, 0);
+    ctx.restore();
+  };
+}
+
+const BASE: Record<string, Dibujo> = { ...T3, ...VERANO, ...TEI };
+/** id de la variante → [id base, filtro, espejo]. */
+export const VARIANTES_INSIGNIAS: Record<string, [string, string, boolean?]> = {
+  "insignia-sakura-blanco": ["insignia-sakura", "saturate(0.3) brightness(1.35)"],
+  "insignia-sakura-azul": ["insignia-sakura", "hue-rotate(-120deg)"],
+  "insignia-torii-de-noche": ["insignia-torii", "hue-rotate(200deg) brightness(0.85)"],
+  "insignia-luna-azul": ["insignia-luna", "hue-rotate(190deg) saturate(1.2)"],
+  "insignia-gorra-blanca": ["insignia-gorra", "invert(0.88) hue-rotate(180deg)"],
+  "insignia-candado-violeta": ["insignia-candado", "hue-rotate(-80deg)"],
+  "insignia-mitad-invertida": ["insignia-mitad", "none", true],
+  "insignia-chip-rojo": ["insignia-chip", "hue-rotate(170deg)"],
+  "insignia-mil-cerezos-de-plata": ["insignia-senbonzakura", "saturate(0) brightness(1.15)"],
+  "insignia-cuchillo-de-luna": ["insignia-cuchillo-de-tei", "hue-rotate(-110deg)"],
+  "insignia-helado-de-uva": ["insignia-helado", "hue-rotate(90deg)"],
+  "insignia-sol-del-atardecer": ["insignia-sol", "hue-rotate(-30deg) saturate(1.3)"],
+  "insignia-flotador-azul": ["insignia-flotador", "hue-rotate(220deg)"],
+  "insignia-ramune-de-fresa": ["insignia-soda", "hue-rotate(170deg)"],
+  "insignia-farolillo-azul": ["insignia-farolillo", "hue-rotate(190deg)"],
+  "insignia-fuegos-dorados": ["insignia-fuegos", "sepia(1) saturate(2.5)"],
+  "insignia-uchiwa-rosa": ["insignia-uchiwa", "hue-rotate(120deg)"],
+  "insignia-corona-de-plata": ["insignia-corona-de-playa", "saturate(0) brightness(1.1)"],
+};
+const VARIANTES: Record<string, Dibujo> = Object.fromEntries(
+  Object.entries(VARIANTES_INSIGNIAS).map(([id, [base, filtro, espejo]]) => [id, filtrada(BASE[base]!, filtro, espejo)]),
+);
+
+export const INSIGNIAS_T3: Record<string, Dibujo> = { ...BASE, ...SUPREMO, ...PROPS, ...VARIANTES };

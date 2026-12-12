@@ -221,7 +221,15 @@ function reflejarExplicando(f: FondoT2): FondoT2 {
   return { ...f, ajustes };
 }
 
-export const FONDOS_T3: FondoT2[] = [...ELENCO, ...UTAU, ...GUMIS, ...SENBON, ...FEEDBACK, ...GRUPOS].map(reflejarExplicando);
+// Invitados (11 dic. 2026). GyroP: «un fondo mítico de Abo diciendo Gyaru! sería chistoso». Foto del peluche oficial
+// (PNG transparente que mandó GyroP, assets/peleas/fuentes/abo-cuerpo.png); la escena «gyaru» lo hace girar.
+const INVITADOS: FondoT2[] = [
+  { id: "abo-gyaru", nombre: "¡Gyaru!", rareza: "mitica", efecto: "gyaru", colores: ["#183A78", "#3F86C0", "#5FE3F0", "#FF7AC0"],
+    pjs: ["peleas:abo-cuerpo"], zona: [600, 860], ajustes: [{ escala: 0.7, dy: 22 }], grupo: "Invitados",
+    descripcion: "Abo, el peluche de Ado, gira y gira (#giragira) y solo dice «¡Gyaru!». Atrás flotan palabrADOs." },
+];
+
+export const FONDOS_T3: FondoT2[] = [...ELENCO, ...UTAU, ...GUMIS, ...SENBON, ...FEEDBACK, ...GRUPOS, ...INVITADOS].map(reflejarExplicando);
 
 // ───────────────────────── Temporada de verano (trajes de baño) ─────────────────────────
 // GyroP, 11 dic. 2026: «extrae los módulos de traje de baño de F2nd e haz fondos de verano/playa/vacaciones, como
@@ -692,19 +700,26 @@ export const ARTE_T3: ArteT3[] = [
 export interface InsigniaT3 {
   id: string;
   nombre: string;
-  rareza: ArteT2["rareza"];
+  /** «exclusivo»: el «Fan supremo», que llega solo (como los del catálogo). */
+  rareza: ArteT2["rareza"] | "exclusivo";
   descripcion: string;
   temporada: "t3" | "verano";
+  /** Sección de la galería: temporada, tei, supremo, diva o variante. */
+  grupo?: "tei" | "supremo" | "diva";
+  /** Variante de paleta de otra insignia (su id). */
+  variante?: string;
+  /** «render»: objeto de mano del juego (Project DIVA), solo con Shaulitas como los demás renders. */
+  origen?: "render";
 }
 
-export const INSIGNIAS_DIBUJADAS_T3: InsigniaT3[] = [
+const INSIGNIAS_BASE_T3: InsigniaT3[] = [
   { id: "insignia-sakura", nombre: "Flor de cerezo", rareza: "comun", temporada: "t3", descripcion: "Una flor de cerezo doble entre pétalos." },
   { id: "insignia-torii", nombre: "Torii", rareza: "comun", temporada: "t3", descripcion: "El portal bermellón contra el atardecer." },
   { id: "insignia-dango", nombre: "Dango", rareza: "comun", temporada: "t3", descripcion: "La brocheta de tres colores del hanami." },
   { id: "insignia-luna", nombre: "Luna de los cerezos", rareza: "rara", temporada: "t3", descripcion: "Luna llena con pétalos que caen." },
   { id: "insignia-durazno", nombre: "Durazno de Momo", rareza: "rara", temporada: "t3", descripcion: "El durazno de Momo con su hoja." },
-  { id: "insignia-zanahoria", nombre: "Zanahoria de GUMI", rareza: "rara", temporada: "t3", descripcion: "La zanahoria de GUMI." },
-  { id: "insignia-berenjena", nombre: "Berenjena de Gakupo", rareza: "rara", temporada: "t3", descripcion: "La berenjena del samurái." },
+  { id: "insignia-zanahoria", nombre: "Zanahoria de GUMI", rareza: "rara", temporada: "t3", descripcion: "Un manojo de zanahorias en abanico, como las que GUMI siempre trae." },
+  { id: "insignia-berenjena", nombre: "Berenjena de Gakupo", rareza: "rara", temporada: "t3", descripcion: "La berenjena del samurái, con brillo." },
   { id: "insignia-nota", nombre: "Nota de Defoko", rareza: "rara", temporada: "t3", descripcion: "Una corchea lila, la voz por defecto del UTAU." },
   { id: "insignia-candado", nombre: "Candado de Tei", rareza: "rara", temporada: "t3", descripcion: "El candado de corazón de Tei. Ya no te suelta." },
   { id: "insignia-gorra", nombre: "Gorra de oficial", rareza: "epica", temporada: "t3", descripcion: "La gorra del uniforme de Senbonzakura con su cerezo de oro." },
@@ -716,20 +731,80 @@ export const INSIGNIAS_DIBUJADAS_T3: InsigniaT3[] = [
   { id: "insignia-concha", nombre: "Concha", rareza: "comun", temporada: "verano", descripcion: "Una concha de la orilla." },
   { id: "insignia-sol", nombre: "Sol con lentes", rareza: "comun", temporada: "verano", descripcion: "El sol de verano, con lentes oscuros." },
   { id: "insignia-pollito", nombre: "Pollito de Rin", rareza: "rara", temporada: "verano", descripcion: "Uno de los pollitos de Rin." },
-  { id: "insignia-atun", nombre: "Atún de Luka", rareza: "rara", temporada: "verano", descripcion: "El atún de Luka nadando." },
-  { id: "insignia-baguette", nombre: "Baguette de Teto", rareza: "rara", temporada: "verano", descripcion: "La baguette de Teto, recién horneada." },
-  { id: "insignia-puerro", nombre: "Puerro de Miku", rareza: "rara", temporada: "verano", descripcion: "El puerro de Miku." },
+  { id: "insignia-atun-de-luka", nombre: "Atún de Luka", rareza: "rara", temporada: "verano", descripcion: "El atún de Luka nadando." },
+  { id: "insignia-baguette-de-teto", nombre: "Baguette de Teto", rareza: "rara", temporada: "verano", descripcion: "La baguette de Teto, recién horneada." },
+  { id: "insignia-puerro-de-miku", nombre: "Puerro de Miku", rareza: "rara", temporada: "verano", descripcion: "El puerro de Miku." },
   { id: "insignia-uchiwa", nombre: "Uchiwa", rareza: "rara", temporada: "verano", descripcion: "El abanico redondo del festival." },
   { id: "insignia-soda", nombre: "Ramune", rareza: "epica", temporada: "verano", descripcion: "Botella de soda con su canica." },
   { id: "insignia-flotador", nombre: "Flotador", rareza: "epica", temporada: "verano", descripcion: "Un flotador rojo y blanco." },
   { id: "insignia-farolillo", nombre: "Farolillo", rareza: "epica", temporada: "verano", descripcion: "Un farolillo de papel de la noche de festival." },
   { id: "insignia-fuegos", nombre: "Fuegos artificiales", rareza: "epica", temporada: "verano", descripcion: "Tres fuegos artificiales en el cielo de verano." },
   { id: "insignia-corona-de-playa", nombre: "Corona de la playa", rareza: "legendaria", temporada: "verano", descripcion: "La corona de la realeza de verano sobre el mar, con aro dorado." },
+  // Tei (yandere de Len) y su bento.
+  { id: "insignia-cuchillo-con-mono", nombre: "Cuchillo con moño", rareza: "rara", temporada: "t3", grupo: "tei", descripcion: "Tei le puso un moño rosa. Sigue siendo un cuchillo." },
+  { id: "insignia-bento-de-tei", nombre: "Bento de Tei", rareza: "rara", temporada: "t3", grupo: "tei", descripcion: "El bento que Tei le prepara a Len, con su notita." },
+  { id: "insignia-cuchillo-de-tei", nombre: "Cuchillo de Tei", rareza: "epica", temporada: "t3", grupo: "tei", descripcion: "En la hoja se refleja Len. Corazones alrededor." },
+  { id: "insignia-cuchillos-cruzados", nombre: "Solo mío", rareza: "legendaria", temporada: "t3", grupo: "tei", descripcion: "Dos cuchillos cruzados y un corazón con «LEN», con aro dorado." },
+];
+
+export const INSIGNIAS_DIBUJADAS_T3: InsigniaT3[] = [
+  ...INSIGNIAS_BASE_T3,
+  // «Fan supremo» de las chicas nuevas (el mismo diseño A, del color de cada una).
+  ...([["defoko", "Defoko"], ["momo", "Momo"], ["kanon", "Kanon"], ["anon", "Anon"], ["tei", "Tei"]] as const).map(([p, n]): InsigniaT3 => ({
+    id: `insignia-supremo-${p}`, nombre: `Fan supremo de ${n}`, rareza: "exclusivo", temporada: "t3", grupo: "supremo",
+    descripcion: `Llega sola cuando juntas todos los objetos de ${n} (sin contar los regalos), como las demás «Fan supremo».`,
+  })),
+  // Objetos de mano del visor DIVA (renders del juego, en diagonal o de pie).
+  { id: "insignia-diva-atun", nombre: "Atún congelado", rareza: "epica", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El atún de Luka, del visor DIVA." },
+  { id: "insignia-diva-puerro", nombre: "Puerro", rareza: "epica", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El puerro de Miku, del visor DIVA." },
+  { id: "insignia-diva-baguette", nombre: "Baguette", rareza: "epica", temporada: "verano", grupo: "diva", origen: "render", descripcion: "La baguette de Teto, del visor DIVA." },
+  { id: "insignia-diva-telefono", nombre: "Celular", rareza: "epica", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El celular de Neru, del visor DIVA." },
+  { id: "insignia-diva-helado", nombre: "Cono de helado", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El helado de Kaito, del visor DIVA." },
+  { id: "insignia-diva-dango", nombre: "Dango", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Una brocheta de dango, del visor DIVA." },
+  { id: "insignia-diva-abanico", nombre: "Abanico", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El abanico de Luka, del visor DIVA." },
+  { id: "insignia-diva-caramelo", nombre: "Paleta", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "La paleta de Rin, del visor DIVA." },
+  { id: "insignia-diva-oso", nombre: "Osito", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "El osito de peluche de Rin, del visor DIVA." },
+  { id: "insignia-diva-manzana", nombre: "Manzana", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Una manzana roja, del visor DIVA." },
+  { id: "insignia-diva-bebida", nombre: "Refresco", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Un vaso de refresco con popote, del visor DIVA." },
+  { id: "insignia-diva-botella", nombre: "Botella de té", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Una botella de té verde, del visor DIVA." },
+  { id: "insignia-diva-leche", nombre: "Leche", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Un frasco de leche, del visor DIVA." },
+  { id: "insignia-diva-onigiri", nombre: "Onigiri", rareza: "rara", temporada: "verano", grupo: "diva", origen: "render", descripcion: "Un onigiri con su alga, del visor DIVA." },
+  // Variantes de paleta.
+  ...([
+    ["insignia-sakura-blanco", "insignia-sakura", "Cerezo blanco", "Una flor de cerezo blanca, casi de nieve."],
+    ["insignia-sakura-azul", "insignia-sakura", "Cerezo azul", "Una flor de cerezo azul de noche."],
+    ["insignia-torii-de-noche", "insignia-torii", "Torii de noche", "El portal bajo un cielo nocturno."],
+    ["insignia-luna-azul", "insignia-luna", "Luna azul", "Luna fría con pétalos azules."],
+    ["insignia-gorra-blanca", "insignia-gorra", "Gorra de gala", "La gorra de oficial en blanco, para las ceremonias."],
+    ["insignia-candado-violeta", "insignia-candado", "Candado violeta", "El candado de Tei en violeta."],
+    ["insignia-mitad-invertida", "insignia-mitad", "Mitad y mitad (al revés)", "Ruko de espejo: azul a la izquierda y rojo a la derecha."],
+    ["insignia-chip-rojo", "insignia-chip", "Chip en rojo", "El chip de Adachi Rei en alerta."],
+    ["insignia-mil-cerezos-de-plata", "insignia-senbonzakura", "Mil cerezos de plata", "El cerezo de Senbonzakura en plata."],
+    ["insignia-cuchillo-de-luna", "insignia-cuchillo-de-tei", "Cuchillo bajo la luna", "El cuchillo de Tei en azul de medianoche."],
+  ] as const).map(([id, variante, nombre, descripcion]): InsigniaT3 => {
+    const base = INSIGNIAS_BASE_T3.find((x) => x.id === variante)!;
+    return { id, nombre, descripcion, variante, rareza: base.rareza, temporada: base.temporada, grupo: base.grupo };
+  }),
+  ...([
+    ["insignia-helado-de-uva", "insignia-helado", "Helado de uva", "Tres bolas de uva, mora y lavanda."],
+    ["insignia-sol-del-atardecer", "insignia-sol", "Sol del atardecer", "El sol con lentes cuando ya se pone."],
+    ["insignia-flotador-azul", "insignia-flotador", "Flotador azul", "El flotador en azul y blanco."],
+    ["insignia-ramune-de-fresa", "insignia-soda", "Ramune de fresa", "La soda con canica, sabor fresa."],
+    ["insignia-farolillo-azul", "insignia-farolillo", "Farolillo azul", "Un farolillo de luz azul."],
+    ["insignia-fuegos-dorados", "insignia-fuegos", "Fuegos dorados", "Fuegos artificiales de oro."],
+    ["insignia-uchiwa-rosa", "insignia-uchiwa", "Uchiwa rosa", "El abanico redondo en rosa."],
+    ["insignia-corona-de-plata", "insignia-corona-de-playa", "Corona de plata", "La corona de la playa en plata."],
+  ] as const).map(([id, variante, nombre, descripcion]): InsigniaT3 => {
+    const base = INSIGNIAS_BASE_T3.find((x) => x.id === variante)!;
+    return { id, nombre, descripcion, variante, rareza: base.rareza, temporada: base.temporada, grupo: base.grupo };
+  }),
 ];
 
 /** Título: reemplaza la frase de la tarjeta (máximo 30 letras; el mítico va en arcoíris). `fondo`: la tarjeta de la muestra. */
 export interface TituloT3 {
   id: string;
+  /** De la tanda de chiste «… mi vieja we» (su propia sección en la galería). */
+  chiste?: boolean;
   rareza: ArteT2["rareza"];
   valor: string;
   descripcion: string;
@@ -749,9 +824,10 @@ export const TITULOS_T3: TituloT3[] = [
   { id: "titulo-bateria", rareza: "rara", valor: "Batería al 100 %", temporada: "t3", fondo: "f2nd-adachi-picara", descripcion: "Adachi Rei terminó de cargarse." },
   { id: "titulo-oficial", rareza: "epica", valor: "Oficial de Senbonzakura", temporada: "t3", fondo: "senbon-miku-teto", descripcion: "Con gorra, guantes y cerezo de oro." },
   { id: "titulo-a-salvo-de-tei", rareza: "epica", valor: "A salvo de Tei (por ahora)", temporada: "t3", fondo: "duo-tei-len", descripcion: "Tei solo tiene ojos para Len. Por ahora." },
-  { id: "titulo-trio-utau", rareza: "epica", valor: "Fan del trío UTAU", temporada: "t3", fondo: "trio-utau", descripcion: "Teto, Ruko y Defoko, siempre juntas." },
+  { id: "titulo-trio-utau", rareza: "epica", valor: "Fan del trío UTAU", temporada: "t3", fondo: "trio-utau", descripcion: "Teto, Defoko y Momo, las tres UTAU originales." },
   { id: "titulo-guardian", rareza: "legendaria", valor: "Guardián de los mil cerezos", temporada: "t3", fondo: "senbon-luka", descripcion: "Ni un pétalo cae sin su permiso." },
   { id: "titulo-dueto", rareza: "legendaria", valor: "Dueto perfecto", temporada: "t3", fondo: "duo-ruko-adachi", descripcion: "Para quien juntó a todos los dúos de la temporada." },
+  { id: "titulo-mil-cerezos-en-flor", rareza: "legendaria", valor: "Mil cerezos en flor", temporada: "t3", fondo: "senbon-todos", descripcion: "Senbonzakura (千本桜) quiere decir «mil cerezos»." },
   { id: "titulo-senbonzakura", rareza: "mitica", valor: "Senbonzakura bajo la luna", temporada: "t3", fondo: "senbon-gemelos", descripcion: "Mil cerezos a la luz de la luna (arcoíris, como los títulos míticos)." },
   { id: "titulo-sin-bloqueador", rareza: "comun", valor: "Sin bloqueador solar", temporada: "verano", fondo: "verano-vacaciones", descripcion: "Mañana se arrepiente." },
   { id: "titulo-castillo", rareza: "comun", valor: "Castillo de arena", temporada: "verano", fondo: "verano-elenco", descripcion: "Antes de que llegue la ola." },
@@ -769,6 +845,27 @@ export const TITULOS_T3: TituloT3[] = [
   { id: "titulo-ola", rareza: "legendaria", valor: "La ola perfecta", temporada: "verano", fondo: "verano-vacaciones", descripcion: "La esperó todo el verano." },
   { id: "titulo-verano-eterno", rareza: "mitica", valor: "Verano eterno", temporada: "verano", fondo: "verano-elenco", descripcion: "Que no se acabe nunca (arcoíris, como los títulos míticos)." },
 ];
+
+/**
+ * Títulos de chiste «<personaje> mi vieja we» (pedido de GyroP, 11 dic. 2026, sobre «Luka mi vieja we»): todos los
+ * personajes del servidor y los luchadores, legendarios (míticos los cuatro principales). Con Mango9374 y Ado; sin Piña
+ * (GyroP, 11 dic. 2026). `fondo`: una tarjeta de T3 del personaje si la hay; si no, el elenco completo.
+ */
+const MI_VIEJA: [string, string, string?][] = [
+  ["teto", "Teto", "f2nd-teto-orgullosa"], ["miku", "Miku", "f2nd-miku-corazon"], ["luka", "Luka", "f2nd-luka-timida"], ["neru", "Neru", "f2nd-neru-maldiciendo"],
+  ["rin", "Rin", "f2nd-rin-saludando"], ["len", "Len", "f2nd-len-corazon"], ["kaito", "Kaito", "f2nd-kaito-saludando"], ["meiko", "Meiko", "f2nd-meiko-orgullosa"],
+  ["gumi", "GUMI", "gumi-urban-saludando"], ["gakupo", "Gakupo", "f2nd-gakupo-saludando"], ["ia", "IA"], ["haku", "Haku", "f2nd-haku-corazon"], ["flower", "flower"],
+  ["adachirei", "Adachi Rei", "f2nd-adachi-saludando"], ["ruko", "Ruko", "f2nd-ruko-picara"], ["defoko", "Defoko", "f2nd-defoko-corazon"], ["momo", "Momo", "f2nd-momo-corazon"],
+  ["kanon", "Kanon"], ["anon", "Anon"], ["tei", "Tei", "f2nd-tei-corazon"], ["ted", "Ted"], ["nero", "Nero"], ["lily", "Lily"], ["kafu", "KAFU"],
+  ["donramon", "Don Ramón"], ["godzilla", "Godzilla"], ["shaula", "Shaula"], ["meowl", "Meowl"], ["abo", "Abo"], ["goku", "Goku"], ["banica", "Banica"],
+  ["venomania", "Venomania"], ["shrek", "Shrek"], ["gallerian", "Gallerian"], ["riliane", "Riliane"], ["nemesis", "Nemesis"], ["kayo", "Kayo"],
+  ["margarita", "Margarita"], ["gyrop", "Yairo Pi"], ["mango", "Mango9374"], ["ado", "Ado"],
+];
+const PRINCIPALES = new Set(["teto", "miku", "luka", "neru"]);
+TITULOS_T3.push(...MI_VIEJA.map(([id, n, fondo]): TituloT3 => ({
+  id: `titulo-mi-vieja-${id}`, rareza: PRINCIPALES.has(id) ? "mitica" : "legendaria", valor: `${n} mi vieja we`, temporada: "t3", fondo: fondo ?? "elenco-completo",
+  descripcion: id === "luka" ? "El original." : `De chiste, como «Luka mi vieja we».`, chiste: true,
+})));
 
 /** Tarjeta de muestra de cada temporada para las insignias (3 por tarjeta). */
 export const FONDO_INSIGNIAS_T3 = { t3: ["senbon-todos", "trio-utau", "duo-tei-len", "senbon-miku-teto", "duo-ruko-adachi"], verano: ["verano-elenco", "verano-festival", "verano-heladeria", "verano-noche", "verano-realeza"] } as const;

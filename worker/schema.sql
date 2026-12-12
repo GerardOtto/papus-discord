@@ -419,6 +419,12 @@ CREATE TABLE IF NOT EXISTS celular_perfiles (
 CREATE INDEX IF NOT EXISTS celular_perfiles_pedidos ON celular_perfiles (pedido_at) WHERE pedido_at > actualizado_at;
 -- Datos para dibujar la tarjeta del inicio en el teléfono, animada, con el mismo código del editor (10 dic. 2026). Los
 -- deja la VM junto al PNG de celular_perfiles, que queda de respaldo. Tabla aparte: D1 no agrega columnas con el esquema.
+-- Latido del celular (12 dic. 2026, worker/src/celular/pulso.ts): una sola fila con la hora del último uso. La VM la
+-- lee cada 10 s y solo consulta D1 a ritmo rápido si hubo uso en los últimos minutos.
+CREATE TABLE IF NOT EXISTS celular_pulso (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS celular_dibujos (
   papu_id TEXT PRIMARY KEY,
   datos   TEXT NOT NULL

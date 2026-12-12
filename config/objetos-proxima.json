@@ -1,0 +1,6999 @@
+{
+  "$comment": "Objetos de la temporada 3 (Senbonzakura, personajes nuevos y verano): ESCONDIDOS hasta que empiece. Este archivo no lo lee el bot ni el worker; al empezar la temporada se pasan a config/objetos.json. Se arma con npm run temporada3:objetos desde scripts/temporada3-catalogo.ts.",
+  "temporadas": [
+    {
+      "id": "t3",
+      "nombre": "Senbonzakura y verano"
+    }
+  ],
+  "objetos": [
+    {
+      "id": "f2nd-teto-orgullosa",
+      "nombre": "Teto, la quimera",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-teto-orgullosa.png",
+      "efecto": "concierto",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-teto-orgullosa.jpg",
+      "descripcion": "Teto con las manos en la cintura: ¡la quimera de las baguettes! Foto: Escenario de Project DIVA Mega Mix+ (Karakuri Pierrot).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ]
+    },
+    {
+      "id": "f2nd-teto-explicando",
+      "nombre": "Teto explica",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-teto-explicando.png",
+      "efecto": "monedas",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-teto-explicando.jpg",
+      "descripcion": "Teto te explica algo muy importante (que no lo es). Foto: Escenario de Project DIVA Mega Mix+ (Monochrome∞Blue Sky).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ]
+    },
+    {
+      "id": "f2nd-miku-corazon",
+      "nombre": "Corazón de Miku",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-miku-corazon.png",
+      "efecto": "sakura",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-miku-corazon.jpg",
+      "descripcion": "Miku te hace un corazón bajo los cerezos. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ]
+    },
+    {
+      "id": "f2nd-miku-explicando",
+      "nombre": "Miku de diva",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-miku-explicando.png",
+      "efecto": "concierto",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-miku-explicando.jpg",
+      "descripcion": "Miku presentando su próximo concierto. Foto: Escenario de Project DIVA Mega Mix+ (Secret Police).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ]
+    },
+    {
+      "id": "f2nd-luka-orgullosa",
+      "nombre": "Luka, la reina",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-luka-orgullosa.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-luka-orgullosa.jpg",
+      "descripcion": "Luka, segura de sí misma, en el salón de baile. Foto: Escenario de Project DIVA Mega Mix+ (Cendrillon).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "f2nd-luka-timida",
+      "nombre": "Luka tímida",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-luka-timida.png",
+      "efecto": "corazones",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-luka-timida.jpg",
+      "descripcion": "Luka, por una vez, sonrojada. Foto: Arcos de rosas, Owen Memorial Rose Garden: Wikimedia Commons, CC BY 4.0 (Rick Obst).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "f2nd-neru-maldiciendo",
+      "nombre": "Neru maldice",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-neru-maldiciendo.png",
+      "efecto": "truenos",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-neru-maldiciendo.jpg",
+      "descripcion": "Neru perdió el último tren. Foto: Escenario de Project DIVA Mega Mix+ (Black Gold).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ]
+    },
+    {
+      "id": "f2nd-neru-nerd",
+      "nombre": "Neru nerd",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-neru-nerd.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-neru-nerd.jpg",
+      "descripcion": "Neru con lentes: ahora sí sabe de lo que habla. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ]
+    },
+    {
+      "id": "f2nd-rin-emocionada",
+      "nombre": "¡Rin!",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-rin-emocionada.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-rin-emocionada.jpg",
+      "descripcion": "Rin, saltando de emoción. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ]
+    },
+    {
+      "id": "f2nd-rin-saludando",
+      "nombre": "Rin saluda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-rin-saludando.png",
+      "efecto": "sakura",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-rin-saludando.jpg",
+      "descripcion": "Rin te saluda desde la azotea. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ]
+    },
+    {
+      "id": "f2nd-len-orgullosa",
+      "nombre": "Len, el galán",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-len-orgullosa.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-len-orgullosa.jpg",
+      "descripcion": "Len, convencido de que es irresistible. Foto: Escenario de Project DIVA Mega Mix+ (On The Rocks).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ]
+    },
+    {
+      "id": "f2nd-len-corazon",
+      "nombre": "Corazón de Len",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-len-corazon.png",
+      "efecto": "corazones",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-len-corazon.jpg",
+      "descripcion": "Len te hace un corazón (no se lo cuentes a Tei). Foto: Escenario de Project DIVA Mega Mix+ (Miracle Paint).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ]
+    },
+    {
+      "id": "f2nd-kaito-saludando",
+      "nombre": "Kaito saluda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-kaito-saludando.png",
+      "efecto": "nieve",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-kaito-saludando.jpg",
+      "descripcion": "Kaito, con su bufanda de siempre. Foto: Escenario de Project DIVA Mega Mix+ (Snowman).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ]
+    },
+    {
+      "id": "f2nd-kaito-nerd",
+      "nombre": "Kaito nerd",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-kaito-nerd.png",
+      "efecto": "monedas",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-kaito-nerd.jpg",
+      "descripcion": "Kaito con lentes, calculando cuántos helados le alcanzan. Foto: Escenario de Project DIVA Mega Mix+ (Tricolore Airline).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ]
+    },
+    {
+      "id": "f2nd-meiko-orgullosa",
+      "nombre": "Meiko, la mayor",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-meiko-orgullosa.png",
+      "efecto": "fuego",
+      "colores": [
+        "#1e0a09",
+        "#5b1e1a",
+        "#D9473D"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-meiko-orgullosa.jpg",
+      "descripcion": "Meiko, la hermana mayor del elenco. Foto: Escenario de Project DIVA Mega Mix+ (Karakuri Pierrot).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ]
+    },
+    {
+      "id": "f2nd-meiko-explicando",
+      "nombre": "Meiko explica",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-meiko-explicando.png",
+      "efecto": "concierto",
+      "colores": [
+        "#1e0a09",
+        "#5b1e1a",
+        "#D9473D"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-meiko-explicando.jpg",
+      "descripcion": "Meiko, con un micrófono imaginario. Foto: Escenario de Project DIVA Mega Mix+ (Teo).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ]
+    },
+    {
+      "id": "f2nd-haku-cansada",
+      "nombre": "Haku, cansada",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-haku-cansada.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-haku-cansada.jpg",
+      "descripcion": "Haku, como todos los lunes. Foto: Luna llena en las islas Andamán: Wikimedia Commons, CC BY 4.0 (Vyacheslav Argenberg).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ]
+    },
+    {
+      "id": "f2nd-haku-corazon",
+      "nombre": "Corazón de Haku",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-haku-corazon.png",
+      "efecto": "sakura",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-haku-corazon.jpg",
+      "descripcion": "Haku, por una vez, contenta. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ]
+    },
+    {
+      "id": "f2nd-defoko-orgullosa",
+      "nombre": "Defoko",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-defoko-orgullosa.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#130d1c",
+        "#3a2754",
+        "#8A5CC7"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-defoko-orgullosa.jpg",
+      "descripcion": "Uta Utane, la voz por defecto de UTAU. Foto: Escenario de Project DIVA Mega Mix+ (Tell Your World).",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "f2nd-defoko-saludando",
+      "nombre": "Defoko saluda",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-defoko-saludando.png",
+      "efecto": "sakura",
+      "colores": [
+        "#130d1c",
+        "#3a2754",
+        "#8A5CC7"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-defoko-saludando.jpg",
+      "descripcion": "Defoko, con su boina de UTAU. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "f2nd-momo-picara",
+      "nombre": "Momo pícara",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-momo-picara.png",
+      "efecto": "corazones",
+      "colores": [
+        "#22161a",
+        "#66434d",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-momo-picara.jpg",
+      "descripcion": "Momone Momo, con su delantal verde. Foto: Escenario de Project DIVA Mega Mix+ (Pinky Swear).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "f2nd-momo-corazon",
+      "nombre": "Corazón de Momo",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-momo-corazon.png",
+      "efecto": "corazones",
+      "colores": [
+        "#22161a",
+        "#66434d",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-momo-corazon.jpg",
+      "descripcion": "Momo te hace un corazón. Foto: Niebla en Kakerdaja: Wikimedia Commons, CC BY-SA 3.0 (Abrget47j).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "f2nd-tei-picara",
+      "nombre": "Tei te guiña",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-tei-picara.png",
+      "efecto": "truenos",
+      "colores": [
+        "#1c1d1e",
+        "#54575a",
+        "#C9CED6"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-tei-picara.jpg",
+      "descripcion": "Sukone Tei, con una sonrisa que da miedo. Foto: Escenario de Project DIVA Mega Mix+ (Amatsu Kitsune).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "f2nd-tei-timida",
+      "nombre": "Tei tímida",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-tei-timida.png",
+      "efecto": "corazones",
+      "colores": [
+        "#1c1d1e",
+        "#54575a",
+        "#C9CED6"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-tei-timida.jpg",
+      "descripcion": "Tei, soñando con su boda con Len. Foto: Escenario de Project DIVA Mega Mix+ (Continuing Dream).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "f2nd-ruko-orgullosa",
+      "nombre": "Ruko moderna",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-ruko-orgullosa.png",
+      "efecto": "truenos",
+      "colores": [
+        "#0d1424",
+        "#263b6b",
+        "#5B8CFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-ruko-orgullosa.jpg",
+      "descripcion": "Yokune Ruko con su traje moderno. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "f2nd-ruko-picara",
+      "nombre": "Ruko pícara",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-ruko-picara.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0d1424",
+        "#263b6b",
+        "#5B8CFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-ruko-picara.jpg",
+      "descripcion": "Ruko, tramando algo. Foto: Cielo de noche: Wikimedia Commons, CC BY 3.0 (Ron Shawley).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "f2nd-adachi-emocionada",
+      "nombre": "Adachi Rei salta",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-adachi-emocionada.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#241107",
+        "#6b3314",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-adachi-emocionada.jpg",
+      "descripcion": "Adachi Rei moderna, saltando de emoción. Foto: Escenario de Project DIVA Mega Mix+ (2D Dream Fever).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "f2nd-adachi-saludando",
+      "nombre": "Adachi Rei moderna",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-adachi-saludando.png",
+      "efecto": "concierto",
+      "colores": [
+        "#241107",
+        "#6b3314",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-adachi-saludando.jpg",
+      "descripcion": "Adachi Rei con su traje moderno. Foto: Escenario de Project DIVA Mega Mix+ (Teo).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "f2nd-defoko-corazon",
+      "nombre": "Corazón de Defoko",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-defoko-corazon.png",
+      "efecto": "corazones",
+      "colores": [
+        "#130d1c",
+        "#3a2754",
+        "#8A5CC7"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-defoko-corazon.jpg",
+      "descripcion": "Defoko te hace un corazón (con cara de nada). Foto: Escenario de Project DIVA Mega Mix+ (Miracle Paint).",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "f2nd-defoko-picara",
+      "nombre": "Defoko pícara",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-defoko-picara.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#130d1c",
+        "#3a2754",
+        "#8A5CC7"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-defoko-picara.jpg",
+      "descripcion": "Defoko, la voz por defecto, con algo en mente. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "f2nd-defoko-cerca",
+      "nombre": "Defoko de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-defoko-cerca.png",
+      "efecto": "sakura",
+      "colores": [
+        "#130d1c",
+        "#3a2754",
+        "#8A5CC7"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-defoko-cerca.jpg",
+      "descripcion": "Defoko, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "f2nd-momo-saludando",
+      "nombre": "Momo saluda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-momo-saludando.png",
+      "efecto": "sakura",
+      "colores": [
+        "#22161a",
+        "#66434d",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-momo-saludando.jpg",
+      "descripcion": "Momo, lista para atender la tienda. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "f2nd-momo-feliz",
+      "nombre": "¡Momo!",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-momo-feliz.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#22161a",
+        "#66434d",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-momo-feliz.jpg",
+      "descripcion": "Momo, feliz de verte. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "f2nd-momo-cerca",
+      "nombre": "Momo de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-momo-cerca.png",
+      "efecto": "corazones",
+      "colores": [
+        "#22161a",
+        "#66434d",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-momo-cerca.jpg",
+      "descripcion": "Momo, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Pinky Swear).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "f2nd-tei-corazon",
+      "nombre": "El corazón de Tei",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-tei-corazon.png",
+      "efecto": "corazones",
+      "colores": [
+        "#1c1d1e",
+        "#54575a",
+        "#C9CED6"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-tei-corazon.jpg",
+      "descripcion": "Tei te hace un corazón… pero es para Len. Foto: Escenario de Project DIVA Mega Mix+ (Continuing Dream).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "f2nd-tei-orgullosa",
+      "nombre": "Tei vigila",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-tei-orgullosa.png",
+      "efecto": "truenos",
+      "colores": [
+        "#1c1d1e",
+        "#54575a",
+        "#C9CED6"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-tei-orgullosa.jpg",
+      "descripcion": "Tei, segura de que Len será suyo. Foto: Escenario de Project DIVA Mega Mix+ (Black Gold).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "f2nd-tei-cerca",
+      "nombre": "Tei de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-tei-cerca.png",
+      "efecto": "incendio",
+      "colores": [
+        "#1c1d1e",
+        "#54575a",
+        "#C9CED6"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-tei-cerca.jpg",
+      "descripcion": "Tei, demasiado de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Amatsu Kitsune).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "f2nd-ruko-saludando",
+      "nombre": "Ruko saluda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-ruko-saludando.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0d1424",
+        "#263b6b",
+        "#5B8CFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-ruko-saludando.jpg",
+      "descripcion": "Ruko te saluda desde la ciudad. Foto: Escenario de Project DIVA Mega Mix+ (Tricolore Airline).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "f2nd-ruko-corazon",
+      "nombre": "Corazón de Ruko",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-ruko-corazon.png",
+      "efecto": "corazones",
+      "colores": [
+        "#0d1424",
+        "#263b6b",
+        "#5B8CFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-ruko-corazon.jpg",
+      "descripcion": "Ruko te hace un corazón. Foto: Escenario de Project DIVA Mega Mix+ (Miracle Paint).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "f2nd-ruko-cerca",
+      "nombre": "Ruko de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-ruko-cerca.png",
+      "efecto": "truenos",
+      "colores": [
+        "#0d1424",
+        "#263b6b",
+        "#5B8CFF"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-ruko-cerca.jpg",
+      "descripcion": "Ruko, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "f2nd-adachi-orgullosa",
+      "nombre": "Adachi Rei orgullosa",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-adachi-orgullosa.png",
+      "efecto": "monedas",
+      "colores": [
+        "#241107",
+        "#6b3314",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-adachi-orgullosa.jpg",
+      "descripcion": "Adachi Rei, la robot más segura de sí misma. Foto: Escenario de Project DIVA Mega Mix+ (Karakuri Pierrot).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "f2nd-adachi-picara",
+      "nombre": "Adachi Rei pícara",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-adachi-picara.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#241107",
+        "#6b3314",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-adachi-picara.jpg",
+      "descripcion": "Adachi Rei te guiña un ojo. Foto: Escenario de Project DIVA Mega Mix+ (Tell Your World).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "f2nd-adachi-cerca",
+      "nombre": "Adachi Rei de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-adachi-cerca.png",
+      "efecto": "concierto",
+      "colores": [
+        "#241107",
+        "#6b3314",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-adachi-cerca.jpg",
+      "descripcion": "Adachi Rei, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Teo).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "f2nd-gakupo-orgullosa",
+      "nombre": "Gakupo, el samurái",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-gakupo-orgullosa.png",
+      "efecto": "sakura",
+      "colores": [
+        "#140d1e",
+        "#3c265b",
+        "#8E5BD8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-gakupo-orgullosa.jpg",
+      "descripcion": "Kamui Gakupo con su kimono morado, en el palacio. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "f2nd-gakupo-saludando",
+      "nombre": "Gakupo saluda",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/f2nd-gakupo-saludando.png",
+      "efecto": "sakura",
+      "colores": [
+        "#140d1e",
+        "#3c265b",
+        "#8E5BD8"
+      ],
+      "foto": "fondos/t3/fotos/f2nd-gakupo-saludando.jpg",
+      "descripcion": "Gakupo te saluda con elegancia. Foto: Escenario de Project DIVA Mega Mix+ (Senbonzakura -F edition-).",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "gumi-v3-adult",
+      "nombre": "GUMI V3 Adult",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-v3-adult.png",
+      "efecto": "concierto",
+      "colores": [
+        "#120A04",
+        "#3A2008",
+        "#FF9A2F",
+        "#FFD23F",
+        "#7FCB4B"
+      ],
+      "descripcion": "GUMI con el traje de Megpoid V3 Adult.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-v3-power-sweet",
+      "nombre": "GUMI V3 Power/Sweet",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-v3-power-sweet.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#05061A",
+        "#1A1440",
+        "#FFB347",
+        "#7FCB4B",
+        "#FF5F7A"
+      ],
+      "descripcion": "GUMI con el traje de Megpoid V3 Power y Sweet.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-v3-whisper",
+      "nombre": "GUMI V3 Whisper",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-v3-whisper.png",
+      "efecto": "nieve",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-v3-whisper.jpg",
+      "descripcion": "GUMI con el traje de Megpoid V3 Whisper. Foto: Escenario de Project DIVA Mega Mix+ (The Snow White Princess is...).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-urban-comfort",
+      "nombre": "Urban Comfort",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-urban-comfort.png",
+      "efecto": "monedas",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-urban-comfort.jpg",
+      "descripcion": "GUMI con ropa de calle. Foto: Escenario de Project DIVA Mega Mix+ (Pinky Swear).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-pale-charm",
+      "nombre": "Pale Charm",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-pale-charm.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0E1410",
+        "#2C4A34",
+        "#B8E6C2"
+      ],
+      "foto": "fondos/t3/fotos/gumi-pale-charm.jpg",
+      "descripcion": "GUMI con el módulo Pale Charm. Foto: Niebla en Kakerdaja: Wikimedia Commons, CC BY-SA 3.0 (Abrget47j).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-drunkard",
+      "nombre": "Unaware Drunkard",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-drunkard.png",
+      "efecto": "incendio",
+      "colores": [
+        "#FF4A4A",
+        "#FF9F1C",
+        "#FFE14D"
+      ],
+      "foto": "fondos/t3/fotos/gumi-drunkard.jpg",
+      "descripcion": "GUMI con el qipao de Unaware Drunkard. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-drunkard-alt",
+      "nombre": "Unaware Drunkard (alt.)",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-drunkard-alt.png",
+      "efecto": "truenos",
+      "colores": [
+        "#100606",
+        "#3A0C14",
+        "#D9304A"
+      ],
+      "foto": "fondos/t3/fotos/gumi-drunkard-alt.jpg",
+      "descripcion": "La versión alternativa de Unaware Drunkard. Foto: Escenario de Project DIVA Mega Mix+ (Amatsu Kitsune).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-ai-saludo",
+      "nombre": "AI Megpoid",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-ai-saludo.png",
+      "efecto": "monedas",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-ai-saludo.jpg",
+      "descripcion": "GUMI con el traje de AI Megpoid. Foto: Escenario de Project DIVA Mega Mix+ (Tricolore Airline).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-ai-guino",
+      "nombre": "AI Megpoid coqueta",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-ai-guino.png",
+      "efecto": "corazones",
+      "colores": [
+        "#1A1004",
+        "#5A3A08",
+        "#FF9F1C"
+      ],
+      "foto": "fondos/t3/fotos/gumi-ai-guino.jpg",
+      "descripcion": "AI Megpoid te guiña un ojo. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-ai-sv",
+      "nombre": "AI Megpoid SV",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-ai-sv.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0A1214",
+        "#1E4048",
+        "#7FE0F0"
+      ],
+      "foto": "fondos/t3/fotos/gumi-ai-sv.jpg",
+      "descripcion": "GUMI con el traje de AI Megpoid SV. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-urban-saludando",
+      "nombre": "Urban Comfort saluda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-urban-saludando.png",
+      "efecto": "monedas",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-urban-saludando.jpg",
+      "descripcion": "GUMI con ropa de calle, saltando de alegría. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-urban-coqueta",
+      "nombre": "Urban Comfort coqueta",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-urban-coqueta.png",
+      "efecto": "corazones",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-urban-coqueta.jpg",
+      "descripcion": "GUMI con ropa de calle te guiña un ojo. Foto: Escenario de Project DIVA Mega Mix+ (Miracle Paint).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-urban-cerca",
+      "nombre": "Urban Comfort de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-urban-cerca.png",
+      "efecto": "sakura",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-urban-cerca.jpg",
+      "descripcion": "GUMI con ropa de calle, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-pale-orgullosa",
+      "nombre": "Pale Charm orgullosa",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-pale-orgullosa.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0E1410",
+        "#2C4A34",
+        "#B8E6C2"
+      ],
+      "foto": "fondos/t3/fotos/gumi-pale-orgullosa.jpg",
+      "descripcion": "GUMI con Pale Charm, segura de sí misma. Foto: Escenario de Project DIVA Mega Mix+ (Continuing Dream).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-pale-picara",
+      "nombre": "Pale Charm pícara",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-pale-picara.png",
+      "efecto": "nieve",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-pale-picara.jpg",
+      "descripcion": "GUMI con Pale Charm, de un salto. Foto: Escenario de Project DIVA Mega Mix+ (The Snow White Princess is...).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-pale-cerca",
+      "nombre": "Pale Charm de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-pale-cerca.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#0E1410",
+        "#2C4A34",
+        "#B8E6C2"
+      ],
+      "foto": "fondos/t3/fotos/gumi-pale-cerca.jpg",
+      "descripcion": "GUMI con Pale Charm, muy de cerca. Foto: Niebla en Kakerdaja: Wikimedia Commons, CC BY-SA 3.0 (Abrget47j).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-drunkard-coqueta",
+      "nombre": "Unaware Drunkard coqueta",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-drunkard-coqueta.png",
+      "efecto": "corazones",
+      "colores": [
+        "#FF4A4A",
+        "#FF9F1C",
+        "#FFE14D"
+      ],
+      "foto": "fondos/t3/fotos/gumi-drunkard-coqueta.jpg",
+      "descripcion": "GUMI con el qipao te hace un corazón. Foto: Escenario de Project DIVA Mega Mix+ (On The Rocks).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-drunkard-confiada",
+      "nombre": "Unaware Drunkard confiada",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-drunkard-confiada.png",
+      "efecto": "fuego",
+      "colores": [
+        "#161424",
+        "#413b6b",
+        "#9A8CFF"
+      ],
+      "foto": "fondos/t3/fotos/gumi-drunkard-confiada.jpg",
+      "descripcion": "GUMI con el qipao, lista para el escenario. Foto: Escenario de Project DIVA Mega Mix+ (Karakuri Pierrot).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-drunkard-cerca",
+      "nombre": "Unaware Drunkard de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-drunkard-cerca.png",
+      "efecto": "incendio",
+      "colores": [
+        "#FF4A4A",
+        "#FF9F1C",
+        "#FFE14D"
+      ],
+      "foto": "fondos/t3/fotos/gumi-drunkard-cerca.jpg",
+      "descripcion": "GUMI con el qipao, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "gumi-trio-megpoid",
+      "nombre": "Tres GUMIs",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/gumi-trio-megpoid.png",
+      "efecto": "concierto",
+      "colores": [
+        "#0E1408",
+        "#2E5A1C",
+        "#7FCB4B",
+        "#FF9F1C",
+        "#7FE0F0"
+      ],
+      "foto": "fondos/t3/fotos/gumi-trio-megpoid.jpg",
+      "descripcion": "GUMI clásica, AI Megpoid y AI Megpoid SV, juntas en el escenario. Foto: Escenario de Project DIVA Mega Mix+ (Teo).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "senbon-teto",
+      "nombre": "Teto Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-teto.png",
+      "efecto": "sakura",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/t3/fotos/senbon-teto.jpg",
+      "descripcion": "Teto con el uniforme de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Senbonzakura -F edition-).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ]
+    },
+    {
+      "id": "senbon-miku",
+      "nombre": "Miku Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-miku.png",
+      "efecto": "sakura",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/t3/fotos/senbon-miku.jpg",
+      "descripcion": "Miku con su gorra militar de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ]
+    },
+    {
+      "id": "senbon-luka",
+      "nombre": "Luka Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-luka.png",
+      "efecto": "sakura",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/t3/fotos/senbon-luka.jpg",
+      "descripcion": "Luka con el kimono de Senbonzakura, en el palacio. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "senbon-kaito",
+      "nombre": "Kaito Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-kaito.png",
+      "efecto": "pueblo",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/senbon-kaito.jpg",
+      "descripcion": "Kaito con el uniforme de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Pinky Swear).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ]
+    },
+    {
+      "id": "senbon-len",
+      "nombre": "Len Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-len.png",
+      "efecto": "sakura",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/t3/fotos/senbon-len.jpg",
+      "descripcion": "Len con su gorra de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Amatsu Kitsune).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ]
+    },
+    {
+      "id": "senbon-rin",
+      "nombre": "Rin Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-rin.png",
+      "efecto": "nieve",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/t3/fotos/senbon-rin.jpg",
+      "descripcion": "Rin con el abrigo de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (The Snow White Princess is...).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ]
+    },
+    {
+      "id": "senbon-miku-teto",
+      "nombre": "Mil cerezos",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-miku-teto.png",
+      "efecto": "sakura",
+      "colores": [
+        "#14060C",
+        "#4A1426",
+        "#FF8AB0"
+      ],
+      "foto": "fondos/t3/fotos/senbon-miku-teto.jpg",
+      "descripcion": "Miku y Teto con los uniformes de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Senbonzakura -F edition-).",
+      "temporada": "t3",
+      "personajes": [
+        "miku",
+        "teto"
+      ]
+    },
+    {
+      "id": "senbon-gemelos",
+      "nombre": "Gemelos de Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-gemelos.png",
+      "efecto": "sakura",
+      "colores": [
+        "#100C06",
+        "#3A2A14",
+        "#F5C542"
+      ],
+      "foto": "fondos/t3/fotos/senbon-gemelos.jpg",
+      "descripcion": "Rin y Len con los trajes de Senbonzakura. Foto: Escenario de Project DIVA Mega Mix+ (Sakura no Ame).",
+      "temporada": "t3",
+      "personajes": [
+        "len",
+        "rin"
+      ]
+    },
+    {
+      "id": "senbon-todos",
+      "nombre": "Senbonzakura",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-todos.png",
+      "efecto": "sakura",
+      "colores": [
+        "#14060C",
+        "#4A1426",
+        "#FF8AB0",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/senbon-todos.jpg",
+      "descripcion": "Miku, Kaito y Luka entre mil cerezos. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "miku",
+        "kaito",
+        "luka"
+      ]
+    },
+    {
+      "id": "senbon-elenco",
+      "nombre": "Senbonzakura: todo el elenco",
+      "tipo": "fondo",
+      "rareza": "mitica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/senbon-elenco.png",
+      "efecto": "sakura",
+      "colores": [
+        "#14060C",
+        "#4A1426",
+        "#FF8AB0",
+        "#F5C542",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/senbon-elenco.jpg",
+      "descripcion": "Miku, Teto, Luka, Len, Rin, Kaito y Meiko con los trajes de Senbonzakura, bajo el torii. Foto: Escenario de Project DIVA Mega Mix+ (Senbonzakura -F edition-).",
+      "temporada": "t3",
+      "personajes": [
+        "miku",
+        "teto",
+        "luka",
+        "len",
+        "rin",
+        "kaito",
+        "meiko"
+      ]
+    },
+    {
+      "id": "feedback-luka-orgullosa",
+      "nombre": "Luka Feedback",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/feedback-luka-orgullosa.png",
+      "efecto": "truenos",
+      "colores": [
+        "#1c1224",
+        "#54356b",
+        "#C77DFF"
+      ],
+      "foto": "fondos/t3/fotos/feedback-luka-orgullosa.jpg",
+      "descripcion": "Luka con el módulo Feedback. Foto: Escenario de Project DIVA Mega Mix+ (Secret Police).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "feedback-luka-explicando",
+      "nombre": "Feedback en vivo",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/feedback-luka-explicando.png",
+      "efecto": "concierto",
+      "colores": [
+        "#1c1224",
+        "#54356b",
+        "#C77DFF"
+      ],
+      "foto": "fondos/t3/fotos/feedback-luka-explicando.jpg",
+      "descripcion": "Luka Feedback, en pleno concierto. Foto: Escenario de Project DIVA Mega Mix+ (Teo).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "duo-kagamine",
+      "nombre": "Los Kagamine",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-kagamine.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#141004",
+        "#4A3A0C",
+        "#F5C542",
+        "#FFD23F",
+        "#5FD3FF"
+      ],
+      "foto": "fondos/t3/fotos/duo-kagamine.jpg",
+      "descripcion": "Rin y Len, espalda con espalda. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "rin",
+        "len"
+      ]
+    },
+    {
+      "id": "duo-miku-luka",
+      "nombre": "Miku y Luka",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-miku-luka.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#06121A",
+        "#1E3A4A",
+        "#39C5BB",
+        "#E285B2"
+      ],
+      "foto": "fondos/t3/fotos/duo-miku-luka.jpg",
+      "descripcion": "Las dos divas de Crypton en el salón de baile (Miku, más bajita, detrás). Foto: Escenario de Project DIVA Mega Mix+ (Cendrillon).",
+      "temporada": "t3",
+      "personajes": [
+        "luka",
+        "miku"
+      ]
+    },
+    {
+      "id": "duo-kaito-meiko",
+      "nombre": "Los mayores",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-kaito-meiko.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#140A06",
+        "#4A1E14",
+        "#D9473D",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/t3/fotos/duo-kaito-meiko.jpg",
+      "descripcion": "Meiko y Kaito, los primeros de la familia, de noche en el bar. Foto: Escenario de Project DIVA Mega Mix+ (On The Rocks).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko",
+        "kaito"
+      ]
+    },
+    {
+      "id": "duo-haku-neru",
+      "nombre": "Haku y Neru",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-haku-neru.png",
+      "efecto": "truenos",
+      "colores": [
+        "#100E06",
+        "#3A3214",
+        "#F6C744",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/t3/fotos/duo-haku-neru.jpg",
+      "descripcion": "Las dos derivadas más gruñonas, esperando el tren. Foto: Escenario de Project DIVA Mega Mix+ (Black Gold).",
+      "temporada": "t3",
+      "personajes": [
+        "neru",
+        "haku"
+      ]
+    },
+    {
+      "id": "duo-tei-len",
+      "nombre": "Tei acecha",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-tei-len.png",
+      "efecto": "corazones",
+      "colores": [
+        "#14060A",
+        "#4A1424",
+        "#FF4A6A"
+      ],
+      "foto": "fondos/t3/fotos/duo-tei-len.jpg",
+      "descripcion": "Len, sin saber quién está detrás (ni que ella ya reservó la iglesia). Foto: Escenario de Project DIVA Mega Mix+ (Continuing Dream).",
+      "temporada": "t3",
+      "personajes": [
+        "len",
+        "tei"
+      ]
+    },
+    {
+      "id": "duo-gumi-gakupo",
+      "nombre": "INTERNET Co.",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-gumi-gakupo.png",
+      "efecto": "sakura",
+      "colores": [
+        "#0C0A26",
+        "#2E1E50",
+        "#7FCB4B",
+        "#8E5BD8"
+      ],
+      "foto": "fondos/t3/fotos/duo-gumi-gakupo.jpg",
+      "descripcion": "Gakupo y Gumi, de la misma casa (Gumi, más bajita, detrás). Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo",
+        "gumi"
+      ]
+    },
+    {
+      "id": "duo-ruko-adachi",
+      "nombre": "Ruko y Rei",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/duo-ruko-adachi.png",
+      "efecto": "truenos",
+      "colores": [
+        "#0A0E1A",
+        "#1E2E5A",
+        "#5B8CFF",
+        "#FF7A2F"
+      ],
+      "foto": "fondos/t3/fotos/duo-ruko-adachi.jpg",
+      "descripcion": "Ruko y Adachi Rei con sus trajes modernos. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko",
+        "adachirei"
+      ]
+    },
+    {
+      "id": "trio-utau",
+      "nombre": "Las UTAU",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/trio-utau.png",
+      "efecto": "concierto",
+      "colores": [
+        "#0E0A1A",
+        "#2E1E4A",
+        "#E0383E",
+        "#8A5CC7",
+        "#F4A0B8"
+      ],
+      "foto": "fondos/t3/fotos/trio-utau.jpg",
+      "descripcion": "Teto, Defoko y Momo: las tres UTAU originales, en el teatro. Foto: Escenario de Project DIVA Mega Mix+ (Karakuri Pierrot).",
+      "temporada": "t3",
+      "personajes": [
+        "teto",
+        "defoko",
+        "momo"
+      ]
+    },
+    {
+      "id": "trio-crypton",
+      "nombre": "Crypton",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/trio-crypton.png",
+      "efecto": "concierto",
+      "colores": [
+        "#06121A",
+        "#1E3A4A",
+        "#39C5BB",
+        "#F5C542",
+        "#E285B2"
+      ],
+      "foto": "fondos/t3/fotos/trio-crypton.jpg",
+      "descripcion": "Miku, Rin y Luka, en concierto. Foto: Escenario de Project DIVA Mega Mix+ (Secret Police).",
+      "temporada": "t3",
+      "personajes": [
+        "miku",
+        "rin",
+        "luka"
+      ]
+    },
+    {
+      "id": "trio-papus",
+      "nombre": "Las de la casa",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/trio-papus.png",
+      "efecto": "monedas",
+      "colores": [
+        "#14060A",
+        "#4A1424",
+        "#E0383E",
+        "#39C5BB",
+        "#F6C744"
+      ],
+      "foto": "fondos/t3/fotos/trio-papus.jpg",
+      "descripcion": "Teto, Miku y Neru, las que mandan en Tetociencia (hoy dan la clase). Foto: Escenario de Project DIVA Mega Mix+ (Monochrome∞Blue Sky).",
+      "temporada": "t3",
+      "personajes": [
+        "teto",
+        "miku",
+        "neru"
+      ]
+    },
+    {
+      "id": "elenco-completo",
+      "nombre": "Todo el elenco",
+      "tipo": "fondo",
+      "rareza": "mitica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/elenco-completo.png",
+      "efecto": "luces-navidad",
+      "colores": [
+        "#E0383E",
+        "#39C5BB",
+        "#E285B2",
+        "#F6C744",
+        "#3D6BFF"
+      ],
+      "descripcion": "Teto, Miku, Luka, Kaito y Neru, juntos.",
+      "temporada": "t3",
+      "personajes": [
+        "teto",
+        "miku",
+        "luka",
+        "kaito",
+        "neru"
+      ]
+    },
+    {
+      "id": "abo-gyaru",
+      "nombre": "¡Gyaru!",
+      "tipo": "fondo",
+      "rareza": "mitica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/t3/abo-gyaru.png",
+      "efecto": "gyaru",
+      "colores": [
+        "#183A78",
+        "#3F86C0",
+        "#5FE3F0",
+        "#FF7AC0"
+      ],
+      "descripcion": "Abo, el peluche de Ado, gira y gira (#giragira) y solo dice «¡Gyaru!». Atrás flotan palabrADOs.",
+      "temporada": "t3"
+    },
+    {
+      "id": "verano-miku-b",
+      "nombre": "Miku en el yate",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-b.png",
+      "efecto": "playa",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-b.jpg",
+      "descripcion": "Miku con el traje de baño B, de paseo en yate. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-teto",
+      "nombre": "Teto tropical",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-teto.png",
+      "efecto": "playa",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/verano/fotos/verano-teto.jpg",
+      "descripcion": "Teto con su flor de hibisco. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-rin",
+      "nombre": "Rin en la piscina",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-rin.png",
+      "efecto": "playa",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-rin.jpg",
+      "descripcion": "Rin con el traje de baño T. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-len",
+      "nombre": "Len en la playa",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-len.png",
+      "efecto": "playa",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/verano/fotos/verano-len.jpg",
+      "descripcion": "Len, listo para tirarse al agua. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-meiko",
+      "nombre": "Meiko al sol",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-meiko.png",
+      "efecto": "playa",
+      "colores": [
+        "#1e0a09",
+        "#5b1e1a",
+        "#D9473D"
+      ],
+      "foto": "fondos/verano/fotos/verano-meiko.jpg",
+      "descripcion": "Meiko con su traje de baño rojo. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-kaito",
+      "nombre": "Kaito y su bufanda",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-kaito.png",
+      "efecto": "playa",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/verano/fotos/verano-kaito.jpg",
+      "descripcion": "Kaito en traje de baño… y con bufanda. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-neru",
+      "nombre": "Neru en la piscina",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-neru.png",
+      "efecto": "playa",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/verano/fotos/verano-neru.jpg",
+      "descripcion": "Neru, de buen humor por una vez, en la piscina. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-haku",
+      "nombre": "Haku de vacaciones",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-haku.png",
+      "efecto": "playa",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/verano/fotos/verano-haku.jpg",
+      "descripcion": "Haku, por fin descansando. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-luka-atun",
+      "nombre": "Luka y el atún gigante",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-luka-atun.png",
+      "efecto": "playa",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/verano/fotos/verano-luka-atun.jpg",
+      "descripcion": "Luka pescó el atún más grande de la playa. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-luka-atun-lentes",
+      "nombre": "Luka, reina del muelle",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-luka-atun-lentes.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/verano/fotos/verano-luka-atun-lentes.jpg",
+      "descripcion": "Luka con lentes de sol y su atún: nadie le discute. Foto: Luna llena en las islas Andamán: Wikimedia Commons, CC BY 4.0 (Vyacheslav Argenberg).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-teto-chef",
+      "nombre": "Chef Teto",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-teto-chef.png",
+      "efecto": "monedas",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/verano/fotos/verano-teto-chef.jpg",
+      "descripcion": "Teto con gorro de chef y una baguette recién horneada. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-teto-dango",
+      "nombre": "Picnic de Teto",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-teto-dango.png",
+      "efecto": "playa",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/verano/fotos/verano-teto-dango.jpg",
+      "descripcion": "Teto, con pollitos en la cabeza, y su brocheta de dango. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-teto-leche",
+      "nombre": "¡Leche fría!",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-teto-leche.png",
+      "efecto": "playa",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/verano/fotos/verano-teto-leche.jpg",
+      "descripcion": "Teto con antiparras, gritando por un vaso de leche. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-miku-puerro",
+      "nombre": "Miku y su puerro",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-puerro.png",
+      "efecto": "playa",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-puerro.jpg",
+      "descripcion": "Miku con su sombrero de verano y un puerro, claro. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-miku-helado",
+      "nombre": "Miku y su helado",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-helado.png",
+      "efecto": "playa",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-helado.jpg",
+      "descripcion": "Miku con lentes de sol y un helado que no piensa compartir. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-kaito-helado",
+      "nombre": "Kaito y su helado",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-kaito-helado.png",
+      "efecto": "playa",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/verano/fotos/verano-kaito-helado.jpg",
+      "descripcion": "Kaito con lentes de sol: el helado es suyo. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-rin-caramelo",
+      "nombre": "Rin y su caramelo",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-rin-caramelo.png",
+      "efecto": "corazones",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-rin-caramelo.jpg",
+      "descripcion": "Rin con orejas de gato y un caramelo gigante. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-rin-pollitos",
+      "nombre": "Rin y los pollitos",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-rin-pollitos.png",
+      "efecto": "playa",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-rin-pollitos.jpg",
+      "descripcion": "Rin, con pollitos en la cabeza y algo frío para tomar. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-len-manzana",
+      "nombre": "Len y su manzana",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-len-manzana.png",
+      "efecto": "playa",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/verano/fotos/verano-len-manzana.jpg",
+      "descripcion": "Len con antiparras y una manzana para después de nadar. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-len-bebida",
+      "nombre": "Len refrescándose",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-len-bebida.png",
+      "efecto": "playa",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/verano/fotos/verano-len-bebida.jpg",
+      "descripcion": "Len brinda con lentes rojos de sol. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-meiko-abanico",
+      "nombre": "Meiko y su abanico",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-meiko-abanico.png",
+      "efecto": "fuego",
+      "colores": [
+        "#1e0a09",
+        "#5b1e1a",
+        "#D9473D"
+      ],
+      "foto": "fondos/verano/fotos/verano-meiko-abanico.jpg",
+      "descripcion": "Meiko con lentes rojos y un abanico contra el calor. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-neru-telefono",
+      "nombre": "Neru, siempre conectada",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-neru-telefono.png",
+      "efecto": "monedas",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/verano/fotos/verano-neru-telefono.jpg",
+      "descripcion": "Neru con orejas de perro y el celular en la mano, hasta en la playa. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-neru-bebida",
+      "nombre": "Neru se refresca",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-neru-bebida.png",
+      "efecto": "playa",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/verano/fotos/verano-neru-bebida.jpg",
+      "descripcion": "Neru con lentes de sol y algo frío para tomar. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-haku-telefono",
+      "nombre": "Haku al teléfono",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-haku-telefono.png",
+      "efecto": "playa",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/verano/fotos/verano-haku-telefono.jpg",
+      "descripcion": "Haku con orejas de gato, contestando el celular. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-luka-abanico",
+      "nombre": "Luka y su abanico",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-luka-abanico.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/verano/fotos/verano-luka-abanico.jpg",
+      "descripcion": "Luka con una mini chistera y un abanico para el calor. Foto: Escenario de Project DIVA Mega Mix+ (Cendrillon).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-miku-sombrero",
+      "nombre": "Recuerdo de verano",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-sombrero.png",
+      "efecto": "playa",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-sombrero.jpg",
+      "descripcion": "Miku con el sombrero de Summer Memory. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-miku-bigote",
+      "nombre": "Miku de incógnito",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-bigote.png",
+      "efecto": "corazones",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-bigote.jpg",
+      "descripcion": "Miku con lentes y bigote: nadie la va a reconocer. Foto: Escenario de Project DIVA Mega Mix+ (Pinky Swear).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-kaito-corona",
+      "nombre": "El rey del verano",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-kaito-corona.png",
+      "efecto": "monedas",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/verano/fotos/verano-kaito-corona.jpg",
+      "descripcion": "Kaito con corona de oro, rey de la playa. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-meiko-corona",
+      "nombre": "Reina Meiko",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-meiko-corona.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#1e0a09",
+        "#5b1e1a",
+        "#D9473D"
+      ],
+      "foto": "fondos/verano/fotos/verano-meiko-corona.jpg",
+      "descripcion": "Meiko con corona de platino. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-rin-conejo",
+      "nombre": "Rin conejita",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-rin-conejo.png",
+      "efecto": "corazones",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-rin-conejo.jpg",
+      "descripcion": "Rin con orejas de conejo. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-len-gato",
+      "nombre": "Len gatito",
+      "tipo": "fondo",
+      "rareza": "comun",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-len-gato.png",
+      "efecto": "corazones",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/verano/fotos/verano-len-gato.jpg",
+      "descripcion": "Len con orejas de gato (se las puso Rin). Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-haku-halo",
+      "nombre": "Haku angelical",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-haku-halo.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/verano/fotos/verano-haku-halo.jpg",
+      "descripcion": "Haku con aureola: por una vez, se portó bien. Foto: Cielo de noche: Wikimedia Commons, CC BY 3.0 (Ron Shawley).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-luka",
+      "nombre": "Luka de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-luka.png",
+      "efecto": "playa",
+      "colores": [
+        "#201319",
+        "#5f384b",
+        "#E285B2"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-luka.jpg",
+      "descripcion": "Luka y su atún, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-teto",
+      "nombre": "Teto de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-teto.png",
+      "efecto": "monedas",
+      "colores": [
+        "#1f0809",
+        "#5e181a",
+        "#E0383E"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-teto.jpg",
+      "descripcion": "La chef Teto, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-miku",
+      "nombre": "Miku de cerca",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-miku.png",
+      "efecto": "playa",
+      "colores": [
+        "#081c1a",
+        "#18534f",
+        "#39C5BB"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-miku.jpg",
+      "descripcion": "Miku con su sombrero de verano, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-rin",
+      "nombre": "Rin de cerca",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-rin.png",
+      "efecto": "corazones",
+      "colores": [
+        "#221c09",
+        "#67531c",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-rin.jpg",
+      "descripcion": "Rin y su caramelo, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (DYE).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-kaito",
+      "nombre": "Kaito de cerca",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-kaito.png",
+      "efecto": "playa",
+      "colores": [
+        "#090f24",
+        "#1a2d6b",
+        "#3D6BFF"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-kaito.jpg",
+      "descripcion": "Kaito y su helado, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-neru",
+      "nombre": "Neru de cerca",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-neru.png",
+      "efecto": "monedas",
+      "colores": [
+        "#221c0a",
+        "#67541d",
+        "#F6C744"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-neru.jpg",
+      "descripcion": "Neru y su celular, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Torinokocity).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-len",
+      "nombre": "Len de cerca",
+      "tipo": "fondo",
+      "rareza": "rara",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-len.png",
+      "efecto": "playa",
+      "colores": [
+        "#221d0d",
+        "#665827",
+        "#F2D25C"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-len.jpg",
+      "descripcion": "Len con lentes rojos, muy de cerca. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-cerca-haku",
+      "nombre": "Haku de cerca",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-cerca-haku.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#1a1a1d",
+        "#4d4d57",
+        "#B8B8D0"
+      ],
+      "foto": "fondos/verano/fotos/verano-cerca-haku.jpg",
+      "descripcion": "Haku con aureola, muy de cerca. Foto: Cielo de noche: Wikimedia Commons, CC BY 3.0 (Ron Shawley).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-festival",
+      "nombre": "Festival de verano",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-festival.png",
+      "efecto": "fuegos-artificiales",
+      "colores": [
+        "#05061A",
+        "#1A1440",
+        "#F5C542",
+        "#5FD3FF",
+        "#FF5F7A"
+      ],
+      "descripcion": "Rin y Len, con orejas, viendo los fuegos artificiales.",
+      "temporada": "t3",
+      "personajes": [
+        "rin",
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-miku-luka",
+      "nombre": "Miku y Luka en la piscina",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-miku-luka.png",
+      "efecto": "playa",
+      "colores": [
+        "#1E6FD9",
+        "#7FD6F5"
+      ],
+      "foto": "fondos/verano/fotos/verano-miku-luka.jpg",
+      "descripcion": "Las dos divas de vacaciones: una con su atún, la otra con su puerro. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "luka",
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-noche",
+      "nombre": "Noche de verano",
+      "tipo": "fondo",
+      "rareza": "epica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-noche.png",
+      "efecto": "estrellas",
+      "colores": [
+        "#04061C",
+        "#1C2A5A",
+        "#FFE9A8"
+      ],
+      "foto": "fondos/verano/fotos/verano-noche.jpg",
+      "descripcion": "Meiko con su abanico y Haku con aureola, en la playa bajo la luna. Foto: Luna llena en las islas Andamán: Wikimedia Commons, CC BY 4.0 (Vyacheslav Argenberg).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko",
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-heladeria",
+      "nombre": "La heladería",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-heladeria.png",
+      "efecto": "playa",
+      "colores": [
+        "#1E6FD9",
+        "#7FD6F5"
+      ],
+      "foto": "fondos/verano/fotos/verano-heladeria.jpg",
+      "descripcion": "Kaito y Miku, cada uno con su helado (y lentes de sol). Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito",
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-vacaciones",
+      "nombre": "Vacaciones",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-vacaciones.png",
+      "efecto": "playa",
+      "colores": [
+        "#1E6FD9",
+        "#7FD6F5"
+      ],
+      "foto": "fondos/verano/fotos/verano-vacaciones.jpg",
+      "descripcion": "Teto, Neru y Miku: las de la casa, de vacaciones. Foto: Escenario de Project DIVA Mega Mix+ (Fire◎Flower).",
+      "temporada": "t3",
+      "personajes": [
+        "teto",
+        "neru",
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-realeza",
+      "nombre": "Realeza de playa",
+      "tipo": "fondo",
+      "rareza": "legendaria",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-realeza.png",
+      "efecto": "monedas",
+      "colores": [
+        "#2A1A05",
+        "#6A4A10",
+        "#F5C542"
+      ],
+      "foto": "fondos/verano/fotos/verano-realeza.jpg",
+      "descripcion": "Kaito y Meiko, coronados reyes del verano. Foto: Escenario de Project DIVA Mega Mix+ (Tengaku).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito",
+        "meiko"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "verano-elenco",
+      "nombre": "Verano en Tetociencia",
+      "tipo": "fondo",
+      "rareza": "mitica",
+      "origen": "render",
+      "animado": true,
+      "imagen": "fondos/verano/verano-elenco.png",
+      "efecto": "playa",
+      "colores": [
+        "#1E6FD9",
+        "#7FD6F5"
+      ],
+      "foto": "fondos/verano/fotos/verano-elenco.jpg",
+      "descripcion": "Teto, Miku, Luka, Kaito y Rin, cada uno con lo suyo, en el resort. Foto: Escenario de Project DIVA Mega Mix+ (Summer Idol).",
+      "temporada": "t3",
+      "personajes": [
+        "teto",
+        "miku",
+        "luka",
+        "kaito",
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "laca-de-torii",
+      "nombre": "Laca de torii",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Madera bermellón de torii, con la viga negra arriba y herrajes dorados en las esquinas.",
+      "temporada": "t3"
+    },
+    {
+      "id": "trenza-de-oficial",
+      "nombre": "Trenza de oficial",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La trenza dorada del uniforme de Senbonzakura sobre paño azul marino, con botones de estrella.",
+      "temporada": "t3"
+    },
+    {
+      "id": "candado-de-tei",
+      "nombre": "Candado de Tei",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Una cadena de corazones que no se suelta, cerrada con un candado. Tei no te deja ir.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "tormenta",
+      "nombre": "Tormenta",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco de nubarrón con rayos que caen por los cuatro lados, con destello doble.",
+      "temporada": "t3"
+    },
+    {
+      "id": "mil-cerezos",
+      "nombre": "Mil cerezos",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Ramas de cerezo en flor alrededor de la tarjeta y pétalos que el viento hace dar la vuelta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "focos-de-escenario",
+      "nombre": "Focos de escenario",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Rieles de focos que se prenden en cadena y dos haces que barren desde las esquinas, como en un concierto.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cerezo-dorado",
+      "nombre": "Cerezo dorado",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco de oro con un brillo que lo recorre, flores girando en las esquinas y pétalos.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-del-elenco",
+      "nombre": "Pétalos del elenco",
+      "tipo": "borde",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pétalos de los colores de todo el elenco dando la vuelta sobre un marco que cambia de color.",
+      "temporada": "t3"
+    },
+    {
+      "id": "barra-de-laca",
+      "nombre": "Viga de torii",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Bermellón lacado con la franja negra arriba y remaches dorados.",
+      "temporada": "t3"
+    },
+    {
+      "id": "trenza-dorada",
+      "nombre": "Trenza dorada",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La trenza del uniforme de Senbonzakura de punta a punta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "latido",
+      "nombre": "Latido de Tei",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un electrocardiograma que avanza hasta un corazón que late en la punta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "descarga-electrica",
+      "nombre": "Descarga eléctrica",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un rayo amarillo que cruza la barra y cambia de forma.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-al-viento",
+      "nombre": "Pétalos al viento",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Rosa de cerezo con pétalos que el viento empuja hacia adelante.",
+      "temporada": "t3"
+    },
+    {
+      "id": "luces-de-escenario",
+      "nombre": "Luces de escenario",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Haces de colores que barren la barra y una fila de focos que se prenden en cadena.",
+      "temporada": "t3"
+    },
+    {
+      "id": "oro-y-cerezo",
+      "nombre": "Oro y cerezo",
+      "tipo": "barra",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Oro con flores de cerezo que giran y un brillo que la recorre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cinta-del-elenco",
+      "nombre": "Cinta del elenco",
+      "tipo": "barra",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Franjas con los colores de todo el elenco que avanzan, con pétalos y un brillo.",
+      "temporada": "t3"
+    },
+    {
+      "id": "toalla-de-playa",
+      "nombre": "Toalla de playa",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una toalla a rayas azul, blanca y coral alrededor de la tarjeta.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "conchas-y-estrellas",
+      "nombre": "Conchas y estrellas",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Orilla de arena con conchas de abanico y estrellas de mar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "gotas-de-helado",
+      "nombre": "Gotas de helado",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Helado de fresa, menta y vainilla chorreando desde arriba, con chispas, sobre un barquillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "sol-de-verano",
+      "nombre": "Sol de verano",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco anaranjado con un sol que gira sus rayos en la esquina.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "olas-del-mar",
+      "nombre": "Olas del mar",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Tres capas de olas que dan la vuelta a la tarjeta, con espuma y destellos.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "farolillos",
+      "nombre": "Farolillos",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Farolillos de papel colgados arriba que se mecen y luciérnagas abajo: noche de verano.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "fuegos-de-verano",
+      "nombre": "Fuegos de verano",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Fuegos artificiales que estallan en el contorno, sobre un marco de noche con escarcha dorada.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "atardecer-tropical",
+      "nombre": "Atardecer tropical",
+      "tipo": "borde",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un atardecer que cambia de color, palmeras que se mecen en las esquinas y destellos del mar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-sandia",
+      "nombre": "Sandía",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una tajada de sandía con su cáscara y sus pepitas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "toalla-a-rayas",
+      "nombre": "Toalla a rayas",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Rayas azules, coral y amarillas de toalla de playa.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "arena-y-mar",
+      "nombre": "Arena y mar",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "El mar encima y la arena abajo, con una línea de espuma.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "paleta-de-hielo",
+      "nombre": "Paleta de hielo",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Paleta de fresa, mango y menta, con su brillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "oleaje",
+      "nombre": "Oleaje",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas que corren por la barra con espuma.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "bengala",
+      "nombre": "Bengala",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Una bengala en la punta de la barra que suelta chispas doradas mientras subes.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "noche-de-fuegos",
+      "nombre": "Noche de fuegos",
+      "tipo": "barra",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Cielo de noche con fuegos artificiales que estallan a lo largo de la barra.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "atardecer",
+      "nombre": "Atardecer",
+      "tipo": "barra",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un atardecer que va cambiando de color, con destellos de mar y un brillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "puerros-de-miku",
+      "nombre": "Puerros de Miku",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Puerros de punta a punta alrededor de la tarjeta, con sus hojas abiertas.",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "baguettes-de-teto",
+      "nombre": "Baguettes de Teto",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Baguettes doradas puestas de punta a punta.",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "brochetas-de-dango",
+      "nombre": "Brochetas de dango",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Brochetas de dango rosa, blanco y verde alrededor de la tarjeta.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "pollitos",
+      "nombre": "Pollitos",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pollitos que caminan dando saltitos por arriba y por abajo.",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "atunes-de-luka",
+      "nombre": "Atunes de Luka",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Atunes gigantes que nadan alrededor de la tarjeta, entre burbujas.",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "uchiwas-de-verano",
+      "nombre": "Uchiwas de verano",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Abanicos redondos que se mueven en las esquinas y viento que corre por los lados.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "burbujas-de-soda",
+      "nombre": "Burbujas de soda",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Vidrio de botella de soda con burbujas que corren y una canica en la esquina.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "coronas-de-playa",
+      "nombre": "Coronas de playa",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco de oro con perlas, coronas en las esquinas y un brillo que lo recorre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "halo-de-haku",
+      "nombre": "Halo de Haku",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Luz blanca que respira, plumitas que caen y un halo que brilla arriba.",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "seigaiha",
+      "nombre": "Seigaiha",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Banda de olas en escamas azules y blancas, el patrón japonés del mar.",
+      "temporada": "t3"
+    },
+    {
+      "id": "asanoha",
+      "nombre": "Asanoha",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Banda roja con el patrón de hoja de cáñamo en dorado, como un kimono.",
+      "temporada": "t3"
+    },
+    {
+      "id": "noren-de-sakura",
+      "nombre": "Noren de sakura",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Cortina noren arriba con el emblema de sakura, que el viento mece.",
+      "temporada": "t3"
+    },
+    {
+      "id": "medallas-de-honor",
+      "nombre": "Medallas de honor",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Paño azul con ribete dorado y medallas colgando de sus cintas, como en los uniformes.",
+      "temporada": "t3"
+    },
+    {
+      "id": "luna-y-cerezos",
+      "nombre": "Luna y cerezos",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Luna creciente, una rama de cerezo que cruza arriba y pétalos que caen.",
+      "temporada": "t3"
+    },
+    {
+      "id": "duraznos-de-momo",
+      "nombre": "Duraznos de Momo",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Borde rosado con duraznos en las esquinas: momo es durazno en japonés.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "zanahorias-de-gumi",
+      "nombre": "Zanahorias de GUMI",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Zanahorias alrededor de la tarjeta.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "berenjenas-de-gakupo",
+      "nombre": "Berenjenas de Gakupo",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Berenjenas brillantes sobre un borde morado.",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "pentagrama-de-defoko",
+      "nombre": "Pentagrama de Defoko",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un pentagrama morado alrededor de la tarjeta con notas que lo recorren.",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "mitad-y-mitad",
+      "nombre": "Mitad y mitad",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Como Ruko: el marco es azul de un lado y rojo del otro, con un destello que va y viene.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "circuito-de-rei",
+      "nombre": "Circuito de Rei",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pistas de circuito naranjas con pulsos de luz que las recorren y un chip en la esquina.",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "barra-de-baguette",
+      "nombre": "Baguette",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una baguette dorada con sus cortes.",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-dango",
+      "nombre": "Dango",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Dango rosa, blanco y verde en su palito.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-puerro",
+      "nombre": "Puerro",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "De la raíz blanca a las hojas verdes a medida que subes.",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-atun",
+      "nombre": "Atún",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Lomo azul, panza plateada con escamas y aletas amarillas.",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "chispas-de-helado",
+      "nombre": "Chispas de helado",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Helado de vainilla con chispas de colores.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-pollitos",
+      "nombre": "Pollitos en fila",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pollitos que caminan hacia la punta de la barra.",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-soda",
+      "nombre": "Soda",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Soda celeste con burbujas que suben.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-perlas",
+      "nombre": "Perlas",
+      "tipo": "barra",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Oro con una fila de perlas y un brillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-seigaiha",
+      "nombre": "Seigaiha",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas en escamas azules y blancas que avanzan.",
+      "temporada": "t3"
+    },
+    {
+      "id": "barra-asanoha",
+      "nombre": "Asanoha",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Hoja de cáñamo dorada sobre rojo.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cinta-de-medalla",
+      "nombre": "Cinta de medalla",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Cinta militar a franjas con una medalla que brilla en la punta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "barra-de-kimono",
+      "nombre": "Kimono",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Tela de kimono rosa con flores de cerezo y nubes doradas.",
+      "temporada": "t3"
+    },
+    {
+      "id": "barra-de-zanahoria",
+      "nombre": "Zanahoria",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una zanahoria con sus hojas en la punta.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "barra-de-berenjena",
+      "nombre": "Berenjena",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una berenjena morada y brillante.",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "barra-de-durazno",
+      "nombre": "Durazno",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Durazno con su pelusa y su hoja en la punta.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "osciloscopio",
+      "nombre": "Osciloscopio",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "La onda naranja de Adachi Rei corriendo sobre una rejilla.",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "barra-de-defoko",
+      "nombre": "Notas de Defoko",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Notas que avanzan sobre un pentagrama morado.",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "barra-mitad-y-mitad",
+      "nombre": "Mitad y mitad",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Mitad azul y mitad roja, como Ruko, con la costura que brilla.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "aro-de-laca",
+      "nombre": "Aro de laca",
+      "tipo": "aro",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Laca bermellón con una franja negra y remaches dorados.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-trenza",
+      "nombre": "Aro de trenza",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La trenza dorada del uniforme alrededor del avatar.",
+      "temporada": "t3"
+    },
+    {
+      "id": "corona-de-cerezos",
+      "nombre": "Corona de cerezos",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Una corona de flores de cerezo.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-seigaiha",
+      "nombre": "Aro seigaiha",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Banda de olas en escamas azules y blancas con ribete dorado.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-tormenta",
+      "nombre": "Aro de tormenta",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Nubarrón con rayos que caen en distintos lugares del aro.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-tei",
+      "nombre": "Aro de Tei",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Cadena de corazones cerrada con un candado.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "aro-de-durazno",
+      "nombre": "Aro de durazno",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Rosado de Momo con un durazno arriba.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "aro-de-zanahorias",
+      "nombre": "Aro de zanahorias",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Zanahorias de GUMI alrededor del avatar, como un sol.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "aro-de-berenjenas",
+      "nombre": "Aro de berenjenas",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Morado de Gakupo con cuatro berenjenas.",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "petalos-en-orbita",
+      "nombre": "Pétalos en órbita",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Aro rosa con pétalos que le dan la vuelta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-focos",
+      "nombre": "Aro de focos",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Focos de escenario que se prenden en cadena.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-notas",
+      "nombre": "Aro de notas",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pentagrama morado de Defoko con notas que le dan la vuelta.",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "aro-mitad-y-mitad",
+      "nombre": "Aro mitad y mitad",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Mitad azul y mitad roja, como Ruko, con un destello en la costura.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "aro-cerezo-dorado",
+      "nombre": "Aro de cerezo dorado",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Oro con un brillo que da la vuelta y cuatro flores que giran.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-luna",
+      "nombre": "Aro de luna",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Una luna creciente detrás del avatar y pétalos que caen.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-de-circuito",
+      "nombre": "Aro de circuito",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Circuito naranja de Adachi Rei con pulsos de luz que giran.",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "aro-del-elenco",
+      "nombre": "Aro del elenco",
+      "tipo": "aro",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los colores de todo el elenco girando, con pétalos de colores.",
+      "temporada": "t3"
+    },
+    {
+      "id": "aro-del-coro",
+      "nombre": "Aro del Coro",
+      "tipo": "aro",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los colores del Coro girando, con estrellas.",
+      "temporada": "t3"
+    },
+    {
+      "id": "flotador",
+      "nombre": "Flotador",
+      "tipo": "aro",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Un flotador a franjas rojas y blancas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-sandia",
+      "nombre": "Aro de sandía",
+      "tipo": "aro",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una tajada de sandía con sus pepitas alrededor del avatar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "flotador-de-dona",
+      "nombre": "Flotador de dona",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Un flotador como dona glaseada de rosa con chispas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-conchas",
+      "nombre": "Aro de conchas",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Arena con conchas y estrellas de mar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-sol",
+      "nombre": "Aro de sol",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un sol detrás del avatar con rayos que giran.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-pollitos",
+      "nombre": "Aro de pollitos",
+      "tipo": "aro",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pollitos que caminan por arriba del aro.",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-olas",
+      "nombre": "Aro de olas",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Tres capas de olas que dan la vuelta al avatar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-farolillos",
+      "nombre": "Aro de farolillos",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Farolillos que cuelgan alrededor y se mecen.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-atunes",
+      "nombre": "Aro de atunes",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Atunes que nadan en círculo alrededor del avatar.",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-burbujas",
+      "nombre": "Aro de burbujas",
+      "tipo": "aro",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Vidrio de soda con burbujas que suben.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-perlas",
+      "nombre": "Aro de perlas",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Collar de perlas sobre oro, con una corona arriba.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-halo",
+      "nombre": "Halo",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "El halo de Haku arriba del avatar y una luz que respira.",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-de-fuegos",
+      "nombre": "Aro de fuegos",
+      "tipo": "aro",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Fuegos artificiales que estallan alrededor del avatar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "aro-atardecer",
+      "nombre": "Aro de atardecer",
+      "tipo": "aro",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un atardecer tropical que gira sus colores, con destellos que titilan alrededor.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "nombre-de-laca",
+      "nombre": "Laca",
+      "tipo": "nombre",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Bermellón de torii con contorno negro.",
+      "temporada": "t3"
+    },
+    {
+      "id": "durazno",
+      "nombre": "Durazno",
+      "tipo": "nombre",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "El color del durazno de Momo.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "oro-de-oficial",
+      "nombre": "Oro de oficial",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Letras de oro con sombra azul marino, como las insignias del uniforme.",
+      "temporada": "t3"
+    },
+    {
+      "id": "sakura",
+      "nombre": "Sakura",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Rosa de cerezo con brillo blanco.",
+      "temporada": "t3"
+    },
+    {
+      "id": "relampago",
+      "nombre": "Relámpago",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Amarillo eléctrico que destella dos veces por vuelta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "violeta-de-defoko",
+      "nombre": "Violeta de Defoko",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "El violeta de Defoko con un brillo.",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "yozakura",
+      "nombre": "Yozakura",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Blanco, lavanda y rosa que se mueven, como cerezos de noche.",
+      "temporada": "t3"
+    },
+    {
+      "id": "nombre-de-petalos",
+      "nombre": "Pétalos",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Rosa que se mueve con pétalos cayendo detrás de las letras.",
+      "temporada": "t3"
+    },
+    {
+      "id": "latido-carmesi",
+      "nombre": "Latido carmesí",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Carmesí de Tei con un brillo que late.",
+      "temporada": "t3"
+    },
+    {
+      "id": "nombre-mitad-y-mitad",
+      "nombre": "Mitad y mitad",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "descripcion": "La mitad del nombre azul y la otra roja, como Ruko.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "neon-de-rei",
+      "nombre": "Neón de Rei",
+      "tipo": "nombre",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Neón naranja de Adachi Rei con un brillo que pasa.",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "nombre-del-elenco",
+      "nombre": "Elenco",
+      "tipo": "nombre",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los colores de todo el elenco, que avanzan.",
+      "temporada": "t3"
+    },
+    {
+      "id": "nombre-del-coro",
+      "nombre": "Coro",
+      "tipo": "nombre",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los colores del Coro, que avanzan.",
+      "temporada": "t3"
+    },
+    {
+      "id": "arena",
+      "nombre": "Arena",
+      "tipo": "nombre",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "El color de la arena de playa.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "nombre-de-sandia",
+      "nombre": "Sandía",
+      "tipo": "nombre",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Rojo sandía con contorno verde.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "mar",
+      "nombre": "Mar",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "De azul a turquesa con contorno blanco.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "helado",
+      "nombre": "Helado",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Fresa, menta y vainilla con contorno de barquillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "noche-de-verano",
+      "nombre": "Noche de verano",
+      "tipo": "nombre",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Blanco y dorado con el brillo de un farolillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "soda",
+      "nombre": "Soda",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Turquesa y blanco que corren, con burbujas detrás.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "nombre-atardecer",
+      "nombre": "Atardecer",
+      "tipo": "nombre",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los colores del atardecer, que avanzan.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "oro-de-playa",
+      "nombre": "Oro de playa",
+      "tipo": "nombre",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Oro con un brillo blanco que pasa.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "fuegos-artificiales",
+      "nombre": "Fuegos artificiales",
+      "tipo": "nombre",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Colores que avanzan y un brillo que cambia de color.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "tropical",
+      "nombre": "Tropical",
+      "tipo": "nombre",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Todos los colores del verano con un contorno oscuro.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "laca-negra",
+      "nombre": "Laca negra",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Torii lacado en negro, con la viga roja y herrajes dorados.",
+      "temporada": "t3"
+    },
+    {
+      "id": "laca-de-noche",
+      "nombre": "Torii de medianoche",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Laca añil con herrajes de plata, como un torii bajo la luna.",
+      "temporada": "t3"
+    },
+    {
+      "id": "trenza-de-plata",
+      "nombre": "Trenza de plata",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Trenza plateada sobre paño vino, para el uniforme de gala.",
+      "temporada": "t3"
+    },
+    {
+      "id": "trenza-carmesi",
+      "nombre": "Trenza carmesí",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La trenza dorada sobre paño carmesí.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cerezos-de-noche",
+      "nombre": "Cerezos de noche",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Yozakura: ramas oscuras con flores blancas y azuladas bajo la luna.",
+      "temporada": "t3"
+    },
+    {
+      "id": "ciruelo-rojo",
+      "nombre": "Ciruelo rojo",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Ramas de ciruelo con flores rojas que el viento hace dar la vuelta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "focos-utau",
+      "nombre": "Focos UTAU",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los focos del escenario con los colores de las UTAU.",
+      "temporada": "t3"
+    },
+    {
+      "id": "focos-de-gumi",
+      "nombre": "Focos de GUMI",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Los focos del escenario en verde y naranja.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "tormenta-azul",
+      "nombre": "Tormenta azul",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Rayos azules como el pelo de Ruko.",
+      "temporada": "t3"
+    },
+    {
+      "id": "tormenta-naranja",
+      "nombre": "Tormenta naranja",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Rayos naranjas como los de Adachi Rei.",
+      "temporada": "t3"
+    },
+    {
+      "id": "tormenta-violeta",
+      "nombre": "Tormenta violeta",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Nubarrón morado con rayos violetas.",
+      "temporada": "t3"
+    },
+    {
+      "id": "candado-negro",
+      "nombre": "Candado negro",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La cadena de corazones en negro y violeta, gótica.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "candado-rosa",
+      "nombre": "Candado rosa",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "La cadena de corazones en rosa pastel: parece tierna.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "cerezo-plateado",
+      "nombre": "Cerezo plateado",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco de plata con flores blancas y pétalos azulados.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cerezo-carmesi",
+      "nombre": "Cerezo carmesí",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco carmesí con flores de cerezo girando en las esquinas.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-del-coro",
+      "nombre": "Pétalos del Coro",
+      "tipo": "borde",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pétalos de los colores del Coro: Defoko, Momo, Tei, Ruko, Rei, GUMI, Gakupo y Teto.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-de-oro",
+      "nombre": "Pétalos de oro",
+      "tipo": "borde",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pétalos dorados y rosados sobre un marco que brilla.",
+      "temporada": "t3"
+    },
+    {
+      "id": "viga-negra",
+      "nombre": "Viga negra",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Laca negra con la franja roja arriba y remaches dorados.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cordon-de-plata",
+      "nombre": "Cordón de plata",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Trenza plateada sobre paño vino.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cordon-carmesi",
+      "nombre": "Cordón carmesí",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Trenza dorada sobre paño carmesí.",
+      "temporada": "t3"
+    },
+    {
+      "id": "descarga-azul",
+      "nombre": "Descarga azul",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un rayo azul que cruza la barra.",
+      "temporada": "t3"
+    },
+    {
+      "id": "descarga-naranja",
+      "nombre": "Descarga naranja",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un rayo naranja que cruza la barra.",
+      "temporada": "t3"
+    },
+    {
+      "id": "latido-violeta",
+      "nombre": "Latido violeta",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "El electrocardiograma en violeta.",
+      "temporada": "t3"
+    },
+    {
+      "id": "latido-de-hielo",
+      "nombre": "Latido de hielo",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "El electrocardiograma en celeste, frío como el hielo.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-de-noche",
+      "nombre": "Pétalos de noche",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pétalos blancos que vuelan sobre un cielo añil.",
+      "temporada": "t3"
+    },
+    {
+      "id": "petalos-de-ciruelo",
+      "nombre": "Pétalos de ciruelo",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Pétalos rojos de ciruelo al viento.",
+      "temporada": "t3"
+    },
+    {
+      "id": "luces-utau",
+      "nombre": "Luces UTAU",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Haces rojos, morados y rosados de las UTAU.",
+      "temporada": "t3"
+    },
+    {
+      "id": "luces-de-gumi",
+      "nombre": "Luces de GUMI",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Haces verdes y naranjas sobre un escenario verde.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "plata-y-cerezo",
+      "nombre": "Plata y cerezo",
+      "tipo": "barra",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Plata con flores de cerezo y un brillo que la recorre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "cinta-del-coro",
+      "nombre": "Cinta del Coro",
+      "tipo": "barra",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Franjas con los colores del Coro que avanzan, con pétalos y un brillo.",
+      "temporada": "t3"
+    },
+    {
+      "id": "toalla-tropical",
+      "nombre": "Toalla tropical",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Toalla a rayas verdes, naranjas y amarillas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "toalla-rosa",
+      "nombre": "Toalla rosa",
+      "tipo": "borde",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Toalla a rayas rosadas y moradas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "conchas-de-nacar",
+      "nombre": "Conchas de nácar",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Arena blanca con conchas de nácar y estrellas de mar violetas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "arena-negra",
+      "nombre": "Arena negra",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Playa volcánica de arena negra con conchas y estrellas de mar.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "gotas-de-chocolate",
+      "nombre": "Gotas de chocolate",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Helado de chocolate, caramelo y vainilla chorreando sobre un barquillo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "gotas-de-moras",
+      "nombre": "Gotas de moras",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Helado de moras, arándanos y frambuesa.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "sol-de-fresa",
+      "nombre": "Sol de fresa",
+      "tipo": "borde",
+      "rareza": "rara",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Marco rosado con un sol de fresa que gira sus rayos.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "olas-del-atardecer",
+      "nombre": "Olas del atardecer",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas rosadas y naranjas del mar al atardecer.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "olas-tropicales",
+      "nombre": "Olas tropicales",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas turquesa de mar tropical.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "olas-de-noche",
+      "nombre": "Olas de noche",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas oscuras del mar de noche.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "farolillos-azules",
+      "nombre": "Farolillos azules",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Farolillos azules y celestes que se mecen.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "farolillos-de-colores",
+      "nombre": "Farolillos de colores",
+      "tipo": "borde",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Farolillos rosados, verdes y morados.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "fuegos-dorados",
+      "nombre": "Fuegos dorados",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Fuegos artificiales de oro y blanco.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "fuegos-de-sakura",
+      "nombre": "Fuegos de sakura",
+      "tipo": "borde",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Fuegos artificiales rosados, como cerezos en el cielo.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "noche-tropical",
+      "nombre": "Noche tropical",
+      "tipo": "borde",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Una noche tropical que cambia de color, con palmeras y destellos de luna.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "sandia-amarilla",
+      "nombre": "Sandía amarilla",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una tajada de sandía amarilla.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "barra-de-melon",
+      "nombre": "Melón",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Una tajada de melón con su cáscara.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "rayas-tropicales",
+      "nombre": "Rayas tropicales",
+      "tipo": "barra",
+      "rareza": "comun",
+      "origen": "arte",
+      "descripcion": "Rayas verdes, naranjas y coral.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "arena-al-atardecer",
+      "nombre": "Arena al atardecer",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "El mar rosado del atardecer sobre arena dorada.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "paleta-de-uva",
+      "nombre": "Paleta de uva",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Paleta de uva, frambuesa y arándano.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "paleta-de-limon",
+      "nombre": "Paleta de limón",
+      "tipo": "barra",
+      "rareza": "rara",
+      "origen": "arte",
+      "descripcion": "Paleta de limón, lima y menta.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "oleaje-tropical",
+      "nombre": "Oleaje tropical",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas turquesa que corren por la barra.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "oleaje-al-atardecer",
+      "nombre": "Oleaje al atardecer",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Olas rosadas y naranjas que corren por la barra.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "bengala-azul",
+      "nombre": "Bengala azul",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Una bengala que suelta chispas azules.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "bengala-rosa",
+      "nombre": "Bengala rosa",
+      "tipo": "barra",
+      "rareza": "epica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Una bengala que suelta chispas rosadas.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "noche-dorada",
+      "nombre": "Noche dorada",
+      "tipo": "barra",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Fuegos artificiales dorados a lo largo de la barra.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "amanecer",
+      "nombre": "Amanecer",
+      "tipo": "barra",
+      "rareza": "mitica",
+      "origen": "arte",
+      "animado": true,
+      "descripcion": "Un amanecer pastel que va cambiando de color.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-sakura",
+      "nombre": "Flor de cerezo",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🌸",
+      "imagen": "insignias/t3/insignia-sakura.png",
+      "descripcion": "Una flor de cerezo doble entre pétalos. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-torii",
+      "nombre": "Torii",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "⛩️",
+      "imagen": "insignias/t3/insignia-torii.png",
+      "descripcion": "El portal bermellón contra el atardecer. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-dango",
+      "nombre": "Dango",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🍡",
+      "imagen": "insignias/t3/insignia-dango.png",
+      "descripcion": "La brocheta de tres colores del hanami. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-luna",
+      "nombre": "Luna de los cerezos",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🌕",
+      "imagen": "insignias/t3/insignia-luna.png",
+      "descripcion": "Luna llena con pétalos que caen. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-durazno",
+      "nombre": "Durazno de Momo",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍑",
+      "imagen": "insignias/t3/insignia-durazno.png",
+      "descripcion": "El durazno de Momo con su hoja. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "insignia-zanahoria",
+      "nombre": "Zanahoria de GUMI",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🥕",
+      "imagen": "insignias/t3/insignia-zanahoria.png",
+      "descripcion": "Un manojo de zanahorias en abanico, como las que GUMI siempre trae. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "insignia-berenjena",
+      "nombre": "Berenjena de Gakupo",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍆",
+      "imagen": "insignias/t3/insignia-berenjena.png",
+      "descripcion": "La berenjena del samurái, con brillo. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "insignia-nota",
+      "nombre": "Nota de Defoko",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🎵",
+      "imagen": "insignias/t3/insignia-nota.png",
+      "descripcion": "Una corchea lila, la voz por defecto del UTAU. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-candado",
+      "nombre": "Candado de Tei",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🔒",
+      "imagen": "insignias/t3/insignia-candado.png",
+      "descripcion": "El candado de corazón de Tei. Ya no te suelta. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-gorra",
+      "nombre": "Gorra de oficial",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🎖️",
+      "imagen": "insignias/t3/insignia-gorra.png",
+      "descripcion": "La gorra del uniforme de Senbonzakura con su cerezo de oro. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-mitad",
+      "nombre": "Mitad y mitad",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🖤",
+      "imagen": "insignias/t3/insignia-mitad.png",
+      "descripcion": "Ruko: un corazón partido en rojo y azul. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "insignia-chip",
+      "nombre": "Chip de Rei",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🤖",
+      "imagen": "insignias/t3/insignia-chip.png",
+      "descripcion": "El chip de Adachi Rei con sus circuitos encendidos. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "insignia-senbonzakura",
+      "nombre": "Mil cerezos",
+      "tipo": "insignia",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "🌸",
+      "imagen": "insignias/t3/insignia-senbonzakura.png",
+      "descripcion": "Un cerezo de oro rodeado de pétalos, con aro dorado. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-sandia",
+      "nombre": "Sandía",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🍉",
+      "imagen": "insignias/t3/insignia-sandia.png",
+      "descripcion": "Una rebanada de sandía. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-helado",
+      "nombre": "Helado de tres bolas",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🍨",
+      "imagen": "insignias/t3/insignia-helado.png",
+      "descripcion": "Menta, fresa y vainilla con su cereza. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-concha",
+      "nombre": "Concha",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🐚",
+      "imagen": "insignias/t3/insignia-concha.png",
+      "descripcion": "Una concha de la orilla. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-sol",
+      "nombre": "Sol con lentes",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "☀️",
+      "imagen": "insignias/t3/insignia-sol.png",
+      "descripcion": "El sol de verano, con lentes oscuros. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-pollito",
+      "nombre": "Pollito de Rin",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🐥",
+      "imagen": "insignias/t3/insignia-pollito.png",
+      "descripcion": "Uno de los pollitos de Rin. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-atun-de-luka",
+      "nombre": "Atún de Luka",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🐟",
+      "imagen": "insignias/t3/insignia-atun-de-luka.png",
+      "descripcion": "El atún de Luka nadando. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-baguette-de-teto",
+      "nombre": "Baguette de Teto",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🥖",
+      "imagen": "insignias/t3/insignia-baguette-de-teto.png",
+      "descripcion": "La baguette de Teto, recién horneada. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-puerro-de-miku",
+      "nombre": "Puerro de Miku",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🥬",
+      "imagen": "insignias/t3/insignia-puerro-de-miku.png",
+      "descripcion": "El puerro de Miku. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-uchiwa",
+      "nombre": "Uchiwa",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🪭",
+      "imagen": "insignias/t3/insignia-uchiwa.png",
+      "descripcion": "El abanico redondo del festival. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-soda",
+      "nombre": "Ramune",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🥤",
+      "imagen": "insignias/t3/insignia-soda.png",
+      "descripcion": "Botella de soda con su canica. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-flotador",
+      "nombre": "Flotador",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🛟",
+      "imagen": "insignias/t3/insignia-flotador.png",
+      "descripcion": "Un flotador rojo y blanco. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-farolillo",
+      "nombre": "Farolillo",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🏮",
+      "imagen": "insignias/t3/insignia-farolillo.png",
+      "descripcion": "Un farolillo de papel de la noche de festival. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-fuegos",
+      "nombre": "Fuegos artificiales",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🎆",
+      "imagen": "insignias/t3/insignia-fuegos.png",
+      "descripcion": "Tres fuegos artificiales en el cielo de verano. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-corona-de-playa",
+      "nombre": "Corona de la playa",
+      "tipo": "insignia",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "👑",
+      "imagen": "insignias/t3/insignia-corona-de-playa.png",
+      "descripcion": "La corona de la realeza de verano sobre el mar, con aro dorado. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-cuchillo-con-mono",
+      "nombre": "Cuchillo con moño",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🎀",
+      "imagen": "insignias/t3/insignia-cuchillo-con-mono.png",
+      "descripcion": "Tei le puso un moño rosa. Sigue siendo un cuchillo. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-bento-de-tei",
+      "nombre": "Bento de Tei",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍱",
+      "imagen": "insignias/t3/insignia-bento-de-tei.png",
+      "descripcion": "El bento que Tei le prepara a Len, con su notita. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-cuchillo-de-tei",
+      "nombre": "Cuchillo de Tei",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🔪",
+      "imagen": "insignias/t3/insignia-cuchillo-de-tei.png",
+      "descripcion": "En la hoja se refleja Len. Corazones alrededor. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-cuchillos-cruzados",
+      "nombre": "Solo mío",
+      "tipo": "insignia",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "🔪",
+      "imagen": "insignias/t3/insignia-cuchillos-cruzados.png",
+      "descripcion": "Dos cuchillos cruzados y un corazón con «LEN», con aro dorado. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-supremo-defoko",
+      "nombre": "Fan supremo de Defoko",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💜",
+      "imagen": "insignias/supremo-defoko.png",
+      "descripcion": "Llega sola cuando juntas todos los objetos de Defoko (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "insignia-supremo-momo",
+      "nombre": "Fan supremo de Momo",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🍑",
+      "imagen": "insignias/supremo-momo.png",
+      "descripcion": "Llega sola cuando juntas todos los objetos de Momo (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "insignia-supremo-kanon",
+      "nombre": "Fan supremo de Kanon",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🖤",
+      "imagen": "insignias/supremo-kanon.png",
+      "descripcion": "Llega sola cuando juntas todos los objetos de Kanon (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "personajes": [
+        "kanon"
+      ]
+    },
+    {
+      "id": "insignia-supremo-anon",
+      "nombre": "Fan supremo de Anon",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "🤍",
+      "imagen": "insignias/supremo-anon.png",
+      "descripcion": "Llega sola cuando juntas todos los objetos de Anon (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "personajes": [
+        "anon"
+      ]
+    },
+    {
+      "id": "insignia-supremo-tei",
+      "nombre": "Fan supremo de Tei",
+      "tipo": "insignia",
+      "rareza": "exclusivo",
+      "origen": "arte",
+      "valor": "💗",
+      "imagen": "insignias/supremo-tei.png",
+      "descripcion": "Llega sola cuando juntas todos los objetos de Tei (sin contar los regalos). Nunca se vende ni sale en sobres. Va junto a tu nombre (hasta 3).",
+      "temporada": "especial",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-diva-atun",
+      "nombre": "Atún congelado",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🐟",
+      "imagen": "insignias/t3/insignia-diva-atun.png",
+      "descripcion": "El atún de Luka, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-puerro",
+      "nombre": "Puerro",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🥬",
+      "imagen": "insignias/t3/insignia-diva-puerro.png",
+      "descripcion": "El puerro de Miku, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-baguette",
+      "nombre": "Baguette",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🥖",
+      "imagen": "insignias/t3/insignia-diva-baguette.png",
+      "descripcion": "La baguette de Teto, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-telefono",
+      "nombre": "Celular",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "📱",
+      "imagen": "insignias/t3/insignia-diva-telefono.png",
+      "descripcion": "El celular de Neru, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-helado",
+      "nombre": "Cono de helado",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍦",
+      "imagen": "insignias/t3/insignia-diva-helado.png",
+      "descripcion": "El helado de Kaito, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-dango",
+      "nombre": "Dango",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍡",
+      "imagen": "insignias/t3/insignia-diva-dango.png",
+      "descripcion": "Una brocheta de dango, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-abanico",
+      "nombre": "Abanico",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🪭",
+      "imagen": "insignias/t3/insignia-diva-abanico.png",
+      "descripcion": "El abanico de Luka, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-caramelo",
+      "nombre": "Paleta",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍭",
+      "imagen": "insignias/t3/insignia-diva-caramelo.png",
+      "descripcion": "La paleta de Rin, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-oso",
+      "nombre": "Osito",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🧸",
+      "imagen": "insignias/t3/insignia-diva-oso.png",
+      "descripcion": "El osito de peluche de Rin, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-manzana",
+      "nombre": "Manzana",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍎",
+      "imagen": "insignias/t3/insignia-diva-manzana.png",
+      "descripcion": "Una manzana roja, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-bebida",
+      "nombre": "Refresco",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🥤",
+      "imagen": "insignias/t3/insignia-diva-bebida.png",
+      "descripcion": "Un vaso de refresco con popote, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-botella",
+      "nombre": "Botella de té",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍵",
+      "imagen": "insignias/t3/insignia-diva-botella.png",
+      "descripcion": "Una botella de té verde, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-leche",
+      "nombre": "Leche",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🥛",
+      "imagen": "insignias/t3/insignia-diva-leche.png",
+      "descripcion": "Un frasco de leche, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-diva-onigiri",
+      "nombre": "Onigiri",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🍙",
+      "imagen": "insignias/t3/insignia-diva-onigiri.png",
+      "descripcion": "Un onigiri con su alga, del visor DIVA. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-sakura-blanco",
+      "nombre": "Cerezo blanco",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🌸",
+      "imagen": "insignias/t3/insignia-sakura-blanco.png",
+      "descripcion": "Una flor de cerezo blanca, casi de nieve. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-sakura-azul",
+      "nombre": "Cerezo azul",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🌸",
+      "imagen": "insignias/t3/insignia-sakura-azul.png",
+      "descripcion": "Una flor de cerezo azul de noche. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-torii-de-noche",
+      "nombre": "Torii de noche",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "⛩️",
+      "imagen": "insignias/t3/insignia-torii-de-noche.png",
+      "descripcion": "El portal bajo un cielo nocturno. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-luna-azul",
+      "nombre": "Luna azul",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🌕",
+      "imagen": "insignias/t3/insignia-luna-azul.png",
+      "descripcion": "Luna fría con pétalos azules. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-gorra-blanca",
+      "nombre": "Gorra de gala",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🎖️",
+      "imagen": "insignias/t3/insignia-gorra-blanca.png",
+      "descripcion": "La gorra de oficial en blanco, para las ceremonias. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-candado-violeta",
+      "nombre": "Candado violeta",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🔒",
+      "imagen": "insignias/t3/insignia-candado-violeta.png",
+      "descripcion": "El candado de Tei en violeta. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-mitad-invertida",
+      "nombre": "Mitad y mitad (al revés)",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🖤",
+      "imagen": "insignias/t3/insignia-mitad-invertida.png",
+      "descripcion": "Ruko de espejo: azul a la izquierda y rojo a la derecha. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "insignia-chip-rojo",
+      "nombre": "Chip en rojo",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🤖",
+      "imagen": "insignias/t3/insignia-chip-rojo.png",
+      "descripcion": "El chip de Adachi Rei en alerta. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "insignia-mil-cerezos-de-plata",
+      "nombre": "Mil cerezos de plata",
+      "tipo": "insignia",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "🌸",
+      "imagen": "insignias/t3/insignia-mil-cerezos-de-plata.png",
+      "descripcion": "El cerezo de Senbonzakura en plata. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3"
+    },
+    {
+      "id": "insignia-cuchillo-de-luna",
+      "nombre": "Cuchillo bajo la luna",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🔪",
+      "imagen": "insignias/t3/insignia-cuchillo-de-luna.png",
+      "descripcion": "El cuchillo de Tei en azul de medianoche. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "insignia-helado-de-uva",
+      "nombre": "Helado de uva",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "🍨",
+      "imagen": "insignias/t3/insignia-helado-de-uva.png",
+      "descripcion": "Tres bolas de uva, mora y lavanda. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-sol-del-atardecer",
+      "nombre": "Sol del atardecer",
+      "tipo": "insignia",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "☀️",
+      "imagen": "insignias/t3/insignia-sol-del-atardecer.png",
+      "descripcion": "El sol con lentes cuando ya se pone. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-flotador-azul",
+      "nombre": "Flotador azul",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🛟",
+      "imagen": "insignias/t3/insignia-flotador-azul.png",
+      "descripcion": "El flotador en azul y blanco. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-ramune-de-fresa",
+      "nombre": "Ramune de fresa",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🥤",
+      "imagen": "insignias/t3/insignia-ramune-de-fresa.png",
+      "descripcion": "La soda con canica, sabor fresa. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-farolillo-azul",
+      "nombre": "Farolillo azul",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🏮",
+      "imagen": "insignias/t3/insignia-farolillo-azul.png",
+      "descripcion": "Un farolillo de luz azul. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-fuegos-dorados",
+      "nombre": "Fuegos dorados",
+      "tipo": "insignia",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "🎆",
+      "imagen": "insignias/t3/insignia-fuegos-dorados.png",
+      "descripcion": "Fuegos artificiales de oro. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-uchiwa-rosa",
+      "nombre": "Uchiwa rosa",
+      "tipo": "insignia",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "🪭",
+      "imagen": "insignias/t3/insignia-uchiwa-rosa.png",
+      "descripcion": "El abanico redondo en rosa. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "insignia-corona-de-plata",
+      "nombre": "Corona de plata",
+      "tipo": "insignia",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "👑",
+      "imagen": "insignias/t3/insignia-corona-de-plata.png",
+      "descripcion": "La corona de la playa en plata. Va junto a tu nombre (hasta 3).",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-bajo-los-cerezos",
+      "nombre": "Bajo los cerezos",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Bajo los cerezos",
+      "descripcion": "Para quien se sienta a ver caer los pétalos. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-hanami",
+      "nombre": "Hanami todo el día",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Hanami todo el día",
+      "descripcion": "Con dango y sin prisa. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-petalo",
+      "nombre": "Pétalo al viento",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Pétalo al viento",
+      "descripcion": "A donde lo lleve la canción. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-voz-por-defecto",
+      "nombre": "Voz por defecto",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Voz por defecto",
+      "descripcion": "Defoko: la voz que venía con el UTAU. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mitad-y-mitad",
+      "nombre": "Mitad y mitad",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Mitad y mitad",
+      "descripcion": "Ruko: un lado de cada color. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "titulo-durazno",
+      "nombre": "Dulce como un durazno",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Dulce como un durazno",
+      "descripcion": "Momo aprueba. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "titulo-zanahorias",
+      "nombre": "Cosecha de zanahorias",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Cosecha de zanahorias",
+      "descripcion": "GUMI nunca tiene suficientes. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "titulo-berenjenas",
+      "nombre": "Samurái de las berenjenas",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Samurái de las berenjenas",
+      "descripcion": "Gakupo te enseña el camino. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "titulo-bateria",
+      "nombre": "Batería al 100 %",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Batería al 100 %",
+      "descripcion": "Adachi Rei terminó de cargarse. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-oficial",
+      "nombre": "Oficial de Senbonzakura",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "Oficial de Senbonzakura",
+      "descripcion": "Con gorra, guantes y cerezo de oro. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-a-salvo-de-tei",
+      "nombre": "A salvo de Tei (por ahora)",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "A salvo de Tei (por ahora)",
+      "descripcion": "Tei solo tiene ojos para Len. Por ahora. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "titulo-trio-utau",
+      "nombre": "Fan del trío UTAU",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "Fan del trío UTAU",
+      "descripcion": "Teto, Defoko y Momo, las tres UTAU originales. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-guardian",
+      "nombre": "Guardián de los mil cerezos",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Guardián de los mil cerezos",
+      "descripcion": "Ni un pétalo cae sin su permiso. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-dueto",
+      "nombre": "Dueto perfecto",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Dueto perfecto",
+      "descripcion": "Para quien juntó a todos los dúos de la temporada. Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mil-cerezos-en-flor",
+      "nombre": "Mil cerezos en flor",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Mil cerezos en flor",
+      "descripcion": "Senbonzakura (千本桜) quiere decir «mil cerezos». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-senbonzakura",
+      "nombre": "Senbonzakura bajo la luna",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Senbonzakura bajo la luna",
+      "descripcion": "Mil cerezos a la luz de la luna (arcoíris, como los títulos míticos). Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-sin-bloqueador",
+      "nombre": "Sin bloqueador solar",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Sin bloqueador solar",
+      "descripcion": "Mañana se arrepiente. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-castillo",
+      "nombre": "Castillo de arena",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Castillo de arena",
+      "descripcion": "Antes de que llegue la ola. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-conchas",
+      "nombre": "Coleccionista de conchas",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Coleccionista de conchas",
+      "descripcion": "Se lleva media playa en los bolsillos. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-helado",
+      "nombre": "Helado derretido",
+      "tipo": "titulo",
+      "rareza": "comun",
+      "origen": "arte",
+      "valor": "Helado derretido",
+      "descripcion": "Se tardó en elegir el sabor. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-atunes",
+      "nombre": "Pescador de atunes",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Pescador de atunes",
+      "descripcion": "Luka te deja la caña. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-baguette",
+      "nombre": "Baguette bajo el sol",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Baguette bajo el sol",
+      "descripcion": "Teto la horneó en la arena. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-puerro",
+      "nombre": "Puerro de playa",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Puerro de playa",
+      "descripcion": "Miku lo trae hasta al mar. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-pollitos",
+      "nombre": "Cuidador de pollitos",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Cuidador de pollitos",
+      "descripcion": "Rin te encargó a todos. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ],
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-abanico",
+      "nombre": "Abanico en mano",
+      "tipo": "titulo",
+      "rareza": "rara",
+      "origen": "arte",
+      "valor": "Abanico en mano",
+      "descripcion": "Hace calor en el festival. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-salvavidas",
+      "nombre": "Salvavidas de los Papus",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "Salvavidas de los Papus",
+      "descripcion": "Nadie se ahoga en su turno. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-fuegos",
+      "nombre": "Noche de fuegos artificiales",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "Noche de fuegos artificiales",
+      "descripcion": "Mira al cielo, no al celular. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-realeza",
+      "nombre": "Realeza de verano",
+      "tipo": "titulo",
+      "rareza": "epica",
+      "origen": "arte",
+      "valor": "Realeza de verano",
+      "descripcion": "Corona, trono de arena y flotador. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-atardecer",
+      "nombre": "Atardecer tropical",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Atardecer tropical",
+      "descripcion": "Se queda hasta que se pone el sol. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-ola",
+      "nombre": "La ola perfecta",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "La ola perfecta",
+      "descripcion": "La esperó todo el verano. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-verano-eterno",
+      "nombre": "Verano eterno",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Verano eterno",
+      "descripcion": "Que no se acabe nunca (arcoíris, como los títulos míticos). Frase bajo tu nombre.",
+      "temporada": "t3",
+      "temas": [
+        "verano"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-teto",
+      "nombre": "Teto mi vieja we",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Teto mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "teto"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-miku",
+      "nombre": "Miku mi vieja we",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Miku mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "miku"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-luka",
+      "nombre": "Luka mi vieja we",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Luka mi vieja we",
+      "descripcion": "El original. Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "luka"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-neru",
+      "nombre": "Neru mi vieja we",
+      "tipo": "titulo",
+      "rareza": "mitica",
+      "origen": "arte",
+      "valor": "Neru mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "neru"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-rin",
+      "nombre": "Rin mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Rin mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "rin"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-len",
+      "nombre": "Len mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Len mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "len"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-kaito",
+      "nombre": "Kaito mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Kaito mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "kaito"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-meiko",
+      "nombre": "Meiko mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Meiko mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "meiko"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-gumi",
+      "nombre": "GUMI mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "GUMI mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "gumi"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-gakupo",
+      "nombre": "Gakupo mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Gakupo mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "gakupo"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-ia",
+      "nombre": "IA mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "IA mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "ia"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-haku",
+      "nombre": "Haku mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Haku mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "haku"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-flower",
+      "nombre": "flower mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "flower mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "flower"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-adachirei",
+      "nombre": "Adachi Rei mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Adachi Rei mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "adachirei"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-ruko",
+      "nombre": "Ruko mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Ruko mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "ruko"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-defoko",
+      "nombre": "Defoko mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Defoko mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "defoko"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-momo",
+      "nombre": "Momo mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Momo mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "momo"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-kanon",
+      "nombre": "Kanon mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Kanon mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "kanon"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-anon",
+      "nombre": "Anon mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Anon mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "anon"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-tei",
+      "nombre": "Tei mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Tei mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3",
+      "personajes": [
+        "tei"
+      ]
+    },
+    {
+      "id": "titulo-mi-vieja-ted",
+      "nombre": "Ted mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Ted mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-nero",
+      "nombre": "Nero mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Nero mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-lily",
+      "nombre": "Lily mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Lily mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-kafu",
+      "nombre": "KAFU mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "KAFU mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-donramon",
+      "nombre": "Don Ramón mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Don Ramón mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-godzilla",
+      "nombre": "Godzilla mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Godzilla mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-shaula",
+      "nombre": "Shaula mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Shaula mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-meowl",
+      "nombre": "Meowl mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Meowl mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-abo",
+      "nombre": "Abo mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Abo mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-goku",
+      "nombre": "Goku mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Goku mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-banica",
+      "nombre": "Banica mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Banica mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-venomania",
+      "nombre": "Venomania mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Venomania mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-shrek",
+      "nombre": "Shrek mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Shrek mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-gallerian",
+      "nombre": "Gallerian mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Gallerian mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-riliane",
+      "nombre": "Riliane mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Riliane mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-nemesis",
+      "nombre": "Nemesis mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Nemesis mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-kayo",
+      "nombre": "Kayo mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Kayo mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-margarita",
+      "nombre": "Margarita mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Margarita mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-gyrop",
+      "nombre": "Yairo Pi mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Yairo Pi mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-mango",
+      "nombre": "Mango9374 mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Mango9374 mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    },
+    {
+      "id": "titulo-mi-vieja-ado",
+      "nombre": "Ado mi vieja we",
+      "tipo": "titulo",
+      "rareza": "legendaria",
+      "origen": "arte",
+      "valor": "Ado mi vieja we",
+      "descripcion": "De chiste, como «Luka mi vieja we». Frase bajo tu nombre.",
+      "temporada": "t3"
+    }
+  ]
+}

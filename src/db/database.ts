@@ -785,7 +785,9 @@ export type Db = DatabaseSync;
 export function openDb(file: string): Db {
   if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  // synchronous = NORMAL es seguro con WAL (menos escrituras forzadas al disco de la VM); busy_timeout evita fallar
+  // al instante si un script (nube, npm run ...) tiene la base tomada un momento (revisión del 12 dic. 2026).
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
   const version = (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
   for (let v = version; v < MIGRATIONS.length; v++) {
     db.exec("BEGIN");
