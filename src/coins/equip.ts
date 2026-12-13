@@ -48,7 +48,10 @@ export function escena(efecto: string, personajes: Image | null, colores: string
       ctx.drawImage(foto, 0, 0, CARD_W, CARD_H);
       ef.sobreFoto?.(ctx, t, colores);
     } else ef.atras(ctx, t, colores);
-    if (personajes) ctx.drawImage(personajes, 0, 0, CARD_W, CARD_H);
+    if (personajes) {
+      if (ef.personajes) ef.personajes(ctx, t, personajes, colores);
+      else ctx.drawImage(personajes, 0, 0, CARD_W, CARD_H);
+    }
     ef.delante?.(ctx, t, colores);
   };
 }

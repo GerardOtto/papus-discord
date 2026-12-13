@@ -141,6 +141,7 @@ import { Afuera, SOLO_PAPUS } from "./afuera";
 import { RetarAfuera } from "./retar";
 import { AfueraService, loadAfueraSettings } from "../afuera/service";
 import type { D1Query } from "../cloud/d1";
+import { Pulso } from "../cloud/pulso";
 
 /** Botón «📱 Abrir el celular» de los avisos de Neru (retos de ajedrez). */
 const CELULAR_BOTON = "celular:abrir";
@@ -232,6 +233,12 @@ const HEARTBEAT_MS = 60_000;
 const ACTIVIDAD_MS = 8_000;
 /** Pedidos de las apps del celular de Neru (Mi tarjeta, Tienda…): la página espera la respuesta. */
 const CELULAR_PEDIDOS_MS = 2_000;
+// Sin uso reciente del celular (src/cloud/pulso.ts), cada temporizador de D1 da una vuelta cada tanto: lo que llega
+// igual (retos que vencen, la XP de una partida larga) se atiende a lo más con este retraso.
+const PULSO_LEER_MS = 10_000;
+const PEDIDOS_LENTO_MS = 30_000;
+const AJEDREZ_LENTO_MS = 30_000;
+const D1_LENTO_MS = 60_000;
 /** El mundo se revisa mas seguido: un @ a un Vocaloid espera respuesta en vivo (descontinuado el 9 dic. 2026: main.ts ya no lo conecta). */
 const MUNDO_MS = 3_000;
 const CALENDAR_EVERY_MS = 60 * 60_000;
@@ -359,6 +366,7 @@ export class PapusApp {
   private logros: LogrosDiscord | null = null;
   private logrosTimer: ReturnType<typeof setInterval> | null = null;
   private celularPedidosTimer: ReturnType<typeof setInterval> | null = null;
+  private pulsoTimer: ReturnType<typeof setInterval> | null = null;
   private mundoTimer: ReturnType<typeof setInterval> | null = null;
   private rolesTimer: ReturnType<typeof setInterval> | null = null;
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -925,14 +933,23 @@ export class PapusApp {
         if (!this.stopping) void adiv.service.tick().catch((e) => logError("adivinanzas al aire", e));
       }, ADIVINANZAS_TICK_MS);
     }
+    // Ritmo de D1 (revisión del 12 dic. 2026, src/cloud/pulso.ts): rápido solo con uso reciente del celular. Sin el
+    // puente del celular no hay latido que leer: todo sigue al ritmo rápido de antes.
+    const pulso = this.d.celular ? new Pulso(() => this.d.celular!.latido()) : null;
+    if (pulso) {
+      void pulso.refrescar();
+      this.pulsoTimer = setInterval(() => void pulso.refrescar(), PULSO_LEER_MS);
+    }
+    const ritmo = (lentoMs: number) => pulso?.ritmo(lentoMs) ?? (() => true);
     if (this.d.actividad) {
       const actividad = this.d.actividad;
+      const toca = ritmo(D1_LENTO_MS);
       actividad.onChange = (change, channelId) => this.levels.handle(change, channelId ? { channelId } : {});
       actividad.onPremio = async (userId, premio, channelId) => void (await this.trivia?.premioActividad(userId, premio, channelId));
       let busy = false;
       let mecenasAt = 0;
       this.actividadTimer = setInterval(() => {
-        if (busy || this.stopping) return;
+        if (busy || this.stopping || !toca()) return;
         busy = true;
         // Cada hora: «Con el apoyo de…» de la portada (membresías con nombrePortada: Celular y más; PLAN §2).
         if (this.d.membresias && Date.now() - mecenasAt > 3_600_000) {
@@ -944,7 +961,7 @@ export class PapusApp {
         }
         void actividad
           .sync()
-          .then((n) => n && this.d.log(`🧠 Trivia multijugador: XP de ${n} acierto(s) aplicada`))
+          .then((n) => n && (pulso?.marcar(), this.d.log(`🧠 Trivia multijugador: XP de ${n} acierto(s) aplicada`)))
           .catch((e) => logError("trivia multijugador", e))
           .finally(() => (busy = false));
       }, ACTIVIDAD_MS);
@@ -1001,21 +1018,27 @@ export class PapusApp {
       celular.manejar = (p) => apps.manejar(p);
       // Pedidos de las apps (Mi tarjeta…): vuelta rápida, para que la página no espere.
       let ocupado = false;
+      const tocaPedidos = ritmo(PEDIDOS_LENTO_MS);
       this.celularPedidosTimer = setInterval(() => {
-        if (ocupado || this.stopping) return;
+        if (ocupado || this.stopping || !tocaPedidos()) return;
         ocupado = true;
         void celular
           .pedidos((msg) => this.d.log(`⚠️ ${msg}`))
+          .then((n) => void (n && pulso?.marcar()))
           .catch((e) => logError("pedidos del celular", e))
           .finally(() => (ocupado = false));
       }, CELULAR_PEDIDOS_MS);
       let busy = false;
+      const tocaSync = ritmo(D1_LENTO_MS);
       this.celularTimer = setInterval(() => {
-        if (busy || this.stopping) return;
+        if (busy || this.stopping || !tocaSync()) return;
         busy = true;
         void celular
           .sync()
-          .then((r) => r.premios && this.d.log(`📱 Celular de Neru: XP de ${r.premios} reto(s) aplicada`))
+          .then((r) => {
+            if (r.premios || r.perfiles) pulso?.marcar();
+            if (r.premios) this.d.log(`📱 Celular de Neru: XP de ${r.premios} reto(s) aplicada`);
+          })
           .catch((e) => logError("celular de Neru", e))
           .finally(() => (busy = false));
       }, ACTIVIDAD_MS);
@@ -1091,8 +1114,9 @@ export class PapusApp {
       const ajedrez = this.d.ajedrez;
       const memo = this.d.memorizeRetos;
       let ocupadoAj = false;
+      const tocaAj = ritmo(AJEDREZ_LENTO_MS);
       this.ajedrezTimer = setInterval(() => {
-        if (ocupadoAj || this.stopping) return;
+        if (ocupadoAj || this.stopping || !tocaAj()) return;
         ocupadoAj = true;
         void Promise.all([
           ajedrez?.tick().catch((e) => (logError("ajedrez", e), [])) ?? [],
@@ -1247,6 +1271,7 @@ export class PapusApp {
     if (this.supremoTimer) clearInterval(this.supremoTimer);
     if (this.logrosTimer) clearInterval(this.logrosTimer);
     if (this.celularPedidosTimer) clearInterval(this.celularPedidosTimer);
+    if (this.pulsoTimer) clearInterval(this.pulsoTimer);
     if (this.mundoTimer) clearInterval(this.mundoTimer);
     if (this.rolesTimer) clearInterval(this.rolesTimer);
     if (this.expiryTimer) clearTimeout(this.expiryTimer);

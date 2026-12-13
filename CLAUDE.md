@@ -72,6 +72,12 @@ cobrar y 50 por traer Papus (config/afuera.json). Falta: portal de Teto (instala
 **Cajitas de Navidad (10 dic. 2026, PLAN §3.20; HECHO en el repo, SIN SUBIR)**: 4 tamaños con premios al azar, se ganan del 20 al 25 dic.
 (misiones de la ruleta, raid, regalos bajo el árbol, Nochebuena), `/cajas` para abrir, regalar y fabricar, intercambiables, vencen el 1 ene.;
 premio secreto por regalar (no anunciarlo). Misiones nuevas de la ruleta (trivia, apostar, charlar) y la Envidia cuenta objetos llegados desde el 24.
+**Objetos de la temporada 3 (Senbonzakura, personajes nuevos y verano; 11 dic. 2026, SUBIDOS ESCONDIDOS)**: 458 objetos en
+`config/objetos-proxima.json` (`npm run temporada3:objetos` desde `scripts/temporada3-catalogo.ts`; propuesta visual en
+docs/propuestas/t3/index.html). Ese archivo no lo lee el bot ni el worker: nadie los ve ni los consigue hasta que empiece la
+T3 (prueba en tests/temporada3-objetos.test.ts). GyroP ya los tiene todos (`desbloquear --proxima`). Para activar: pasar
+sus objetos y la temporada a config/objetos.json, cambiar `temporada` en config/monedas.json, sumar los temas «verano» y
+«senbonzakura» y el nombre de t3 en src/coins/temas.ts, regenerar miniaturas, editor de tarjeta y catálogo, y subir.
 Uso y archivos editables: `README.md`.
 **Informe de canales para la revisión automática de Claude (11 dic. 2026)**: `npm run informe`, `config/informe.json`; instalación con el comando `/instalar-informe` (`.claude/commands/instalar-informe.md`). Sugerencias de Claude: `docs/propuestas/sugerencias-claude-*.md`.
 

@@ -11,7 +11,7 @@ import { openDb } from "./db/database";
 import { PapusApp } from "./discord/app";
 import { EngineReader } from "./engine/reader";
 import { LLMChain } from "./llm/chain";
-import { buildProviders, loadLLMSettings } from "./llm/index";
+import { buildProviders, loadLLMSettings, sinLocal } from "./llm/index";
 import { PersonaLibrary } from "./llm/prompt";
 import { RequestQueue } from "./llm/queue";
 import { GpuMonitor, nvidiaSmiSampler, SmartRouter } from "./llm/router";
@@ -107,6 +107,8 @@ async function main(): Promise<void> {
   const llmSettings = loadLLMSettings();
   const { providers, skipped, dailyLimits } = buildProviders(llmSettings);
   if (skipped.length) log(`⚠️ Proveedores sin clave (omitidos): ${skipped.join(", ")}`);
+  const maquinaSinLocal = sinLocal();
+  if (maquinaSinLocal) log("PAPUS_SIN_LOCAL=1: sin modelo local, sin nvidia-smi y sin data/estado.json");
   // Ver imagenes (PLAN §5.1): cadena aparte con modelos que las leen. Gemini se llama igual que el de texto porque
   // comparte su cupo diario; groq-vision tiene el suyo (cupo por modelo en Groq).
   const visionSettings = llmSettings.vision?.activo ? llmSettings.vision : null;
@@ -270,8 +272,9 @@ async function main(): Promise<void> {
   );
   // Reparto: el modelo local primero si la tarjeta esta libre y no esta ocupado con otro Papu; si no, las APIs
   // (ordenadas por lo que les queda del dia). El uso de la GPU se lee con nvidia-smi cada 15 s.
-  const gpu = new GpuMonitor(nvidiaSmiSampler());
-  gpu.start();
+  // Sin modelo local (la VM) no hay tarjeta que vigilar: el router funciona igual sin gpu.
+  const gpu = maquinaSinLocal ? undefined : new GpuMonitor(nvidiaSmiSampler());
+  gpu?.start();
   const router = new SmartRouter({ local: "local", localMaxInFlight: 1, gpu, remaining: (p) => usage.remainingFraction(p), prefer: llmSettings.preferencia });
   const chain = new LLMChain(providers, usage, Date.now, router, log);
   const visionChain = visionBuilt?.providers.length ? new LLMChain(visionBuilt.providers, usage, Date.now, null, log) : null;
@@ -292,8 +295,11 @@ async function main(): Promise<void> {
     writeFileSync(path.join(config.dataDir, "estado.json"), `${JSON.stringify({ actualizado: new Date().toISOString(), apis }, null, 2)}
 `);
   };
-  writeStatus();
-  setInterval(writeStatus, 60_000).unref();
+  // El icono de la bandeja solo existe en el PC: en la VM nadie lee el archivo.
+  if (!maquinaSinLocal) {
+    writeStatus();
+    setInterval(writeStatus, 60_000).unref();
+  }
   // 7 pecados: los anfitriones hablan con su personalidad de evento (content/personajes/pecados/) mientras duren los perfiles.
   const pecados = loadPecados();
   const personas = new PersonaLibrary(undefined, (bot) => conPersonaje(pecados, bot, dayKey(new Date(), config.quotaTimeZone)));
@@ -502,7 +508,7 @@ async function main(): Promise<void> {
     if (stopping) return;
     stopping = true;
     log(`Apagando (${signal})…`);
-    gpu.stop();
+    gpu?.stop();
     await app?.stop().catch(() => {});
     db.close();
     process.exit(0);

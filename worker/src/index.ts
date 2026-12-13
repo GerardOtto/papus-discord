@@ -6,6 +6,7 @@ import { actividad } from "./actividad/api";
 import { identificar } from "./actividad/identidad";
 import { Celular } from "./celular/api";
 import datosCelular from "./celular/datos.json";
+import { SQL_LATIDO, tocaLatir } from "./celular/pulso";
 import type { DatosCelular } from "./celular/tipos";
 import { mundo } from "./mundo/api";
 import { tarjeta } from "./tarjeta/api";
@@ -119,6 +120,8 @@ export default {
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response("No encontrado", { status: 404 });
     }
     if (request.method === "GET" && url.pathname === "/") return new Response("Papus bots: en línea ✨");
+    // Latido para que la VM consulte D1 rápido solo mientras alguien usa el celular (celular/pulso.ts). Sin esperar.
+    if (tocaLatir(url.pathname, Date.now())) ctx.waitUntil(env.DB.prepare(SQL_LATIDO).bind(Date.now()).run().catch(() => {}));
     const act =
       (await celular(env).handle(request)) ??
       (await tarjeta(request, { sql: d1Sql(env.DB), clave: env.TARJETA_CLAVE })) ??

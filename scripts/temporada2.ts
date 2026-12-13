@@ -28,7 +28,7 @@ import { AROS, BARRAS, BORDES, NOMBRES } from "../src/coins/arte";
 import type { CardEquip } from "../src/levels/card";
 import { INSIGNIAS_T2 } from "../src/coins/arte-t2-extra";
 import { spawnSync } from "node:child_process";
-import { ARTE_T3, FONDO_INSIGNIAS_T3, FONDOS_T3, FONDOS_VERANO, INSIGNIAS_DIBUJADAS_T3, TITULOS_T3, type ArteT3 } from "./temporada3-catalogo";
+import { ARTE_T3, FONDO_INSIGNIAS_T3, FONDOS_T3, FONDOS_VERANO, INSIGNIAS_DIBUJADAS_T3, TITULOS_T3, type ArteT3, type InsigniaT3, type TituloT3 } from "./temporada3-catalogo";
 import { INSIGNIAS_T3 } from "../src/coins/arte-t3-insignias";
 import { RAREZA_COLOR } from "../src/coins/rules";
 import { ARTE_T2, FONDOS_NOVIOS, FONDOS_PV, FONDOS_T2, FONDOS_UTAU, INSIGNIAS_DIBUJADAS_T2, PVS, TEXTOS_T2, type ArteT2, type FondoPV, type FondoT2 } from "./temporada2-catalogo";
@@ -42,6 +42,8 @@ function fuente(ref: string): string {
   if (origen === "motor") return path.join(ENGINE, "assets/characters", quien, `${reaccion}.png`);
   // Marcos normalizados de los renders F2nd (scripts/normalizar_f2nd.py): misma cara, misma altura (11 dic. 2026).
   if (origen === "f2nd") return path.join(ROOT, "assets/coleccion/f2nd", `${quien}_${reaccion}.png`);
+  // Fotos recortadas de los luchadores invitados (assets/peleas/fuentes/<nombre>.png): Abo, 11 dic. 2026.
+  if (origen === "peleas") return path.join(ROOT, "assets/peleas/fuentes", `${quien}.png`);
   throw new Error(`Origen desconocido: ${ref}`);
 }
 
@@ -198,27 +200,32 @@ async function main() {
       },
       equip,
     );
-    const imgs: Image[] = [];
-    const lista = INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm);
-    for (const ins of lista) {
+    const imgs = new Map<string, Image>();
+    for (const ins of INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm)) {
       const dibujo = INSIGNIAS_T3[ins.id];
       if (!dibujo) throw new Error(`Falta el dibujo de ${ins.id}`);
       const c = createCanvas(128, 128);
       dibujo(c.getContext("2d"));
       const png = c.toBuffer("image/png");
       writeFileSync(path.join(dirIns, `${ins.id}.png`), png);
-      imgs.push(await loadImage(png));
+      imgs.set(ins.id, await loadImage(png));
     }
-    for (let k = 0; k < imgs.length; k += 3) {
-      const fondos = FONDO_INSIGNIAS_T3[tm];
-      const r = await tarjeta(`Insignias: ${lista.slice(k, k + 3).map((x) => x.nombre).join(", ")}`, { fondo: await fondoDe(fondos[(k / 3) % fondos.length]!), animado: true, insignias: imgs.slice(k, k + 3) });
-      writeFileSync(path.join(dirIns, `tarjeta-${tm}-${k / 3 + 1}.gif`), r.data);
+    let n = 0;
+    for (const sec of seccionesInsignias(tm)) {
+      for (let k = 0; k < sec.lista.length; k += 3) {
+        const tres = sec.lista.slice(k, k + 3);
+        const fondos = FONDO_INSIGNIAS_T3[tm];
+        const r = await tarjeta(tres.map((x) => x.nombre).join(" · "), { fondo: await fondoDe(fondos[n++ % fondos.length]!), animado: true, insignias: tres.map((x) => imgs.get(x.id)!) });
+        writeFileSync(path.join(dirIns, `tarjeta-${tm}-${sec.clave}-${k / 3 + 1}.gif`), r.data);
+      }
     }
-    console.log(`ok ${imgs.length} insignias de ${tm}`);
-    for (const x of TITULOS_T3.filter((y) => y.temporada === tm)) {
+    console.log(`ok ${imgs.size} insignias de ${tm}`);
+    for (const x of TITULOS_T3.filter((y) => y.temporada === tm && (!ids.length || ids.includes(y.id)))) {
       const color = x.rareza === "mitica" ? "rainbow" : RAREZA_COLOR[x.rareza];
-      const r = await tarjeta(null, { fondo: await fondoDe(x.fondo), animado: true, titulo: { texto: x.valor, color } });
-      writeFileSync(path.join(dirTit, `${x.id}.gif`), r.data);
+      // Los de chiste legendarios van fijos (PNG): son muchos y el color no se mueve.
+      const animado = !x.chiste || x.rareza === "mitica";
+      const r = await tarjeta(null, { fondo: await fondoDe(x.fondo), animado, titulo: { texto: x.valor, color } });
+      writeFileSync(path.join(dirTit, `${x.id}.${r.gif ? "gif" : "png"}`), r.data);
     }
     console.log(`ok títulos de ${tm}`);
     writeFileSync(path.join(PROPUESTA_T3, "index.html"), galeriaPropuestaT3());
@@ -423,6 +430,20 @@ ${conExtras ? extrasT2(dir, esc) : ""}
 </html>`;
 }
 
+/** Grupos de insignias de una temporada en la galería (y en las tarjetas de 3), en este orden, por rareza. */
+function seccionesInsignias(tm: "t3" | "verano"): { clave: string; titulo: string; nota?: string; lista: InsigniaT3[] }[] {
+  const orden = ["comun", "rara", "epica", "legendaria", "mitica", "exclusivo"];
+  const de = (f: (x: InsigniaT3) => boolean) =>
+    INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm && f(x)).sort((a, b) => orden.indexOf(a.rareza) - orden.indexOf(b.rareza));
+  return [
+    { clave: "base", titulo: tm === "t3" ? "Senbonzakura y personajes nuevos" : "Verano", lista: de((x) => !x.grupo && !x.variante) },
+    { clave: "tei", titulo: "Tei (yandere de Len)", lista: de((x) => x.grupo === "tei" && !x.variante) },
+    { clave: "supremo", titulo: "«Fan supremo» de las chicas nuevas", nota: "El mismo diseño que las del catálogo, del color de cada una. Llegan solas al juntar todos sus objetos.", lista: de((x) => x.grupo === "supremo") },
+    { clave: "diva", titulo: "Objetos del visor DIVA", nota: "Objetos de mano del juego renderizados en diagonal o de pie, sobre un disco del color de quien los lleva. Son renders: solo con Shaulitas.", lista: de((x) => x.grupo === "diva") },
+    { clave: "variantes", titulo: "Variantes de paleta", lista: de((x) => !!x.variante) },
+  ].filter((s) => s.lista.length);
+}
+
 /** Carpeta de la propuesta de la próxima temporada: fondos en muestras/ y arte en arte/ (T3 y verano juntos). */
 const PROPUESTA_T3 = path.join(ROOT, "docs/propuestas/t3");
 
@@ -439,18 +460,29 @@ function galeriaPropuestaT3(): string {
     return `<article>${img(`arte/arte-${a.id}.gif`, a.nombre)}<h3>${esc(a.nombre)} ${badge(a.rareza)}</h3><p>${esc(a.descripcion)}</p><p class="meta">${esc(a.id)}${a.animado ? " · animado" : ""}${base ? ` · variante de «${esc(base)}»` : ""} · sobre «${esc(a.fondo)}»</p></article>`;
   };
   const porRareza = <T extends { rareza: ArteT2["rareza"] }>(l: T[]) => [...l].sort((a, b) => orden.indexOf(a.rareza) - orden.indexOf(b.rareza));
+  const badgeIns = (r: InsigniaT3["rareza"]) => (r === "exclusivo" ? `<span style="background:#FF3B5C">Exclusiva</span>` : badge(r));
   const insignias = (tm: "t3" | "verano") => {
-    const lista = INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm);
-    return `<h2 id="${tm}-insignias">Insignias (${lista.length}: ${cuenta(lista)})</h2>
-<p class="resumen">Dibujadas con código en 128×128, van junto al nombre (hasta 3). Abajo, cómo se ven en la tarjeta.</p>
-<div class="ins">${porRareza(lista).map((x) => `<figure><img src="insignias/${x.id}.png" alt=""><figcaption><b>${esc(x.nombre)}</b> ${badge(x.rareza)}<br>${esc(x.descripcion)}<br><span class="meta">${esc(x.id)}</span></figcaption></figure>`).join("")}</div>
-<div class="grid">${Array.from({ length: Math.ceil(lista.length / 3) }, (_, k) => `<article>${img(`insignias/tarjeta-${tm}-${k + 1}.gif`, "")}</article>`).join("")}</div>`;
+    const todas = INSIGNIAS_DIBUJADAS_T3.filter((x) => x.temporada === tm);
+    const secs = seccionesInsignias(tm).map((sec) => {
+      const base = (x: InsigniaT3) => (x.variante ? ` · variante de «${esc(INSIGNIAS_DIBUJADAS_T3.find((y) => y.id === x.variante)?.nombre ?? x.variante)}»` : "");
+      return `<h3 class="tipo">${esc(sec.titulo)} (${sec.lista.length})</h3>${sec.nota ? `<p class="resumen">${esc(sec.nota)}</p>` : ""}
+<div class="ins">${sec.lista.map((x) => `<figure><img src="insignias/${x.id}.png" alt=""><figcaption><b>${esc(x.nombre)}</b> ${badgeIns(x.rareza)}<br>${esc(x.descripcion)}<br><span class="meta">${esc(x.id)}${base(x)}</span></figcaption></figure>`).join("")}</div>
+<div class="grid">${Array.from({ length: Math.ceil(sec.lista.length / 3) }, (_, k) => `<article>${img(`insignias/tarjeta-${tm}-${sec.clave}-${k + 1}.gif`, "")}</article>`).join("")}</div>`;
+    });
+    return `<h2 id="${tm}-insignias">Insignias (${todas.length})</h2>
+<p class="resumen">De 128×128, van junto al nombre (hasta 3). Debajo de cada grupo, cómo se ven en la tarjeta.</p>
+${secs.join("\n")}`;
   };
   const titulos = (tm: "t3" | "verano") => {
     const lista = TITULOS_T3.filter((x) => x.temporada === tm);
+    const tarjetaTit = (x: TituloT3) => `<article>${img(`titulos/${x.id}.${x.chiste && x.rareza !== "mitica" ? "png" : "gif"}`, x.valor)}<h3>«${esc(x.valor)}» ${badge(x.rareza)}</h3><p>${esc(x.descripcion)}</p><p class="meta">${esc(x.id)} · sobre «${esc(x.fondo)}»</p></article>`;
+    const serios = porRareza(lista.filter((x) => !x.chiste)), chiste = porRareza(lista.filter((x) => x.chiste));
     return `<h2 id="${tm}-titulos">Títulos (${lista.length}: ${cuenta(lista)})</h2>
 <p class="resumen">Reemplazan la frase de la tarjeta, con el color de su rareza (los míticos, en arcoíris).</p>
-<div class="grid">${porRareza(lista).map((x) => `<article>${img(`titulos/${x.id}.gif`, x.valor)}<h3>«${esc(x.valor)}» ${badge(x.rareza)}</h3><p>${esc(x.descripcion)}</p><p class="meta">${esc(x.id)} · sobre «${esc(x.fondo)}»</p></article>`).join("")}</div>`;
+<div class="grid">${serios.map(tarjetaTit).join("")}</div>
+${chiste.length ? `<h3 class="tipo" id="${tm}-chiste">De chiste: «… mi vieja we» (${chiste.length})</h3>
+<p class="resumen">Todos los personajes del servidor y los luchadores, sobre «Luka mi vieja we». Míticos los cuatro principales; legendarios los demás. Con Mango9374 y Ado; sin Piña.</p>
+<div class="grid">${chiste.map(tarjetaTit).join("")}</div>` : ""}`;
   };
   const cuenta = (lista: { rareza: ArteT2["rareza"] }[]) => orden.map((r) => `${lista.filter((x) => x.rareza === r).length} ${RAREZA[r][0].toLowerCase()}`).join(" · ");
   const temporadas = [

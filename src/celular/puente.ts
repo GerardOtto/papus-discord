@@ -70,6 +70,14 @@ export class PuenteCelular {
     this.now = d.now ?? Date.now;
   }
 
+  /**
+   * Hora del último uso del celular que anotó el worker (worker/src/celular/pulso.ts); 0 si nunca. Lanza si la tabla
+   * aún no existe (worker sin desplegar): src/cloud/pulso.ts lo toma como «ritmo rápido».
+   */
+  async latido(): Promise<number> {
+    return (await this.d.query<{ at: number }>("SELECT at FROM celular_pulso WHERE id = 1"))[0]?.at ?? 0;
+  }
+
   /** Pedidos de las apps (vuelta rápida, cada 2 s). */
   pedidos(log?: (msg: string) => void): Promise<number> {
     return resolverPedidos({ query: this.d.query, now: this.now, log }, this.manejar);

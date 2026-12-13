@@ -46,6 +46,11 @@ export function loadLLMSettings(file = path.join(REPO_ROOT, "config/llm.json")):
   return JSON.parse(readFileSync(file, "utf8")) as LLMSettings;
 }
 
+/** La máquina no tiene modelo local ni tarjeta de video (la VM): sin proveedor local, sin nvidia-smi ni estado.json. */
+export function sinLocal(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.PAPUS_SIN_LOCAL?.trim() === "1";
+}
+
 export function buildProviders(
   settings: Pick<LLMSettings, "providers" | "timeoutMs">,
   env: NodeJS.ProcessEnv = process.env,
@@ -55,6 +60,8 @@ export function buildProviders(
   const skipped: string[] = [];
   const dailyLimits: Record<string, number> = {};
   for (const p of settings.providers) {
+    // PAPUS_SIN_LOCAL=1 (la VM, armada con preparar --sin-local): no hay Ollama, así que el local ni se arma.
+    if (!p.keyEnv && sinLocal(env)) continue;
     const apiKey = p.keyEnv ? env[p.keyEnv]?.trim() : "local";
     let missingVar = !apiKey;
     const baseUrl = p.baseUrl.replace(/\{(\w+)\}/g, (_, k: string) => {

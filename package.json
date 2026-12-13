@@ -53,6 +53,7 @@
     "carreras:banners": "node --disable-warning=ExperimentalWarning --import tsx scripts/carreras-banners.ts",
     "adivinanzas:muestra": "node --disable-warning=ExperimentalWarning --import tsx scripts/adivinanzas-muestra.ts",
     "carreras:wiki": "node --disable-warning=ExperimentalWarning --import tsx scripts/carreras-wiki.ts",
+    "temporada3:objetos": "node --disable-warning=ExperimentalWarning --import tsx scripts/temporada3-objetos.ts",
     "peleas:wiki": "node --disable-warning=ExperimentalWarning --import tsx scripts/peleas-wiki.ts",
     "nemesis:arte": "python -X utf8 scripts/nemesis_arte.py",
     "temporada2": "node --disable-warning=ExperimentalWarning --import tsx scripts/temporada2.ts",
